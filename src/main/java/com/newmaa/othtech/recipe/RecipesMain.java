@@ -1715,7 +1715,7 @@ public class RecipesMain implements IRecipePool {
             .itemOutputs(OTHItemList.SuicideDronePig.get(1))
             .itemInputs(
                 GTUtility.getIntegratedCircuit(17),
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Steel, 5),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Iron, 5),
                 GTOreDictUnificator.get(OrePrefixes.rotor, Materials.Steel, 1),
                 ItemList.Sensor_MV.get(1),
                 ItemList.Emitter_MV.get(1),
