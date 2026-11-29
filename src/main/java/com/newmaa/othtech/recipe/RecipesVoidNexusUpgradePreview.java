@@ -3,14 +3,17 @@ package com.newmaa.othtech.recipe;
 import static tectech.thing.casing.TTCasingsContainer.sBlockCasingsBA0;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.StatCollector;
-import net.minecraftforge.fluids.FluidStack;
 
 import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.brandon3055.draconicevolution.common.ModItems;
@@ -47,16 +50,16 @@ import tectech.thing.CustomItemList;
 import thaumcraft.common.config.ConfigBlocks;
 import thaumicenergistics.api.ThEApi;
 
-/**
- * NEI-only material previews for the Void Nexus upgrade tree.
- *
- * <p>
- * These recipes do not perform purchases or consume materials. The runtime upgrade purchase path remains
- * {@code OTEVoidNexusMatrix.tryPurchaseUpgrade(int)}.
- */
+/** Shared material costs for matrix upgrades and their NEI previews. */
 public final class RecipesVoidNexusUpgradePreview {
 
+    private static final Map<Integer, List<ItemStack>> COSTS = new HashMap<>();
+
     private RecipesVoidNexusUpgradePreview() {}
+
+    public static List<ItemStack> getCost(int upgradeId) {
+        return COSTS.get(upgradeId);
+    }
 
     public static void register() {
         add(1, "无（免费升级）");
@@ -216,86 +219,44 @@ public final class RecipesVoidNexusUpgradePreview {
             ItemRefer.Compassline_Casing_UXV.get(1),
             manifested(OrePrefixes.plateSuperdense, 4),
             RecipeStacks.exact(1, NHItemList.StargateShieldingFoil.item, 0));
-        OTHTechnology.LOG.info("[VoidNexus] Registered 28 upgrade material previews in NEI.");
+        OTHTechnology.LOG.info("[VoidNexus] Resolved {} upgrade material lists.", COSTS.size());
     }
 
     private static void addMAXPath(int id, String materialText, ItemStack... special) {
-        List<ItemStack> inputs = new ArrayList<>();
-        addValid(inputs, id, materialText, special);
-        addValid(inputs, id, materialText, ingot(Materials.WhiteDwarfMatter, 123));
-        addValid(inputs, id, materialText, ingot(Materials.BlackDwarfMatter, 123));
-        addValid(inputs, id, materialText, manifested(OrePrefixes.ingot, 123));
+        List<ItemStack> inputs = new ArrayList<>(Arrays.asList(special));
+        inputs.add(ingot(Materials.WhiteDwarfMatter, 123));
+        inputs.add(ingot(Materials.BlackDwarfMatter, 123));
+        inputs.add(manifested(OrePrefixes.ingot, 123));
         add(id, materialText, inputs.toArray(new ItemStack[0]));
     }
 
-    private static void addFluid(int id, String materialText, FluidStack fluid) {
-        add(id, materialText, fluid, new ItemStack[0]);
-    }
-
     private static void add(int id, String materialText, ItemStack... requestedInputs) {
-        add(id, materialText, null, requestedInputs);
-    }
-
-    private static void add(int id, String materialText, FluidStack fluid, ItemStack... requestedInputs) {
-        ItemStack controller = OTHItemList.VoidNexusMatrix.get(1);
-        if (GTUtility.isStackInvalid(controller)) {
-            OTHTechnology.LOG.warn("[VoidNexus] Upgrade preview pool skipped: controller item is unavailable.");
+        int expected = materialText.startsWith("无（") ? 0 : materialText.split("；").length;
+        if (requestedInputs.length != expected || Arrays.stream(requestedInputs)
+            .anyMatch(GTUtility::isStackInvalid)) {
+            OTHTechnology.LOG.warn("[VoidNexus] U{} materials could not be fully resolved: {}", id, materialText);
             return;
         }
+        COSTS.put(id, Collections.unmodifiableList(Arrays.asList(requestedInputs)));
+
+        ItemStack controller = OTHItemList.VoidNexusMatrix.get(1);
+        if (GTUtility.isStackInvalid(controller)) return;
         List<ItemStack> inputs = new ArrayList<>();
         inputs.add(controller);
-        addValid(inputs, id, materialText, requestedInputs);
-        int expectedMaterialCount = declaredMaterialCount(materialText);
-        int actualMaterialCount = inputs.size() - 1 + (fluid == null ? 0 : 1);
-        if (actualMaterialCount < expectedMaterialCount) {
-            OTHTechnology.LOG.warn(
-                "[VoidNexus] Upgrade U{} preview material resolution is incomplete: {} of {} entries resolved. {}",
-                id,
-                actualMaterialCount,
-                expectedMaterialCount,
-                materialText);
-        }
-        if (inputs.size() > 16) {
-            OTHTechnology.LOG.warn(
-                "[VoidNexus] Upgrade U{} preview has {} item stacks; only the first 16 can be displayed.",
-                id,
-                inputs.size());
-            inputs = new ArrayList<>(inputs.subList(0, 16));
-        }
-        try {
-            var builder = GTValues.RA.stdBuilder()
-                .itemInputsUnsafe(inputs.toArray(new ItemStack[0]))
-                .duration(1)
-                .eut(1)
-                .specialValue(id)
-                .fake()
-                .setNEIDesc(
-                    StatCollector.translateToLocal(
-                        "tc.research_name." + VoidNexusUpgrade.byId(id)
-                            .getResearchKey()));
-            if (fluid != null) builder.fluidInputs(fluid);
-            builder.addTo(Recipemaps.VOID_NEXUS_UPGRADES);
-        } catch (Throwable throwable) {
-            OTHTechnology.LOG.error("[VoidNexus] Failed to register upgrade U" + id + " NEI preview.", throwable);
-        }
-    }
+        for (ItemStack stack : requestedInputs) inputs.add(stack.copy());
 
-    private static void addValid(List<ItemStack> target, int id, String materialText, ItemStack... stacks) {
-        if (stacks == null) return;
-        for (ItemStack stack : stacks) {
-            if (!GTUtility.isStackInvalid(stack) && stack.stackSize > 0) {
-                target.add(stack);
-            } else {
-                OTHTechnology.LOG.warn(
-                    "[VoidNexus] Upgrade U{} preview could not resolve an item stack. Materials: {}",
-                    id,
-                    materialText);
-            }
-        }
-    }
-
-    private static int declaredMaterialCount(String materialText) {
-        return materialText.startsWith("无（") ? 0 : materialText.split("；").length;
+        GTValues.RA.stdBuilder()
+            .itemInputsUnsafe(inputs.toArray(new ItemStack[0]))
+            .duration(1)
+            .eut(1)
+            .specialValue(id)
+            .fake()
+            .ignoreCollision()
+            .setNEIDesc(
+                StatCollector.translateToLocal(
+                    "tc.research_name." + VoidNexusUpgrade.byId(id)
+                        .getResearchKey()))
+            .addTo(Recipemaps.VOID_NEXUS_UPGRADES);
     }
 
     private static ItemStack block(Block block, int meta, int amount) {
