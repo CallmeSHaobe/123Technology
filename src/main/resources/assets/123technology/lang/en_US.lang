@@ -1490,50 +1490,25 @@ ote.tm.vnm.9=§bInput §7 At least one input bus or dual input hatch; essentia m
 ote.tm.vnm.10=§bCharging §7 Host input energy hatches charge Psionic Modules only; they do not fund generation.
 ote.tm.vnm.11=§bControl §7 Sneak + screwdriver toggles wireless output. Use the screwdriver to toggle item input after unlocking the corresponding node.
 ote.tm.vnm.12=§6━━━━━━━━━━━━━━━━━━━━
-ote.tm.vnm.13=§6✦ GENERATION FORMULA
-ote.tm.vnm.14=§7Let A_i be the amount of fuel aspect i, H_i its heat, R = Σ(A_i × H_i), E = ΣA_i, and avgHeat = R / E.
-ote.tm.vnm.15=§7H_i is the NEI aspect heat. Addon aspects that cannot be decomposed recursively still burn with an even six-phase vector.
-ote.tm.vnm.16=§aBasePower §7= R / T
-ote.tm.vnm.17=§aQualityMultiplier §7= 1 + 0.10 × ln(max(0.01, avgHeat / 40,320))
-ote.tm.vnm.18=§aP_j §7= Σ(A_i × H_i × phaseVector_i[j])
-ote.tm.vnm.19=§aD §7= clamp((Σ((P_j / R)^2) - 1/6) / (5/6), 0, 1)
-ote.tm.vnm.20=§aPhaseMultiplier §7= 1 + B × (1 - D)
-ote.tm.vnm.21=§7B = 1.00 with U11; otherwise 0.80 with U5 or U6 active; default 0.20. A Star Array round forces D = 0.
-ote.tm.vnm.22=§aGloriaMultiplier §7= 1 + min(Cap, 35 × GloriaShare / (GloriaShare + 0.10))
-ote.tm.vnm.23=§7GloriaShare = GloriaThermal / R; Cap = 4.0 with U19 active, otherwise 2.0.
-ote.tm.vnm.24=§aEfficiencyMultiplier §7= (1 + 0.05×I_U2 + 0.10×I_U5 + 0.50×I_U11) × (0.20 if materialInputMode else 1)
-ote.tm.vnm.25=§aOrdinaryMultiplier §7= 1 + Σ(activeNode.OrdinaryBonus)
-ote.tm.vnm.26=§aSpecialMultiplier §7= Stabilizer × Potential × Cycle
-ote.tm.vnm.27=§7Stabilizer = 1 + I_stabilizer × (1 + 0.5×I_U16); T1/T2 have a floor of 2.0.
-ote.tm.vnm.28=§7With U18 active, Potential = 1 + 0.05×min(P, 20) + 0.01×min(max(P-20, 0), 80) + 0.002×max(P-100, 0); otherwise 1.
-ote.tm.vnm.29=§7Cycle = 5 when U22 is active and the next round number mod 3 = 0; otherwise 1.
-ote.tm.vnm.30=§aStructureDecay §7= exp(-0.6×(t-1)^2 + 0.7×G(t, 1) - 1.1×G(t, 2) - 0.2×G(t, 3))
-ote.tm.vnm.31=§7G(t, w) = (1/Z) × ∫[-0.1, 0.1] exp(-(t-w-x)^2 / 0.1) dx; Z is the same integral centered at 0.
-ote.tm.vnm.32=§7D_t is T1 2.013573, T2 0.182691, T3 0.074267, T4 0.004517, T5 0.000068.
-ote.tm.vnm.33=§aStructureUpgrade §7= exp(1.0×I_U3) × exp(1.5×(t-1)×I_U2) × exp(1.6×(t-1)×I_U4)
-ote.tm.vnm.34=§aPower_core §7= floor[(R/T) × QualityMultiplier × PhaseMultiplier × GloriaMultiplier × EfficiencyMultiplier × OrdinaryMultiplier × SpecialMultiplier × StructureDecay × StructureUpgrade × MaterialPenalty × BloodBonus × StarBonus]
-ote.tm.vnm.35=§7MaterialPenalty = 0.20 only in material-input mode; BloodBonus = 1.15 when the round has enough Life Essence; StarBonus = 360 when a Star Array burns.
-ote.tm.vnm.36=§aFinalPower §7= min(Long.MAX_VALUE, floor(Power_core × (1 + U26Bonus% / 100) × CatalystPenalty))
-ote.tm.vnm.37=§6━━━━━━━━━━━━━━━━━━━━
-ote.tm.vnm.38=§6✦ TIER STRUCTURE BLOCKS
-ote.tm.vnm.39=§7Shape order is [C depth][B height][A width]; D glass may use any one allowed glass below and need not be uniform.
-ote.tm.vnm.40=§6T1 UHV §7C Dragon Aggregate Casing(9) / D BartWorks Real Glass(6) / E Heat-Resistant Trinium Plated Casing(11) / G Tairitsu Advanced Casing(10106) / H GoodGenerator Magic Casing(0)
-ote.tm.vnm.41=§6T2 UEV §7C Wyvern Aggregate Casing(10) / D BartWorks Real Glass(6) / E Heat-Resistant Trinium Plated Casing(11) / G Tairitsu Advanced Casing(10106) / H GoodGenerator Magic Casing(0)
-ote.tm.vnm.42=§6T3 UIV §7C Draconic Aggregate Casing(11) / D Omni-Infused Glass(2) / E Heat-Resistant Trinium Plated Casing(11) / G Metastable Oganesson Advanced Casing(10111) / H GoodGenerator Magic Casing(0)
-ote.tm.vnm.43=§6T4 UMV §7C Chaotic Aggregate Casing(12) / D Endless Psionic Crystal Glass(6) / E Gravity Stabilization Casing(0) / G Psionically Infused Reality Stabilization Block(3) / H Fusion Machine Casing Mk-IV(0)
-ote.tm.vnm.44=§6T5 UXV §7C Subspace Potential Shielding Block(4) / D Stable Spacetime Potential Glass(7) / E Gravity Stabilization Casing(0) / G Void Spatial Stabilization Block(5) / H Psionically Wrapped Machine Stabilization Shell(2)
-ote.tm.vnm.45=§7F and the Arcane Casings near the controller (X) are hatch-replacement positions. Auto-build places Bloody Ichorium blocks in the Psionic Manifestation Module slots (A).
-ote.tm.vnm.46=§6━━━━━━━━━━━━━━━━━━━━
-ote.tm.vnm.47=§6✦ COMBUSTION CATALYSTS
-ote.tm.vnm.48=§7Let E be the total essentia this round. All divisions use integer floor. Higher stages require all previous catalyst tiers as well.
-ote.tm.vnm.49=§bUEV+ §fMolten Cosmic Neutronium§7: 144 × floor(E / 1,000) L. If insufficient, multiply total EU output by 0.60.
-ote.tm.vnm.50=§bUIV+ §fSemistable Antimatter§7: 10 × floor(E / 1,000,000) L. If insufficient, multiply total EU output by 0.01.
-ote.tm.vnm.51=§bUMV+ §fProtomatter§7: 1,000 × floor(E / 100,000) L; if missing, the round produces nothing.
-ote.tm.vnm.52=§bUMV+ §fCreative Essentia Cell§7: floor(E / 100,000) items; if missing, the round produces nothing.
-ote.tm.vnm.53=§bUXV+ §fMolten Eternity§7: fixed 6,000 L; if missing, the round produces nothing.
-ote.tm.vnm.54=§bUXV+ §fCreative Essentia Cell§7: an additional fixed 64 items; if missing, the round produces nothing.
-ote.tm.vnm.55=§cIf any critical catalyst is missing, CatalystPenalty = 0 and FinalPower = 0.
-ote.tm.vnm.56=§7Per-node effects and tier unlocks remain authoritative in the Void Ascension Grid and are not repeated here.
+ote.tm.vnm.13=§6✦ TIER STRUCTURE BLOCKS
+ote.tm.vnm.14=§7All C, D, E, G and H positions must use the blocks listed for the same structure tier.
+ote.tm.vnm.15=§6T1 UHV §7C Dragon Aggregate Casing(9) / D BartWorks Real Glass(6) / E Heat-Resistant Trinium Plated Casing(11) / G Tairitsu Advanced Casing(10106) / H GoodGenerator Magic Casing(0)
+ote.tm.vnm.16=§6T2 UEV §7C Wyvern Aggregate Casing(10) / D BartWorks Real Glass(6) / E Heat-Resistant Trinium Plated Casing(11) / G Tairitsu Advanced Casing(10106) / H GoodGenerator Magic Casing(0)
+ote.tm.vnm.17=§6T3 UIV §7C Draconic Aggregate Casing(11) / D Omni-Infused Glass(2) / E Heat-Resistant Trinium Plated Casing(11) / G Metastable Oganesson Advanced Casing(10111) / H GoodGenerator Magic Casing(0)
+ote.tm.vnm.18=§6T4 UMV §7C Chaotic Aggregate Casing(12) / D Endless Psionic Crystal Glass(6) / E Gravity Stabilization Casing(0) / G Psionically Infused Reality Stabilization Block(3) / H Fusion Machine Casing Mk-IV(0)
+ote.tm.vnm.19=§6T5 UXV §7C Subspace Potential Shielding Block(4) / D Stable Spacetime Potential Glass(7) / E Gravity Stabilization Casing(0) / G Void Spatial Stabilization Block(5) / H Psionically Wrapped Machine Stabilization Shell(2)
+ote.tm.vnm.20=§7F and the Arcane Casings near the controller (X) are hatch-replacement positions. Auto-build places Bloody Ichorium blocks in the Psionic Manifestation Module slots (A).
+ote.tm.vnm.21=§6━━━━━━━━━━━━━━━━━━━━
+ote.tm.vnm.22=§6✦ COMBUSTION CATALYSTS
+ote.tm.vnm.23=§7Let E be the total essentia this round. All divisions use integer floor. Higher stages require all previous catalyst tiers as well.
+ote.tm.vnm.24=§bUEV+ §fMolten Cosmic Neutronium§7: 144 × floor(E / 1,000) L. If insufficient, multiply total EU output by 0.60.
+ote.tm.vnm.25=§bUIV+ §fSemistable Antimatter§7: 10 × floor(E / 1,000,000) L. If insufficient, multiply total EU output by 0.01.
+ote.tm.vnm.26=§bUMV+ §fProtomatter§7: 1,000 × floor(E / 100,000) L; if missing, the round produces nothing.
+ote.tm.vnm.27=§bUMV+ §fCreative Essentia Cell§7: floor(E / 100,000) items; if missing, the round produces nothing.
+ote.tm.vnm.28=§bUXV+ §fMolten Eternity§7: fixed 6,000 L; if missing, the round produces nothing.
+ote.tm.vnm.29=§bUXV+ §fCreative Essentia Cell§7: an additional fixed 64 items; if missing, the round produces nothing.
+ote.tm.vnm.30=§cIf any critical catalyst is missing, the round produces no power.
+ote.tm.vnm.31=§7Meet the node prerequisites and supply upgrade materials through regular item input buses.
 ote.tn.esib=Advanced Essentia Stocking Input Bus (ME)
 ote.tm.esib.0=Has 16 essentia filter slots; with no filters it pulls all essentia from the ME network.
 ote.tm.esib.1=Requires an AE channel and network power; essentia is extracted only when a recipe actually starts.
@@ -1563,7 +1538,7 @@ ote.vnm.struct.wands=A Thaumcraft wand is required in the controller host.
 ote.vnm.struct.laser_only=Only laser dynamo hatches are accepted.
 ote.vnm.struct.module_power=Used only to charge Psionic Modules.
 ote.vnm.struct.no_laser=At least one laser dynamo hatch is required.
-ote.vnm.struct.upgrade_mismatch=The tier blocks do not match. Check the UHV-UEV-UIV-UMV-UXV upgrade sequence.
+ote.vnm.struct.upgrade_mismatch=Tier blocks do not match. Check the C, D, E, G and H blocks listed for the same tier.
 ote.vnm.struct.incomplete=Structure incomplete. Use a hologram projector to check the missing or incorrect block positions.
 ote.vnm.mode=Wireless output: %s. Item input: %s
 ote.vnm.potential.deposit_success=Deposited Void Potential from the input bus
@@ -1601,7 +1576,6 @@ ote.vnm.gui.mode.items=§dItem mode uses items with essentia aspects from item i
 ote.vnm.gui.mode.essentia=§bEssentia mode draws essentia from Advanced ME Essentia Stocking Input Buses.
 ote.vnm.gui.mode.free=§7Can toggle at any time
 ote.vnm.gui.required_structure_tier=Requires structure tier T%s (current T%s)
-ote.vnm.gui.prerequisites=Prerequisite nodes: %s
 ote.vnm.gui.synchronized=§bSynchronized / unlocked
 ote.vnm.gui.header=§b✦ VOID LINK // NEXUS COMMAND
 ote.vnm.gui.stage=§7STAGE      §f
@@ -1642,15 +1616,19 @@ ote.vnm.gui.grid_title=§b✦ VOID NEXUS // ASCENSION GRID
 ote.vnm.gui.grid_summary=§d%s§7/28 NODES  §8| §b%s PARALLEL  §8| §d%s POTENTIAL
 ote.vnm.gui.required_stage=Minimum stage
 ote.vnm.gui.current_stage=Current stage
-ote.vnm.gui.purchased=§bPurchased and active
-ote.vnm.gui.purchased_inactive=§ePurchased, but inactive because the current stage or structure tier is insufficient
-ote.vnm.gui.purchase.click=§eLeft click to activate this node
-ote.vnm.gui.purchase.requirements=§cCannot purchase this node until the stage and structure tier requirements are met
+ote.vnm.gui.purchased=§bUnlocked and active
+ote.vnm.gui.purchased_inactive=§eUnlocked. Requires a higher current stage or structure tier to take effect.
+ote.vnm.gui.purchase.click=§eLeft click to submit upgrade materials. See NEI for the cost.
+ote.vnm.gui.purchase.requirements=§cThe current stage or structure tier is insufficient
 ote.vnm.gui.purchase.success=§bUpgrade complete; node activated
-ote.vnm.gui.purchase.already=§bThis node is already active
+ote.vnm.gui.purchase.already=§bThis node is already unlocked
 ote.vnm.gui.purchase.stage_locked=§cThe current machine stage is insufficient
 ote.vnm.gui.purchase.tier_locked=§cThe current structure tier is insufficient
-ote.vnm.gui.purchase.prerequisites=§cRequired prerequisite upgrades are not complete
+ote.vnm.gui.purchase.unformed=§cForm the Matrix before activating nodes
+ote.vnm.gui.prerequisites=Prerequisite nodes: %s
+ote.vnm.gui.purchase.prerequisites=§cRequired prerequisite nodes are not unlocked
+ote.vnm.gui.purchase.materials_missing=§cMissing upgrade materials. Check regular item input buses and the NEI cost.
+ote.vnm.gui.purchase.materials_unavailable=§cThe upgrade materials could not be registered
 ote.vnm.gui.lore=§dResearch records
 ote.vnm.gui.effect=§bUpgrade effect
 GT5U.gui.text.recipe_result.void_nexus_wand_charge=The host wand is missing or lacks vis for this round

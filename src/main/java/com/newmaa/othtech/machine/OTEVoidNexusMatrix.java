@@ -65,6 +65,7 @@ import com.newmaa.othtech.machine.machineclass.voidnexus.PsionicOutputQueue;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusCalculator;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusControllerTextures;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusEssentiaBuffer;
+import com.newmaa.othtech.recipe.RecipesVoidNexusUpgradePreview;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import appeng.api.networking.IGrid;
@@ -83,6 +84,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchDynamo;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
+import gregtech.api.metatileentity.implementations.MTEHatchInputBusDebug;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -96,6 +98,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.WirelessNetworkManager;
 import gregtech.common.render.IMTERenderer;
+import gregtech.common.tileentities.machines.MTEHatchCraftingInputME;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
 import gtPlusPlus.core.block.ModBlocks;
 import io.netty.buffer.ByteBuf;
@@ -127,12 +130,11 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     private static final int HORIZONTAL_OFFSET = 133;
     private static final int VERTICAL_OFFSET = 115;
     private static final int DEPTH_OFFSET = 129;
-    private static final int VOID_NEXUS_TOOLTIP_LINES = 56;
+    private static final int VOID_NEXUS_TOOLTIP_LINES = 31;
     private static final int TAIRITSU_ADVANCED_CASING_META = 10106;
     private static final int METASTABLE_OGANESSON_ADVANCED_CASING_META = 10111;
     private static final String AVARITIA_COSMIC_NEUTRONIUM_MOLTEN_FLUID = "molten.cosmicneutronium";
-    private static final char[] TIERED_SLOT_SYMBOLS = { 'C', 'E', 'G', 'H' };
-    private static final int[] TIERED_SLOT_INDEXES = { 0, 2, 3, 4 };
+    private static final char[] TIERED_SLOT_SYMBOLS = { 'C', 'D', 'E', 'G', 'H' };
     private static final int INPUT_BUS_MIN = 1;
     private static final int ROUND_TICKS = VoidNexusCalculator.BURN_TICKS;
     private static final int STAR_ROUND_TICKS = 72_000;
@@ -161,7 +163,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     private VoidNexusCalculator.Stage stage = VoidNexusCalculator.Stage.UHV;
     private final VoidNexusEssentiaBuffer bufferedEssentia = new VoidNexusEssentiaBuffer();
-    private int structureTier = 1;
+    private int structureTier;
     private long activePower;
     private long activeGeneratedPower;
     private long activePowerBeforeBonuses;
@@ -195,7 +197,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     private String upgradeStatusKey = "";
     private String potentialTransferStatusKey = "";
     private UUID ownerUUID;
-    private final int[] upgradeVariants = new int[5];
+    private final int[] upgradeVariants = new int[TIERED_SLOT_SYMBOLS.length];
     private final List<OTEPsionicManifestationModule> psionicModules = new ArrayList<>();
 
     // ===================== Input Consumption Types =====================
@@ -1009,19 +1011,11 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     // ===================== Upgrades =====================
 
     private boolean hasUpgrade(VoidNexusUpgrade upgrade) {
-        if (upgrade == null || stage.index < upgrade.minimumStage.index
-            || structureTier < upgrade.minimumStructureTier
-            || (purchasedUpgradeMask & (1L << (upgrade.id - 1))) == 0L
-            || getBaseMetaTileEntity() == null
-            || !areUpgradePrerequisitesPurchased(upgrade)) return false;
-        return true;
-    }
-
-    private boolean areUpgradePrerequisitesPurchased(VoidNexusUpgrade upgrade) {
-        for (int prerequisiteId : upgrade.getPrerequisiteIds()) {
-            if ((purchasedUpgradeMask & (1L << (prerequisiteId - 1))) == 0L) return false;
-        }
-        return true;
+        return upgrade != null && stage.index >= upgrade.minimumStage.index
+            && structureTier >= upgrade.minimumStructureTier
+            && (purchasedUpgradeMask & (1L << (upgrade.id - 1))) != 0L
+            && getBaseMetaTileEntity() != null
+            && upgrade.hasPrerequisites(purchasedUpgradeMask);
     }
 
     public synchronized boolean tryPurchaseUpgrade(int upgradeId) {
@@ -1029,6 +1023,10 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         if (base == null || !base.isServerSide()) return false;
         VoidNexusUpgrade upgrade = VoidNexusUpgrade.byId(upgradeId);
         if (upgrade == null) return false;
+        if (!mMachine) {
+            upgradeStatusKey = "ote.vnm.gui.purchase.unformed";
+            return false;
+        }
         long bit = 1L << (upgrade.id - 1);
         if ((purchasedUpgradeMask & bit) != 0L) {
             upgradeStatusKey = "ote.vnm.gui.purchase.already";
@@ -1042,15 +1040,72 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             upgradeStatusKey = "ote.vnm.gui.purchase.tier_locked";
             return false;
         }
-        if (!areUpgradePrerequisitesPurchased(upgrade)) {
+
+        if (!upgrade.hasPrerequisites(purchasedUpgradeMask)) {
             upgradeStatusKey = "ote.vnm.gui.purchase.prerequisites";
+            return false;
+        }
+        List<ItemStack> cost = RecipesVoidNexusUpgradePreview.getCost(upgradeId);
+        if (cost == null) {
+            upgradeStatusKey = "ote.vnm.gui.purchase.materials_unavailable";
+            return false;
+        }
+        if (!consumeUpgradeMaterials(cost)) {
+            upgradeStatusKey = "ote.vnm.gui.purchase.materials_missing";
             return false;
         }
 
         purchasedUpgradeMask |= bit;
+        base.markDirty();
         upgradeStatusKey = "ote.vnm.gui.purchase.success";
         connectPsionicModules();
         updateSlots();
+        return true;
+    }
+
+    private boolean consumeUpgradeMaterials(List<ItemStack> cost) {
+        if (cost.isEmpty()) return true;
+        List<MTEHatchInputBus> buses = new ArrayList<>();
+        for (MTEHatchInputBus bus : filterValidMTEs(mInputBusses)) {
+            if (!(bus instanceof MTEHatchInputBusME || bus instanceof MTEHatchCraftingInputME
+                || bus instanceof MTEHatchInputBusDebug)) buses.add(bus);
+        }
+
+        Map<ItemStack, Integer> reserved = new IdentityHashMap<>();
+        for (ItemStack required : cost) {
+            int remaining = required.stackSize;
+            for (MTEHatchInputBus bus : buses) {
+                for (ItemStack stored : bus.getRealInventory()) {
+                    if (!matchesUpgradeMaterial(required, stored)) continue;
+                    int previouslyReserved = reserved.getOrDefault(stored, 0);
+                    int amount = Math.min(remaining, stored.stackSize - previouslyReserved);
+                    if (amount <= 0) continue;
+                    reserved.put(stored, previouslyReserved + amount);
+                    remaining -= amount;
+                    if (remaining == 0) break;
+                }
+                if (remaining == 0) break;
+            }
+            if (remaining != 0) return false;
+        }
+
+        reserved.forEach((stack, amount) -> stack.stackSize -= amount);
+        for (MTEHatchInputBus bus : buses) bus.getBaseMetaTileEntity()
+            .markDirty();
+        return true;
+    }
+
+    private static boolean matchesUpgradeMaterial(ItemStack required, ItemStack stored) {
+        if (stored == null || stored.stackSize <= 0 || !required.isItemEqual(stored)) return false;
+        NBTTagCompound requiredTag = required.getTagCompound();
+        if (requiredTag == null) return true;
+        NBTTagCompound storedTag = stored.getTagCompound();
+        if (storedTag == null) return false;
+        for (Object key : requiredTag.func_150296_c()) {
+            String name = (String) key;
+            if (!requiredTag.getTag(name)
+                .equals(storedTag.getTag(name))) return false;
+        }
         return true;
     }
 
@@ -1214,8 +1269,11 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         }
         prunePsionicModuleHatches();
         pruneDuplicateStockingBuses();
-        if (!validateUpgradeVariants(errors)) return;
-        structureTier = upgradeVariants[0];
+        structureTier = resolveStructureTier();
+        if (structureTier == 0) {
+            errors.add(StructureErrors.of("ote.vnm.struct.upgrade_mismatch"));
+            return;
+        }
         stage = VoidNexusCalculator.Stage.fromCasingTier(structureTier - 1);
         ItemStack controller = getControllerSlot();
         if (controller == null || !(controller.getItem() instanceof ItemWandCasting)) {
@@ -1405,7 +1463,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     private void clearVoidState() {
         java.util.Arrays.fill(upgradeVariants, 0);
-        structureTier = 1;
+        structureTier = 0;
         stage = VoidNexusCalculator.Stage.UHV;
         stargateCorePresent = false;
         stargateCoreCheckTick = Long.MIN_VALUE;
@@ -1515,7 +1573,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             .addShape(STRUCTURE_PIECE_MAIN, shape)
             .addElement('A', new PsionicModuleSlotElement())
             .addElement('C', tieredElement(0, tierPalette('C')))
-            .addElement('D', voidNexusGlassElement())
+            .addElement('D', tieredElement(1, tierPalette('D')))
             .addElement('E', tieredElement(2, tierPalette('E')))
             .addElement('F', snowHatchElement())
             .addElement('G', metadataAwareTieredElement(3, tierPalette('G')))
@@ -1642,14 +1700,15 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             public boolean check(OTEVoidNexusMatrix machine, World world, int x, int y, int z) {
                 int tier = findMetadataAwareTier(world, x, y, z, tiers);
                 if (tier < 0) return false;
-                machine.upgradeVariants[slot] = tier + 1;
-                return true;
+                int token = tier + 1;
+                if (machine.upgradeVariants[slot] == 0) machine.upgradeVariants[slot] = token;
+                return machine.upgradeVariants[slot] == token;
             }
 
             @Override
             public boolean couldBeValid(OTEVoidNexusMatrix machine, World world, int x, int y, int z,
                 ItemStack trigger) {
-                return findMetadataAwareTier(world, x, y, z, tiers) >= 0;
+                return matchesMetadataAwareBlock(world, x, y, z, tierForTrigger(tiers, trigger));
             }
 
             @Override
@@ -1679,9 +1738,9 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             @Override
             public IStructureElement.PlaceResult survivalPlaceBlock(OTEVoidNexusMatrix machine, World world, int x,
                 int y, int z, ItemStack trigger, AutoPlaceEnvironment env) {
-                if (check(machine, world, x, y, z)) return IStructureElement.PlaceResult.SKIP;
                 BlockMeta target = tierForTrigger(tiers, trigger);
                 if (target == null) return IStructureElement.PlaceResult.REJECT;
+                if (matchesMetadataAwareBlock(world, x, y, z, target)) return IStructureElement.PlaceResult.SKIP;
                 IStructureElement.PlaceResult result = StructureUtility.survivalPlaceBlock(
                     target.block,
                     target.meta,
@@ -1692,76 +1751,16 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
                     env.getSource(),
                     env.getActor(),
                     env.getChatter());
-                setGeneratedBlockMetadata(world, x, y, z, target.meta);
+                if (result == IStructureElement.PlaceResult.ACCEPT) {
+                    setGeneratedBlockMetadata(world, x, y, z, target.meta);
+                }
                 return result;
             }
         };
     }
 
-    private static IStructureElement<OTEVoidNexusMatrix> voidNexusGlassElement() {
-        BlockMeta[] allowed = tierPalette('D');
-        return new IStructureElement<>() {
-
-            @Override
-            public boolean check(OTEVoidNexusMatrix machine, World world, int x, int y, int z) {
-                return isAllowedGlass(world.getBlock(x, y, z), world.getBlockMetadata(x, y, z), allowed);
-            }
-
-            @Override
-            public boolean couldBeValid(OTEVoidNexusMatrix machine, World world, int x, int y, int z,
-                ItemStack trigger) {
-                return check(machine, world, x, y, z);
-            }
-
-            @Override
-            public boolean spawnHint(OTEVoidNexusMatrix machine, World world, int x, int y, int z, ItemStack trigger) {
-                BlockMeta target = tierForTrigger(allowed, trigger);
-                if (target == null) return false;
-                StructureLibAPI.hintParticle(world, x, y, z, target.block, target.meta);
-                return true;
-            }
-
-            @Override
-            public boolean placeBlock(OTEVoidNexusMatrix machine, World world, int x, int y, int z, ItemStack trigger) {
-                BlockMeta target = tierForTrigger(allowed, trigger);
-                if (target == null) return false;
-                placePreviewBlock(world, x, y, z, target);
-                return true;
-            }
-
-            @Override
-            public IStructureElement.BlocksToPlace getBlocksToPlace(OTEVoidNexusMatrix machine, World world, int x,
-                int y, int z, ItemStack trigger, AutoPlaceEnvironment env) {
-                BlockMeta target = tierForTrigger(allowed, trigger);
-                return target == null ? IStructureElement.BlocksToPlace.errored
-                    : IStructureElement.BlocksToPlace.create(target.block, target.meta);
-            }
-
-            @Override
-            public IStructureElement.PlaceResult survivalPlaceBlock(OTEVoidNexusMatrix machine, World world, int x,
-                int y, int z, ItemStack trigger, AutoPlaceEnvironment env) {
-                if (check(machine, world, x, y, z)) return IStructureElement.PlaceResult.SKIP;
-                BlockMeta target = tierForTrigger(allowed, trigger);
-                if (target == null) return IStructureElement.PlaceResult.REJECT;
-                return StructureUtility.survivalPlaceBlock(
-                    target.block,
-                    target.meta,
-                    world,
-                    x,
-                    y,
-                    z,
-                    env.getSource(),
-                    env.getActor(),
-                    env.getChatter());
-            }
-        };
-    }
-
-    private static boolean isAllowedGlass(net.minecraft.block.Block block, int meta, BlockMeta[] allowed) {
-        for (BlockMeta candidate : allowed) {
-            if (candidate.block == block && candidate.meta == meta) return true;
-        }
-        return false;
+    private static boolean matchesMetadataAwareBlock(World world, int x, int y, int z, BlockMeta target) {
+        return target != null && findMetadataAwareTier(world, x, y, z, target) == 0;
     }
 
     private static int findMetadataAwareTier(World world, int x, int y, int z, BlockMeta... tiers) {
@@ -1921,18 +1920,16 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         }
     }
 
-    private boolean validateUpgradeVariants(List<StructureError> errors) {
-        int level = upgradeVariants[0];
-        if (level < 1 || level > MAX_STRUCTURE_TIER) {
-            errors.add(StructureErrors.of("ote.vnm.struct.upgrade_mismatch"));
-            return false;
+    private int resolveStructureTier() {
+        for (int tier = 1; tier <= MAX_STRUCTURE_TIER; tier++) {
+            if (matchesStructureTier(tier)) return tier;
         }
+        return 0;
+    }
+
+    private boolean matchesStructureTier(int tier) {
         for (int slot = 0; slot < TIERED_SLOT_SYMBOLS.length; slot++) {
-            int expected = canonicalTierToken(TIERED_SLOT_SYMBOLS[slot], level);
-            if (upgradeVariants[TIERED_SLOT_INDEXES[slot]] != expected) {
-                errors.add(StructureErrors.of("ote.vnm.struct.upgrade_mismatch"));
-                return false;
-            }
+            if (upgradeVariants[slot] != canonicalTierToken(TIERED_SLOT_SYMBOLS[slot], tier)) return false;
         }
         return true;
     }

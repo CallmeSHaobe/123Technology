@@ -740,8 +740,7 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
                     .scale(0.68F)
                     .alignment(Alignment.Center))
             .onMousePressed(button -> {
-                if (button != 0 || isPurchased(upgrades, upgrade) || !arePrerequisitesPurchased(upgrades, upgrade))
-                    return false;
+                if (button != 0 || isPurchased(upgrades, upgrade)) return false;
                 purchase.setLongValue(upgrade.id, true, true);
                 return true;
             })
@@ -754,7 +753,7 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
         boolean purchased = isPurchased(upgrades, upgrade);
         boolean stageMet = isStageMet(upgrade, stage.getValue());
         boolean tierMet = tier.getIntValue() >= upgrade.minimumStructureTier;
-        boolean prerequisitesMet = arePrerequisitesPurchased(upgrades, upgrade);
+        boolean prerequisitesMet = upgrade.hasPrerequisites(upgrades.getLongValue());
         boolean active = purchased && stageMet && tierMet && prerequisitesMet;
         tooltip.addLine(IKey.str("§d✦ U" + upgrade.id + "  §f" + researchName(upgrade)))
             .addLine(
@@ -846,14 +845,7 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
         VoidNexusUpgrade upgrade) {
         return isPurchased(upgrades, upgrade) && isStageMet(upgrade, stage.getValue())
             && tier.getIntValue() >= upgrade.minimumStructureTier
-            && arePrerequisitesPurchased(upgrades, upgrade);
-    }
-
-    private static boolean arePrerequisitesPurchased(LongSyncValue upgrades, VoidNexusUpgrade upgrade) {
-        for (int prerequisiteId : upgrade.getPrerequisiteIds()) {
-            if ((upgrades.getLongValue() & (1L << (prerequisiteId - 1))) == 0L) return false;
-        }
-        return true;
+            && upgrade.hasPrerequisites(upgrades.getLongValue());
     }
 
     private static String prerequisiteLabel(VoidNexusUpgrade upgrade) {
