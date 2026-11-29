@@ -1090,7 +1090,8 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         }
 
         reserved.forEach((stack, amount) -> stack.stackSize -= amount);
-        for (MTEHatchInputBus bus : buses) bus.getBaseMetaTileEntity().markDirty();
+        for (MTEHatchInputBus bus : buses) bus.getBaseMetaTileEntity()
+            .markDirty();
         return true;
     }
 
@@ -1102,7 +1103,8 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         if (storedTag == null) return false;
         for (Object key : requiredTag.func_150296_c()) {
             String name = (String) key;
-            if (!requiredTag.getTag(name).equals(storedTag.getTag(name))) return false;
+            if (!requiredTag.getTag(name)
+                .equals(storedTag.getTag(name))) return false;
         }
         return true;
     }

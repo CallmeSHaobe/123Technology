@@ -232,7 +232,8 @@ public final class RecipesVoidNexusUpgradePreview {
 
     private static void add(int id, String materialText, ItemStack... requestedInputs) {
         int expected = materialText.startsWith("无（") ? 0 : materialText.split("；").length;
-        if (requestedInputs.length != expected || Arrays.stream(requestedInputs).anyMatch(GTUtility::isStackInvalid)) {
+        if (requestedInputs.length != expected || Arrays.stream(requestedInputs)
+            .anyMatch(GTUtility::isStackInvalid)) {
             OTHTechnology.LOG.warn("[VoidNexus] U{} materials could not be fully resolved: {}", id, materialText);
             return;
         }
@@ -253,7 +254,8 @@ public final class RecipesVoidNexusUpgradePreview {
             .ignoreCollision()
             .setNEIDesc(
                 StatCollector.translateToLocal(
-                    "tc.research_name." + VoidNexusUpgrade.byId(id).getResearchKey()))
+                    "tc.research_name." + VoidNexusUpgrade.byId(id)
+                        .getResearchKey()))
             .addTo(Recipemaps.VOID_NEXUS_UPGRADES);
     }
 
