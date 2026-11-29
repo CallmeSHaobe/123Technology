@@ -520,7 +520,7 @@ otht.recipe.NQF=压缩硅岩燃料精炼厂
 otht.recipe.fuel.nq=§7§l通用硅岩燃料引擎
 otht.recipe.MCA=进阶高能电路装配线
 otht.recipe.void_nexus=虚境链接矩阵:要素热值
-otht.recipe.void_nexus_upgrades=§b§l虚境链接矩阵:升级材料
+otht.recipe.void_nexus_upgrades=§b§l虚境链接矩阵：升级材料
 otht.recipe.psionic_manifestation=灵能具象化模块
 otht.recipe.AE2=奇点制造机
 otht.recipe.BIN=垃圾桶
@@ -1353,11 +1353,11 @@ ote.tm.pmm.machine_type=灵能具象化模块
 ote.tm.pmm.controller=灵能具象化模块主机
 ote.pmm.struct.description=5×2×5; 底部为奥法机械方块, 可替换输入总线, 输入仓与输出总线
 ote.tm.pmm.1=作为虚境链接矩阵的可选模块安装, 替换掉自动搭建的血腥灵宝块
-ote.tm.pmm.2=必须由已解锁"灵能调和"的主机能源仓供电; 主机发电量不会用于模块充能
+ote.tm.pmm.2=必须由已解锁"灵能调和"的主机能源仓供电
 ote.tm.pmm.3="契约:织缕刻印"解锁控制器纳米蜂群加速, 每级 20%
 ote.tm.pmm.4=超频流体必须输入本模块, 不能输入主机
-ote.tm.pmm.5=主机输入能源按已连接模块平均分配, 未使用份额自动转给其他模块; 配方可无限跨级, 超频次数只受模块缓冲电量和超频所需流体限制
-ote.pmm.gui.header=§b灵能具现 // 模块诊断
+ote.tm.pmm.5=主机输入能源按已连接模块平均分配, 未使用份额自动转给其他模块
+ote.pmm.gui.header=§b模块诊断
 ote.pmm.gui.link=§7主机链路:§f
 ote.pmm.gui.linked=§a已连接
 ote.pmm.gui.unlinked=§c未连接
@@ -1382,63 +1382,38 @@ ote.tm.vnm.3=§d 你本不应该看到这些§kasdasd§h的§kasdasdas.
 ote.tm.vnm.4=§6━━━━━━━━━━━━━━━━━━━━
 ote.tm.vnm.5=§6✦ 结构相关(警告:结构非常巨大, 小心崩溃)
 ote.tm.vnm.6=§b结构 §7 266 × 233 × 266; 控制器相对坐标 (133, 115, 129).
-ote.tm.vnm.7=§b位置 §7 推荐在y=118放置主机, 以及一片相当大的空置域
-ote.tm.vnm.8=§b输出 §7 基础并行 2,000,000; 只接受激光动力仓.
-ote.tm.vnm.9=§b输入 §7 至少一个输入总线或双输入仓; 源质由进阶源质存储输入总线(ME)提供.
-ote.tm.vnm.10=§b充能 §7 主机输入能源仓只给灵能模块供电, 不参与主发电.
-ote.tm.vnm.11=§b控制 §7 潜行 + 螺丝刀切换无线输出; 普通螺丝刀切换物品输入模式(节点解锁后).
+ote.tm.vnm.7=§b §7 推荐在y=118放置主机, 以及周围需要一片相当大的空置域
+ote.tm.vnm.8=§b §7 基础并行 2,000,000; 只接受激光动力仓.
+ote.tm.vnm.9=§b §7 至少一个输入总线和一个输入仓，进阶源质存储输入总线(ME)提供源质.
+ote.tm.vnm.10=§b §7 在主机安装能源仓来给模块供电.
+ote.tm.vnm.11=§b §7 潜行 + 螺丝刀切换无线输出; 普通螺丝刀切换物品输入模式(节点解锁后).
 ote.tm.vnm.12=§6━━━━━━━━━━━━━━━━━━━━
-ote.tm.vnm.13=§6✦ 发电公式
-ote.tm.vnm.14=§7令 A_i 为第 i 种源质数量, H_i 为其热值, R = Σ(A_i × H_i), E = ΣA_i, avgHeat = R / E.
-ote.tm.vnm.15=§7H_i 直接以 NEI 中的源质热值为准; 无法递归分解的附属源质使用均匀六相向量, 但仍参与燃烧.
-ote.tm.vnm.16=§aBasePower §7= R / T
-ote.tm.vnm.17=§aQualityMultiplier §7= 1 + 0.10 × ln(max(0.01, avgHeat / 40,320))
-ote.tm.vnm.18=§aP_j §7= Σ(A_i × H_i × phaseVector_i[j])
-ote.tm.vnm.19=§aD §7= clamp((Σ((P_j / R)^2) - 1/6) / (5/6), 0, 1)
-ote.tm.vnm.20=§aPhaseMultiplier §7= 1 + B × (1 - D)
-ote.tm.vnm.21=§7B:U11 时为 1.00; 否则 U5 或 U6 已激活时为 0.80; 默认 0.20. 星阵轮强制 D = 0.
-ote.tm.vnm.22=§aGloriaMultiplier §7= 1 + min(Cap, 35 × GloriaShare / (GloriaShare + 0.10))
-ote.tm.vnm.23=§7GloriaShare = GloriaThermal / R; Cap = U19 已激活时 4.0, 否则 2.0.
-ote.tm.vnm.24=§aEfficiencyMultiplier §7= (1 + 0.05×I_U2 + 0.10×I_U5 + 0.50×I_U11) × (0.20 if materialInputMode else 1)
-ote.tm.vnm.25=§aOrdinaryMultiplier §7= 1 + Σ(activeNode.OrdinaryBonus)
-ote.tm.vnm.26=§aSpecialMultiplier §7= Stabilizer × Potential × Cycle
-ote.tm.vnm.27=§7Stabilizer = 1 + I_stabilizer × (1 + 0.5×I_U16); T1/T2 至少取 2.0.
-ote.tm.vnm.28=§7U18 已激活时 Potential = 1 + 0.05×min(P, 20) + 0.01×min(max(P-20, 0), 80) + 0.002×max(P-100, 0), 否则为 1.
-ote.tm.vnm.29=§7Cycle = U22 已激活且下一轮轮次 mod 3 = 0 时取 5, 否则取 1.
-ote.tm.vnm.30=§aStructureDecay §7= exp(-0.6×(t-1)^2 + 0.7×G(t, 1) - 1.1×G(t, 2) - 0.2×G(t, 3))
-ote.tm.vnm.31=§7G(t, w) = (1/Z) × ∫[-0.1, 0.1] exp(-(t-w-x)^2 / 0.1) dx; Z 为同一积分在 0 处的值.
-ote.tm.vnm.32=§7D_t 依次为 T1 2.013573, T2 0.182691, T3 0.074267, T4 0.004517, T5 0.000068.
-ote.tm.vnm.33=§aStructureUpgrade §7= exp(1.0×I_U3) × exp(1.5×(t-1)×I_U2) × exp(1.6×(t-1)×I_U4)
-ote.tm.vnm.34=§aPower_core §7= floor[(R/T) × QualityMultiplier × PhaseMultiplier × GloriaMultiplier × EfficiencyMultiplier × OrdinaryMultiplier × SpecialMultiplier × StructureDecay × StructureUpgrade × MaterialPenalty × BloodBonus × StarBonus]
-ote.tm.vnm.35=§7MaterialPenalty = 0.20(仅物品输入模式启用时); BloodBonus = 1.15(本轮生命源质足量时); StarBonus = 360(本轮燃烧星阵时).
-ote.tm.vnm.36=§aFinalPower §7= min(Long.MAX_VALUE, floor(Power_core × (1 + U26Bonus% / 100) × CatalystPenalty))
-ote.tm.vnm.37=§6━━━━━━━━━━━━━━━━━━━━
-ote.tm.vnm.38=§6✦ 等级结构方块
-ote.tm.vnm.39=§7结构
-ote.tm.vnm.40=§6T1 UHV §7C 龙聚合机械方块 / D 中子强化硼玻璃/ E 抗热三元金属镀层机械方块 / G 强化对立合金机械方块 / H 魔法机械方块
-ote.tm.vnm.41=§6T2 UEV §7C 双足飞龙聚合机械方块/ D 中子强化硼玻璃 / E 抗热三元金属镀层机械方块 / G 强化对立合金机械方块 / H 魔法机械方块
-ote.tm.vnm.42=§6T3 UIV §7C 觉醒龙聚合机械方块/ D 万用无尽注能玻璃 / E 抗热三元金属镀层机械方块 / G 亚稳态鿫高级机械方块 / H 魔法机械方块
-ote.tm.vnm.43=§6T4 UMV §7C 混沌聚合机械方块/ D 无尽灵能水晶玻璃方块 / E 重力稳定机械方块 / G 灵能注入现实稳定结构方块 / H 聚变机械方块 Mk-IV
-ote.tm.vnm.44=§6T5 UXV §7C 亚空间势能屏蔽方块/ D 时空稳定势能空间玻璃方块 / E 重力稳定机械方块 / G 虚境空间稳定结构方块 / H 灵能缠绕机械稳定外壳
-ote.tm.vnm.45=§7F 与控制器附近的奥法机械方块为仓室替换位; 注意自动搭建时灵能具象化模块槽位置为血腥灵宝块.
-ote.tm.vnm.46=§6━━━━━━━━━━━━━━━━━━━━
-ote.tm.vnm.47=§6✦ 助燃剂
-ote.tm.vnm.48=§7令 E 为本轮源质总量, 除法均为整数向下取整; 高级阶段累计检查之前阶段的需求.
-ote.tm.vnm.49=§bUEV+ §f熔融宇宙中子态素§7:144 × floor(E / 1,000) L; 不足时 eu总产出额外乘以 0.60.
-ote.tm.vnm.50=§bUIV+ §f半稳定反物质§7:10 × floor(E / 1,000,000) L; 不足时 eu总产出额外乘以 0.01.
-ote.tm.vnm.51=§bUMV+ §f元始物质§7:1,000 × floor(E / 100,000) L; 不足时整轮不产出.
-ote.tm.vnm.52=§bUMV+ §f创造源质元件§7:floor(E / 100,000) 个; 不足时整轮不产出.
-ote.tm.vnm.53=§bUXV+ §f熔融永恒§7:固定 6,000 L; 不足时整轮不产出.
-ote.tm.vnm.54=§bUXV+ §f创造源质元件§7:额外固定 64 个; 不足时整轮不产出.
-ote.tm.vnm.55=§c任一关键助燃剂不足时, 会有高额惩罚.
-ote.tm.vnm.56=§7节点效果与逐级解锁内容以虚境飞升星图为准, 此处不重复.
+ote.tm.vnm.13=§6✦ 等级结构方块
+ote.tm.vnm.14=§7所有对应位置必须使用同一结构等级所列的方块。
+ote.tm.vnm.15=§6T1 UHV §7龙聚合机械方块 /中子强化硼玻璃/抗热三元金属镀层机械方块 /强化对立合金机械方块 /魔法机械方块
+ote.tm.vnm.16=§6T2 UEV §7双足飞龙聚合机械方块/中子强化硼玻璃 /抗热三元金属镀层机械方块 /强化对立合金机械方块 /魔法机械方块
+ote.tm.vnm.17=§6T3 UIV §7觉醒龙聚合机械方块/万用无尽注能玻璃 /抗热三元金属镀层机械方块 /亚稳态鿫高级机械方块 /魔法机械方块
+ote.tm.vnm.18=§6T4 UMV §7混沌聚合机械方块/无尽灵能水晶玻璃方块 /重力稳定机械方块 /灵能注入现实稳定结构方块 /聚变机械方块 Mk-IV
+ote.tm.vnm.19=§6T5 UXV §7亚空间势能屏蔽方块/时空稳定势能空间玻璃方块 /重力稳定机械方块 /虚境空间稳定结构方块 /灵能缠绕机械稳定外壳
+ote.tm.vnm.20=§7F 与控制器附近的奥法机械方块为仓室替换位(nei中未显示); 注意自动搭建时灵能具象化模块槽位置为血腥灵宝块.
+ote.tm.vnm.21=§6━━━━━━━━━━━━━━━━━━━━
+ote.tm.vnm.22=§6✦ 助燃剂
+ote.tm.vnm.23=§7令 E 为本轮源质总量, 除法均为整数向下取整; 高级阶段累计检查之前阶段的需求.
+ote.tm.vnm.24=§bUEV+ §f熔融宇宙中子态素§7:144 × floor(E / 1,000) L; 不足时 eu总产出额外乘以 0.60.
+ote.tm.vnm.25=§bUIV+ §f半稳定反物质§7:10 × floor(E / 1,000,000) L; 不足时 eu总产出额外乘以 0.01.
+ote.tm.vnm.26=§bUMV+ §f元始物质§7:1,000 × floor(E / 100,000) L; 不足时整轮不产出.
+ote.tm.vnm.27=§bUMV+ §f创造魔导源质元件§7:floor(E / 100,000) 个; 不足时整轮不产出.
+ote.tm.vnm.28=§bUXV+ §f熔融永恒§7:固定 6,000 L; 不足时整轮不产出.
+ote.tm.vnm.29=§bUXV+ §f创造魔导源质元件§7:额外固定 64 个; 不足时整轮不产出.
+ote.tm.vnm.30=§c缺少关键助燃剂时，本轮不发电。
+ote.tm.vnm.31=§7满足节点前置后，从普通物品输入总线提交升级材料。
 ote.tn.esib=进阶源质存储输入总线(ME)
 ote.tm.esib.0=拥有 16 个源质过滤槽; 未标记时拉取 ME 网络中的全部源质.
 ote.tm.esib.1=需要 AE 频道与网络电力; 每次只在实际启动配方时抽取源质.
 ote.tm.esib.2=用于虚境链接矩阵和最高等级的大型源质发电机.
 ote.esib.gui.title=进阶源质存储输入总线(ME)
 ote.esib.gui.state=网络状态
-ote.esib.gui.state.online=在线
+ote.esib.gui.state.online=工作中
 ote.esib.gui.state.idle=待机
 ote.esib.gui.state.offline=离线或未供电
 ote.esib.gui.note=自动显示 ME 网络中的全部源质, 不需要配置过滤槽.
@@ -1456,16 +1431,16 @@ otht.nei.void_nexus.aspect=§7源质:§b%s §8(%s)
 otht.nei.void_nexus.heat=§7基础热值:§6%s EU
 otht.nei.void_nexus.level=§7热值等级:§d%s
 otht.nei.void_nexus.note=§8图标仅用于展示
-ote.vnm.struct.description=266×233×266:外部扫描结构; 雪块位置可替换为仓室, 主机槽需放入法杖.
+ote.vnm.struct.description=266×233×266:外部扫描结构; 主机槽需放入法杖.
 ote.vnm.struct.wands=控制器主机必须放入神秘时代法杖.
 ote.vnm.struct.laser_only=只接受激光动力仓.
 ote.vnm.struct.module_power=只用于灵能模块供电.
 ote.vnm.struct.no_laser=至少需要一个激光动力仓.
-ote.vnm.struct.upgrade_mismatch=结构各等级方块不匹配, 请按 UHV-UEV-UIV-UMV-UXV 检查升级材料.
+ote.vnm.struct.upgrade_mismatch=等级结构方块不匹配。请核对同一等级方块。
 ote.vnm.struct.incomplete=结构不完整, 请用全息投影检查缺失或错误的方块位置.
 ote.vnm.mode=无线输出:%s; 物品输入:%s
 ote.vnm.potential.deposit_success=已从输入总线存入虚境势能
-ote.vnm.potential.withdraw_success=已将虚境势能输出到输出总线
+ote.vnm.potential.withdraw_success=已将虚境势能弹出至输出总线
 ote.vnm.potential.u28_required=§c需要完成"自寻出路"
 ote.vnm.potential.full=§c虚境势能已达到 200 点上限
 ote.vnm.potential.no_input=§c输入总线中没有虚境势能物品
@@ -1483,8 +1458,8 @@ ote.vnm.waila.heat=平均热值
 ote.vnm.waila.parallel=基础并行
 ote.vnm.waila.modules=已连接模块
 ote.vnm.waila.u26=星门水晶增益
-ote.vnm.gui.active=矩阵核心在线
-ote.vnm.gui.idle=矩阵核心离线
+ote.vnm.gui.active=核心在线
+ote.vnm.gui.idle=核心离线
 ote.vnm.gui.upgrade_map=打开虚境飞升星图
 ote.vnm.gui.upgrade_hint=查看 28 个研究节点, 虚境势能与矩阵同步状态
 ote.vnm.gui.wireless=切换无线模式
@@ -1497,11 +1472,10 @@ ote.vnm.gui.mode.wireless=§7能量链路
 ote.vnm.gui.mode.material=§7燃料输入模式
 ote.vnm.gui.mode.items=§d当前为物品模式, 从物品输入总线读取可分解为源质的物品.
 ote.vnm.gui.mode.essentia=§b当前为源质模式, 从进阶源质存储输入总线(ME)抽取源质.
-ote.vnm.gui.mode.free=§7随时可切换
+ote.vnm.gui.mode.free=§7随时可切换(真的吗)
 ote.vnm.gui.required_structure_tier=结构等级要求 T%s(当前 T%s)
-ote.vnm.gui.prerequisites=前置节点:%s
 ote.vnm.gui.synchronized=§b已同步 / 已解锁
-ote.vnm.gui.header=§b✦ 虚境链接 // 矩阵指挥
+ote.vnm.gui.header=§b✦ 虚境链接
 ote.vnm.gui.stage=§7阶段       §f
 ote.vnm.gui.modules=§7模块连接   §b
 ote.vnm.gui.output=§7产出       §6
@@ -1540,15 +1514,19 @@ ote.vnm.gui.grid_title=§b✦ 飞升星图
 ote.vnm.gui.grid_summary=§d%s§7/28 节点  §8| §b%s 并行  §8| §d%s 势能
 ote.vnm.gui.required_stage=最低阶段
 ote.vnm.gui.current_stage=当前阶段
-ote.vnm.gui.purchased=§b已购买并激活
-ote.vnm.gui.purchased_inactive=§e已购买, 但当前阶段或结构等级不足, 暂未生效
-ote.vnm.gui.purchase.click=§e左键点击激活此节点
-ote.vnm.gui.purchase.requirements=§c当前阶段或结构等级不足, 无法购买
+ote.vnm.gui.purchased=§b已解锁并生效
+ote.vnm.gui.purchased_inactive=§e已解锁，当前阶段或结构等级不足，暂未生效
+ote.vnm.gui.purchase.click=§e左键点击提交升级材料。材料可在 NEI 查看。
+ote.vnm.gui.purchase.requirements=§c当前阶段或结构等级不足
 ote.vnm.gui.purchase.success=§b升级完成, 节点已激活
-ote.vnm.gui.purchase.already=§b该节点已经激活
+ote.vnm.gui.purchase.already=§b此节点已经解锁
 ote.vnm.gui.purchase.stage_locked=§c当前机器阶段不足
 ote.vnm.gui.purchase.tier_locked=§c当前结构等级不足
+ote.vnm.gui.purchase.unformed=§c请先完成矩阵结构成形
+ote.vnm.gui.prerequisites=前置节点：%s
 ote.vnm.gui.purchase.prerequisites=§c前置升级尚未完成
+ote.vnm.gui.purchase.materials_missing=§c升级材料不足，请检查普通物品输入总线和 NEI 材料表
+ote.vnm.gui.purchase.materials_unavailable=§c升级材料注册不完整，无法解锁此节点
 ote.vnm.gui.lore=§d研究记录
 ote.vnm.gui.effect=§b升级效果
 GT5U.gui.text.recipe_result.void_nexus_wand_charge=主机法杖缺失或剩余法力不足以完成本轮
