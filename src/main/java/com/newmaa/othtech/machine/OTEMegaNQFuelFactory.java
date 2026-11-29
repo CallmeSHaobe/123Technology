@@ -15,12 +15,10 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -34,6 +32,9 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.gtnewhorizons.modularui.api.screen.ModularWindow;
+import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
+import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
 import com.newmaa.othtech.machine.machineclass.OTHTTMultiMachineBaseEM;
 
@@ -283,7 +284,7 @@ public class OTEMegaNQFuelFactory extends OTHTTMultiMachineBaseEM implements ICo
      * .addInfo("一级线圈 : 16并行, 超频一次; 二级线圈 : 32并行, 超频二次;")
      * .addInfo("三级线圈 : 64并行, 超频三次; 四级线圈 : 256并行, 超频四次")
      * .addInfo("四级线圈解锁§c独有配方池")
-     * .addInfo("§b螺丝刀切换模式, §c独有配方池§b允许更高级的单步配方")
+     * .addInfo("§b界面按钮切换模式, §c独有配方池§b允许更高级的单步配方")
      * .addSeparator()
      * .addController("压缩硅岩燃料精炼厂")
      * .beginStructureBlock(49, 7, 49, false)
@@ -405,19 +406,26 @@ public class OTEMegaNQFuelFactory extends OTHTTMultiMachineBaseEM implements ICo
     }
 
     @Override
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        if (getBaseMetaTileEntity().isServerSide()) {
-            if (this.mode < 1 && this.tier == 4) {
-                this.mode++;
-            } else {
-                this.mode = 0;
-            }
-            switch (this.mode) {
-                case 0 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.mnf.mode.0"));
-                case 1 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.mnf.mode.1"));
-            }
-        }
+    public void addUIWidgets(ModularWindow.Builder builder, UIBuildContext buildContext) {
+        super.addUIWidgets(builder, buildContext);
+        OTHPrimaryModeGui.addLegacy(
+            builder,
+            "nq_refine",
+            2,
+            () -> mode,
+            this::cyclePrimaryMode,
+            index -> "ote.tm.mnf.mode." + index);
+    }
+
+    private void cyclePrimaryMode() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide()) return;
+        int next = mode == 0 && tier == 4 ? 1 : 0;
+        if (mode == next) return;
+        mode = next;
+        setSingleRecipeCheck(null);
+        scheduleRecipeCheckImmediate();
+        base.markDirty();
     }
 
     public int getParallel() {

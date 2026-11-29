@@ -2,7 +2,6 @@ package com.newmaa.othtech.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
-import static com.newmaa.othtech.utils.Utils.NEGATIVE_ONE;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Mods.Chisel;
@@ -12,22 +11,23 @@ import static gregtech.common.misc.WirelessNetworkManager.addEUToGlobalEnergyMap
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.math.BigInteger;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
 import javax.annotation.Nonnull;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -35,6 +35,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
+import com.newmaa.othtech.machine.gui.OTETangShanSteelFactoryGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
 import com.newmaa.othtech.utils.Utils;
@@ -53,12 +54,14 @@ import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
+import gregtech.api.recipe.check.SingleRecipeCheck;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
+import gregtech.api.util.ParallelHelper;
 import gregtech.common.blocks.BlockCasings2;
 import gregtech.common.items.ItemIntegratedCircuit;
 import gtPlusPlus.core.block.ModBlocks;
@@ -209,12 +212,70 @@ public class OTETangShanSteelFactory extends OTHMultiMachineBase<OTETangShanStee
 
         return new OTHProcessingLogic() {
 
+            private final Map<ItemStack, ItemStack> stagedItems = new IdentityHashMap<>();
+            private final Map<FluidStack, FluidStack> stagedFluids = new IdentityHashMap<>();
+            private SingleRecipeCheck previousRecipeLock;
+
             @NotNull
             @Override
             public CheckRecipeResult process() {
                 setSpeedBonus(getSpeedBonus());
                 setEuModifier(getEuModifier());
-                return super.process();
+                try {
+                    return super.process();
+                } finally {
+                    stagedItems.clear();
+                    stagedFluids.clear();
+                    previousRecipeLock = null;
+                }
+            }
+
+            @Nonnull
+            @Override
+            protected ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
+                ParallelHelper helper = super.createParallelHelper(recipe);
+                if (!isWirelessMode) return helper;
+
+                // GT consumes inputs while determining parallels and batches, before applyRecipe/onRecipeStart.
+                // Stage those changes on copies and preserve aliases between slots that refer to the same stack.
+                stagedItems.clear();
+                stagedFluids.clear();
+                previousRecipeLock = getSingleRecipeCheck();
+                ItemStack[] items = inputItems.clone();
+                for (int i = 0; i < items.length; i++) {
+                    if (items[i] != null) items[i] = stagedItems.computeIfAbsent(items[i], ItemStack::copy);
+                }
+                FluidStack[] fluids = inputFluids.clone();
+                for (int i = 0; i < fluids.length; i++) {
+                    if (fluids[i] != null) fluids[i] = stagedFluids.computeIfAbsent(fluids[i], FluidStack::copy);
+                }
+                return helper.setItemInputs(items)
+                    .setFluidInputs(fluids);
+            }
+
+            @Nonnull
+            @Override
+            protected CheckRecipeResult applyRecipe(@Nonnull GTRecipe recipe, @Nonnull ParallelHelper helper,
+                @Nonnull OverclockCalculator calculator, @Nonnull CheckRecipeResult result) {
+                CheckRecipeResult applied = super.applyRecipe(recipe, helper, calculator, result);
+                if (!isWirelessMode) return applied;
+                if (!applied.wasSuccessful()) {
+                    setSingleRecipeCheck(previousRecipeLock);
+                    return applied;
+                }
+
+                BigInteger cost = BigInteger.valueOf(getCalculatedEut())
+                    .multiply(BigInteger.valueOf(getDuration()))
+                    .multiply(BigInteger.valueOf(wirelessOverclockFactor()));
+                costingWirelessEU = GTUtility.scientificFormat(cost);
+                if (cost.signum() > 0 && (ownerUUID == null || !addEUToGlobalEnergyMap(ownerUUID, cost.negate()))) {
+                    setSingleRecipeCheck(previousRecipeLock);
+                    return CheckRecipeResultRegistry.insufficientStartupPower(cost);
+                }
+
+                stagedItems.forEach((original, staged) -> original.stackSize = staged.stackSize);
+                stagedFluids.forEach((original, staged) -> original.amount = staged.amount);
+                return applied;
             }
 
             @NotNull
@@ -257,34 +318,22 @@ public class OTETangShanSteelFactory extends OTHMultiMachineBase<OTETangShanStee
     @NotNull
     @Override
     public CheckRecipeResult checkProcessing() {
+        flushOverclockParameter();
         setupProcessingLogic(processingLogic);
 
         CheckRecipeResult result = doCheckRecipe();
-        // inputs are consumed at this point
         updateSlots();
         if (!result.wasSuccessful()) return result;
 
-        flushOverclockParameter();
         if (isWirelessMode) {
-            BigInteger c = BigInteger.valueOf(overclockParameter);
-            BigInteger costingWirelessEUTemp = BigInteger.valueOf(processingLogic.getCalculatedEut())
-                .multiply(BigInteger.valueOf(processingLogic.getDuration()))
-                .multiply(c.pow(2));
-            costingWirelessEU = GTUtility.scientificFormat(costingWirelessEUTemp);
-            if (!addEUToGlobalEnergyMap(ownerUUID, costingWirelessEUTemp.multiply(NEGATIVE_ONE))) {
-                return CheckRecipeResultRegistry.insufficientPower(costingWirelessEUTemp.longValue());
-            }
-
-            // set progress time a fixed value
-            mMaxProgresstime = 240 * 20 / ((int) Math.pow(overclockParameter, 2));
-            mOutputItems = processingLogic.getOutputItems();
-            mOutputFluids = processingLogic.getOutputFluids();
+            mMaxProgresstime = (int) Math.max(1L, 240L * 20 / wirelessOverclockFactor());
+            lEUt = 0;
         } else {
             mMaxProgresstime = processingLogic.getDuration();
-            mOutputItems = processingLogic.getOutputItems();
-            mOutputFluids = processingLogic.getOutputFluids();
             lEUt = -processingLogic.getCalculatedEut();
         }
+        mOutputItems = processingLogic.getOutputItems();
+        mOutputFluids = processingLogic.getOutputFluids();
         mEfficiency = 10000;
         mEfficiencyIncrease = 10000;
         return result;
@@ -513,27 +562,34 @@ public class OTETangShanSteelFactory extends OTHMultiMachineBase<OTETangShanStee
     }
 
     @Override
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        if (!isWirelessMode) {
-            isWirelessMode = true;
-        } else {
-            isWirelessMode = false;
-        }
-        if (isWirelessMode) {
-            aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.nfg.mode.0"));
-        } else {
-            aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.nfg.mode.1"));
-        }
+    protected OTETangShanSteelFactoryGui getGui() {
+        return new OTETangShanSteelFactoryGui(this);
+    }
+
+    public boolean isWirelessModeEnabled() {
+        return isWirelessMode;
+    }
+
+    public boolean canSwitchWirelessMode() {
+        return mMaxProgresstime <= 0;
+    }
+
+    public void setWirelessModeEnabled(boolean enabled) {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide() || !canSwitchWirelessMode() || isWirelessMode == enabled) return;
+        isWirelessMode = enabled;
+        base.markDirty();
+        scheduleRecipeCheckImmediate();
     }
 
     private void flushOverclockParameter() {
-        ItemStack items = getControllerSlot();
-        if (items != null && items.getItem() instanceof ItemIntegratedCircuit && items.getItemDamage() > 0) {
-            this.overclockParameter = items.getItemDamage();
-        }
-        if (items == null) {
-            this.overclockParameter = 1;
-        }
+        ItemStack circuit = getControllerSlot();
+        overclockParameter = circuit != null && circuit.getItem() instanceof ItemIntegratedCircuit
+            ? Math.max(1, circuit.getItemDamage())
+            : 1;
+    }
+
+    private long wirelessOverclockFactor() {
+        return (long) overclockParameter * overclockParameter;
     }
 }

@@ -16,7 +16,6 @@ import java.util.List;
 import java.util.Map;
 
 import net.minecraft.entity.item.EntityItem;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
@@ -33,6 +32,9 @@ import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
+import com.gtnewhorizons.modularui.api.screen.ModularWindow;
+import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
+import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.OTHTTMultiMachineBaseEM;
 
 import forestry.api.apiculture.EnumBeeType;
@@ -584,13 +586,23 @@ public class OTEBeeyonds extends OTHTTMultiMachineBaseEM implements IConstructab
     }
 
     @Override
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        if (getBaseMetaTileEntity() == null || !getBaseMetaTileEntity().isServerSide()) return;
+    public void addUIWidgets(ModularWindow.Builder builder, UIBuildContext buildContext) {
+        super.addUIWidgets(builder, buildContext);
+        OTHPrimaryModeGui.addLegacy(
+            builder,
+            "beeyonds",
+            2,
+            () -> outputMode ? 1 : 0,
+            this::cyclePrimaryMode,
+            index -> index == 0 ? "ote.tm.bee.mode.produce" : "ote.tm.bee.mode.out");
+    }
+
+    private void cyclePrimaryMode() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide()) return;
         outputMode = !outputMode;
-        GTUtility.sendChatToPlayer(
-            aPlayer,
-            translateToLocal(outputMode ? "ote.tm.bee.mode.out" : "ote.tm.bee.mode.produce"));
+        scheduleRecipeCheckImmediate();
+        base.markDirty();
     }
 
     @Override

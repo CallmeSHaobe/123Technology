@@ -24,12 +24,10 @@ import java.util.List;
 import javax.annotation.Nonnull;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
@@ -44,6 +42,9 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.gtnewhorizon.structurelib.util.Vec3Impl;
+import com.gtnewhorizons.modularui.api.screen.ModularWindow;
+import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
+import com.newmaa.othtech.machine.gui.OTHWirelessModeButton;
 import com.newmaa.othtech.machine.hatch.OTEHatchRack;
 import com.newmaa.othtech.machine.machineclass.OTHTTMultiMachineBaseEM;
 
@@ -615,18 +616,26 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
     }
 
     @Override
-    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        if (getBaseMetaTileEntity().isServerSide()) {
-            wirelessModeEnabled = !wirelessModeEnabled;
-            if (wirelessModeEnabled) {
-                aPlayer.addChatMessage(new ChatComponentTranslation("ote.computer.chat.wireless.enabled"));
-                WirelessComputationPacket.enableWirelessNetWork(getBaseMetaTileEntity());
-            } else {
-                aPlayer.addChatMessage(new ChatComponentTranslation("ote.computer.chat.wireless.disabled"));
-                WirelessComputationPacket.disableWirelessNetWork(getBaseMetaTileEntity());
-            }
+    public void addUIWidgets(ModularWindow.Builder builder, UIBuildContext buildContext) {
+        super.addUIWidgets(builder, buildContext);
+        OTHWirelessModeButton
+            .addLegacy(builder, 174, 56, this::isWirelessModeEnabled, this::setWirelessModeEnabled, () -> true);
+    }
+
+    public boolean isWirelessModeEnabled() {
+        return wirelessModeEnabled;
+    }
+
+    public void setWirelessModeEnabled(boolean enabled) {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide() || wirelessModeEnabled == enabled) return;
+        wirelessModeEnabled = enabled;
+        if (enabled) {
+            WirelessComputationPacket.enableWirelessNetWork(base);
+        } else {
+            WirelessComputationPacket.disableWirelessNetWork(base);
         }
+        base.markDirty();
     }
 
     @Override

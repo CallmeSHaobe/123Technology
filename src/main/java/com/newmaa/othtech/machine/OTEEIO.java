@@ -11,11 +11,9 @@ import static net.minecraft.util.StatCollector.translateToLocal;
 import java.util.List;
 
 import net.minecraft.block.Block;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -25,6 +23,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
+import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.EIOSpawnerBinding;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
@@ -43,6 +42,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings2;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 
 public class OTEEIO extends OTHMultiMachineBase<OTEEIO> {
 
@@ -315,17 +315,22 @@ public class OTEEIO extends OTHMultiMachineBase<OTEEIO> {
     // ===================== Misc =====================
 
     @Override
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        if (mode == false) {
-            mode = true;
-        } else {
-            mode = false;
-        }
-        if (mode) {
-            aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.eio.mode.0"));
-        } else {
-            aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.eio.mode.1"));
-        }
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new OTHPrimaryModeGui<>(
+            this,
+            "eio",
+            2,
+            () -> mode ? 1 : 0,
+            this::cyclePrimaryMode,
+            index -> "ote.tm.eio.mode." + (1 - index));
+    }
+
+    private void cyclePrimaryMode() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide()) return;
+        mode = !mode;
+        setSingleRecipeCheck(null);
+        scheduleRecipeCheckImmediate();
+        base.markDirty();
     }
 }

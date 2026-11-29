@@ -53,7 +53,7 @@ final class AyanamiDialogueText {
         + "are reported metadata, not proof a click will work; missing means unknown. "
         + "Only use a listed occupied slot when it fits this exchange. Don't discard items casually or claim success in advance. "
         + "Use at most one tag total, then spoken dialogue. Otherwise begin directly with the reply. "
-        + "clone_pod_origin describes origin, not a just-awoke event. Pointed describes terrain, not item ownership.";
+        + "arrival_origin describes origin, not a just-awoke event. Pointed describes terrain, not item ownership.";
 
     private AyanamiDialogueText() {}
 

@@ -105,7 +105,7 @@ public final class AyanamiDialogueNetwork {
 
         RECEIVED("received"),
         RETURNED("returned"),
-        CLONE_WAKE("clone_wake"),
+        ARRIVAL_WAKE("arrival_wake"),
         AWAKENING("awakening"),
         LONGINUS_AGAIN("longinus_again");
 

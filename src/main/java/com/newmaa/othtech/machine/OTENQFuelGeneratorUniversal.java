@@ -23,12 +23,10 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -43,7 +41,10 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.gtnewhorizons.modularui.api.screen.ModularWindow;
+import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
 import com.newmaa.othtech.common.materials.BWLiquids;
+import com.newmaa.othtech.machine.gui.OTHWirelessModeButton;
 import com.newmaa.othtech.machine.machineclass.OTHTTMultiMachineBaseEM;
 
 import gregtech.api.interfaces.ITexture;
@@ -652,13 +653,32 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
     }
 
     @Override
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        isWirelessMode = this.pipeTier == 2 && !isWirelessMode;
-        if (isWirelessMode) {
-            aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.nfg.mode.0"));
-        } else {
-            aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.nfg.mode.1"));
-        }
+    public void addUIWidgets(ModularWindow.Builder builder, UIBuildContext buildContext) {
+        super.addUIWidgets(builder, buildContext);
+        OTHWirelessModeButton.addLegacy(
+            builder,
+            174,
+            56,
+            this::isWirelessModeEnabled,
+            this::setWirelessModeEnabled,
+            this::canChangeWirelessMode,
+            "ote.gui.mode.wireless.pipe_required",
+            "ote.gui.mode.wireless.idle_required");
+    }
+
+    public boolean isWirelessModeEnabled() {
+        return isWirelessMode;
+    }
+
+    private boolean canChangeWirelessMode() {
+        // A wireless cycle is credited up front; a wired cycle outputs every tick. Never switch mid-cycle.
+        return pipeTier == 2 && mMaxProgresstime <= 0;
+    }
+
+    public void setWirelessModeEnabled(boolean enabled) {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide() || isWirelessMode == enabled || !canChangeWirelessMode()) return;
+        isWirelessMode = enabled;
+        base.markDirty();
     }
 }

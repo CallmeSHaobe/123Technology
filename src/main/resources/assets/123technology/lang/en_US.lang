@@ -282,11 +282,6 @@ oth.ayanami.dialogue.key=Talk to Rei
 oth.ayanami.dialogue.title=Talk to Rei
 oth.ayanami.dialogue.send=Send
 oth.ayanami.dialogue.entry=Enter to send; Esc to exit.
-tile.ayanami_clone_pod.name=Unknown Clone Pod
-tile.ayanami_clone_pod.spent.name=Unknown Clone Pod (Opened)
-oth.ayanami.clone_pod.blocked=The clone pod’s exit is blocked. Clear a space beside it.
-oth.ayanami.clone_pod.spent=The clone pod is already open and empty.
-oth.ayanami.clone_pod.failed=Wake-up failed. The clone pod was not consumed.
 oth.ayanami.action.awakening=Awakening
 oth.ayanami.interact.handoff_busy=Rei can’t take anything right now. Wait a moment.
 oth.ayanami.interact.inventory_full=Rei has no room for another item.
@@ -294,7 +289,7 @@ oth.ayanami.interact.not_custodian=That item was given by someone else.
 oth.ayanami.interact.no_inventory_room=Your inventory is full. Rei will keep holding the item.
 oth.ayanami.speech.received=I’ll hold it. Tell me when you need it back.
 oth.ayanami.speech.returned=Here. It’s the one you gave me.
-oth.ayanami.speech.clone_wake=…Where am I?
+oth.ayanami.speech.arrival_wake=…Where am I?
 oth.ayanami.speech.awakening=I don’t remember holding it. But my hands know where to go.
 oth.ayanami.speech.longinus_again=This time, I remember how to hold it.
 oth.ayanami.ambient.1=The rain sounds closer now.
@@ -558,7 +553,7 @@ otht.waila.gen.requirefluid=Requires Catalyst
 
 #9in1
 oth.tm.mnio.0=§c§lLaodeng's Ultimate Creation - 9-in-1 (Mega Processing Factory)
-oth.tm.mnio.1=§a15 modes total. Use Screwdriver to switch category, use Programming Circuits 20 21 22 to switch internal modes.
+oth.tm.mnio.1=§a15 processes. Use the GUI mode button to switch category and programming circuits 20, 21, or 22 to select a process within the category.
 oth.tm.mnio.2=§aMetal Category: Compressor, Lathe, Electric Magnetizer
 oth.tm.mnio.3=§aFluid Category: Fermenter, Fluid Extractor, Extractor
 oth.tm.mnio.4=§aMisc Category: Laser Engraver, Autoclave, Fluid Solidifier
@@ -587,7 +582,7 @@ ote.tm.eio.2=Is this the charm of industrialization..?
 ote.tm.eio.3=Using advanced EU-based machines to replace RF machines is a great advancement.
 ote.tm.eio.4=Processes recipes for some EIO machines, like Head Assembler, Soul Binder, etc.
 ote.tm.eio.5=Performs Perfect OC, default parallel 64.
-ote.tm.eio.6=Screwdriver right-click to enable Spawner Binding Mode, fixed consumption 114 EU/t, time cost 100 ticks.
+ote.tm.eio.6=Use the GUI mode button to switch to Spawner Binding (114 EU/t for 100 ticks).
 ote.cm.eio.0=1 - Input/Output Bus, Input/Output Hatch, Energy Hatch : Replace Soularium Block, supports TecTech Energy Hatch.
 ote.tm.eio.mode.0=Spawner Binding Mode Active
 ote.tm.eio.mode.1=Spawner Binding Mode Inactive
@@ -678,7 +673,7 @@ ote.tm.chem.mode.1=Large Chemical Reactor Mode
 #Bin
 ote.tm.bin.0=Trash Can | Recycler | AE Singularity Producer | Neutronium Compressor
 ote.tm.bin.1=Destroy everything, is that all?
-ote.tm.bin.2=Supports ME Input series, Screwdriver to switch mode, Wire Cutter to switch time cost.
+ote.tm.bin.2=Supports ME Input buses. Use the GUI mode button to switch modes and a wire cutter to adjust processing time.
 ote.tm.bin.3=Recycler Mode power is parallel * 30 EU/t.
 ote.tm.bin.4=In Recycler Mode, Voltage Tier + 1, Parallel + 2560, fixed output of 50% scrap of input item quantity.
 ote.tm.bin.5=In Singularity Producer Mode, parallel is 1, produces one singularity per 256000 any items.
@@ -794,7 +789,7 @@ ote.tm.mnf.2=Higher tier coils allow more parallel and acceleration:
 ote.tm.mnf.3=Tier 1 Coil: 16 parallel, overclock once; Tier 2 Coil: 32 parallel, overclock twice;
 ote.tm.mnf.4=Tier 3 Coil: 64 parallel, overclock thrice; Tier 4 Coil: 256 parallel, overclock four times.
 ote.tm.mnf.5=Tier 4 Coil unlocks §cunique recipe pool.
-ote.tm.mnf.6=§bScrewdriver to switch mode, §cunique recipe pool§b allows higher-tier single-step recipes.
+ote.tm.mnf.6=§bUse the GUI mode button to switch modes. The §cunique recipe pool§b allows higher-tier single-step recipes.
 ote.cm.mnf.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Naquadah Fuel Refinery Casing, supports TecTech Energy Hatch.
 ote.tm.mnf.mode.0=Naquadah Fuel Refinery Mode
 ote.tm.mnf.mode.1=Compressed Naquadah Fuel Refinery Mode
@@ -834,7 +829,7 @@ ote.tm.nfg.3=Time cost determined by main block parameters, unit tick, wireless 
 ote.tm.nfg.4=Same design as Tonghua, but also has large Naquadah bonuses (Really?)
 ote.tm.nfg.5=Consumes all fuel and promoter in input hatch at once.
 ote.tm.nfg.6=Thanks to the great Iridiosamarium, all output power will be tripled.
-ote.tm.nfg.7=Tier 2 Pipe Casing unlocks wireless mode, use Screwdriver to enable.
+ote.tm.nfg.7=Tier 2 pipe casings unlock wireless mode. Use the GUI button while idle to switch.
 ote.tm.nfg.8=§aHigher tier structure requires higher tier §cpromoter§a, Tier 1: Atomic Separation Promoter, Tier 2: Hyperdimensional Plasma Promoter.
 ote.tm.nfg.9=§aEfficiency increases with runtime, +1% per second, max always 200%.
 ote.tm.nfg.10=Calculation: Total Power = Fuel Amount * Output Coefficient(3) * Efficiency * Fuel Output Power * Recipe Time.
@@ -848,6 +843,11 @@ ote.cm.nfg.1=3 - Input Hatch Output Hatch : Replace Anti-Radiation Naquadah Mach
 ote.cm.nfg.2=2 - Muffler Hatch (Decoration : Replace Anti-Radiation Naquadah Machine Casing).
 ote.tm.nfg.mode.0=Wireless Mode Active
 ote.tm.nfg.mode.1=Wireless Mode Inactive
+ote.gui.mode.wireless=Wireless mode
+ote.gui.mode.wireless.off=Current: Wired
+ote.gui.mode.wireless.on=Current: Wireless
+ote.gui.mode.wireless.idle_required=Cannot switch while running.
+ote.gui.mode.wireless.pipe_required=Requires Tier 2 pipe casings.
 ote.fluid.gen.1=Atomic Separation Promoter
 ote.fluid.gen.2=Hyperdimensional Plasma Promoter
 
@@ -867,7 +867,7 @@ ote.bbpf.wireless.invalid=The Astral Array Fabricators is required to use wirele
 ote.bbpf.8=§6"The fury of innumerable Coreflames, consume me!"§r§7 - tearing dimensions apart, burning causality itself
 ote.bbpf.9=§7Each coil tier: energy §c-8%§7, duration §a-8%§7. A §fMAX (Eternal) coil§7 costs only §b1%§7 energy at §b100x§7 speed
 ote.bbpf.10=§7At MLevel 2 the parallel count breaks the int ceiling: §f2,147,483,647§7, no longer bound by coil tier
-ote.bbpf.11=§7Wireless mode: resonates with the Astral Array Fabricators, toggled via GUI/screwdriver; §cenergy hatches forbidden§7; parallel is capped by wireless energy, drained in one instant at recipe start
+ote.bbpf.11=§7Wireless mode: requires an Astral Array Fabricator and is toggled in the GUI. §cDo not install energy hatches.§7 Parallel is capped by available wireless energy, charged in full at recipe start.
 ote.bbpf.12=§7Structure: §f605§7 heating coils - the source of heat and efficiency
 ote.bbpf.13=§7plus §f1,864§7 transcendent casings, §f153§7 bridge casings, §f250§7 injection casings (hatches)
 ote.bbpf.14=§7§f54§7 quantum glass blocks float at the core, staring into the dimensional rift
@@ -943,7 +943,7 @@ ote.tm.ts.4=Normal Time Multiplier: 1 / Coil Tier.
 ote.tm.ts.5=Wireless Time = 240s / Programming Circuit ID ^ 2)
 ote.tm.ts.6=Wireless EU Consumption = Power * Time * Programming Circuit ID ^ 2
 ote.tm.ts.7=Please note furnace temperature requirement.
-ote.tm.ts.8=Screwdriver to toggle wireless mode.
+ote.tm.ts.8=Use the GUI button while idle to toggle wireless power.
 ote.tm.ts.9=Non-wireless mode performs Perfect OC.
 ote.tm.ts.10=
 ote.cm.ts.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Deoxidized Steel Machine Casing, supports TecTech Energy Hatch.
@@ -969,7 +969,7 @@ ote.tm.s9in1.4=§7§o§nIn response, creator Drum Master released a new batch of
 ote.tm.s9in1.5=§7§o§nBut the Laodengs blessed by the mysterious machine will forever remember its legend and pass down the fine tradition of parallel +2.
 ote.tm.s9in1.6=§7§o§nYOU. You, Laodeng, hope after hearing this freshly made-up story, you will forever remember the great 9-in-1 God and his parallel +2~UwUb.
 ote.tm.s9in1.7=§l§bThe 9-in-1 of the Steam Age, what a remarkable inheritance!
-ote.tm.s9in1.8=§cCan run nine recipe pools. Single machine uses Programming Circuits 20 21 22 to switch internal recipe pool based on category, category switched with Screwdriver.
+ote.tm.s9in1.8=§cNine processes. The GUI mode button switches category; programming circuits 20, 21, or 22 select a process within that category.
 ote.tm.s9in1.9=Category 1: §cWater Pump-Alloy Smelter-Extract (Name: metalProcess0),
 ote.tm.s9in1.10=Category 2: §cOre Wash-Pulverize-Forge (Name: oreProcess0),
 ote.tm.s9in1.11=Category 3: §cCompress-Mix-Centrifuge (Name: metalProcess1),
@@ -986,7 +986,7 @@ ote.tm.bee.1=An HV Large Apiary. #Really only for bees!
 ote.tm.bee.2=Seriously, why not use Industrial Apiaries :)
 ote.tm.bee.3=Insert queens to produce continuously, up to 12 slots
 ote.tm.bee.4=Each active queen consumes ceil(3.8^highest energy hatch voltage tier) EU/t; fewer queens run if the energy hatch cannot supply them
-ote.tm.bee.5=Screwdriver toggles Produce/Retrieve mode; Retrieve mode sends stored queens back to the output bus
+ote.tm.bee.5=Use the GUI mode button to switch between Produce and Retrieve. Retrieve returns stored queens to the output bus.
 ote.tm.bee.6=With all 12 slots filled, gain 10% output per voltage tier above EV, up to 1.5x
 ote.tm.bee.7=Place each queen's required flowers inside the glass enclosure above the grass; production pauses when any required flower is missing
 ote.waila.bee.stored=Bees Stored
@@ -1366,7 +1366,7 @@ betterquesting.quest.zEr5ERzOS_mj2VoYMSGykg.name=【Tier 3 HV】Beeyonds Home
 betterquesting.quest.zEr5ERzOS_mj2VoYMSGykg.desc=§a【Tier 3 HV】Beeyonds Home§r%nAn industrial-grade multiblock apiary for the Beeyonds bee mod.%nStructure: GT machine casings, steel blocks, glass, grass and obsidian - buildable as early as HV.%nHouses huge numbers of bees and automates their management, boosting breeding and output efficiency.%nBrings the bee system into the industrial production line - the key facility for mass-producing honey, wax and special products.%n§cThis machine is not finished yet.
 # Quest: 【Tier 3 HV】Ender IO Complex
 betterquesting.quest.m--rTGr4QBStOg1OYK65GQ.name=【Tier 3 HV】Ender IO Complex
-betterquesting.quest.m--rTGr4QBStOg1OYK65GQ.desc=§a【Tier 3 HV】Ender IO Complex§r%nZhongdeng's ultimate creation - the Ender IO Complex.%nHandles Ender IO recipes with advanced EU-based machines instead of RF-based ones.%nSupports core EIO recipes such as the Head Assembly Machine and the Soul Binder.%nRuns Perfect OC, default parallel 64.%nRight-click with a Screwdriver to toggle Spawner Binding Mode (fixed 114 EU/t for 100 ticks).
+betterquesting.quest.m--rTGr4QBStOg1OYK65GQ.desc=§a【Tier 3 HV】Ender IO Complex§r%nZhongdeng's ultimate creation - the Ender IO Complex.%nHandles Ender IO recipes with advanced EU-based machines instead of RF-based ones.%nSupports core EIO recipes such as the Head Assembly Machine and the Soul Binder.%nRuns Perfect OC, default parallel 64.%nUse the GUI mode button to toggle Spawner Binding Mode (fixed 114 EU/t for 100 ticks).
 # Quest: 【Tier 3 HV】Food Generator
 betterquesting.quest.Yn7k_VGBRQ2dok2B6057BA.name=【Tier 3 HV】Food Generator
 betterquesting.quest.Yn7k_VGBRQ2dok2B6057BA.desc=§a【Tier 3 HV】Food Generator§r%nA special multiblock generator that burns food as fuel.%nPower formula: Food Hunger Value^2 * Coil Tier * Machine Casing Tier * 2 EU/t%nMax generation: 1A MAX/t; supports 64 parallel and burns up to one stack of identical food per run.%nNote: if pollution gets too high, place Muffler Hatches to prevent power trips.%nPraise the great rich lady Safari_xiu! Without her there would be no 123T today!
@@ -1390,7 +1390,7 @@ betterquesting.quest.NFVV_eMKQ-SZ2ZtOx1Ky3g.name=【Tier 6 LuV】Mega Blazing Bl
 betterquesting.quest.NFVV_eMKQ-SZ2ZtOx1Ky3g.desc=§a【Tier 6 LuV】Mega Blazing Blast Furnace§r%nThe 123T enhanced version of the GTPP Mega Blast Furnace, focused on large-scale smelting.%nSpecial mode: does not consume Blazing Heat, but the input hatch must hold >= 123*1000L of Blazing Heat for the machine to run.%nStats: 90%% EU usage, +120%% speed, 2048 parallel.%nMind the Glass Tier requirement; if pollution gets too high, place Muffler Hatches.
 # Quest: 【Tier 6 LuV】Ultimate Compressed Mega Processing Factory
 betterquesting.quest.x9mfTjmySFquVCAgti8AWQ.name=【Tier 6 LuV】Ultimate Compressed Mega Processing Factory
-betterquesting.quest.x9mfTjmySFquVCAgti8AWQ.desc=§a【Tier 6 LuV】Ultimate Compressed Mega Processing Factory§r%nThe 123T flagship machine - the Ultimate Compressed Mega Processing Factory.%nIntegrates fifteen industrial processing modes (Screwdriver switches the category, Programming Circuits 20/21/22 switch the internal mode):%n  Metal Category: Compressor, Lathe, Electric Magnetizer%n  Fluid Category: Fermenter, Fluid Extractor, Extractor%n  Misc  Category: Laser Engraver, Autoclave, Fluid Solidifier%n  Isa   Category: Isa Mill, Industrial Flotation Plant, Vacuum Dryer%n  Col   Category: Molecular Reassembler, Brewery, Fluid Heater%nParallel formula: voltage tier increase by 1, parallel -2; minimum 9, default 256.
+betterquesting.quest.x9mfTjmySFquVCAgti8AWQ.desc=§a【Tier 6 LuV】Ultimate Compressed Mega Processing Factory§r%nThe 123T flagship machine - the Ultimate Compressed Mega Processing Factory.%nIntegrates fifteen industrial processing modes (the GUI mode button switches the category, Programming Circuits 20/21/22 switch the internal mode):%n  Metal Category: Compressor, Lathe, Electric Magnetizer%n  Fluid Category: Fermenter, Fluid Extractor, Extractor%n  Misc  Category: Laser Engraver, Autoclave, Fluid Solidifier%n  Isa   Category: Isa Mill, Industrial Flotation Plant, Vacuum Dryer%n  Col   Category: Molecular Reassembler, Brewery, Fluid Heater%nParallel formula: voltage tier increase by 1, parallel -2; minimum 9, default 256.
 # Quest: 【Tier 6 LuV】Mega Gelid Cryo Freezer
 betterquesting.quest.dS1WL93pSoeFCXQiXIWeVQ.name=【Tier 6 LuV】Mega Gelid Cryo Freezer
 betterquesting.quest.dS1WL93pSoeFCXQiXIWeVQ.desc=§a【Tier 6 LuV】Mega Gelid Cryo Freezer§r%nThe 123T enhanced version of the GTPP Mega Freezer.%nSpecial mode: does not consume Gelid Cryo, but the input hatch must hold >= 123*1000L of Gelid Cryo for the machine to run.%nStats: 100%% EU usage, +100%% speed, 1024 parallel.%nIndispensable for large-scale production of liquid metals and cryogenic materials.
@@ -1488,7 +1488,7 @@ ote.tm.vnm.7=§bPlacement §7 Recommended controller height: Y=118. Leave a larg
 ote.tm.vnm.8=§bOutput §7 Base parallel 2,000,000; generation accepts laser dynamo hatches only.
 ote.tm.vnm.9=§bInput §7 At least one input bus or dual input hatch; essentia must come from the Advanced Essentia Stocking Input Bus (ME).
 ote.tm.vnm.10=§bCharging §7 Host input energy hatches charge Psionic Modules only; they do not fund generation.
-ote.tm.vnm.11=§bControl §7 Sneak + screwdriver toggles wireless output. Use the screwdriver to toggle item input after unlocking the corresponding node.
+ote.tm.vnm.11=§bControls §7 After unlocking the corresponding nodes, use the separate GUI buttons for wireless output and essentia/item input.
 ote.tm.vnm.12=§6━━━━━━━━━━━━━━━━━━━━
 ote.tm.vnm.13=§6✦ GENERATION FORMULA
 ote.tm.vnm.14=§7Let A_i be the amount of fuel aspect i, H_i its heat, R = Σ(A_i × H_i), E = ΣA_i, and avgHeat = R / E.
@@ -1814,3 +1814,20 @@ gt.stabilisation_field_generator.5.name=ExoticStabilisation Field Generator
 gt.stabilisation_field_generator.6.name=PerfectStabilisation Field Generator
 gt.stabilisation_field_generator.7.name=TiplerStabilisation Field Generator
 gt.stabilisation_field_generator.8.name=GallifreyanStabilisation Field Generator
+
+tile.eva00_entry_plug.name=EVA-00 Entry Plug Wreck
+entity.123technology.Eva00EntryPlug.name=Falling EVA-00 Entry Plug
+oth.eva00.crash.landed=[Emergency Signal] EVA-00 entry plug down. Overworld (X, Z, Y): (%s, %s, %s). Right-click the center hatch.
+oth.eva00.crash.waiting=No entry plug landing has been detected.
+oth.eva00.crash.spent=The entry plug is already open.
+oth.eva00.crash.blocked=There is no safe exit beside the hatch.
+oth.eva00.crash.failed=Rei cannot leave the entry plug yet. Try again shortly.
+oth.eva00.crash.summon.overworld_player=Run this command as a player in the Overworld.
+oth.eva00.crash.summon.in_progress=The EVA-00 entry plug is already falling.
+oth.eva00.crash.summon.already_landed=The entry plug has already landed in this save. Use /longinus crash for coordinates.
+oth.eva00.crash.summon.no_site=No safe landing site nearby. Move to open terrain and try again.
+oth.eva00.crash.summon.failed=The entry plug entity could not be spawned.
+oth.eva00.crash.summon.started=[NERV Emergency Bulletin] EVA-00 entry plug descending.
+
+gui.oth.ayanami.hand.title=Rei Ayanami · Held Item
+gui.oth.ayanami.hand.chat=Chat

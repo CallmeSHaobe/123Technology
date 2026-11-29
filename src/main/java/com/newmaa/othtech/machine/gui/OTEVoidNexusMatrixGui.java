@@ -45,16 +45,14 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
     private static final UITexture UPGRADE_BACKGROUND = UITexture
         .fullImage("123technology", TEXTURE_ROOT + "upgrade_background");
     private static final UITexture UPGRADE_ICON = transparentImage(TEXTURE_ROOT + "upgrade_icon");
-    private static final UITexture WIRELESS_ON = transparentImage(TEXTURE_ROOT + "wireless_on");
-    private static final UITexture WIRELESS_OFF = transparentImage(TEXTURE_ROOT + "wireless_off");
     private static final UITexture POWER_ON = transparentImage(TEXTURE_ROOT + "control_power_on");
     private static final UITexture POWER_OFF = transparentImage(TEXTURE_ROOT + "control_power_off");
     private static final UITexture REFRESH = transparentImage(TEXTURE_ROOT + "control_refresh");
     private static final UITexture SOUND_ON = transparentImage(TEXTURE_ROOT + "control_sound_on");
     private static final UITexture SOUND_OFF = transparentImage(TEXTURE_ROOT + "control_sound_off");
     private static final UITexture POWER_PANEL = transparentImage(TEXTURE_ROOT + "control_energy");
-    private static final UITexture ITEM_INPUT = transparentImage(TEXTURE_ROOT + "control_item");
-    private static final UITexture ESSENTIA_INPUT = transparentImage(TEXTURE_ROOT + "control_essentia");
+    private static final UITexture ITEM_INPUT = UITexture.fullImage("123technology", "gui/modes/void_input_1");
+    private static final UITexture ESSENTIA_INPUT = UITexture.fullImage("123technology", "gui/modes/void_input_0");
     private static final UITexture NODE_MAIN_ON = transparentImage(TEXTURE_ROOT + "node_main_on");
     private static final UITexture NODE_BRANCH_ON = transparentImage(TEXTURE_ROOT + "node_branch_on");
     private static final UITexture NODE_OFF = transparentImage(TEXTURE_ROOT + "node_off");
@@ -121,13 +119,18 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
             "voidHeat",
             new StringSyncValue(() -> String.format(Locale.ROOT, "%.1f", multiblock.getLastAverageHeat()), value -> {})
                 .allowC2S());
-        syncManager.syncValue(
+        OTHWirelessModeButton.register(
+            syncManager,
             "voidWireless",
-            new BooleanSyncValue(multiblock::isWirelessModeEnabled, multiblock::setWirelessModeEnabled).allowC2S());
-        syncManager.syncValue(
+            multiblock::isWirelessModeEnabled,
+            multiblock::setWirelessModeEnabled,
+            baseMetaTileEntity::isServerSide);
+        OTHWirelessModeButton.register(
+            syncManager,
             "voidMaterialInput",
-            new BooleanSyncValue(multiblock::isMaterialInputModeEnabled, multiblock::setMaterialInputModeEnabled)
-                .allowC2S());
+            multiblock::isMaterialInputModeEnabled,
+            multiblock::setMaterialInputModeEnabled,
+            baseMetaTileEntity::isServerSide);
         syncManager.syncValue(
             "voidAnimation",
             new BooleanSyncValue(multiblock::isVoidAnimationEnabled, multiblock::setVoidAnimationEnabled).allowC2S());
@@ -167,43 +170,30 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
     @Override
     protected Flow createLeftPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
         BooleanSyncValue animation = syncManager.findSyncHandler("voidAnimation", BooleanSyncValue.class);
-        BooleanSyncValue wireless = syncManager.findSyncHandler("voidWireless", BooleanSyncValue.class);
-        BooleanSyncValue material = syncManager.findSyncHandler("voidMaterialInput", BooleanSyncValue.class);
         LongSyncValue upgrades = syncManager.findSyncHandler("voidUpgradeMask", LongSyncValue.class);
         IntSyncValue tier = syncManager.findSyncHandler("voidStructureTier", IntSyncValue.class);
         StringSyncValue stage = syncManager.findSyncHandler("voidStage", StringSyncValue.class);
         return super.createLeftPanelGapRow(parent, syncManager).child(createUpgradeMapButton(syncManager))
             .child(createPotentialPanelButton(syncManager))
+            .child(createAnimationToggleButton(animation))
             .child(
-                createModeToggleButton(
-                    animation,
-                    new DynamicDrawable(
-                        () -> animation.getBoolValue()
-                            ? CORE_FRAMES[(int) ((System.currentTimeMillis() / 160L) % CORE_FRAMES.length)]
-                            : NODE_OFF),
-                    "ote.vnm.gui.mode.animation",
-                    null,
-                    upgrades,
-                    tier,
-                    stage))
+                OTHWirelessModeButton.create(
+                    syncManager,
+                    "voidWireless",
+                    () -> isUpgradeActive(upgrades, tier, stage, VoidNexusUpgrade.ENTER_THE_VOID),
+                    (tooltip, enabled) -> tooltip.addLine(IKey.lang("ote.vnm.gui.mode.wireless"))
+                        .addLine(IKey.lang(enabled ? "ote.vnm.gui.mode.on" : "ote.vnm.gui.mode.off"))
+                        .addLine(IKey.lang("ote.vnm.gui.u16_required"))))
             .child(
-                createModeToggleButton(
-                    wireless,
-                    new DynamicDrawable(() -> wireless.getBoolValue() ? WIRELESS_ON : WIRELESS_OFF),
-                    "ote.vnm.gui.mode.wireless",
-                    VoidNexusUpgrade.ENTER_THE_VOID,
-                    upgrades,
-                    tier,
-                    stage))
-            .child(
-                createModeToggleButton(
-                    material,
-                    new DynamicDrawable(() -> material.getBoolValue() ? ITEM_INPUT : ESSENTIA_INPUT),
-                    "ote.vnm.gui.mode.material",
-                    VoidNexusUpgrade.EARTH_SHAPER,
-                    upgrades,
-                    tier,
-                    stage));
+                OTHWirelessModeButton.createModeButton(
+                    syncManager,
+                    "voidMaterialInput",
+                    () -> isUpgradeActive(upgrades, tier, stage, VoidNexusUpgrade.EARTH_SHAPER),
+                    ESSENTIA_INPUT,
+                    ITEM_INPUT,
+                    (tooltip, enabled) -> tooltip.addLine(IKey.lang("ote.vnm.gui.mode.material"))
+                        .addLine(IKey.lang(enabled ? "ote.vnm.gui.mode.items" : "ote.vnm.gui.mode.essentia"))
+                        .addLine(IKey.lang("ote.vnm.gui.u17_required"))));
     }
 
     @Override
@@ -341,32 +331,23 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
         return voidButton(super.createPowerPanelButton(sync, panel)).overlay(POWER_PANEL);
     }
 
-    private ButtonWidget<?> createModeToggleButton(BooleanSyncValue value, IDrawable icon, String labelKey,
-        VoidNexusUpgrade requiredUpgrade, LongSyncValue upgrades, IntSyncValue tier, StringSyncValue stage) {
+    private ButtonWidget<?> createAnimationToggleButton(BooleanSyncValue value) {
         return voidButton(new ButtonWidget<>()).size(16)
-            .overlay(icon)
-            .setEnabledIf(button -> requiredUpgrade == null || isUpgradeActive(upgrades, tier, stage, requiredUpgrade))
+            .overlay(
+                new DynamicDrawable(
+                    () -> value.getBoolValue()
+                        ? CORE_FRAMES[(int) ((System.currentTimeMillis() / 160L) % CORE_FRAMES.length)]
+                        : NODE_OFF))
             .onMousePressed(button -> {
-                if (button != 0
-                    || (requiredUpgrade != null && !isUpgradeActive(upgrades, tier, stage, requiredUpgrade)))
-                    return false;
+                if (button != 0) return false;
                 value.setBoolValue(!value.getBoolValue());
                 return true;
             })
             .tooltipAutoUpdate(true)
             .tooltipBuilder(
-                tooltip -> tooltip.addLine(IKey.lang(labelKey))
-                    .addLine(
-                        IKey.dynamic(
-                            () -> StatCollector.translateToLocal(
-                                requiredUpgrade == VoidNexusUpgrade.EARTH_SHAPER
-                                    ? (value.getBoolValue() ? "ote.vnm.gui.mode.items" : "ote.vnm.gui.mode.essentia")
-                                    : (value.getBoolValue() ? "ote.vnm.gui.mode.on" : "ote.vnm.gui.mode.off"))))
-                    .addLine(
-                        IKey.lang(
-                            requiredUpgrade == VoidNexusUpgrade.ENTER_THE_VOID ? "ote.vnm.gui.u16_required"
-                                : requiredUpgrade == VoidNexusUpgrade.EARTH_SHAPER ? "ote.vnm.gui.u17_required"
-                                    : "ote.vnm.gui.mode.free")));
+                tooltip -> tooltip.addLine(IKey.lang("ote.vnm.gui.mode.animation"))
+                    .addLine(IKey.lang(value.getBoolValue() ? "ote.vnm.gui.mode.on" : "ote.vnm.gui.mode.off"))
+                    .addLine(IKey.lang("ote.vnm.gui.mode.free")));
     }
 
     private static String potentialStatusText(StringSyncValue status) {

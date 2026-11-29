@@ -1,7 +1,11 @@
 package com.newmaa.othtech;
 
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.ModelBiped;
+import net.minecraft.client.particle.EntitySmokeFX;
 import net.minecraft.client.renderer.entity.RenderSnowball;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.world.World;
 import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.client.model.IModelCustom;
@@ -15,6 +19,7 @@ import com.newmaa.othtech.client.PoweredElytraSpeedHud;
 import com.newmaa.othtech.client.PoweredElytraTrail;
 import com.newmaa.othtech.client.SpeakingStoneClient;
 import com.newmaa.othtech.common.OTHItemList;
+import com.newmaa.othtech.common.blocks.TileEntityEva00EntryPlug;
 import com.newmaa.othtech.common.blocks.deepseiko.TEDeepSeikoHolo;
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.dimensions.sky.RossFogHandler;
@@ -23,6 +28,7 @@ import com.newmaa.othtech.common.entity.EntityAyanami;
 import com.newmaa.othtech.common.entity.EntityDogBlue;
 import com.newmaa.othtech.common.entity.EntityDogRed;
 import com.newmaa.othtech.common.entity.EntityDogYellow;
+import com.newmaa.othtech.common.entity.EntityEva00EntryPlug;
 import com.newmaa.othtech.common.entity.EntityFakePlayer;
 import com.newmaa.othtech.common.entity.EntityLonginus;
 import com.newmaa.othtech.common.entity.EntityNukeThrowable;
@@ -40,6 +46,8 @@ import com.newmaa.othtech.common.item.itemWeapons.RenderPositronCannon;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.render.RenderAyanamiEntity;
 import com.newmaa.othtech.common.render.RenderDrone;
+import com.newmaa.othtech.common.render.RenderEva00EntryPlug;
+import com.newmaa.othtech.common.render.RenderEva00EntryPlugTile;
 import com.newmaa.othtech.common.render.RenderLonginus;
 import com.newmaa.othtech.common.render.RenderLonginusItem;
 import com.newmaa.othtech.common.render.RenderPositronShot;
@@ -122,6 +130,8 @@ public class ClientProxy extends CommonProxy {
             new RenderSnowball(ItemLoader.itemNukeThrowable));
         RenderingRegistry.registerEntityRenderingHandler(EntityAyanami.class, new RenderAyanamiEntity());
         RenderingRegistry.registerEntityRenderingHandler(EntityLonginus.class, new RenderLonginus());
+        RenderingRegistry.registerEntityRenderingHandler(EntityEva00EntryPlug.class, new RenderEva00EntryPlug());
+        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityEva00EntryPlug.class, new RenderEva00EntryPlugTile());
         RenderingRegistry.registerEntityRenderingHandler(EntityPositronShot.class, new RenderPositronShot());
         RenderingRegistry.registerEntityRenderingHandler(EntitySuicideDrone.class, new RenderSuicideDrone());
 
@@ -138,6 +148,24 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void postInit(FMLPostInitializationEvent event) {
         super.postInit(event);
+    }
+
+    @Override
+    public Object createAyanamiHandGui(EntityPlayer player, EntityAyanami npc) {
+        return new com.newmaa.othtech.client.GuiAyanamiHand(player, npc);
+    }
+
+    @Override
+    public void spawnEva00Smoke(World world, boolean dense, double x, double y, double z, double vx, double vy,
+        double vz) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (world != mc.theWorld || mc.renderViewEntity == null
+            || mc.effectRenderer == null
+            || mc.renderViewEntity.getDistanceSq(x, y, z) > 80D * 80D
+            || mc.gameSettings.particleSetting == 2
+            || (mc.gameSettings.particleSetting == 1 && world.rand.nextInt(3) == 0)) return;
+        // Vanilla world.spawnParticle limits smoke to 16 blocks; the event can land 55 blocks away.
+        mc.effectRenderer.addEffect(new EntitySmokeFX(world, x, y, z, vx, vy, vz, dense ? 6F : 3F));
     }
 
     @Override

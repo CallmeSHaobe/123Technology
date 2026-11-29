@@ -266,8 +266,17 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     @Override
     public void setMachineMode(int mode) {
-        if (this.mMaxProgresstime > 0 && this.mMachine) return; // 合成中（螺丝刀和 GUI 按钮都走这里）
+        if (mode < 0 || mode >= totalMachineMode() || mode == machineMode || mMaxProgresstime > 0) return;
         super.setMachineMode(mode);
+        if (getBaseMetaTileEntity() != null && getBaseMetaTileEntity().isServerSide()) {
+            // Do not carry the old BEC progress and reference speed into the new mode.
+            mProgresstime = 0;
+            mBecBaseRate = 0.0F;
+            mBecRateAccum = 0.0D;
+            if (processingLogic != null) processingLogic.clear();
+            getBaseMetaTileEntity().setActive(false);
+            getBaseMetaTileEntity().markDirty();
+        }
     }
 
     // ===================== Processing Logic =====================
@@ -642,28 +651,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     public boolean supportsMachineModeSwitch() {
         return true;
-    }
-
-    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aItem) {
-        if (!this.getBaseMetaTileEntity()
-            .isClientSide()) {
-            if (this.mMaxProgresstime > 0) {
-                GTUtility.sendChatToPlayer(aPlayer, StatCollector.translateToLocal("ote.ds.chat.modeLocked"));
-                return;
-            }
-            this.setMachineMode(this.nextMachineMode());
-            // 切模式必须硬重置：否则上次的 BEC 配方缓存/基准推进残留，零点几秒就"恢复正常速度"
-            this.mMaxProgresstime = 0;
-            this.mProgresstime = 0;
-            this.mBecBaseRate = 0.0F;
-            this.mBecRateAccum = 0.0D;
-            this.getBaseMetaTileEntity()
-                .setActive(false);
-            GTUtility.sendChatToPlayer(
-                aPlayer,
-                StatCollector.translateToLocal(this.machineMode == 0 ? "ote.ds.mode.al" : "ote.ds.mode.bec"));
-        }
     }
 
     public int getParallelLevel() {

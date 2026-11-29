@@ -14,10 +14,8 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -27,6 +25,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
+import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
 
@@ -48,6 +47,7 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gtPlusPlus.core.block.ModBlocks;
 import gtnhintergalactic.recipe.IGRecipeMaps;
 import tectech.thing.block.BlockQuantumGlass;
@@ -362,18 +362,25 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
     }
 
     @Override
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        if (getBaseMetaTileEntity().isServerSide()) {
-            if (mode < 1 && isUnlocked) {
-                mode++;
-            } else {
-                mode = 0;
-            }
-            switch (mode) {
-                case 0 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.mifo.mode.0"));
-                case 1 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.mifo.mode.1"));
-            }
-        }
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new OTHPrimaryModeGui<>(
+            this,
+            "isa_forge",
+            2,
+            () -> mode,
+            this::cyclePrimaryMode,
+            index -> "ote.tm.mifo.mode." + index);
+    }
+
+    private void cyclePrimaryMode() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide()) return;
+        updatetier();
+        byte next = (byte) (mode == 0 && isUnlocked ? 1 : 0);
+        if (mode == next) return;
+        mode = next;
+        setSingleRecipeCheck(null);
+        scheduleRecipeCheckImmediate();
+        base.markDirty();
     }
 }

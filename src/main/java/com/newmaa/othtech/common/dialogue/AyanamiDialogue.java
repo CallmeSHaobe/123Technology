@@ -39,6 +39,7 @@ import net.minecraftforge.common.config.Configuration;
 
 import com.cleanroommc.modularui.factory.EntityGuiFactory;
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.common.container.ContainerAyanamiHand;
 import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Completion;
 import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Message;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Effort;
@@ -940,14 +941,21 @@ public final class AyanamiDialogue {
         }
 
         private void openNearby(EntityPlayerMP player, int id) {
-            if (player.worldObj == null || !player.isEntityAlive()
-                || !player.worldObj.playerEntities.contains(player)
-                || player.openContainer != player.inventoryContainer) return;
+            if (player.worldObj == null || !player.isEntityAlive() || !player.worldObj.playerEntities.contains(player))
+                return;
             Entity target = player.worldObj.getEntityByID(id);
             if (!(target instanceof EntityAyanami npc) || !npc.isEntityAlive()
                 || npc.isInvisible()
                 || player.getDistanceSqToEntity(npc) > 64
                 || !player.canEntityBeSeen(npc)) return;
+            if (player.openContainer instanceof ContainerAyanamiHand hand) {
+                // The live server container proves which NPC the button belongs to. Do not drop a cursor stack.
+                if (hand.isFor(npc) && hand.canInteractWith(player) && player.inventory.getItemStack() == null) {
+                    EntityGuiFactory.INSTANCE.open(player, npc);
+                }
+                return;
+            }
+            if (player.openContainer != player.inventoryContainer) return;
             // The client supplies only the crosshair entity ID. The server tolerates slight aim/latency differences.
             Vec3 eye = Vec3.createVectorHelper(player.posX, player.posY + player.getEyeHeight(), player.posZ);
             Vec3 look = player.getLookVec();

@@ -20,7 +20,6 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -75,17 +74,13 @@ public class OTESunFactory extends OTHMultiMachineBase<OTESunFactory> {
 
     private String BYDS = "0";
 
-    private static final UITexture LEGACY_MODE_ICON_PCB = UITexture
-        .fullImage("123technology", "gui/overlay_button/sunfactory_mode_pcb");
+    private static final UITexture LEGACY_MODE_ICON_PCB = UITexture.fullImage("123technology", "gui/modes/sun_0");
 
-    private static final UITexture LEGACY_MODE_ICON_SMD = UITexture
-        .fullImage("123technology", "gui/overlay_button/sunfactory_mode_smd");
+    private static final UITexture LEGACY_MODE_ICON_SMD = UITexture.fullImage("123technology", "gui/modes/sun_1");
 
-    private static final UITexture LEGACY_MODE_ICON_WAFER = UITexture
-        .fullImage("123technology", "gui/overlay_button/sunfactory_mode_wafer");
+    private static final UITexture LEGACY_MODE_ICON_WAFER = UITexture.fullImage("123technology", "gui/modes/sun_2");
 
-    private static final UITexture LEGACY_MODE_ICON_COMPONENT = UITexture
-        .fullImage("123technology", "gui/overlay_button/sunfactory_mode_component");
+    private static final UITexture LEGACY_MODE_ICON_COMPONENT = UITexture.fullImage("123technology", "gui/modes/sun_3");
 
     private static ItemStack itemEnqingM = null;
 
@@ -545,17 +540,6 @@ public class OTESunFactory extends OTHMultiMachineBase<OTESunFactory> {
             tag.setString("speedBonus", BYDS);
 
         }
-    }
-
-    @Override
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        if (!getBaseMetaTileEntity().isServerSide() || !supportsMachineModeSwitch()) {
-            super.onScrewdriverRightClick(side, aPlayer, aX, aY, aZ, aTool);
-            return;
-        }
-        setMachineMode(nextMachineMode());
-        GTUtility.sendChatTrans(aPlayer, "ote.sf.chat.mode." + (machineMode + 1));
     }
 
     private void getBeeyonds() {

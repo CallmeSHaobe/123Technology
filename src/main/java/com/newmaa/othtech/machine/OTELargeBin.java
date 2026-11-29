@@ -36,6 +36,7 @@ import com.gtnewhorizon.structurelib.structure.IItemSource;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
+import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
 
@@ -62,6 +63,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings1;
 import gregtech.common.blocks.BlockCasings2;
 import gregtech.common.blocks.BlockCasings4;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTexture;
@@ -521,17 +523,23 @@ public class OTELargeBin extends OTHMultiMachineBase<OTELargeBin> implements ICo
     }
 
     @Override
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        if (getBaseMetaTileEntity().isServerSide()) {
-            mode = (mode + 1) % 4;
-            switch (mode) {
-                case 0 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.bin.mode.0"));
-                case 1 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.bin.mode.1"));
-                case 2 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.bin.mode.2"));
-                case 3 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.bin.mode.3"));
-            }
-        }
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new OTHPrimaryModeGui<>(
+            this,
+            "large_bin",
+            4,
+            () -> mode,
+            this::cyclePrimaryMode,
+            index -> "ote.tm.bin.mode." + index);
+    }
+
+    private void cyclePrimaryMode() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide()) return;
+        mode = (mode + 1) % 4;
+        setSingleRecipeCheck(null);
+        scheduleRecipeCheckImmediate();
+        base.markDirty();
     }
 
     protected int getBaseProgressingTick() {

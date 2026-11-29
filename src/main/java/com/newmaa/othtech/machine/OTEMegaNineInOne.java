@@ -24,12 +24,10 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 import net.minecraft.block.BlockBeacon;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntityBeacon;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -42,6 +40,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.utils.Utils;
 
@@ -64,6 +63,8 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
@@ -147,7 +148,8 @@ public class OTEMegaNineInOne extends OTHMultiMachineBase<OTEMegaNineInOne> {
     @Override
     public void loadNBTData(final NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        this.mInternalMode = aNBT.getInteger("mInternalMode");
+        int savedMode = aNBT.getInteger("mInternalMode");
+        this.mInternalMode = savedMode >= 0 && savedMode < MODE_MAP.length ? savedMode : 0;
 
     }
 
@@ -286,10 +288,28 @@ public class OTEMegaNineInOne extends OTHMultiMachineBase<OTEMegaNineInOne> {
         return new ProcessingLogic() {
 
             private ItemStack lastCircuit = null;
+            private int cachedGroup = -1;
+
+            private void refreshGroupCache() {
+                // The controller has no fixed recipe map; GT cannot spot a group change itself.
+                if (cachedGroup == mInternalMode) return;
+                cachedGroup = mInternalMode;
+                lastCircuit = null;
+                lastRecipe = null;
+                activeDualInv = null;
+                dualInvWithPatternToRecipeCache.clear();
+            }
+
+            @Override
+            public boolean tryCachePossibleRecipesFromPattern(IDualInputInventoryWithPattern inv) {
+                refreshGroupCache();
+                return super.tryCachePossibleRecipesFromPattern(inv);
+            }
 
             @NotNull
             @Override
             public CheckRecipeResult process() {
+                refreshGroupCache();
                 setEuModifier(getEuModifier());
                 setSpeedBonus(getSpeedBonus());
                 setOverclock(isEnablePerfectOverclock() ? 3 : 2, 4);
@@ -454,7 +474,7 @@ public class OTEMegaNineInOne extends OTHMultiMachineBase<OTEMegaNineInOne> {
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType("§c§l老登的终极造物 - 九合一 (巨型加工厂)")
-            .addInfo("§a共有十五种模式, 使用螺丝刀切换类模式， 使用编程电路20 21 22切换内部模式")
+            .addInfo("§a共有十五种模式, 界面按钮切换工艺组, 编程电路 20 21 22 选择组内工艺")
             .addInfo("§aMetal类: 压缩机 车床 电力磁化机")
             .addInfo("§aFluid类: 发酵槽 流体提取机 提取机")
             .addInfo("§aMisc类: 激光蚀刻机 高压釜 流体固化机")
@@ -574,20 +594,27 @@ public class OTEMegaNineInOne extends OTHMultiMachineBase<OTEMegaNineInOne> {
     }
 
     @Override
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        if (mInternalMode < 4) {
-            mInternalMode++;
-        } else {
-            mInternalMode = 0;
-        }
-        switch (mInternalMode) {
-            case 0 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.m9in1.mode.0"));
-            case 1 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.m9in1.mode.1"));
-            case 2 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.m9in1.mode.2"));
-            case 3 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.m9in1.mode.3"));
-            case 4 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.m9in1.mode.4"));
-        }
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new OTHPrimaryModeGui<>(
+            this,
+            "mega9",
+            MODE_MAP.length,
+            this::getPrimaryMode,
+            this::cyclePrimaryMode,
+            index -> "ote.tm.m9in1.mode." + index);
+    }
+
+    private int getPrimaryMode() {
+        return mInternalMode;
+    }
+
+    private void cyclePrimaryMode() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide()) return;
+        mInternalMode = (mInternalMode + 1) % MODE_MAP.length;
+        setSingleRecipeCheck(null);
+        scheduleRecipeCheckImmediate();
+        base.markDirty();
     }
 }
 //spotless:on

@@ -25,6 +25,7 @@ public class EntityLoader {
         registerEntity(EntityLonginus.class, "entityLonginus", 7, 96, 1, true);
         registerEntity(EntityFakePlayer.class, "CustomPlayer", 0, 80, 3, true);
         registerEntity(EntityAyanami.class, "Ayanami", 8, 80, 3, true);
+        registerEntity(EntityEva00EntryPlug.class, "Eva00EntryPlug", 9, 112, 1, false);
         registerSpawns();
         MinecraftForge.EVENT_BUS.register(this);
     }

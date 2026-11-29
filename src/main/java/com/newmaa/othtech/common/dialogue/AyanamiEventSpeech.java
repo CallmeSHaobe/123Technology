@@ -153,7 +153,7 @@ public final class AyanamiEventSpeech {
         return switch (line) {
             case RECEIVED -> "The listener just gave you one ordinary item. Acknowledge the gift without saying where you put it, or naming or describing the item.";
             case RETURNED -> "You just handed the listener an item back. Acknowledge returning it. Do not name or describe the item.";
-            case CLONE_WAKE -> "You have just woken in an unfamiliar place, and a stranger is beside you. You don't know why you are here. Don't explain any backstory.";
+            case ARRIVAL_WAKE -> "You have just woken in an unfamiliar place, and a stranger is beside you. You don't know why you are here. Don't explain any backstory.";
             case AWAKENING -> "You just held the Spear of Longinus for the first time you can remember. Your hands recognized the grip before your memory did. Keep that uncertainty.";
             case LONGINUS_AGAIN -> "You have been handed the Spear of Longinus again. The grip already feels familiar. No new memory or revelation.";
         };

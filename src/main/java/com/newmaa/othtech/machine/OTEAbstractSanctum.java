@@ -33,7 +33,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -1595,18 +1594,4 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
         return new OTEAbstractSanctumGui(this);
     }
 
-    @Override
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer player, float x, float y, float z,
-        ItemStack tool) {
-        if (!getBaseMetaTileEntity().isServerSide()) return;
-        int previousMode = machineMode;
-        setMachineMode(nextMachineMode());
-        if (machineMode == previousMode) {
-            GTUtility.sendChatTrans(player, "ote.abstract_sanctum.chat.mode_locked");
-            return;
-        }
-        GTUtility.sendChatTrans(
-            player,
-            machineMode == 1 ? "ote.abstract_sanctum.chat.duplicate" : "ote.abstract_sanctum.chat.craft");
-    }
 }
