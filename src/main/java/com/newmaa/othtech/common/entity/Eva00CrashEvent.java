@@ -99,7 +99,7 @@ public final class Eva00CrashEvent {
             int distance = 14 + world.rand.nextInt(42);
             int x = MathHelper.floor_double(trigger.posX - Math.sin(angle) * distance);
             int z = MathHelper.floor_double(trigger.posZ + Math.cos(angle) * distance);
-            if (!loadedAround(world, x, z)) continue;
+            if (!loadedAround(world, x, z) || descentNearby(world, x, z)) continue;
             int y = world.getTopSolidOrLiquidBlock(x, z);
             if (Math.abs(y - trigger.posY) > 24D || !anchorSafe(world, trigger, x, y, z)) continue;
             int firstHeading = world.rand.nextInt(8);
@@ -116,6 +116,15 @@ public final class Eva00CrashEvent {
                 state.markDirty();
                 return true;
             }
+        }
+        return false;
+    }
+
+    private static boolean descentNearby(WorldServer world, int x, int z) {
+        for (Object entry : world.loadedEntityList) {
+            if (entry instanceof EntityEva00EntryPlug plug && !plug.isDead
+                && Math.abs(plug.posX - (x + .5D)) < 8D
+                && Math.abs(plug.posZ - (z + .5D)) < 8D) return true;
         }
         return false;
     }
@@ -194,6 +203,7 @@ public final class Eva00CrashEvent {
 
     static boolean isPending(WorldServer world, EntityEva00EntryPlug entity) {
         if (world.provider.dimensionId != 0) return false;
+        if (entity.isManualCrash()) return true;
         State state = state(world);
         return state.phase == State.FALLING && state.id.equals(entity.getCrashEventId())
             && Math.abs(entity.posX - (state.x + .5D)) < .05D
@@ -201,16 +211,17 @@ public final class Eva00CrashEvent {
     }
 
     static void land(WorldServer world, EntityEva00EntryPlug entity) {
-        State state = state(world);
         if (!isPending(world, entity)) {
             entity.setDead();
             return;
         }
+        boolean manual = entity.isManualCrash();
+        State state = manual ? manualLanding(entity) : state(world);
         if (!loadedAround(world, state.x, state.z)) return;
         int x = state.x, y = state.y, z = state.z;
         if (world.getTileEntity(x, y, z) instanceof TileEntityEva00EntryPlug plug
             && state.id.equals(plug.getEventId())) {
-            finish(world, state);
+            if (!manual) finish(world, state);
             entity.setDead();
             return;
         }
@@ -218,7 +229,7 @@ public final class Eva00CrashEvent {
         if (player == null) return;
         if (!siteSafe(world, player, x, y, z, state.yaw)
             || !world.checkNoEntityCollision(AxisAlignedBB.getBoundingBox(x, y, z, x + 1, y + 2, z + 1), entity)) {
-            retry(world, state);
+            landingFailed(world, state, manual, player);
             entity.setDead();
             return;
         }
@@ -247,9 +258,27 @@ public final class Eva00CrashEvent {
                 }
             }
         }
-        if (committed) finish(world, state);
-        else retry(world, state);
+        if (!committed) landingFailed(world, state, manual, player);
+        else if (manual) announce(world, state);
+        else finish(world, state);
         entity.setDead();
+    }
+
+    /** Manual descent persists only on its entity, never in the automatic event's WorldSavedData. */
+    private static State manualLanding(EntityEva00EntryPlug entity) {
+        State landing = new State(DATA_KEY);
+        landing.id = entity.getCrashEventId();
+        landing.player = entity.getManualSummoner();
+        landing.x = MathHelper.floor_double(entity.posX);
+        landing.y = entity.getGroundY();
+        landing.z = MathHelper.floor_double(entity.posZ);
+        landing.yaw = entity.rotationYaw;
+        return landing;
+    }
+
+    private static void landingFailed(WorldServer world, State state, boolean manual, EntityPlayerMP player) {
+        if (manual) player.addChatMessage(new ChatComponentTranslation("oth.eva00.crash.summon.landing_failed"));
+        else retry(world, state);
     }
 
     private static boolean isHatch(WorldServer world, int x, int y, int z) {
@@ -294,6 +323,10 @@ public final class Eva00CrashEvent {
     private static void finish(WorldServer world, State state) {
         state.phase = State.LANDED;
         state.markDirty();
+        announce(world, state);
+    }
+
+    private static void announce(WorldServer world, State state) {
         MinecraftServer server = world.func_73046_m();
         if (server != null) server.getConfigurationManager()
             .sendChatMsg(new ChatComponentTranslation(ANNOUNCEMENT, state.x, state.z, state.y));
@@ -308,7 +341,7 @@ public final class Eva00CrashEvent {
         return state;
     }
 
-    /** Public coordinate lookup and operator-only launch of the same per-world event. */
+    /** Public automatic-crash lookup and repeatable operator-only summons. */
     public static final class Command extends CommandBase {
 
         @Override
@@ -363,11 +396,18 @@ public final class Eva00CrashEvent {
                 || world.provider.dimensionId != 0) {
                 throw new CommandException("oth.eva00.crash.summon.overworld_player");
             }
-            State state = state(world);
-            if (state.phase == State.FALLING) throw new CommandException("oth.eva00.crash.summon.in_progress");
-            if (state.phase == State.LANDED) throw new CommandException("oth.eva00.crash.summon.already_landed");
-            if (!findSite(world, state, player)) throw new CommandException("oth.eva00.crash.summon.no_site");
-            if (!launch(world, state)) throw new CommandException("oth.eva00.crash.summon.failed");
+            State landing = new State(DATA_KEY);
+            if (!findSite(world, landing, player)) throw new CommandException("oth.eva00.crash.summon.no_site");
+            EntityEva00EntryPlug plug = new EntityEva00EntryPlug(
+                world,
+                landing.id,
+                landing.x,
+                landing.y,
+                landing.z,
+                landing.yaw,
+                LANDING_PITCH);
+            plug.markManualCrash(player.getUniqueID());
+            if (!world.spawnEntityInWorld(plug)) throw new CommandException("oth.eva00.crash.summon.failed");
             sender.addChatMessage(new ChatComponentTranslation("oth.eva00.crash.summon.started"));
         }
     }

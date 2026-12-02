@@ -31,7 +31,11 @@ final class Eva00EntryPlugModel {
 
     static void render(double x, double y, double z, float yaw, float pitch, boolean opened) {
         GL11.glPushMatrix();
-        GL11.glPushAttrib(GL11.GL_CURRENT_BIT | GL11.GL_ENABLE_BIT | GL11.GL_TEXTURE_BIT);
+        GL11.glPushAttrib(
+            GL11.GL_CURRENT_BIT | GL11.GL_ENABLE_BIT
+                | GL11.GL_TEXTURE_BIT
+                | GL11.GL_COLOR_BUFFER_BIT
+                | GL11.GL_DEPTH_BUFFER_BIT);
         try {
             GL11.glTranslated(x, y, z);
             GL11.glRotatef(-yaw, 0F, 1F, 0F);
@@ -42,8 +46,15 @@ final class Eva00EntryPlugModel {
             // The cockpit trim and recessed details were authored as double-sided parts.
             GL11.glDisable(GL11.GL_CULL_FACE);
             GL11.glColor4f(1F, 1F, 1F, 1F);
-            if (opened) Assets.MODEL.renderPart("plug_body");
-            else Assets.MODEL.renderAll();
+            Assets.MODEL.renderPart("plug_body");
+            if (!opened) Assets.MODEL.renderPart("plug_hatch");
+
+            // The insignia is on the hull, not the removable hatch. Draw it after the opaque model.
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
+            GL11.glDisable(GL11.GL_ALPHA_TEST);
+            GL11.glDepthMask(false);
+            Assets.MODEL.renderPart("plug_decals");
         } finally {
             GL11.glPopAttrib();
             GL11.glPopMatrix();

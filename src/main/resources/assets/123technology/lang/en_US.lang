@@ -1801,11 +1801,10 @@ oth.eva00.crash.spent=The entry plug is already open.
 oth.eva00.crash.blocked=There is no safe exit beside the hatch.
 oth.eva00.crash.failed=Rei cannot leave the entry plug yet. Try again shortly.
 oth.eva00.crash.summon.overworld_player=Run this command as a player in the Overworld.
-oth.eva00.crash.summon.in_progress=The EVA-00 entry plug is already falling.
-oth.eva00.crash.summon.already_landed=The entry plug has already landed in this save. Use /longinus crash for coordinates.
 oth.eva00.crash.summon.no_site=No safe landing site nearby. Move to open terrain and try again.
 oth.eva00.crash.summon.failed=The entry plug entity could not be spawned.
 oth.eva00.crash.summon.started=[NERV Emergency Bulletin] EVA-00 entry plug descending.
 
 gui.oth.ayanami.hand.title=Rei Ayanami · Held Item
 gui.oth.ayanami.hand.chat=Chat
+oth.eva00.crash.summon.landing_failed=The landing site is no longer available. Run the summon command again to retry.

@@ -1699,11 +1699,10 @@ oth.eva00.crash.spent=插入栓已经打开。
 oth.eva00.crash.blocked=舱门附近没有安全的出口。
 oth.eva00.crash.failed=丽暂时无法离开插入栓，稍后可以再试。
 oth.eva00.crash.summon.overworld_player=请由主世界中的玩家执行此指令。
-oth.eva00.crash.summon.in_progress=零号機插入栓、墜落進行中。
-oth.eva00.crash.summon.already_landed=此存档的插入栓已坠落。用 /longinus crash 查询坐标。
 oth.eva00.crash.summon.no_site=附近没有安全着地点。请移步开阔地带后重试。
 oth.eva00.crash.summon.failed=插入栓实体未能生成。
 oth.eva00.crash.summon.started=【NERV・緊急通報】零号機插入栓、降下開始。
 
 gui.oth.ayanami.hand.title=绫波丽 · 手持物品
 gui.oth.ayanami.hand.chat=聊天
+oth.eva00.crash.summon.landing_failed=落点已不可用，插入栓未落地。可重新执行指令。

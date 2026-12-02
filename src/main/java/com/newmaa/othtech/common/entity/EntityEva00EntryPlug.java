@@ -17,6 +17,7 @@ public final class EntityEva00EntryPlug extends Entity {
     static final int FLIGHT_TICKS = 56;
     static final int FLIGHT_HEIGHT = 36;
     private UUID eventId;
+    private UUID manualSummoner;
     private int groundY;
     private int flightTick;
     private float landingPitch;
@@ -44,6 +45,22 @@ public final class EntityEva00EntryPlug extends Entity {
 
     UUID getCrashEventId() {
         return eventId;
+    }
+
+    void markManualCrash(UUID summoner) {
+        manualSummoner = summoner;
+    }
+
+    boolean isManualCrash() {
+        return manualSummoner != null;
+    }
+
+    UUID getManualSummoner() {
+        return manualSummoner;
+    }
+
+    int getGroundY() {
+        return groundY;
     }
 
     @Override
@@ -108,6 +125,10 @@ public final class EntityEva00EntryPlug extends Entity {
             tag.setLong("CrashMost", eventId.getMostSignificantBits());
             tag.setLong("CrashLeast", eventId.getLeastSignificantBits());
         }
+        if (manualSummoner != null) {
+            tag.setLong("ManualMost", manualSummoner.getMostSignificantBits());
+            tag.setLong("ManualLeast", manualSummoner.getLeastSignificantBits());
+        }
         tag.setInteger("GroundY", groundY);
         tag.setInteger("FlightTick", flightTick);
     }
@@ -116,6 +137,9 @@ public final class EntityEva00EntryPlug extends Entity {
     protected void readEntityFromNBT(NBTTagCompound tag) {
         eventId = tag.hasKey("CrashMost", 99) && tag.hasKey("CrashLeast", 99)
             ? new UUID(tag.getLong("CrashMost"), tag.getLong("CrashLeast"))
+            : null;
+        manualSummoner = tag.hasKey("ManualMost", 99) && tag.hasKey("ManualLeast", 99)
+            ? new UUID(tag.getLong("ManualMost"), tag.getLong("ManualLeast"))
             : null;
         groundY = tag.getInteger("GroundY");
         flightTick = Math.max(0, Math.min(FLIGHT_TICKS, tag.getInteger("FlightTick")));
