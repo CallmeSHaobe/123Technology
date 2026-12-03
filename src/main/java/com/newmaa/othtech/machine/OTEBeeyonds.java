@@ -432,7 +432,7 @@ public class OTEBeeyonds extends OTHTTMultiMachineBaseEM implements IConstructab
             .addInfo(translateToLocal("ote.tm.bee.7"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - Beeyonds")
+            .addInfo("§a123Technology - Beeyonds")
             .beginStructureBlock(23, 22, 5, false)
             .addController(translateToLocal("ote.tn.bee"))
             .addEnergyHatch(translateToLocal("oth.hint.any_plastic_concrete"), 1)

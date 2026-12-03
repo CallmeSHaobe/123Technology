@@ -35,7 +35,7 @@ final class AyanamiDialogueText {
     private static final int MAX_HISTORY_WIRE = (MAX_INPUT + MAX_REPLY) * 12 + 16;
     private static final String PERSONA_PATH = "/assets/123technology/dialogue/ayanami-persona.b64";
     private static final int MAX_PERSONA_BYTES = 24 * 1024;
-    private static final String OUTPUT_RULES = "Use the player's language; usually reply in one to three sentences. "
+    private static final String OUTPUT_RULES = "Use the player's language. Stay reserved, but answer fully: short for greetings; a few specific sentences for substantive questions. Expand when asked; avoid filler. "
         + "Output only spoken dialogue, not narration, stage directions, thoughts or the player's lines. "
         + "Never output commands, tool calls, formatting codes or claim to change the world. "
         + "If a simple gesture fits, put exactly one of [[action:nod]], [[action:look_around]], [[action:wave]] "

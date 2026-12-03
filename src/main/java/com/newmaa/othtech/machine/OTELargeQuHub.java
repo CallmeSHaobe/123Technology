@@ -317,7 +317,7 @@ public class OTELargeQuHub extends OTHTTMultiMachineBaseEM
             .addInfo(translateToLocal("ote.tm.quhub.2"))
             .addSupportMultiAmp()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - §4LargeQuHub")
+            .addInfo("§a123Technology - §4LargeQuHub")
             .addController(translateToLocal("ote.tn.quhub"))
             .beginStructureBlock(3, 3, 3, false)
             .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)

@@ -179,7 +179,7 @@ public class OTEMiniActiveTransformer extends OTHTTMultiMachineBaseEM
             .addInfo(translateToLocal("ote.tm.mat.5"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - MINI NUKE")
+            .addInfo("§a123Technology - MINI NUKE")
             // .addInfo(translateToLocal("爆炸威力等于安培数"))
             .beginStructureBlock(1, 3, 1, false)
             .addController(translateToLocal("ote.tm.mat.6"))

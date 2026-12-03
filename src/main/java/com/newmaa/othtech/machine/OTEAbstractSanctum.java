@@ -1073,7 +1073,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
             .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.21"))
             .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.19"))
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - AbstractSanctum")
+            .addInfo("§a123Technology - AbstractSanctum")
 
             .addController(translateToLocal("ote.tn.abstract_sanctum"))
             .beginStructureBlock(3, 3, 3, false)

@@ -419,7 +419,7 @@ public class OTESunFactory extends OTHMultiMachineBase<OTESunFactory> {
             .addInfo(translateToLocal("ote.tm.sf.16"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - §c§zBeautiful World!")
+            .addInfo("§a123Technology - §c§zBeautiful World!")
             .addController(translateToLocal("ote.tn.sf"))
             .beginStructureBlock(63, 32, 63, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

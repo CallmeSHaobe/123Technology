@@ -222,7 +222,7 @@ public class _OTEMachinePattern extends OTHMultiMachineBase<_OTEMachinePattern> 
             // 支持多安/激光仓用 addTecTechHatchInfo()；只支持多安用 addSupportMultiAmp()；只支持激光用 addSupportLaser()
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - §4MachinePattern")
+            .addInfo("§a123Technology - §4MachinePattern")
             .addController("TODO 控制器名称")
             .beginStructureBlock(3, 3, 3, false)
             .addInputBus("AnyInputBus", 1)

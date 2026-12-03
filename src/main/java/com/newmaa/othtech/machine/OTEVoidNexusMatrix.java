@@ -2076,7 +2076,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         }
         tooltip.addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - Void Nexus Matrix")
+            .addInfo("§a123Technology - Void Nexus Matrix")
             .addController(translateToLocal("ote.tt.vnm"))
             .beginStructureBlock(266, 233, 266, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

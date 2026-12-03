@@ -211,7 +211,7 @@ public class OTEMegaThermalCentrifuge extends OTHMultiMachineBase<OTEMegaThermal
             .addPollutionAmount(POLLUTION_PER_SECOND)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - §4MegaThermalCentrifuge")
+            .addInfo("§a123Technology - §4MegaThermalCentrifuge")
             .addController(translateToLocal("ote.tn.mtc"))
             .beginStructureBlock(15, 15, 15, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

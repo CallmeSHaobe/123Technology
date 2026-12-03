@@ -327,7 +327,7 @@ public class OTELargeCircuitAssembler extends OTHMultiMachineBase<OTELargeCircui
             .addPollutionAmount(1024)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - Light Industry - LargeCircuitAssembler")
+            .addInfo("§a123Technology - Light Industry - LargeCircuitAssembler")
             .addController(translateToLocal("ote.tn.lca"))
             .beginStructureBlock(13, 6, 8, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 3)

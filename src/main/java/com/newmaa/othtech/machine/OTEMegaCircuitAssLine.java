@@ -267,7 +267,7 @@ public class OTEMegaCircuitAssLine extends OTHMultiMachineBase<OTEMegaCircuitAss
             .addInfo(translateToLocal("ote.tm.mca.5"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§dAdded by: 123Technology - CircuitAssemblerLine")
+            .addInfo("§d123Technology - CircuitAssemblerLine")
             .addController(translateToLocal("ote.tn.mca"))
             .beginStructureBlock(29, 9, 13, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

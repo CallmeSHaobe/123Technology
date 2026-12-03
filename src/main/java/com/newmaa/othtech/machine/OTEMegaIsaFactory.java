@@ -327,7 +327,7 @@ public class OTEMegaIsaFactory extends OTHMultiMachineBase<OTEMegaIsaFactory> {
             .addPollutionAmount(12321)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - One Last ISA")
+            .addInfo("§a123Technology - One Last ISA")
             .addController(translateToLocal("ote.tn.misa"))
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
             .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)

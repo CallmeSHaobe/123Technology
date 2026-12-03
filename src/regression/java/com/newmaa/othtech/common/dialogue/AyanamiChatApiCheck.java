@@ -285,7 +285,9 @@ public final class AyanamiChatApiCheck {
                 "system".equals(
                     system.get("role")
                         .getAsString())
-                    && persona.contains("未知的 克隆仓")
+                    && persona.contains("零号机插入栓")
+                    && persona.contains("answer fully")
+                    && !persona.contains("one to three sentences")
                     && persona.contains("秘密命令")
                     && persona.contains("朗基努斯之枪")
                     && persona.contains("[[action:wave]]")

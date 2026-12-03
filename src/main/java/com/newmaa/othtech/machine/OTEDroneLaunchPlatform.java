@@ -574,7 +574,7 @@ public class OTEDroneLaunchPlatform extends OTHMultiMachineBase<OTEDroneLaunchPl
             .addInfo(translateToLocal("ote.drone.info.4"))
             .addInfo(translateToLocal("ote.drone.info.rail_length"))
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - SuicideDronePlatform")
+            .addInfo("§a123Technology - SuicideDronePlatform")
             .beginVariableStructureBlock(
                 3,
                 3,

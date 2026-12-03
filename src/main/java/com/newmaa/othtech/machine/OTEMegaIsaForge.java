@@ -298,7 +298,7 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
             .addInfo(translateToLocal("ote.tm.mifo.5"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - Make ISA great again!")
+            .addInfo("§a123Technology - Make ISA great again!")
             .addController(translateToLocal("ote.tn.mifo"))
             .beginStructureBlock(64, 50, 64, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

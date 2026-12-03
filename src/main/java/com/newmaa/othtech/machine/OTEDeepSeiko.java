@@ -551,7 +551,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             .addInfo(StatCollector.translateToLocal("ote.tm.ds.6"))
             .addInfo(StatCollector.translateToLocal("ote.tm.ds.7"))
             .addSeparator()
-            .addInfo(EnumChatFormatting.RED + "Added by: 123Technology - The TERMINATOR of BEC && AL. ")
+            .addInfo(EnumChatFormatting.RED + "123Technology - The TERMINATOR of BEC && AL. ")
             .beginStructureBlock(33, 23, 60, false)
             .addController(StatCollector.translateToLocal("ote.tm.ds.hint.controller"))
             .addInputBus(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 2)

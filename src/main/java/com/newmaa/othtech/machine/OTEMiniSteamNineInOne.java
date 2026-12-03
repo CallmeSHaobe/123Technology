@@ -392,7 +392,7 @@ public class OTEMiniSteamNineInOne extends OTHSteamMultiBase<OTEMiniSteamNineInO
                 .addInfo(translateToLocal("ote.tm.s9in1.13"))
                 .addPollutionAmount(233)
                 .addSeparator()
-                .addInfo("§aAdded by: 123Technology - For The Machines of the Past")
+                .addInfo("§a123Technology - For The Machines of the Past")
                 .addController(translateToLocal("ote.tn.s9in1"))
                 .beginStructureBlock(5, 3, 3, false)
                 .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

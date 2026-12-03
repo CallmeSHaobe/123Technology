@@ -193,7 +193,7 @@ public final class AyanamiDialogue {
         Protocol resolved = AyanamiReasoning.resolve(protocol, url, name);
         boolean mayReason = AyanamiReasoning.mayReason(AyanamiReasoning.tokenProtocol(resolved, url, name), name, mode);
         boolean heavy = effort == Effort.HIGH || effort == Effort.XHIGH || effort == Effort.MAX;
-        int budget = !mayReason ? 256 : heavy || effort == Effort.DEFAULT ? 4096 : 2048;
+        int budget = !mayReason ? 1024 : heavy || effort == Effort.DEFAULT ? 4096 : 2048;
         int timeout = !mayReason ? 20000 : heavy || effort == Effort.DEFAULT ? 120000 : 75000;
         // Short network deadlines keep stalled event requests from monopolizing even their separate worker pool.
         return new AyanamiChatApi.Settings(

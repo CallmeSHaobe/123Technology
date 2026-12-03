@@ -334,7 +334,7 @@ public class OTEGraveDragon extends OTHMultiMachineBase<OTEGraveDragon> {
             .addMufflerHatch(translateToLocal("oth.hint.any_muffler_hatch"), 1)
             .addInfo("§b§l" + translateToLocal("oth.tooltip.author") + "§l憋憋大师--HuimaoX")
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - §c§lDragonGrave")
+            .addInfo("§a123Technology - §c§lDragonGrave")
             .toolTipFinisher();
         return tt;
     }

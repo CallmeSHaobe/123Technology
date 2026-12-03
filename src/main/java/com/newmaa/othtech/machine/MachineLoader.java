@@ -250,6 +250,16 @@ public class MachineLoader {
 
         OTHItemList.SpaceElevatorModulePumpT4
             .set(new OTETileEntityModulePumpT4.ModulePumpT4(IDs + 56, "ModulePumpT4", translateToLocal("ote.tn.pump")));
+        OTHItemList.OrbitalEntanglementLaunchModule.set(
+            new OTEOrbitalEntanglementLaunchModule(
+                IDs + 77,
+                "OrbitalEntanglementLaunchModule",
+                translateToLocal("ote.entanglement.launcher")));
+        OTHItemList.ExoticEntanglementResolverModule.set(
+            new OTEExoticEntanglementResolverModule(
+                IDs + 78,
+                "ExoticEntanglementResolverModule",
+                translateToLocal("ote.entanglement.resolver")));
     }
 
 }

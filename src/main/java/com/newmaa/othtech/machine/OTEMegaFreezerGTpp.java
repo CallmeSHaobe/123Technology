@@ -246,7 +246,7 @@ public class OTEMegaFreezerGTpp extends OTHMultiMachineBase<OTEMegaFreezerGTpp> 
             .addPollutionAmount(128000)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - VacuumFreezer")
+            .addInfo("§a123Technology - VacuumFreezer")
             .addController(translateToLocal("ote.tn.fz"))
             .beginStructureBlock(15, 15, 15, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

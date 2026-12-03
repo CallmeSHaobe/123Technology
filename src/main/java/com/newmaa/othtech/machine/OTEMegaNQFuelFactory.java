@@ -309,7 +309,7 @@ public class OTEMegaNQFuelFactory extends OTHTTMultiMachineBaseEM implements ICo
             .addInfo(translateToLocal("ote.tm.mnf.5"))
             .addInfo(translateToLocal("ote.tm.mnf.6"))
             .addSeparator()
-            .addInfo("§7Added by: 123Technology - Naquadah's Dream")
+            .addInfo("§7123Technology - Naquadah's Dream")
             .addController(translateToLocal("ote.tn.mnf"))
             .beginStructureBlock(49, 7, 49, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

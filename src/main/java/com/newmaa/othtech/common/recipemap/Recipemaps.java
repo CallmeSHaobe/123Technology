@@ -33,6 +33,40 @@ import gregtech.nei.formatter.SimpleSpecialValueFormatter;
 
 public class Recipemaps {
 
+    private static final int ENTANGLEMENT_MAX_ITEM_INPUTS = 4;
+
+    public static final RecipeMap<RecipeMapBackend> ExoticEntanglementResolver = RecipeMapBuilder
+        .of("oth.recipe.entanglement_resolver")
+        .maxIO(ENTANGLEMENT_MAX_ITEM_INPUTS, 1, 0, 0)
+        .minInputs(1, 0)
+        .recipeEmitter(
+            builder -> builder.copy()
+                .validateInputCount(1, ENTANGLEMENT_MAX_ITEM_INPUTS)
+                .validateOutputCount(1, 1)
+                .validateNoInputFluid()
+                .validateNoOutputFluid()
+                .build()
+                .filter(recipe -> {
+                    if (recipe.getMetadataOrDefault(EntanglementPointCostKey.INSTANCE, 0L) <= 0L
+                        || recipe.mDuration <= 0
+                        || recipe.mEUt <= 0
+                        || recipe.mInputs.length == 0
+                        || recipe.mInputs.length > ENTANGLEMENT_MAX_ITEM_INPUTS
+                        || recipe.mOutputs.length != 1
+                        || recipe.mOutputs[0] == null
+                        || recipe.mOutputs[0].stackSize <= 0
+                        || recipe.getOutputChance(0) != 10000) return false;
+                    for (int i = 0; i < recipe.mInputs.length; i++) {
+                        if (recipe.mInputs[i] == null || recipe.mInputs[i].stackSize <= 0
+                            || recipe.getInputChance(i) != 10000) return false;
+                    }
+                    return true;
+                })
+                .map(Collections::singletonList)
+                .orElseGet(Collections::emptyList))
+        .neiHandlerInfo(builder -> builder.setMaxRecipesPerPage(1))
+        .build();
+
     public static final RecipeMap<OTH_RecipeMapBackend> MegaIsaForge = RecipeMapBuilder
         .of("otht.recipe.MegaIsaForge", OTH_RecipeMapBackend::new)
         .maxIO(16, 16, 16, 16)

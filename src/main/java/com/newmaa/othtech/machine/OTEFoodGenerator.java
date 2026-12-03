@@ -367,7 +367,7 @@ public class OTEFoodGenerator extends OTHTTMultiMachineBaseEM implements IConstr
             .addPollutionAmount(100000)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - FoodGenerator")
+            .addInfo("§a123Technology - FoodGenerator")
             .addController(translateToLocal("ote.tn.food"))
             .beginStructureBlock(15, 15, 20, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

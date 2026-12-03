@@ -434,7 +434,7 @@ public class OTELargeBin extends OTHMultiMachineBase<OTELargeBin> implements ICo
             .addInfo(translateToLocal("ote.tm.bin.6"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - JUST A WASTE BIN")
+            .addInfo("§a123Technology - JUST A WASTE BIN")
             .beginVariableStructureBlock(5, 19, 5, 31, 5, 19, false)
             .addController(translateToLocal("ote.tm.bin.12"))
             .addCasingInfoMin(translateToLocal("ote.tm.bin.13"), 5, false)

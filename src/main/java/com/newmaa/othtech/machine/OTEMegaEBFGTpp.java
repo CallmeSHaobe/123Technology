@@ -329,7 +329,7 @@ public class OTEMegaEBFGTpp extends OTHMultiMachineBase<OTEMegaEBFGTpp> {
             .addPollutionAmount(128000)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - EBF")
+            .addInfo("§a123Technology - EBF")
             .addController(translateToLocal("ote.tn.mebf"))
             .beginStructureBlock(15, 20, 15, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

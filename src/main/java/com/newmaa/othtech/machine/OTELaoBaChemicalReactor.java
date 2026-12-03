@@ -298,7 +298,7 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
             .addInfo(translateToLocal("ote.tm.chem.7"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - Chem-Terminator")
+            .addInfo("§a123Technology - Chem-Terminator")
             .addController(translateToLocal("ote.tn.chem"))
             .beginStructureBlock(7, 13, 7, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

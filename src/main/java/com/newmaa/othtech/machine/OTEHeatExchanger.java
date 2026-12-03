@@ -221,7 +221,7 @@ public class OTEHeatExchanger extends OTHTTMultiMachineBaseEM implements ISurviv
             .addInfo(EnumChatFormatting.YELLOW + translateToLocal("ote.tm.exc.4"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - FrostyHeatExchanger")
+            .addInfo("§a123Technology - FrostyHeatExchanger")
             .addController(translateToLocal("ote.tn.exc"))
             .beginStructureBlock(13, 8, 11, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

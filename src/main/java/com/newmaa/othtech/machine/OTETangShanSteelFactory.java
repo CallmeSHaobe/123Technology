@@ -478,7 +478,7 @@ public class OTETangShanSteelFactory extends OTHMultiMachineBase<OTETangShanStee
             .addPollutionAmount(19200)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - Heavy industry - SteelFactory")
+            .addInfo("§a123Technology - Heavy industry - SteelFactory")
             .addController(translateToLocal("ote.tn.ts"))
             .beginStructureBlock(43, 41, 42, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

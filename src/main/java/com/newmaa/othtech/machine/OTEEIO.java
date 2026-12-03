@@ -262,7 +262,7 @@ public class OTEEIO extends OTHMultiMachineBase<OTEEIO> {
             .addInfo(translateToLocal("ote.tm.eio.6"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - EnderIO")
+            .addInfo("§a123Technology - EnderIO")
             .addController(translateToLocal("ote.tn.eio"))
             .beginStructureBlock(7, 4, 5, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

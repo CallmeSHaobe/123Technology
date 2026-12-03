@@ -156,6 +156,8 @@ oth.nac.board.advanced=进阶电路板
 MetaItemOTH.23.name=§5超距遥感器
 MetaItemOTH.25.name=§4切片大脑
 MetaItemOTH.26.name=§4封装切片大脑
+MetaItemOTH.30.name=异星纠缠演算卫星
+MetaItemOTH.31.name=异星纠缠解算阵列
 MetaItemOTH.64.name=锑星尘
 MetaItemOTH.65.name=原始稀土催化剂
 IsaMillModule.1.name=§aNeI合金研磨器复合体
@@ -295,8 +297,9 @@ oth.ayanami.dialogue.settings_loading=正在读取服务器设置……
 oth.ayanami.dialogue.settings_denied=你无权在游戏内修改服务器 API 设置。
 oth.ayanami.dialogue.max_reply_chars=回复长度上限（字符）
 oth.ayanami.dialogue.error.reply_length_invalid=请输入 32–1800 的回复长度。
-oth.ayanami.dialogue.usage_last=上次 Token：输入 %s · 输出 %s · 合计 %s
-oth.ayanami.dialogue.usage_unavailable=上次 Token：暂无数据
+oth.ayanami.dialogue.usage_heading=Token 用量 · 最近一次对话
+oth.ayanami.dialogue.usage_last=输入 %s · 输出 %s · 合计 %s
+oth.ayanami.dialogue.usage_unavailable=暂无用量数据
 oth.ayanami.dialogue.endpoint=API 基址（/v1）或完整对话地址
 oth.ayanami.dialogue.history_you=你
 oth.ayanami.dialogue.history_rei=绫波丽
@@ -703,14 +706,40 @@ ote.tm.mca.4=默认为128并行. 电压等级每提高一级, 并行 + 16
 ote.tm.mca.5=主机放入UEV力场以解锁无损超频
 ote.cm.mca.0=1 - 输入输出总线, 输入输出仓, 能源仓 : 替换脱氧钢机械方块, 支持TecTech能源仓
 
+# 轨道纠缠模块
+ote.entanglement.launcher=异星纠缠卫星轨道投送模块
+ote.entanglement.resolver=异星纠缠地面解算模块
+ote.entanglement.machine_type=§d异星§c计划 §h- "诗云"轨道算力投送/解算机
+ote.tm.la.0=将计算用的演算卫星发射到太空, 进行真正的"云端"计算.
+ote.tm.la.3=并不会拆掉某个行星系, 也不会用来写诗词.
+ote.tm.la.4=倘若传统已经到达了极限, 何不使太空成为机房.
+ote.tm.la.5=耗电 = 实际并行 × (默认耗时 / 设置耗时)^0.78 × 单并行基础耗电 (默认 1 A UHV).
+ote.tm.la.6=设置范围：并行上限 [0, 2147483647]; 耗时 [1, 2147483647] tick.
+ote.tm.la.1=需要 III 级或以上加速轨道.
+ote.tm.la.2=算力点数在维度内共享.
+ote.tm.so.0=接收外太空的算力, 并且绑定到解算阵列内. (并不占用NBT)
+ote.tm.so.3=天涯若比邻.
+ote.tm.so.4=倘若传统已经到达了极限, 何不使太空成为机房.
+ote.tm.so.5=耗电 = 实际并行 × (默认耗时 / 设置耗时)^0.91 × 单并行基础耗电 (默认 1 A UHV).
+ote.tm.so.6=设置范围：并行上限 [0, 2147483647]; 耗时 [1, 2147483647] tick.
+ote.tm.so.1=需要 III 级或以上加速轨道.
+ote.tm.so.2=算力点数在维度内共享.
+ote.entanglement.setting.parallels=并行上限
+ote.entanglement.setting.duration=耗时 (tick)
+ote.entanglement.structure=安装在太空电梯模块位
+ote.entanglement.balance=当前维度算力点数: %s
+GT5U.gui.text.recipe_result.oth_entanglement_full=当前维度算力点数已达上限.
+GT5U.gui.text.recipe_result.oth_entanglement_no_points=当前维度算力点数不足, 无法启动此批次.
+GT5U.gui.text.recipe_result.oth_entanglement_invalid_launch=投送记录与存档不一致, 无法入账.
+
 #pump
 ote.tm.pump.0=太空钻机模块
 ote.tm.pump.1=将太空钻机功能添加到太空电梯
 ote.tm.pump.2=§l我 是 吸 仰 阳.
 ote.tm.pump.3=直接从太空电梯接受能量, 不使用能源仓
 ote.tm.pump.4=设定的行星和气体类型决定了输出的流体
-ote.tm.pump.5=锁定输出仓即可防止溢出销毁
-ote.tm.pump.6=§9运行电压:§aMAX 每个配方的最大并行:§c123123
+ote.tm.pump.5=关闭流体虚空时，输出仓剩余容量限制并行和批次数。
+ote.tm.pump.6=§9每并行运行电压: §aMAX§r；总并行受储能缓冲限制。
 ote.tm.pump.7=一次处理多达§e5§r种不同的配方
 ote.tm.pump.8=需要§6MK-V§r或更高等级的加速轨道
 ote.tm.pump.9=太空电梯基座机械方块
@@ -1706,3 +1735,7 @@ oth.eva00.crash.summon.started=【NERV・緊急通報】零号機插入栓、降
 gui.oth.ayanami.hand.title=绫波丽 · 手持物品
 gui.oth.ayanami.hand.chat=聊天
 oth.eva00.crash.summon.landing_failed=落点已不可用，插入栓未落地。可重新执行指令。
+
+# 异星纠缠解算配方
+oth.recipe.entanglement_resolver=异星纠缠解算
+oth.recipe.entanglement_resolver.point_cost=算力点数消耗：%s / 次

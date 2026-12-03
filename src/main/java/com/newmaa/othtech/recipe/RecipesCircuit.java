@@ -1,10 +1,17 @@
 package com.newmaa.othtech.recipe;
 
 import static com.newmaa.othtech.utils.Utils.setStackSize;
-import static gregtech.api.enums.TierEU.*;
+import static gregtech.api.enums.TierEU.RECIPE_MV;
+import static gregtech.api.enums.TierEU.RECIPE_UEV;
+import static gregtech.api.enums.TierEU.RECIPE_UHV;
+import static gregtech.api.enums.TierEU.RECIPE_UV;
 import static gregtech.api.recipe.RecipeMaps.nanochipAssemblyMatrixRecipes;
 import static gregtech.api.util.GTRecipeBuilder.HOURS;
-import static gregtech.api.util.GTRecipeConstants.*;
+import static gregtech.api.util.GTRecipeBuilder.SECONDS;
+import static gregtech.api.util.GTRecipeConstants.AssemblyLine;
+import static gregtech.api.util.GTRecipeConstants.PCB_NANITE_MATERIAL;
+import static gregtech.api.util.GTRecipeConstants.RESEARCH_ITEM;
+import static gregtech.api.util.GTRecipeConstants.SCANNING;
 
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.Fluid;
@@ -14,6 +21,7 @@ import net.minecraftforge.fluids.FluidStack;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.item.OTHCircuitComponent;
 import com.newmaa.othtech.common.materials.BWLiquids;
+import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;
@@ -27,8 +35,10 @@ import gregtech.api.enums.VoltageIndex;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.metadata.NanochipAssemblyMatrixTierKey;
+import gregtech.api.recipe.metadata.PCBFactoryTierKey;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
+import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.recipe.Scanning;
@@ -51,6 +61,8 @@ public class RecipesCircuit implements IRecipePool {
 
     @Override
     public void loadRecipes() {
+        exoticRecipes();
+
         Fluid i140 = FluidRegistry.getFluid(RecipeFluids.gtppMoltenName(MaterialsAlloy.INDALLOY_140));
         Fluid bio = FluidRegistry.getFluid(RecipeFluids.gtppMoltenName(MaterialMisc.MUTATED_LIVING_SOLDER));
 
@@ -426,5 +438,76 @@ public class RecipesCircuit implements IRecipePool {
             .duration(duration)
             .eut(eut)
             .addTo(nanochipAssemblyMatrixRecipes);
+    }
+
+    void exoticRecipes() {
+        // Board
+        GTRecipeBuilder.builder()
+            .itemOutputs(ItemList.Circuit_Board_Exotic.get(8))
+            .itemInputs(
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.RadoxPolymer, 1),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.SixPhasedCopper, 16),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Shijima, 16),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.SuperconductorUEVBase, 16),
+                GTUtility.getIntegratedCircuit(1))
+            .fluidInputs(
+                Materials.AquaRegia.getFluid(5000),
+                Materials.DimensionallyShiftedSuperfluid.getFluid(1440),
+                Materials.DTR.getFluid(144))
+            .metadata(PCBFactoryTierKey.INSTANCE, 1)
+            .eut(RECIPE_UV)
+            .duration(2460)
+            .addTo(RecipeMaps.pcbFactoryRecipes);
+        GTRecipeBuilder.builder()
+            .itemOutputs(ItemList.Circuit_Board_Exotic.get(10))
+            .itemInputs(
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.RadoxPolymer, 1),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.SixPhasedCopper, 16),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Shijima, 16),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.SuperconductorUEVBase, 16),
+                GTUtility.getIntegratedCircuit(2))
+            .fluidInputs(
+                Materials.AquaRegia.getFluid(5000),
+                Materials.DimensionallyShiftedSuperfluid.getFluid(1440),
+                Materials.DTR.getFluid(144))
+            .metadata(PCB_NANITE_MATERIAL, Materials.Silver)
+            .metadata(PCBFactoryTierKey.INSTANCE, 2)
+            .eut(RECIPE_UHV)
+            .duration(2400)
+            .addTo(RecipeMaps.pcbFactoryRecipes);
+        GTRecipeBuilder.builder()
+            .itemOutputs(ItemList.Circuit_Board_Exotic.get(12))
+            .itemInputs(
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.RadoxPolymer, 1),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.SixPhasedCopper, 16),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Shijima, 16),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.SuperconductorUEVBase, 16),
+                GTUtility.getIntegratedCircuit(3))
+            .fluidInputs(
+                Materials.AquaRegia.getFluid(5000),
+                Materials.DimensionallyShiftedSuperfluid.getFluid(1440),
+                Materials.DTR.getFluid(144))
+            .metadata(PCB_NANITE_MATERIAL, Materials.Gold)
+            .metadata(PCBFactoryTierKey.INSTANCE, 3)
+            .eut(RECIPE_UHV)
+            .duration(2400)
+            .addTo(RecipeMaps.pcbFactoryRecipes);
+        GTRecipeBuilder.builder()
+            .itemOutputs(ItemList.Circuit_Board_Exotic.get(24))
+            .itemInputs(
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.SpaceTime, 1),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.SixPhasedCopper, 12),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Shijima, 12),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.SuperconductorUEVBase, 12),
+                GTUtility.getIntegratedCircuit(3))
+            .fluidInputs(
+                OTHMaterials.HCl100000.getFluid(100),
+                Materials.DimensionallyShiftedSuperfluid.getFluid(576),
+                Materials.DTR.getFluid(144))
+            .metadata(PCB_NANITE_MATERIAL, Materials.Gold)
+            .metadata(PCBFactoryTierKey.INSTANCE, 3)
+            .eut(RECIPE_UHV)
+            .duration(20 * SECONDS)
+            .addTo(RecipeMaps.pcbFactoryRecipes);
     }
 }

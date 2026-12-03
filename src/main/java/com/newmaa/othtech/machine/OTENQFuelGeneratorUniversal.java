@@ -330,7 +330,7 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
             .addInfo(translateToLocal("ote.tm.nfg.14"))
             .addInfo(translateToLocal("ote.tm.nfg.15"))
             .addSeparator()
-            .addInfo("§bAdded by: 123Technology - KING OF GENERATORS , FOR THE GOD PIGEON")
+            .addInfo("§b123Technology - KING OF GENERATORS , FOR THE GOD PIGEON")
             .addController(translateToLocal("ote.tm.nfg.16"))
             .beginStructureBlock(6, 4, 9, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

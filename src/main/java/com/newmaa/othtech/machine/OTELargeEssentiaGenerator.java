@@ -413,7 +413,7 @@ public final class OTELargeEssentiaGenerator extends TTMultiblockBase implements
             .addInfo(translateToLocal("oth.essentia.me_tier"))
             .addInfo(translateToLocal("oth.essentia.upgrades"))
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - LargeEssentialGenerato")
+            .addInfo("§a123Technology - LargeEssentialGenerato")
             .addController(translateToLocal("ote.tn.essentia_generator"))
             .beginStructureBlock(9, 3, 9, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

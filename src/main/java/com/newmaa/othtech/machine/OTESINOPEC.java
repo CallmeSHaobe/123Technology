@@ -289,7 +289,7 @@ public class OTESINOPEC extends OTHMultiMachineBase<OTESINOPEC> {
             .addPollutionAmount(6400)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - Heavy industry - SINOPEC")
+            .addInfo("§a123Technology - Heavy industry - SINOPEC")
             .addController(translateToLocal("ote.tn.sinopec"))
             .beginStructureBlock(48, 49, 33, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

@@ -42,6 +42,8 @@ public enum OTHItemList {
     socInfM,
     socNorM,
     transTransM,
+    ExoticEntanglementComputationArray,
+    ExoticEntanglementResolverArray,
     IsaNEI,
     ISAIOS,
     ISAHYP,
@@ -153,6 +155,8 @@ public enum OTHItemList {
     LCA,
     CoccOven,
     SpaceElevatorModulePumpT4,
+    OrbitalEntanglementLaunchModule,
+    ExoticEntanglementResolverModule,
 
     EVACannon,
     HatchME,

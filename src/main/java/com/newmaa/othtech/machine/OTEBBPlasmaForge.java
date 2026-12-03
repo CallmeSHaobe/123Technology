@@ -445,7 +445,7 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
             .addSeparator()
             .addInfo(translateToLocal("ote.bbpf.7"))
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - PlasmaForge")
+            .addInfo("§a123Technology - PlasmaForge")
             .addController(translateToLocal("ote.bbpf.0"))
             .beginStructureBlock(47, 11, 47, false)
             .addStructureInfo(translateToLocal("ote.bbpf.12"))

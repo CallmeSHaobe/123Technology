@@ -523,7 +523,7 @@ public class OTEMegaNineInOne extends OTHMultiMachineBase<OTEMegaNineInOne> {
             .addPollutionAmount(123)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - For The Best Machine")
+            .addInfo("§a123Technology - For The Best Machine")
             .addController(translateToLocal("ote.tn.mnio"))
             .beginStructureBlock(49, 8, 49, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

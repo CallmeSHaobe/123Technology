@@ -464,7 +464,7 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
             .addInputHatch(translateToLocal("ote.computer.coolantinput"), 1) // 新增冷却液输入
             .addEnergyHatch(translateToLocal("tt.keyword.Structure.AnyComputerCasing"), 1) // Energy
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - ExoicComputer")
+            .addInfo("§a123Technology - ExoicComputer")
             .toolTipFinisher();
         return tt;
     }

@@ -636,6 +636,8 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
             .addInfo(translateToLocal("ote.tm.pmm.3"))
             .addInfo(translateToLocal("ote.tm.pmm.4"))
             .addInfo(translateToLocal("ote.tm.pmm.5"))
+            .addSeparator()
+            .addInfo("§b123Technology - PsionicManifestationModule")
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
             .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
             .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
