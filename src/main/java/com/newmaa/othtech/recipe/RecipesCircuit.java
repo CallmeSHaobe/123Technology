@@ -619,7 +619,7 @@ public class RecipesCircuit implements IRecipePool {
                 GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Infinity, 24),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.Kevlar, 64) },
             new FluidStack[] { Materials.ExcitedDTEC.getFluid(100), Materials.SuperCoolant.getFluid(20000),
-                GGMaterial.metastableOganesson.getMolten(500) },
+                GGMaterial.metastableOganesson.getMolten(100) },
             ItemList.Circuit_ExoticAssembly.get(1),
             50 * SECONDS,
             (int) RECIPE_UEV);
@@ -639,7 +639,7 @@ public class RecipesCircuit implements IRecipePool {
                 GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Infinity, 32),
                 GTOreDictUnificator.get(OrePrefixes.foil, Materials.Kevlar, 64) },
             new FluidStack[] { Materials.ExcitedDTEC.getFluid(150), Materials.SuperCoolant.getFluid(40000),
-                GGMaterial.metastableOganesson.getMolten(1000) },
+                GGMaterial.metastableOganesson.getMolten(400) },
             ItemList.Circuit_ExoticComputer.get(1),
             100 * SECONDS,
             (int) RECIPE_UEV);
@@ -662,7 +662,7 @@ public class RecipesCircuit implements IRecipePool {
                 GTOreDictUnificator.get(OrePrefixes.bolt, Materials.TranscendentMetal, 64),
                 MaterialsElements.STANDALONE.ASTRAL_TITANIUM.getBolt(64) },
             new FluidStack[] { Materials.ExcitedDTEC.getFluid(200), GGMaterial.preciousMetalAlloy.getMolten(1152),
-                Materials.UUMatter.getFluid(8000), GGMaterial.metastableOganesson.getMolten(2000) },
+                Materials.UUMatter.getFluid(8000), GGMaterial.metastableOganesson.getMolten(800) },
             ItemList.Circuit_ExoticMainframe.get(1),
             200 * SECONDS,
             (int) RECIPE_UEV);
@@ -727,7 +727,7 @@ public class RecipesCircuit implements IRecipePool {
             .fluidInputs(
                 Materials.ExcitedDTEC.getFluid(100),
                 Materials.SuperCoolant.getFluid(20000),
-                GGMaterial.metastableOganesson.getMolten(500))
+                GGMaterial.metastableOganesson.getMolten(100))
             .addTo(nanochipAssemblyMatrixRecipes);
 
         exoticMatrixRecipe(OTHCircuitComponent.EXOTIC_COMPUTER, 100 * SECONDS)
@@ -745,7 +745,7 @@ public class RecipesCircuit implements IRecipePool {
             .fluidInputs(
                 Materials.ExcitedDTEC.getFluid(150),
                 Materials.SuperCoolant.getFluid(40000),
-                GGMaterial.metastableOganesson.getMolten(1000))
+                GGMaterial.metastableOganesson.getMolten(400))
             .addTo(nanochipAssemblyMatrixRecipes);
 
         exoticMatrixRecipe(OTHCircuitComponent.EXOTIC_MAINFRAME, 200 * SECONDS)
@@ -768,7 +768,7 @@ public class RecipesCircuit implements IRecipePool {
                 Materials.ExcitedDTEC.getFluid(200),
                 GGMaterial.preciousMetalAlloy.getMolten(1152),
                 Materials.UUMatter.getFluid(8000),
-                GGMaterial.metastableOganesson.getMolten(2000))
+                GGMaterial.metastableOganesson.getMolten(800))
             .addTo(nanochipAssemblyMatrixRecipes);
     }
 
