@@ -2435,6 +2435,7 @@ public class RecipesDeepSeiko implements IRecipePool {
         putOth(map, "stars", BWLiquids.Stars.getFluidOrGas(1));
         putOth(map, "superconductoruiv", Materials.SuperconductorUIVBase.getMolten(1));
         putOth(map, "superconductorumv", Materials.SuperconductorUMVBase.getMolten(1));
+        putOth(map, "mutatedlivingsolder", MUTATED_LIVING_SOLDER.getFluidStack(1));
         return map;
     }
 

@@ -49,6 +49,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.gtnewhorizon.structurelib.structure.StructureUtility;
 import com.gtnewhorizon.structurelib.util.ItemStackPredicate.NBTMode;
+import com.newmaa.othtech.Config;
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.client.OTEVoidNexusClientEffects;
 import com.newmaa.othtech.common.OTHItemList;
@@ -77,6 +78,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
+import gregtech.api.interfaces.INEIPreviewModifier;
 import gregtech.api.interfaces.IOutputBus;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -118,7 +120,7 @@ import thaumcraft.common.lib.network.playerdata.PacketWarpMessage;
 import thaumicenergistics.common.storage.EnumEssentiaStorageTypes;
 
 public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
-    implements IConstructable, ISurvivalConstructable, IMTERenderer {
+    implements IConstructable, ISurvivalConstructable, IMTERenderer, INEIPreviewModifier {
 
     // ===================== Tuning Constants =====================
 
@@ -158,6 +160,8 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     private static volatile IStructureDefinition<OTEVoidNexusMatrix> STRUCTURE_DEFINITION;
     private static volatile List<PreviewCell> PREVIEW_CELLS = Collections.emptyList();
+    private static volatile Map<Character, Integer> previewCounts = Collections.emptyMap();
+    private int compactPreviewTier;
 
     // ===================== Machine State =====================
 
@@ -1510,14 +1514,42 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         return name.contains("Dummy") || name.contains("Observer") || name.contains("Tracked");
     }
 
+    @Override
+    public void onPreviewConstruct(ItemStack trigger) {
+        compactPreviewTier = Config.renderFullVoidNexusPreview ? 0 : previewTier(trigger);
+    }
+
+    private static int previewTier(ItemStack trigger) {
+        return trigger == null ? 1 : Math.max(1, Math.min(MAX_STRUCTURE_TIER, trigger.stackSize));
+    }
+
+    /** BlockRenderer already counts the visible controller. Supply the omitted blocks at their full item metadata. */
+    public List<ItemStack> getHiddenPreviewMaterials() {
+        if (compactPreviewTier == 0) return Collections.emptyList();
+        getStructure_EM();
+        List<ItemStack> materials = new ArrayList<>();
+        previewCounts.forEach((symbol, count) -> {
+            if (symbol == 'A' && OTHItemList.PsionicManifestationModule.hasBeenSet()) {
+                ItemStack module = OTHItemList.PsionicManifestationModule.get(1);
+                module.stackSize = count;
+                materials.add(module);
+                return;
+            }
+            BlockMeta target = symbol == 'A' ? block(magicCasing, 0) : previewBlock(symbol, compactPreviewTier);
+            if (target != null) materials.add(new ItemStack(target.block, count, target.meta));
+        });
+        return materials;
+    }
+
     private void buildPreviewPieceOnce(ItemStack stackSize) {
+        if (compactPreviewTier != 0) return;
         IGregTechTileEntity base = getBaseMetaTileEntity();
         World world = base == null ? null : base.getWorld();
         if (world == null || !isPreviewWorld(world)) return;
         List<PreviewCell> cells = PREVIEW_CELLS;
         if (cells.isEmpty()) return;
 
-        int tier = stackSize == null ? 1 : Math.max(1, Math.min(MAX_STRUCTURE_TIER, stackSize.stackSize));
+        int tier = previewTier(stackSize);
         int baseY = base.getYCoord();
         int[] abc = new int[3];
         int[] xyz = new int[3];
@@ -1590,6 +1622,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     private static void preparePreviewCells(String[][] shape) {
         List<PreviewCell> cells = new ArrayList<>(40_000);
+        Map<Character, Integer> counts = new LinkedHashMap<>();
         for (int c = 0; c < shape.length; c++) {
             String[] slice = shape[c];
             for (int b = 0; b < slice.length; b++) {
@@ -1597,10 +1630,12 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
                 for (int a = 0; a < line.length(); a++) {
                     char symbol = line.charAt(a);
                     if (symbol == ' ' || symbol == '~') continue;
+                    counts.merge(symbol == CONTROLLER_HATCH_SYMBOL ? 'F' : symbol, 1, Integer::sum);
                     cells.add(new PreviewCell(a - HORIZONTAL_OFFSET, b - VERTICAL_OFFSET, c - DEPTH_OFFSET, symbol));
                 }
             }
         }
+        previewCounts = Collections.unmodifiableMap(counts);
         PREVIEW_CELLS = Collections.unmodifiableList(cells);
     }
 
