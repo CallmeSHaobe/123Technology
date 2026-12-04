@@ -59,7 +59,8 @@ public class OTEEssentiaStockingInputBusME extends MTEHatchInputBusME {
     public String[] getDescription() {
         return new String[] { EnumChatFormatting.AQUA + translateToLocal("ote.tm.esib.0"),
             EnumChatFormatting.GRAY + translateToLocal("ote.tm.esib.1"),
-            EnumChatFormatting.GRAY + translateToLocal("ote.tm.esib.2") };
+            EnumChatFormatting.GRAY + translateToLocal("ote.tm.esib.2"),
+            EnumChatFormatting.YELLOW + translateToLocal("123Technology") };
     }
 
     @Override

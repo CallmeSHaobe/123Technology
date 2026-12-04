@@ -1,13 +1,12 @@
 package com.newmaa.othtech.machine;
 
-import static gregtech.api.enums.GTValues.VP;
+import static gregtech.api.enums.TierEU.RECIPE_MAX;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
-import net.minecraft.item.ItemStack;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -23,17 +22,16 @@ import com.gtnewhorizons.modularui.common.widget.TextWidget;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.Textures;
+import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
-import gregtech.api.metatileentity.implementations.MTEHatchOutput;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
-import gregtech.api.structure.error.StructureError;
+import gregtech.api.util.FluidEjectionHelper;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.ParallelHelper;
-import gregtech.common.tileentities.machines.outputme.MTEHatchOutputME;
 import gtnhintergalactic.recipe.SpacePumpingRecipes;
 import gtnhintergalactic.tile.multi.elevator.TileEntitySpaceElevator;
 import gtnhintergalactic.tile.multi.elevatormodules.TileEntityModuleBase;
@@ -47,7 +45,10 @@ import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTe
 
 public abstract class OTETileEntityModulePumpT4 extends TileEntityModuleBase {
 
-    public static final long ENERGY_CONSUMPTION = (int) VP[15];
+    public static final long ENERGY_CONSUMPTION = RECIPE_MAX;
+    private static final int TICKS_PER_BATCH = 20;
+    // Preserve the original EU buffer when switching from the invalid tier index 16 to MAX (14).
+    private static final int BUFFER_SIZE_MULTIPLIER = 4;
 
     /** Input parameters */
     Parameters.Group.ParameterIn[] parallelSettings;
@@ -89,9 +90,6 @@ public abstract class OTETileEntityModulePumpT4 extends TileEntityModuleBase {
     private static final IStatusFunction<OTETileEntityModulePumpT4> BATCH_STATUS = (base, p) -> LedStatus
         .fromLimitsInclusiveOuterBoundary(p.get(), 1, 0, 32, 128);
 
-    /** Flag if this machine has an ME output hatch, will be updated in the structure check */
-    protected boolean hasMeOutputHatch = false;
-
     protected static IIconContainer engraving;
 
     protected abstract int getParallels();
@@ -101,7 +99,7 @@ public abstract class OTETileEntityModulePumpT4 extends TileEntityModuleBase {
     public static class ModulePumpT4 extends OTETileEntityModulePumpT4 {
 
         /** Voltage tier of this module */
-        protected static final int MODULE_VOLTAGE_TIER = 16;
+        protected static final int MODULE_VOLTAGE_TIER = VoltageIndex.MAX;
         /** Tier of this module */
         protected static final int MODULE_TIER = 4;
         /** Minimum motor tier that is needed for this module */
@@ -178,7 +176,7 @@ public abstract class OTETileEntityModulePumpT4 extends TileEntityModuleBase {
                 .addOutputHatch(translateToLocal("ote.tm.pump.10"), 1)
                 .addInfo(translateToLocal("ote.tm.pump.11"))
                 .addSeparator()
-                .addInfo("§aAdded by: 123Technology - SpacePump")
+                .addInfo("§a123Technology - SpacePump")
                 .toolTipFinisher();
             return tt;
         }
@@ -188,73 +186,85 @@ public abstract class OTETileEntityModulePumpT4 extends TileEntityModuleBase {
 
     public OTETileEntityModulePumpT4(int aID, String aName, String aNameRegional, int tTier, int tModuleTier,
         int tMinMotorTier) {
-        super(aID, aName, aNameRegional, tTier, tModuleTier, tMinMotorTier);
+        super(aID, aName, aNameRegional, tTier, tModuleTier, tMinMotorTier, BUFFER_SIZE_MULTIPLIER);
     }
 
     public OTETileEntityModulePumpT4(String aName, int Tier, int tModuleTier, int tMinMotorTier) {
-        super(aName, Tier, tModuleTier, tMinMotorTier);
+        super(aName, Tier, tModuleTier, tMinMotorTier, BUFFER_SIZE_MULTIPLIER);
     }
 
     // ===================== Processing Logic =====================
 
     @Override
+    public boolean protectsExcessFluid() {
+        return !eSafeVoid;
+    }
+
+    @Override
     public @NotNull CheckRecipeResult checkProcessing_EM() {
-        // 检查能量
-        if (ENERGY_CONSUMPTION * getParallelRecipes() * getParallels() > getEUVar()) {
-            return CheckRecipeResultRegistry
-                .insufficientPower(ENERGY_CONSUMPTION * getParallelRecipes() * getParallels());
-        }
-        // 处理配方
-        ArrayList<FluidStack> outputs = new ArrayList<>();
-        int usedEUt = 0;
-        int maxBatchSize = (int) Math.min(Math.max(batchSetting.get(), 1.0D), 128.0D);
+        // The elevator recharges module buffers once per second. Reserve enough for the first interval.
+        long availableParallels = getEUVar() / (ENERGY_CONSUMPTION * TICKS_PER_BATCH);
+        int totalParallels = 0;
+        boolean hasRecipe = false;
+        ArrayList<FluidStack> outputsPerBatch = new ArrayList<>();
         for (int i = 0; i < getParallelRecipes(); i++) {
+            int requested = Math.min((int) parallelSettings[i].get(), getParallels());
+            if (requested <= 0) continue;
             FluidStack fluid = SpacePumpingRecipes.RECIPES
                 .get(Pair.of((int) planetTypeSettings[i].get(), (int) gasTypeSettings[i].get()));
-            if (fluid != null) {
-                int batchSize = (int) Math.min(Math.max(batchSetting.get(), 1.0D), 128.0D);
-                MTEHatchOutput targetOutput = null;
-                if (!hasMeOutputHatch && !eSafeVoid) {
-                    for (MTEHatchOutput output : mOutputHatches) {
-                        if (output.mFluid != null && output.mFluid.getFluid() != null
-                            && output.getLockedFluid()
-                                .getName() != null
-                            && output.getLockedFluid()
-                                .getName()
-                                .equals(
-                                    fluid.getFluid()
-                                        .getName())
-                            && output.mFluid.getFluid()
-                                .equals(fluid.getFluid())) {
-                            targetOutput = output;
-                            break;
-                        }
-                    }
-                }
-                int parallels = Math.min((int) parallelSettings[i].get(), getParallels());
-                if (targetOutput != null) {
-                    int outputSpace = targetOutput.getCapacity() - targetOutput.getFluidAmount();
-                    if (outputSpace < fluid.amount) {
-                        continue;
-                    }
-                    parallels = Math.min(parallels, outputSpace / fluid.amount);
-                    batchSize = Math.min(batchSize, outputSpace / (fluid.amount * parallels));
-                    maxBatchSize = Math.max(maxBatchSize, batchSize);
-                }
-                if (parallels > 0 && batchSize > 0) {
-                    fluid = fluid.copy();
-                    long fluidLong = (long) fluid.amount * parallels * batchSize;
-                    usedEUt += (int) (ENERGY_CONSUMPTION * parallels);
-                    ParallelHelper.addFluidsLong(outputs, fluid, fluidLong);
-                }
+            if (fluid == null || fluid.amount <= 0) continue;
+            hasRecipe = true;
+            int parallels = (int) Math.min(requested, availableParallels - totalParallels);
+            if (parallels <= 0) continue;
+            if (protectsExcessFluid()) {
+                parallels = findFittingParallels(outputsPerBatch, fluid, parallels);
             }
+            if (parallels <= 0) continue;
+            ParallelHelper.addFluidsLong(outputsPerBatch, fluid, (long) fluid.amount * parallels);
+            totalParallels += parallels;
         }
-        lEUt = -usedEUt;
+        if (!hasRecipe) return CheckRecipeResultRegistry.NO_RECIPE;
+        if (availableParallels <= 0) return CheckRecipeResultRegistry.insufficientPower(ENERGY_CONSUMPTION);
+        if (totalParallels == 0) return CheckRecipeResultRegistry.FLUID_OUTPUT_FULL;
+
+        int batchSize = Math.max(1, Math.min((int) batchSetting.get(), 128));
+        if (protectsExcessFluid()) {
+            // All accepted lines run for the same batch size, so EU/t and output scale together.
+            batchSize = fittingBatches(outputsPerBatch, batchSize);
+            if (batchSize <= 0) return CheckRecipeResultRegistry.FLUID_OUTPUT_FULL;
+        }
+        ArrayList<FluidStack> outputs = new ArrayList<>();
+        for (FluidStack fluid : outputsPerBatch) {
+            ParallelHelper.addFluidsLong(outputs, fluid, (long) fluid.amount * batchSize);
+        }
+        lEUt = -ENERGY_CONSUMPTION * totalParallels;
         mOutputFluids = outputs.toArray(new FluidStack[0]);
         eAmpereFlow = 1;
         mEfficiencyIncrease = 10000;
-        mMaxProgresstime = 20 * maxBatchSize;
-        return !outputs.isEmpty() ? CheckRecipeResultRegistry.SUCCESSFUL : CheckRecipeResultRegistry.NO_RECIPE;
+        mMaxProgresstime = TICKS_PER_BATCH * batchSize;
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    private int findFittingParallels(List<FluidStack> accepted, FluidStack fluid, int requested) {
+        int low = 0;
+        int high = requested;
+        while (low < high) {
+            int candidate = low + (high - low + 1) / 2;
+            ArrayList<FluidStack> combined = new ArrayList<>(accepted);
+            ParallelHelper.addFluidsLong(combined, fluid, (long) fluid.amount * candidate);
+            if (fittingBatches(combined, 1) == 1) {
+                low = candidate;
+            } else {
+                high = candidate - 1;
+            }
+        }
+        return low;
+    }
+
+    private int fittingBatches(List<FluidStack> outputs, int requested) {
+        // Simulate all outputs together without committing, including filtered and ME output hatches.
+        return new FluidEjectionHelper(getOutputHatches(outputs.toArray(new FluidStack[0])), true, true)
+            .ejectFluids(outputs, requested);
     }
 
     @Override
@@ -274,20 +284,6 @@ public abstract class OTETileEntityModulePumpT4 extends TileEntityModuleBase {
         }
         batchSetting = parametrization.getGroup(9, false)
             .makeInParameter(1, 1, BATCH_SETTING_NAME, BATCH_STATUS);
-    }
-
-    // ===================== Structure =====================
-
-    @Override
-    public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        super.checkMachine(aBaseMetaTileEntity, aStack, errors);
-        hasMeOutputHatch = false;
-        for (MTEHatchOutput output : mOutputHatches) {
-            if (output instanceof MTEHatchOutputME) {
-                hasMeOutputHatch = true;
-                break;
-            }
-        }
     }
 
     // ===================== Textures =====================
@@ -341,14 +337,14 @@ public abstract class OTETileEntityModulePumpT4 extends TileEntityModuleBase {
                         val -> parametrization.trySetParameters(
                             planetTypeSettings[fluidIndex].id % 10,
                             planetTypeSettings[fluidIndex].id / 10,
-                            planetTypeSettings[fluidIndex].get())))
+                            val)))
                 .widget(
                     new FakeSyncWidget.IntegerSyncer(
-                        () -> (int) planetTypeSettings[fluidIndex].get(),
+                        () -> (int) gasTypeSettings[fluidIndex].get(),
                         val -> parametrization.trySetParameters(
                             gasTypeSettings[fluidIndex].id % 10,
                             gasTypeSettings[fluidIndex].id / 10,
-                            gasTypeSettings[fluidIndex].get())));
+                            val)));
         }
     }
 

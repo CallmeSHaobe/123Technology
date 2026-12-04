@@ -25,7 +25,13 @@ public abstract class CircuitComponentFakeItemOTHMixin {
 
     // registerIcons overrides a vanilla method; accept both its development and SRG names.
     @Inject(method = { "registerIcons", "func_94581_a" }, at = @At("RETURN"), require = 1)
-    private void oth$registerUniversalSocIcon(IIconRegister icons, CallbackInfo ci) {
+    private void oth$registerIcons(IIconRegister icons, CallbackInfo ci) {
         iconMap.put(OTHCircuitComponent.UNIVERSAL_SOC.metaId, icons.registerIcon("123technology:nac/universal_soc"));
+        iconMap.put(
+            OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.metaId,
+            icons.registerIcon("123technology:nac/processed_exotic_board"));
+        iconMap.put(
+            OTHCircuitComponent.EXOTIC_MAINFRAME_CASING.metaId,
+            icons.registerIcon("123technology:nac/exotic_mainframe_casing"));
     }
 }

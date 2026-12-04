@@ -75,7 +75,10 @@ public final class AyanamiChatGui {
     private static final String READ_SETTINGS = "read_settings";
     private static final String SAVE_SETTINGS = "save_settings";
     private static final int WIDTH = 320;
-    private static final int HEIGHT = 126;
+    private static final int HEIGHT = 116;
+    private static final int SETTINGS_WIDTH = 352;
+    private static final int USAGE_TOP = 240;
+    private static final int USAGE_HEIGHT = 32;
     private static final int HISTORY_WIDTH = WIDTH - 14;
     private static final int HISTORY_HEIGHT = 62;
     private static final int INPUT_TOP = 83;
@@ -162,7 +165,8 @@ public final class AyanamiChatGui {
             input.setText("");
         };
         AyanamiChatSettingsGui form = new AyanamiChatSettingsGui(sync, snapshot, saveStatus, SAVE_SETTINGS);
-        IPanelHandler popup = sync.isClient() ? IPanelHandler.simple(panel, (parent, player) -> form.build(), true)
+        IPanelHandler popup = sync.isClient()
+            ? IPanelHandler.simple(panel, (parent, player) -> addUsageFooter(form.build(), usage), true)
             : null;
 
         return panel.child(label(IKey.lang(PREFIX + "title"), 7, 4, 100, INK))
@@ -179,10 +183,22 @@ public final class AyanamiChatGui {
                 label(IKey.dynamic(() -> status(pending, error)), 7, INPUT_TOP + 20, WIDTH - 14, MUTED).scale(0.82F)
                     .color(
                         () -> error.getStringValue()
-                            .isEmpty() ? MUTED : ERROR))
+                            .isEmpty() ? MUTED : ERROR));
+    }
+
+    private static ModularPanel addUsageFooter(ModularPanel settings, StringSyncValue usage) {
+        // Usage belongs to the current dialogue, not the editable model settings snapshot. Keep it visible
+        // even when the settings form disables its admin-only controls for an ordinary player.
+        settings.height(USAGE_TOP + USAGE_HEIGHT);
+        return settings
+            .child(label(IKey.lang(PREFIX + "usage_heading"), 9, USAGE_TOP + 1, SETTINGS_WIDTH - 18, INK).scale(0.85F))
             .child(
-                label(IKey.dynamic(() -> usageLabel(usage.getStringValue())), 7, INPUT_TOP + 30, WIDTH - 14, MUTED)
-                    .scale(0.82F));
+                label(
+                    IKey.dynamic(() -> usageLabel(usage.getStringValue())),
+                    9,
+                    USAGE_TOP + 14,
+                    SETTINGS_WIDTH - 18,
+                    MUTED).scale(0.82F));
     }
 
     @SideOnly(Side.CLIENT)

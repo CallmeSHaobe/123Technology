@@ -3,12 +3,21 @@ package com.newmaa.othtech;
 import java.io.File;
 
 import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
 
 import com.newmaa.othtech.common.dialogue.AyanamiDialogue;
 
+import gregtech.api.enums.GTValues;
+import gregtech.api.enums.VoltageIndex;
+
 public class Config {
 
+    private static final String ENTANGLEMENT_CATEGORY = "entanglement";
+    private static final long DEFAULT_ENTANGLEMENT_EUT = GTValues.V[VoltageIndex.UHV];
+
     public static String greeting = "Hello World";
+    public static long orbitalEntanglementLaunchEUt = DEFAULT_ENTANGLEMENT_EUT;
+    public static long exoticEntanglementResolverEUt = DEFAULT_ENTANGLEMENT_EUT;
 
     public static void synchronizeConfiguration(File configFile) {
 
@@ -78,10 +87,39 @@ public class Config {
             "speaking_stone",
             false,
             "Client only. Allow multiplayer worlds to make this client load custom radio URLs. Enable only on trusted servers; URLs or redirects can contact services reachable from your network.");
+        orbitalEntanglementLaunchEUt = readEntanglementEUt(
+            configuration,
+            "orbitalEntanglementLaunchEUt",
+            "Orbital Entanglement Launch Module");
+        exoticEntanglementResolverEUt = readEntanglementEUt(
+            configuration,
+            "exoticEntanglementResolverEUt",
+            "Exotic Entanglement Resolver Station");
         AyanamiDialogue.configure(configuration, configFile.toPath());
         if (configuration.hasChanged()) {
             configuration.save();
         }
+    }
+
+    private static long readEntanglementEUt(Configuration configuration, String key, String module) {
+        // Forge 1.7.10 integer properties are int-backed; store a decimal string to preserve long values.
+        String defaultValue = Long.toString(DEFAULT_ENTANGLEMENT_EUT);
+        Property property = configuration.get(
+            ENTANGLEMENT_CATEGORY,
+            key,
+            defaultValue,
+            "Server-side base EU/t per parallel for " + module
+                + ". Enter a positive decimal long; default is 1 A UHV. Restart the server or game after changing.");
+        try {
+            long value = Long.parseLong(
+                property.getString()
+                    .trim());
+            if (value > 0L) return value;
+        } catch (NumberFormatException ignored) {
+            // Invalid and out-of-range values are restored to the default below.
+        }
+        property.set(defaultValue);
+        return DEFAULT_ENTANGLEMENT_EUT;
     }
 
     /** 渔场全物品池的默认物品黑名单(注册名 / 未本地化名 的子串, 小写匹配) */

@@ -486,7 +486,7 @@ public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
             .addInfo(translateToLocal("ote.tm.eec.4"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - §4EEC")
+            .addInfo("§a123Technology - §4EEC")
             .addController(translateToLocal("ote.tn.eec"))
             .beginStructureBlock(50, 143, 56, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

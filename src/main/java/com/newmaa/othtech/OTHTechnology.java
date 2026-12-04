@@ -17,7 +17,8 @@ import com.newmaa.othtech.common.ItemAndBlockHandler;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.OreDictionaryLoader;
 import com.newmaa.othtech.common.beeyonds.OTHBeeyonds;
-import com.newmaa.othtech.common.blocks.BlockAyanamiClonePod;
+import com.newmaa.othtech.common.blocks.BlockEva00EntryPlug;
+import com.newmaa.othtech.common.blocks.TileEntityEva00EntryPlug;
 import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.fluids.AntimoniaFluids;
@@ -105,6 +106,9 @@ public class OTHTechnology {
     public static final Logger LOG = LogManager.getLogger(MODID);
     public static final boolean isInDevMode = false;
 
+    @Mod.Instance(MODID)
+    public static OTHTechnology instance;
+
     @SidedProxy(clientSide = "com.newmaa.othtech.ClientProxy", serverSide = "com.newmaa.othtech.CommonProxy")
     public static CommonProxy proxy;
 
@@ -129,7 +133,10 @@ public class OTHTechnology {
         }
 
         new CreativeTabsLoader(event);
-        BlockAyanamiClonePod.register();
+        cpw.mods.fml.common.registry.GameRegistry
+            .registerBlock(BlockEva00EntryPlug.INSTANCE, BlockEva00EntryPlug.REGISTRY_NAME);
+        cpw.mods.fml.common.registry.GameRegistry
+            .registerTileEntity(TileEntityEva00EntryPlug.class, TileEntityEva00EntryPlug.REGISTRY_NAME);
         EssentiaGeneratorCompat.registerParts();
         new ItemLoader(event);
         new OreDictionaryLoader(event);
@@ -148,6 +155,8 @@ public class OTHTechnology {
 
     @Mod.EventHandler
     public void init(FMLInitializationEvent event) {
+        cpw.mods.fml.common.network.NetworkRegistry.INSTANCE
+            .registerGuiHandler(this, new com.newmaa.othtech.common.container.AyanamiHandGuiHandler());
         MinecraftForge.EVENT_BUS.register(new EventPlayerDied());
         proxy.init(event);
         if (OTHMaterials.ManifestedPsionics != null) {
@@ -172,6 +181,12 @@ public class OTHTechnology {
         for (FMLMissingMappingsEvent.MissingMapping mapping : event.getAll()) {
             if ((MODID + ":speaking_stone_vanilla").equals(mapping.name)) {
                 // The temporary comparison block is intentionally removed; do not block world loading for it.
+                mapping.ignore();
+                continue;
+            }
+            if ((MODID + ":ayanami_clone_pod").equals(mapping.name)
+                || (LEGACY_MODID + ":ayanami_clone_pod").equals(mapping.name)) {
+                // Removed content: discard legacy blocks/items rather than remapping them to live wrecks.
                 mapping.ignore();
                 continue;
             }

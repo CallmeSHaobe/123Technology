@@ -1,9 +1,10 @@
 package com.newmaa.othtech.machine;
 
+import static gregtech.api.enums.HatchElement.*;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
-import java.util.function.Predicate;
 
 import net.minecraft.block.Block;
 import net.minecraft.entity.player.EntityPlayer;
@@ -38,7 +39,6 @@ import com.newmaa.othtech.common.blocks.deepseiko.TEDeepSeikoHolo;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoToken;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.machine.gui.DeepSeikoGui;
-import com.newmaa.othtech.machine.hatch.OTEDeepSeikoNaniteCell;
 import com.newmaa.othtech.machine.machineclass.DeepSeikoMath;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
@@ -51,8 +51,6 @@ import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
-import gregtech.api.metatileentity.implementations.MTEHatch;
-import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
@@ -63,31 +61,25 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.ParallelHelper;
-import gregtech.common.blocks.ItemMachines;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import tectech.thing.CustomItemList;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements IConstructable, ISurvivalConstructable {
 
-    /** 调试币给出的虚拟算力，仅用于展示与升级解锁判定。 */
     public static final long TOKEN_COMPUTE = 100000000L;
 
-    public static final String CH_FIN_TIME = "ds_left_fin"; // 左鳍 → 时间膨胀
-    public static final String CH_FIN_SPACE = "ds_right_fin"; // 右鳍 → 压缩时空
-    public static final String CH_FIN_STAB = "ds_top_fin"; // 顶鳍 → 稳定力场
-    /** 信道等级上限：1 级鳍 + 9 级发生器 */
+    public static final String CH_FIN_TIME = "ds_left_fin";
+    public static final String CH_FIN_SPACE = "ds_right_fin";
+    public static final String CH_FIN_STAB = "ds_top_fin";
+
     public static final int FIN_CHANNEL_MAX = 10;
 
-    /** 三环原始值 = 信道等级（0 = 没装；1 = 只有鳍；2~10 = 发生器 1~9 级） */
     private int timeTier = 0;
 
     private int spaceTier = 0;
 
     private int stabTier = 0;
-
-    private OTEDeepSeikoNaniteCell mNaniteCell = null;
 
     private float mSpeedMult = 1.0F;
 
@@ -109,7 +101,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     public static final int NANITE_PER_TIER = 64;
 
-    /** 纳米蜂群最高等级（与 GT {@code NaniteTier#getTier()} 的 1~10 对齐） */
     public static final int NANITE_TIER_MAX = 10;
 
     private static final int ULT_CASING_COUNT = 88;
@@ -132,10 +123,8 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     private static final Logger LOG = LogManager.getLogger("123Technology/DeepSeiko");
 
-    /** 全息投影相对控制器的正面距离（格）；TEDeepSeikoHolo 的位置自检共用此常量。 */
     public static final int HOLO_FRONT_DISTANCE = 6;
 
-    /** 水平朝向时投影相对控制器 y 下压的格数（对齐嘴部裂缝 ≈ y6） */
     public static final int HOLO_DROP = 4;
 
     private boolean mHoloPlaced = false;
@@ -152,7 +141,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     private static IStructureDefinition<OTEDeepSeiko> STRUCTURE_DEFINITION = null;
 
-    /** 控制器在结构坐标系里的位置（StructureLib 的 checkPiece/buildPiece 偏移） */
     private static final int HORIZONTAL_OFFSET = 16;
 
     private static final int VERTICAL_OFFSET = 10;
@@ -169,7 +157,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     private static final ITexture CONTROLLER_SIDE_TEXTURE;
 
-    /** BEC 动态点数：配方开始时的基准推进（用于每 tick 折算实际速度） */
     private float mBecBaseRate = 0.0F;
 
     private double mBecRateAccum = 0.0D;
@@ -194,8 +181,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             CustomItemList.StabilisationFieldGeneratorTier3, CustomItemList.StabilisationFieldGeneratorTier4,
             CustomItemList.StabilisationFieldGeneratorTier5, CustomItemList.StabilisationFieldGeneratorTier6,
             CustomItemList.StabilisationFieldGeneratorTier7, CustomItemList.StabilisationFieldGeneratorTier8 };
-        // 正面：16x16 机壳基底 + 覆盖层立绘，覆盖层由 IIconContainer#getOverlayIcon() 提供
-        // （GTRenderedTexture 会在同一面先画基底再叠覆盖层；builder 只允许 addIcon 一次）
+
         CONTROLLER_FRONT_TEXTURE = TextureFactory.builder()
             .addIcon(DeepSeikoIcons.CONTROLLER_FRONT_BASE)
             .extFacing()
@@ -203,8 +189,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         CONTROLLER_SIDE_TEXTURE = TextureFactory.of(DeepSeikoIcons.CONTROLLER_SIDE);
         registerFinChannels();
     }
-
-    // ===================== Constructors =====================
 
     public OTEDeepSeiko(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
@@ -214,10 +198,12 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         super(aName);
     }
 
-    // ===================== NBT =====================
-
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
+        if (this.machineMode == 1 && this.mMaxProgresstime > 0) {
+            aNBT.setFloat("dsBecBaseRate", this.mBecBaseRate);
+            aNBT.setDouble("dsBecRateAccum", this.mBecRateAccum);
+        }
         aNBT.setBoolean("dsBecUnlocked", this.mBecUnlocked);
         aNBT.setInteger("dsNaniteTier", this.mNaniteTier);
         aNBT.setBoolean("dsSpeedUnlocked", this.mSpeedUnlocked);
@@ -226,6 +212,16 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     public void loadNBTData(NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
+        this.mBecBaseRate = 0.0F;
+        this.mBecRateAccum = 0.0D;
+        if (this.machineMode == 1 && this.mMaxProgresstime > 0) {
+            float baseRate = aNBT.getFloat("dsBecBaseRate");
+            double rateAccum = aNBT.getDouble("dsBecRateAccum");
+            if (Float.isFinite(baseRate) && baseRate > 0.0F) {
+                this.mBecBaseRate = baseRate;
+                if (Double.isFinite(rateAccum)) this.mBecRateAccum = rateAccum;
+            }
+        }
         this.mBecUnlocked = aNBT.getBoolean("dsBecUnlocked");
         this.mNaniteTier = aNBT.getInteger("dsNaniteTier");
         this.mSpeedUnlocked = aNBT.getBoolean("dsSpeedUnlocked");
@@ -237,8 +233,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         }
 
     }
-
-    // ===================== Machine Parameters =====================
 
     protected boolean isEnablePerfectOverclock() {
         return false;
@@ -266,11 +260,18 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     @Override
     public void setMachineMode(int mode) {
-        if (this.mMaxProgresstime > 0 && this.mMachine) return; // 合成中（螺丝刀和 GUI 按钮都走这里）
+        if (mode < 0 || mode >= totalMachineMode() || mode == machineMode || mMaxProgresstime > 0) return;
         super.setMachineMode(mode);
-    }
+        if (getBaseMetaTileEntity() != null && getBaseMetaTileEntity().isServerSide()) {
 
-    // ===================== Processing Logic =====================
+            mProgresstime = 0;
+            mBecBaseRate = 0.0F;
+            mBecRateAccum = 0.0D;
+            if (processingLogic != null) processingLogic.clear();
+            getBaseMetaTileEntity().setActive(false);
+            getBaseMetaTileEntity().markDirty();
+        }
+    }
 
     protected ProcessingLogic createProcessingLogic() {
         return (new OTHProcessingLogic() {
@@ -278,30 +279,24 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             @NotNull
             public CheckRecipeResult process() {
                 if (OTEDeepSeiko.this.machineMode == 1) {
-                    // 凝聚态：点数模型自己算时长，关掉超频
+
                     this.setOverclock(1.0D, 1.0D);
                 } else {
-                    // 装配线：无损超频 = 完美超频（每级时长 /4、耗电 ×4，总 EU 不变）。
-                    // 供电是总功率语义（setProcessingLogicPower），实际并行被功率预算 clamp 后，
-                    // GT 原生计算器自动"优先并行、剩余换超频"：级数 = log4(总功率 / (配方EUt × 实际并行))，
-                    // 材料不足时按材料数算级数，耗电尽量贴着总功率走不浪费。
+
                     this.setOverclock(4.0D, 4.0D);
                 }
                 this.setEuModifier(
                     (double) Math
                         .max(0.05F, OTEDeepSeiko.this.getRingEuFactor() * OTEDeepSeiko.this.getRingStabEuFactor()));
-                CheckRecipeResult result = super.process();
-                OTEDeepSeiko.this.mRunningOnLoad = false;
-                return result;
+                return super.process();
             }
 
-            /** BEC 点数模型的配方引用（validateRecipe 里记下） */
             private GTRecipe becRecipe;
 
             @Override
             public int getDuration() {
                 if (OTEDeepSeiko.this.machineMode == 1 && this.becRecipe != null) {
-                    // 真实并行交给 GT（扣料/产出按 N），时长侧在 DeepSeikoMath 内按 BEC_PARALLEL_TIME_CAP 封顶
+
                     int parallel = Math.max(1, this.getCurrentParallels());
                     int ticks = DeepSeikoMath.becDurationTicks(
                         this.becRecipe.mDuration,
@@ -310,7 +305,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                         OTEDeepSeiko.this.getTimeLevel(),
                         OTEDeepSeiko.this.getStabLevel(),
                         OTEDeepSeiko.this.getComputeCardMultiplier());
-                    // 升级进度 nerf：吞吐 50%~75% ⇒ 时长按 1/factor 拉长（下限仍 20 tick）
+
                     return Math.max(20, Math.round(ticks / OTEDeepSeiko.this.getThroughputFactor()));
                 }
                 return super.getDuration();
@@ -328,7 +323,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                     if (OTEDeepSeiko.this.getComputeCardCoefficientSafe() <= 0.0F) {
                         return SimpleCheckRecipeResult.ofFailure("ds_need_card");
                     }
-                    // 凝聚态点数模型：配方 duration 存的是点数，真实时长在 getDuration() 里按并行/三环折算
+
                     this.becRecipe = recipe;
                     OTEDeepSeiko.this.mBecBaseRate = Math.max(1.0F, OTEDeepSeiko.this.getBecPointsPerTick());
                     OTEDeepSeiko.this.mBecRateAccum = 0.0D;
@@ -336,8 +331,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                     return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
 
-                // 装配线模式：不需要算力卡，加速只由三种结构方块（时间 + 稳定）决定。
-                // 无损超频走 GT 原生完美超频（process() 里 setOverclock(4,4)），按实际并行自动分配预算。
                 float alSpeed = DeepSeikoMath
                     .alSpeed(OTEDeepSeiko.this.getTimeLevel(), OTEDeepSeiko.this.getStabLevel())
                     * OTEDeepSeiko.this.getThroughputFactor();
@@ -345,22 +338,9 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                 this.setSpeedBonus((double) DeepSeikoMath.durationModifier(alSpeed));
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
-
-            @NotNull
-            protected ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
-                return super.createParallelHelper(recipe).setConsumption(!OTEDeepSeiko.this.mRunningOnLoad);
-            }
         }).setMaxParallelSupplier(this::getTrueParallel);
     }
 
-    /**
-     * 装配线模式：能源仓等级不卡配方 —— 只看总功率 Σ(V×A)。
-     * <p>
-     * GT 标准语义（平均电压 × 总电流）会被混合等级能源仓拖低平均电压，MAX 级配方直接起不了跳；
-     * 改为总功率语义后：总功率供得起配方耗电就能跑，等级不再卡配方。
-     * 实际并行数仍受总功率预算约束（并行 N 组耗电 = 配方 EUt × N ≤ 总功率）。
-     * 凝聚态模式保持 GT 标准供电语义，不受本次改动影响。
-     */
     @Override
     protected void setProcessingLogicPower(ProcessingLogic logic) {
         if (this.machineMode != 0) {
@@ -375,7 +355,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     @Override
     public boolean onRunningTick(net.minecraft.item.ItemStack aStack) {
         boolean ok = super.onRunningTick(aStack);
-        // 凝聚态：算力卡是开工前提，中途拔掉 = 强制终止本次工作并关机（加卡则正常加速）
+
         if (this.machineMode == 1 && this.mMaxProgresstime > 0 && getComputeCardCoefficientSafe() <= 0.0F) {
             this.mMaxProgresstime = 0;
             this.mProgresstime = 0;
@@ -409,13 +389,10 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         }
     }
 
-    // ===================== Structure =====================
-
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         this.timeTier = 0;
         this.spaceTier = 0;
         this.stabTier = 0;
-        this.mNaniteCell = null;
         if (this.checkPiece(STRUCTURE_PIECE_MAIN, HORIZONTAL_OFFSET, VERTICAL_OFFSET, DEPTH_OFFSET, errors)) {
             this.repairMachine();
         }
@@ -455,9 +432,9 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     public IStructureDefinition<OTEDeepSeiko> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
             int casingIndex = GTUtility.getCasingTextureIndex(DeepSeikoBlocks.dsCasing, 0);
-            StructureDefinition.Builder<OTEDeepSeiko> builder = StructureDefinition.builder()
+            STRUCTURE_DEFINITION = StructureDefinition.<OTEDeepSeiko>builder()
                 .addShape(
-                    "main",
+                    STRUCTURE_PIECE_MAIN,
                     ShapeLoader.loadCompressed("/assets/123technology/structures/ote/OTEDeepSeiko_main.shape.gz"))
                 .addElement('A', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 0))
                 .addElement('L', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 7))
@@ -465,21 +442,13 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                 .addElement('B', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 2))
                 .addElement(
                     'H',
-                    // 舱位在前、机壳兜底：玩家已放的舱室由 shouldSkip 保留（不覆盖），空位由
-                    // buildAndChain 的机壳兜底填上，避免头顶甲板留洞。
                     GTStructureUtility.buildHatchAdder(OTEDeepSeiko.class)
-                        .adder(OTEDeepSeiko::addAnyHatchToMachineList)
-                        // hint(1) = BlockRenderer6343 舱位高亮的点号；hint(Supplier) = 高亮
-                        // tooltip 里「可用仓室」的舱型说明（缺省会显示 "unspecified GT hatch"）
+                        .atLeast(InputBus, OutputBus, InputHatch, OutputHatch, Energy.or(ExoticEnergy))
+                        .adder(OTEDeepSeiko::addToMachineList)
                         .hint(1)
-                        .hint(() -> StatCollector.translateToLocal("ote.ds.hatch.universal"))
                         .casingIndex(casingIndex)
-                        .hatchItemFilter((t) -> { return anyHatchItem(); })
-                        .shouldSkip((t, te) -> true)
-                        .buildAndChain(
-                            new IStructureElement[] { StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 0) }))
+                        .buildAndChain(DeepSeikoBlocks.dsCasing, 0))
                 .addElement('C', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 4))
-                // 三环 = 三条鳍信道（'T' 左鳍 / 'S' 右鳍 / 'R' 顶鳍）
                 .addElement(
                     'T',
                     finSlot(
@@ -507,24 +476,16 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                 .addElement(
                     'V',
                     StructureUtility.ofChain(
-                        new IStructureElement[] { StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 1),
-                            StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 6) }));
-            try {
-                builder.addChannel(CH_FIN_TIME, 1, 10)
-                    .addChannel(CH_FIN_SPACE, 1, 10)
-                    .addChannel(CH_FIN_STAB, 1, 10);
-            } catch (Throwable t) {
-                LOG.debug(
-                    "StructureLib < 1.4.46 has no channel definition API; skipping explicit registration of the three fin channels",
-                    t);
-            }
-            STRUCTURE_DEFINITION = builder.build();
+                        StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 1),
+                        StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 6)))
+                .addChannel(CH_FIN_TIME, 1, 10)
+                .addChannel(CH_FIN_SPACE, 1, 10)
+                .addChannel(CH_FIN_STAB, 1, 10)
+                .build();
         }
 
         return STRUCTURE_DEFINITION;
     }
-
-    // ===================== Tooltip =====================
 
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
@@ -542,13 +503,13 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             .addInfo(StatCollector.translateToLocal("ote.tm.ds.6"))
             .addInfo(StatCollector.translateToLocal("ote.tm.ds.7"))
             .addSeparator()
-            .addInfo(EnumChatFormatting.RED + "Added by: 123Technology - The TERMINATOR of BEC && AL. ")
+            .addInfo(EnumChatFormatting.RED + "123Technology - The TERMINATOR of BEC && AL. ")
             .beginStructureBlock(33, 23, 60, false)
             .addController(StatCollector.translateToLocal("ote.tm.ds.hint.controller"))
-            .addInputBus(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 2)
-            .addOutputBus(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 3)
-            .addInputHatch(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 2)
-            .addOutputHatch(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 3)
+            .addInputBus(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 1)
+            .addOutputBus(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 1)
+            .addInputHatch(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 1)
+            .addOutputHatch(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 1)
             .addEnergyHatch(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 1)
             .addStructureInfo("")
             .addStructureInfo(StatCollector.translateToLocal("ote.tm.ds.hint.rings.2"))
@@ -558,8 +519,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             .toolTipFinisher();
         return tt;
     }
-
-    // ===================== Standard Overrides =====================
 
     public IMetaTileEntity newMetaEntity(IGregTechTileEntity aTileEntity) {
         return new OTEDeepSeiko(this.mName);
@@ -618,8 +577,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         return (String[]) info.toArray(new String[0]);
     }
 
-    // ===================== Textures =====================
-
     public ITexture[] getTexture(IGregTechTileEntity aBaseMetaTileEntity, ForgeDirection side, ForgeDirection facing,
         int colorIndex, boolean aActive, boolean aRedstone) {
         return side == facing ? new ITexture[] { CONTROLLER_FRONT_TEXTURE }
@@ -629,8 +586,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     protected SoundResource getActivitySoundLoop() {
         return SoundResource.TECTECH_MACHINES_NOISE;
     }
-
-    // ===================== Misc =====================
 
     public void setItemNBT(NBTTagCompound aNBT) {
         super.setItemNBT(aNBT);
@@ -644,30 +599,8 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         return true;
     }
 
-    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aItem) {
-        if (!this.getBaseMetaTileEntity()
-            .isClientSide()) {
-            if (this.mMaxProgresstime > 0) {
-                GTUtility.sendChatToPlayer(aPlayer, StatCollector.translateToLocal("ote.ds.chat.modeLocked"));
-                return;
-            }
-            this.setMachineMode(this.nextMachineMode());
-            // 切模式必须硬重置：否则上次的 BEC 配方缓存/基准推进残留，零点几秒就"恢复正常速度"
-            this.mMaxProgresstime = 0;
-            this.mProgresstime = 0;
-            this.mBecBaseRate = 0.0F;
-            this.mBecRateAccum = 0.0D;
-            this.getBaseMetaTileEntity()
-                .setActive(false);
-            GTUtility.sendChatToPlayer(
-                aPlayer,
-                StatCollector.translateToLocal(this.machineMode == 0 ? "ote.ds.mode.al" : "ote.ds.mode.bec"));
-        }
-    }
-
     public int getParallelLevel() {
-        // 与 GUI / 三环倍率同口径：调试币插入时视为三环 9 级（否则会出现"GUI 显示 T9、并行却只有 512"）
+
         int t = this.ringInstalledLimit(this.timeTier);
         int sp = this.ringInstalledLimit(this.spaceTier);
         int st = this.ringInstalledLimit(this.stabTier);
@@ -680,7 +613,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     public static float computeCardCoefficient(net.minecraft.item.ItemStack stack) {
         if (stack == null || stack.getItem() == null) return 0.0F;
-        // 金色调试币：万能算力卡（BEC 的「必须插一张卡」也认它；倍率另由 getComputeCardMultiplier 拉满）
+
         if (stack.getItem() == com.newmaa.othtech.common.item.ItemLoader.itemDeepSeikoToken) return 1.0F;
         if (stack.getItem() == com.newmaa.othtech.common.item.ItemLoader.itemComputeCenter) {
             switch (stack.getItemDamage()) {
@@ -694,31 +627,26 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                     return 0.0F;
             }
         }
-        if (stack.getItem() == com.newmaa.othtech.common.item.ItemLoader.itemNukeThrowable) return 0.0123F; // 690 战术核显卡
-        // 银色调试币：等价于「只插了一张 690 战术核显卡」的最低配测试卡
+        if (stack.getItem() == com.newmaa.othtech.common.item.ItemLoader.itemNukeThrowable) return 0.0123F;
+
         if (stack.getItem() == com.newmaa.othtech.common.item.ItemLoader.itemDeepSeikoTokenSilver) return 0.0123F;
 
-        // NH 核心模组的三档电路：量子 / 皮米 / 普朗克
-        // 注意：这几样不是 GT 的 metaitem，按注册名匹配（之前量子只比 Item，导致完全认不出来）
         if (isDreamcraftItem(stack, "QuantumCircuit")) return 0.05F;
         if (isDreamcraftItem(stack, "PikoCircuit")) return 0.025F;
         if (isDreamcraftItem(stack, "PlanckCircuit")) return 0.10F;
 
-        // GT 自带量子电路（item + damage 一起比；只比 item 会把所有 metaitem.01 都当成卡）
         if (sameStackAs(stack, gregtech.api.enums.ItemList.Circuit_Quantumprocessor)
             || sameStackAs(stack, gregtech.api.enums.ItemList.Circuit_Quantumcomputer)
             || sameStackAs(stack, gregtech.api.enums.ItemList.Circuit_Quantummainframe)) return 0.05F;
         return 0.0F;
     }
 
-    /** 是否是 dreamcraft:<name> 这个物品（按注册名判断，兼容 meta） */
     private static boolean isDreamcraftItem(net.minecraft.item.ItemStack stack, String name) {
         cpw.mods.fml.common.registry.GameRegistry.UniqueIdentifier id = cpw.mods.fml.common.registry.GameRegistry
             .findUniqueIdentifierFor(stack.getItem());
         return id != null && "dreamcraft".equals(id.modId) && name.equals(id.name);
     }
 
-    /** 与 ItemList 里的物品完全一致（item + damage 都比） */
     private static boolean sameStackAs(net.minecraft.item.ItemStack stack, gregtech.api.enums.ItemList ref) {
         if (ref == null || !ref.hasBeenSet()) return false;
         net.minecraft.item.ItemStack expected = ref.get(1);
@@ -726,42 +654,35 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             && stack.getItemDamage() == expected.getItemDamage();
     }
 
-    /** 控制器槽里那张卡的系数（0 = 没插卡） */
     public float getComputeCardCoefficientSafe() {
         return computeCardCoefficient(getControllerSlot());
     }
 
-    /** 停机原因：凝聚态模式缺算力卡 */
     public static gregtech.api.util.shutdown.ShutDownReason computeCardShutDown() {
         return gregtech.api.util.shutdown.ShutDownReasonRegistry
             .outOfStuff(StatCollector.translateToLocal("ote.ds.lang.computeCard"), 1);
     }
 
-    /** 有效基准推进：没记录过就用当前推进兜底（避免切模式后残留 0 导致点数显示成 tick 数） */
     public float effectiveBecBaseRate() {
         return this.mBecBaseRate > 0.0F ? this.mBecBaseRate : Math.max(1.0F, getBecPointsPerTick());
     }
 
-    /** 本次配方已完成的点数（GUI 显示用）。返回值必须用 long：终极 + 调试币下单次配方可达 1e11 点。 */
     public long getProgressPointScaled() {
         if (this.mMaxProgresstime <= 0) return 0L;
-        // 点数 = 进度 tick × 每 tick 推进（不要再除 20，之前多除了，导致"点数/速度"对不上时长）
+
         return (long) this.mProgresstime * (long) effectiveBecBaseRate();
     }
 
-    /** 本次配方总点数（GUI 显示用） */
     public long getProgressPointTotal() {
         if (this.mMaxProgresstime <= 0) return 0L;
         return (long) this.mMaxProgresstime * (long) effectiveBecBaseRate();
     }
 
-    /** 当前实际推进（点/tick）；装配线返回 0 */
     public float getBecCurrentRate() {
         if (this.machineMode == 0) return 0.0F;
         return getBecPointsPerTick();
     }
 
-    /** BEC 当前推进（点/tick）；装配线模式返回 0 */
     public float getBecPointsPerTick() {
         if (this.machineMode == 0) return 0.0F;
         return DeepSeikoMath
@@ -769,9 +690,8 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             * getThroughputFactor();
     }
 
-    /** 控制器槽里那叠算力卡给出的点数系数（≥1.0；不是卡就是 1.0） */
     public float getComputeCardMultiplier() {
-        // 调试币：满算力（等同于算力封顶），BEC 的推进直接按 10000× 算
+
         if (this.isTokenInserted()) return DeepSeikoMath.COMPUTE_MULT_CAP;
         net.minecraft.item.ItemStack card = getControllerSlot();
         float coef = computeCardCoefficient(card);
@@ -779,7 +699,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         return 1.0F + (float) Math.cbrt(Math.max(1, card.stackSize)) * coef;
     }
 
-    /** 信道等级（0 没装 / 1 只有鳍 / 2~10 发生器 1~9 级）→ 三环实际等级（1~9，1 = 无加成） */
     private static int installedLevel(int channelLevel) {
         return Math.max(1, Math.min(DeepSeikoMath.RING_LEVEL_MAX, channelLevel - 1));
     }
@@ -800,17 +719,14 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         return installedLevel(this.stabTier);
     }
 
-    /** 模式：0 = 装配线，1 = 凝聚态 */
     public int getModeId() {
         return this.machineMode;
     }
 
-    /** 稳定方块：速度 ×1.00~1.20 */
     public float getRingStabSpeedFactor() {
         return DeepSeikoMath.ringStabSpeedFactor(getStabLevel());
     }
 
-    /** 稳定方块：耗电 ×1.00~0.80 */
     public float getRingStabEuFactor() {
         return DeepSeikoMath.ringStabEuFactor(getStabLevel());
     }
@@ -823,7 +739,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         return DeepSeikoMath.ringEuFactor(this.getSpaceLevel());
     }
 
-    /** 实际耗电乘区（右鳍 × 顶鳍），给左侧面板显示：×0.50 就是半价 */
     public float getEuFactor() {
         return Math.max(0.05F, getRingEuFactor() * getRingStabEuFactor());
     }
@@ -871,8 +786,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         sReqResolved = true;
         sReqBec = new ItemStack(DeepSeikoBlocks.dsCasing, 4, 6);
         sReqNanite = null;
-        // GT 的 NaniteTier#getStack() 在对应矿辞缺失时会 NPE 并把 null 永久缓存：
-        // 裁剪包（缺纳米蜂）打开升级面板不能整包崩，这里逐档兜住。
+
         for (NaniteTier tier : NaniteTier.values()) {
             ItemStack ref;
             try {
@@ -1124,7 +1038,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         return this.mUpgradeStage;
     }
 
-    /** 银色调试币：最低配测试（BEC 已解锁、蜂群 T1、算力卡等价一张 690） */
     public boolean isSilverTokenInserted() {
         net.minecraft.item.ItemStack stack = getControllerSlot();
         return stack != null && stack.getItem() == com.newmaa.othtech.common.item.ItemLoader.itemDeepSeikoTokenSilver;
@@ -1137,15 +1050,13 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     public int getNaniteTier() {
         if (isSilverTokenInserted()) return 1;
         if (this.isTokenInserted()) return NANITE_TIER_MAX;
-        int cellTier = this.mNaniteCell == null ? 0 : this.mNaniteCell.getPlacedTier();
-        return Math.max(this.mNaniteTier, cellTier);
+        return this.mNaniteTier;
     }
 
     public boolean isSpeedUnlocked() {
         return this.mSpeedUnlocked || this.isTokenInserted();
     }
 
-    /** 已完成的升级档数（0~3）：BEC 解锁 / 纳米蜂群 10 级 / 终极解锁 */
     public int getUpgradeSteps() {
         int steps = 0;
         if (this.isBecUnlocked()) steps++;
@@ -1154,13 +1065,12 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         return steps;
     }
 
-    /** 升级进度吞吐乘区（0.50 ~ 0.75），BEC 推进与装配线速度都乘它 */
     public float getThroughputFactor() {
         return DeepSeikoMath.upgradeThroughput(this.getUpgradeSteps());
     }
 
     public boolean tryUpgradeBec() {
-        if (this.machineMode == 0) return false; // 装配线模式没有升级，直接拒绝
+        if (this.machineMode == 0) return false;
         resolveRequirements();
         if (this.isBecUnlocked()) {
             return false;
@@ -1174,7 +1084,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     }
 
     public boolean tryUpgradeNanite() {
-        if (this.machineMode == 0) return false; // 装配线模式没有升级，直接拒绝
+        if (this.machineMode == 0) return false;
         resolveRequirements();
         if (!this.isTokenInserted() && this.mNaniteTier < 10) {
             if (!this.isBecUnlocked()) {
@@ -1212,7 +1122,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     }
 
     public boolean tryUpgradeUltimate() {
-        if (this.machineMode == 0) return false; // 装配线模式没有升级，直接拒绝
+        if (this.machineMode == 0) return false;
         resolveRequirements();
         if (this.isSpeedUnlocked()) {
             return false;
@@ -1367,9 +1277,9 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         java.util.function.BiConsumer<OTEDeepSeiko, Integer> setter,
         java.util.function.ToIntFunction<OTEDeepSeiko> getter) {
         List<Pair<Block, Integer>> reps = new ArrayList<>();
-        // 第 1 级：鳍（外观同鲸脂外壳，名字不同）
+
         reps.add(Pair.of(DeepSeikoBlocks.dsCasing, finMeta));
-        // 第 2~10 级：发生器的 9 个等级
+
         for (int i = 0; i < gens.length; ++i) {
             ItemStack stack = gens[i].get(1L, new Object[0]);
             if (stack == null || stack.getItem() == null) continue;
@@ -1384,30 +1294,14 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             }
             return null;
         }, reps, Integer.valueOf(0), setter, t -> Integer.valueOf(getter.applyAsInt(t)));
-        // 三环槽位是结构必需件：只接受 1~10 级方块（鳍或各级发生器），拆掉 = 结构不完整、机器停机。
-        // 不能加机壳/空气兜底——兜底会让校验在方块被拆后落到兜底照样通过，永远不判结构不完整。
-        // 预览与放置走 ofBlocksTiered 自带的 hint/place/survival 路径（按手持物品数量选等级），
-        // 等级滑条则靠 registerFinChannel() 把 1~10 级方块注册成信道指示物，均无需兜底。
+
+        // A casing fallback would let a missing fin pass structure validation.
         return StructureUtility.withChannel(channel, tiered);
     }
 
-    private static Predicate<ItemStack> anyHatchItem() {
-        return (stack) -> { return ItemMachines.getMetaTileEntity(stack) instanceof MTEHatch; };
-    }
-
-    private static Predicate<ItemStack> anyFluidInputItem() {
-        return (stack) -> { return ItemMachines.getMetaTileEntity(stack) instanceof MTEHatchInput; };
-    }
-
-    private boolean addAnyHatchToMachineList(IGregTechTileEntity aBaseMetaTileEntity, int aBaseCasingIndex) {
-        IMetaTileEntity aMetaTileEntity = aBaseMetaTileEntity.getMetaTileEntity();
-        if (aMetaTileEntity instanceof OTEDeepSeikoNaniteCell) {
-            ((OTEDeepSeikoNaniteCell) aMetaTileEntity).updateTexture(aBaseCasingIndex);
-            this.mNaniteCell = (OTEDeepSeikoNaniteCell) aMetaTileEntity;
-            return true;
-        } else {
-            return this.addToMachineList(aBaseMetaTileEntity, aBaseCasingIndex);
-        }
+    @Override
+    public boolean addToMachineList(IGregTechTileEntity tile, int casingIndex) {
+        return super.addToMachineList(tile, casingIndex) || addExoticEnergyInputToMachineList(tile, casingIndex);
     }
 
     @NotNull
@@ -1428,7 +1322,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     }
 
     public float getSpeedMultiplier() {
-        // 装配线模式：加速完全由三环（时间 + 稳定）决定，跟算力/终极无关
+
         if (this.machineMode == 0) {
             return DeepSeikoMath.alSpeed(getTimeLevel(), getStabLevel());
         }
@@ -1438,10 +1332,8 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         return this.mSpeedMult;
     }
 
-    /** 当前算力乘区（上次有效配方算出来的）—— 给左侧细面板显示 */
     public float getComputeFactor() {
-        // 用户要的就是「算力卡公式」本身：1 + ³√(张数) × 卡系数
-        // 例：64 张 D999 = 1 + ³√64 × 0.25 = 1 + 4 × 0.25 = ×2.00；没插卡 = ×1.00；调试币 = ×10000
+
         return this.getComputeCardMultiplier();
     }
 
@@ -1460,7 +1352,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             registerFinChannel(CH_FIN_SPACE, DeepSeikoCasingMeta.FIN_SPACE, SPACE_GENS);
             registerFinChannel(CH_FIN_STAB, DeepSeikoCasingMeta.FIN_STAB, STAB_GENS);
         } catch (Throwable ignored) {
-            // 信道说明只是锦上添花
+
         }
     }
 

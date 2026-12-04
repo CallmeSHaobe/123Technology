@@ -63,9 +63,18 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
     @Override
     protected void setMachineModeIcons() {
         machineModeIcons.clear();
-        // 用户要求：两个模式图标换成「银币 / 发光金币」，跟 NEI 页签的银币金风格一致
-        machineModeIcons.add(UITexture.fullImage("123technology", "gui/ds_mode_line")); // 装配线：银币
-        machineModeIcons.add(UITexture.fullImage("123technology", "gui/ds_mode_bec")); // 凝聚态：发光金币
+        machineModeIcons.add(UITexture.fullImage("123technology", "gui/modes/deepseiko_0"));
+        machineModeIcons.add(UITexture.fullImage("123technology", "gui/modes/deepseiko_1"));
+    }
+
+    @Override
+    protected IWidget createModeSwitchButton(PanelSyncManager sync) {
+        return OTHPrimaryModeGui.createPrimaryModeButton(
+            sync,
+            machineModeIcons.toArray(new UITexture[0]),
+            multiblock::getMachineMode,
+            () -> multiblock.setMachineMode(multiblock.nextMachineMode()),
+            multiblock::getMachineModeName);
     }
 
     @Override

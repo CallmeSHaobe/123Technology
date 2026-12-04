@@ -65,7 +65,7 @@ final class AyanamiWorldContext {
 
     static AyanamiWorldContext capture(EntityAyanami npc, EntityPlayerMP player, boolean shareInventory) {
         JsonObject data = new JsonObject();
-        data.addProperty("clone_pod_origin", npc.isClonePodAwakened());
+        data.addProperty("arrival_origin", npc.getArrivalOrigin());
         World world = npc.worldObj;
         if (world == null || world.isRemote || world != player.worldObj) {
             return new AyanamiWorldContext(data.toString(), data.toString(), null, Collections.emptyList(), null);
@@ -125,14 +125,14 @@ final class AyanamiWorldContext {
     /** Minimal truthful fallback for broken modded providers/getters. Never forwards exception text. */
     static AyanamiWorldContext originOnly(EntityAyanami npc) {
         JsonObject data = new JsonObject();
-        data.addProperty("clone_pod_origin", npc.isClonePodAwakened());
+        data.addProperty("arrival_origin", npc.getArrivalOrigin());
         return withPersonalItems(data, npc, null, Collections.emptyList());
     }
 
     private static AyanamiWorldContext withPersonalItems(JsonObject data, EntityAyanami npc, Target pointed,
         List<Target> nearby) {
         JsonObject essential = new JsonObject();
-        essential.add("clone_pod_origin", data.get("clone_pod_origin"));
+        essential.add("arrival_origin", data.get("arrival_origin"));
         PersonalItems personal = null;
         try {
             if (!npc.worldObj.isRemote) {

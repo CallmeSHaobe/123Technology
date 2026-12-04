@@ -332,7 +332,7 @@ public class OTEFireRocketAssembler extends OTHMultiMachineBase<OTEFireRocketAss
             .addInfo(EnumChatFormatting.DARK_RED + translateToLocal("ote.tm.nasa.5"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - FIRE-RocketAssembler")
+            .addInfo("§a123Technology - FIRE-RocketAssembler")
             .addController(translateToLocal("ote.tn.nasa"))
             .beginStructureBlock(37, 17, 13, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

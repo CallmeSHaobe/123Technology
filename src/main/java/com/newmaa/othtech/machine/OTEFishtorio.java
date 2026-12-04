@@ -247,7 +247,7 @@ public class OTEFishtorio extends OTHMultiMachineBase<OTEFishtorio> {
             .addSupportMultiAmp()
             .addSupportLaser()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - Fishtorio")
+            .addInfo("§a123Technology - Fishtorio")
             .addController(translateToLocal("ote.tn.ft"))
             .beginStructureBlock(7, 4, 5, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

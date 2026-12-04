@@ -79,15 +79,17 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
     private long awakeningUntil;
     private long awakeningLineAt;
     private EntityPlayerMP awakeningRecipient;
-    private EntityPlayerMP cloneWakeRecipient;
-    private long cloneWakeLineAt;
+    private EntityPlayerMP arrivalWakeRecipient;
+    private long arrivalWakeLineAt;
     private long nextAmbientCheck;
     private long nextPickupCheck;
     private long blockLookUntil;
     private int lookBlockX;
     private int lookBlockY;
     private int lookBlockZ;
-    private boolean clonePodAwakened;
+    private static final byte ORIGIN_ENTRY_PLUG = 1;
+    private static final byte ORIGIN_LEGACY_UNSPECIFIED = 2;
+    private byte arrivalOrigin;
     private boolean longinusAwakened;
     private UUID itemCustodian;
     private final ItemStack[] pockets = new ItemStack[PERSONAL_SLOTS];
@@ -182,10 +184,10 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
         }
         long now = worldObj.getTotalWorldTime();
         tickPersonalItemHold();
-        if (cloneWakeLineAt != 0 && now >= cloneWakeLineAt) {
-            if (nearby(cloneWakeRecipient)) eventSpeech.privateLine(cloneWakeRecipient, LocalLine.CLONE_WAKE);
-            cloneWakeLineAt = 0;
-            cloneWakeRecipient = null;
+        if (arrivalWakeLineAt != 0 && now >= arrivalWakeLineAt) {
+            if (nearby(arrivalWakeRecipient)) eventSpeech.privateLine(arrivalWakeRecipient, LocalLine.ARRIVAL_WAKE);
+            arrivalWakeLineAt = 0;
+            arrivalWakeRecipient = null;
         }
         if (awakeningLineAt != 0 && now >= awakeningLineAt) {
             if (nearby(awakeningRecipient)) eventSpeech.privateLine(awakeningRecipient, LocalLine.AWAKENING);
@@ -253,42 +255,55 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
 
     @Override
     protected boolean interact(EntityPlayer player) {
-        if (!isEntityAlive()) return super.interact(player);
-        ItemStack offered = player.getHeldItem();
         if (worldObj.isRemote) return true;
-        if (!(player instanceof EntityPlayerMP giver) || giver instanceof FakePlayer || !nearby(giver)) return false;
+        if (!(player instanceof EntityPlayerMP opener) || !canOpenHandMenu(opener)) return true;
+        opener.openGui(
+            com.newmaa.othtech.OTHTechnology.instance,
+            com.newmaa.othtech.common.container.AyanamiHandGuiHandler.GUI_ID,
+            worldObj,
+            getEntityId(),
+            0,
+            0);
+        return true;
+    }
+
+    public boolean canOpenHandMenu(EntityPlayer player) {
+        return !(player instanceof FakePlayer) && isEntityAlive() && getHealth() > 0F && nearby(player);
+    }
+
+    private boolean canEditHand(EntityPlayerMP player) {
+        if (worldObj.isRemote || !canOpenHandMenu(player)) return false;
         EntityPlayerMP partner = activeDialoguePlayer();
         if (awakeningUntil != 0 || retaliating()
             || applyingPersonalAction
             || pendingItemHold != null
-            || (partner != null && partner != giver)) {
-            tell(giver, "handoff_busy");
-            return true;
-        }
-        if (offered == null) {
-            returnHeldItem(giver);
-        } else if (offered.stackSize > 0) {
-            acceptItem(giver, offered);
+            || (partner != null && partner != player)) {
+            tell(player, "handoff_busy");
+            return false;
         }
         return true;
     }
 
-    private void acceptItem(EntityPlayerMP giver, ItemStack offered) {
-        boolean spear = offered.getItem() instanceof ItemLonginus;
-        int slot = getHeldItem() == null ? 0 : firstEmptyPocket();
-        if (slot < 0 || (spear && !longinusAwakened && slot != 0 && getHeldItem().stackSize != 1)) {
-            tell(giver, "inventory_full");
-            return;
-        }
-        ItemStack accepted = offered.splitStack(1);
-        if (offered.stackSize == 0) giver.inventory.setInventorySlotContents(giver.inventory.currentItem, null);
-        giver.inventory.markDirty();
-        if (spear && !longinusAwakened && slot != 0) {
-            setPersonalItem(slot, getHeldItem(), itemCustodian);
-            slot = 0;
-        }
-        setPersonalItem(slot, accepted, giver.getUniqueID());
-        if (slot == 0 && getAction() == AyanamiAction.WAVE) {
+    public boolean placeHandItem(EntityPlayerMP giver, ItemStack offered) {
+        if (!canEditHand(giver) || getHeldItem() != null || offered == null || offered.stackSize != 1) return false;
+        setPersonalItem(0, offered.copy(), giver.getUniqueID());
+        return true;
+    }
+
+    public boolean mayTakeHandItem(EntityPlayerMP player) {
+        if (!canEditHand(player) || getHeldItem() == null) return false;
+        if (itemCustodian == null || itemCustodian.equals(player.getUniqueID())) return true;
+        tell(player, "not_custodian");
+        return false;
+    }
+
+    public void finishHandTake(EntityPlayerMP player, ItemStack remainder) {
+        setPersonalItem(0, remainder, itemCustodian);
+        if (remainder == null) eventSpeech.privateLine(player, LocalLine.RETURNED);
+    }
+
+    public void notifyHandItemPlaced(EntityPlayerMP giver, ItemStack accepted) {
+        if (getAction() == AyanamiAction.WAVE) {
             dialogueGestureUntil = 0;
             setAction(AyanamiAction.STANDING, worldObj.getTotalWorldTime());
         }
@@ -310,43 +325,6 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
         } else {
             eventSpeech.privateLine(giver, LocalLine.RECEIVED);
         }
-    }
-
-    private void returnHeldItem(EntityPlayerMP player) {
-        UUID owner = player.getUniqueID();
-        int slot = getHeldItem() != null && (itemCustodian == null || owner.equals(itemCustodian)) ? 0 : -1;
-        // The original giver can still take back a gift even after Rei moves it into a pocket.
-        for (int i = 1; slot < 0 && i <= PERSONAL_SLOTS; i++) {
-            if (personalItem(i) != null && owner.equals(personalCustodian(i))) slot = i;
-        }
-        if (slot < 0) {
-            if (getHeldItem() != null) tell(player, "not_custodian");
-            return;
-        }
-        ItemStack held = personalItem(slot);
-        int empty = player.inventory.getFirstEmptyStack();
-        int target = -1;
-        for (int i = 0; i < player.inventory.mainInventory.length; i++) {
-            ItemStack stack = player.inventory.mainInventory[i];
-            if (stack != null && stack.isStackable()
-                && stack.isItemEqual(held)
-                && ItemStack.areItemStackTagsEqual(stack, held)
-                && stack.stackSize + held.stackSize
-                    <= Math.min(stack.getMaxStackSize(), player.inventory.getInventoryStackLimit())) {
-                target = i;
-                break;
-            }
-        }
-        if (target < 0 && empty < 0) {
-            tell(player, "no_inventory_room");
-            return;
-        }
-        // Vanilla inventory insertion discards a full-inventory remainder in creative mode.
-        if (target < 0) player.inventory.setInventorySlotContents(empty, held.copy());
-        else player.inventory.mainInventory[target].stackSize += held.stackSize;
-        player.inventory.markDirty();
-        setPersonalItem(slot, null, null);
-        eventSpeech.privateLine(player, LocalLine.RETURNED);
     }
 
     public ItemStack getPersonalItem(int slot) {
@@ -567,18 +545,19 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
         player.addChatMessage(new ChatComponentTranslation("oth.ayanami.interact." + key));
     }
 
-    public void markCloneAwakened() {
-        if (!worldObj.isRemote) clonePodAwakened = true;
+    public void markEntryPlugOrigin() {
+        if (!worldObj.isRemote) arrivalOrigin = ORIGIN_ENTRY_PLUG;
     }
 
-    public boolean isClonePodAwakened() {
-        return clonePodAwakened;
+    public String getArrivalOrigin() {
+        return arrivalOrigin == ORIGIN_ENTRY_PLUG ? "entry_plug"
+            : arrivalOrigin == ORIGIN_LEGACY_UNSPECIFIED ? "legacy_unspecified" : "unknown";
     }
 
-    public void notifyCloneAwakening(EntityPlayerMP player) {
-        if (!worldObj.isRemote && clonePodAwakened && nearby(player)) {
-            cloneWakeRecipient = player;
-            cloneWakeLineAt = worldObj.getTotalWorldTime() + 4;
+    public void notifyEntryPlugAwakening(EntityPlayerMP player) {
+        if (!worldObj.isRemote && arrivalOrigin == ORIGIN_ENTRY_PLUG && nearby(player)) {
+            arrivalWakeRecipient = player;
+            arrivalWakeLineAt = worldObj.getTotalWorldTime() + 4;
         }
     }
 
@@ -799,8 +778,8 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
         setRevengeTarget(null);
         assignedAttacker = null;
         strikeUntil = dialogueGestureUntil = awakeningUntil = 0;
-        awakeningLineAt = cloneWakeLineAt = 0;
-        awakeningRecipient = cloneWakeRecipient = null;
+        awakeningLineAt = arrivalWakeLineAt = 0;
+        awakeningRecipient = arrivalWakeRecipient = null;
         dialoguePlayer = null;
         dialogueSession = null;
         dialogueHoldUntil = 0;
@@ -955,7 +934,7 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
         boolean temporary = dialogueGestureUntil != 0 || awakeningUntil != 0 || strikeUntil != 0;
         nbt.setString(ACTION_TAG, (temporary ? AyanamiAction.STANDING : getAction()).getId());
         nbt.setLong(ACTION_START_TICK_TAG, temporary ? 0 : getActionStartTick());
-        nbt.setBoolean("AyanamiClonePodAwakened", clonePodAwakened);
+        nbt.setByte("AyanamiArrivalOrigin", arrivalOrigin);
         nbt.setBoolean("AyanamiLonginusAwakened", longinusAwakened);
         if (itemCustodian != null && getHeldItem() != null) {
             nbt.setLong("AyanamiItemCustodianMost", itemCustodian.getMostSignificantBits());
@@ -988,7 +967,9 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
         dataWatcher.updateObject(DOWNED_WATCHER, Math.max(-1, Math.min(DOWNED_TICKS - 1, downed)));
         if (downed >= 0) setHealth(0F);
         setEquipmentDropChance(0, 2F);
-        clonePodAwakened = nbt.getBoolean("AyanamiClonePodAwakened");
+        // Both the former clone pod and older entry plugs used the same origin flag.
+        arrivalOrigin = nbt.hasKey("AyanamiArrivalOrigin", 99) ? nbt.getByte("AyanamiArrivalOrigin")
+            : (nbt.getBoolean("AyanamiClonePodAwakened") ? ORIGIN_LEGACY_UNSPECIFIED : 0);
         longinusAwakened = nbt.getBoolean("AyanamiLonginusAwakened");
         itemCustodian = getHeldItem() != null && nbt.hasKey("AyanamiItemCustodianMost", 4)
             && nbt.hasKey("AyanamiItemCustodianLeast", 4)

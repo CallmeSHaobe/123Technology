@@ -24,10 +24,8 @@ import java.util.stream.Stream;
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -38,6 +36,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
+import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.OTHSteamMultiBase;
 
 import gregtech.api.GregTechAPI;
@@ -59,6 +58,8 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings1;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.MTEHatchSteamBusInput;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTEHatchCustomFluidBase;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
@@ -133,7 +134,8 @@ public class OTEMiniSteamNineInOne extends OTHSteamMultiBase<OTEMiniSteamNineInO
     @Override
     public void loadNBTData(final NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
-        this.mInternalMode = aNBT.getInteger("mInternalMode");
+        int savedMode = aNBT.getInteger("mInternalMode");
+        this.mInternalMode = savedMode >= 0 && savedMode < MODE_MAP.length ? savedMode : 0;
 
     }
 
@@ -226,10 +228,28 @@ public class OTEMiniSteamNineInOne extends OTHSteamMultiBase<OTEMiniSteamNineInO
         return new ProcessingLogic() {
 
             private ItemStack lastCircuit = null;
+            private int cachedGroup = -1;
+
+            private void refreshGroupCache() {
+                // The controller has no fixed recipe map; GT cannot spot a group change itself.
+                if (cachedGroup == mInternalMode) return;
+                cachedGroup = mInternalMode;
+                lastCircuit = null;
+                lastRecipe = null;
+                activeDualInv = null;
+                dualInvWithPatternToRecipeCache.clear();
+            }
+
+            @Override
+            public boolean tryCachePossibleRecipesFromPattern(IDualInputInventoryWithPattern inv) {
+                refreshGroupCache();
+                return super.tryCachePossibleRecipesFromPattern(inv);
+            }
 
             @NotNull
             @Override
             public CheckRecipeResult process() {
+                refreshGroupCache();
 
                 setEuModifier(getEuModifier());
                 setSpeedBonus(0.85f);
@@ -372,7 +392,7 @@ public class OTEMiniSteamNineInOne extends OTHSteamMultiBase<OTEMiniSteamNineInO
                 .addInfo(translateToLocal("ote.tm.s9in1.13"))
                 .addPollutionAmount(233)
                 .addSeparator()
-                .addInfo("§aAdded by: 123Technology - For The Machines of the Past")
+                .addInfo("§a123Technology - For The Machines of the Past")
                 .addController(translateToLocal("ote.tn.s9in1"))
                 .beginStructureBlock(5, 3, 3, false)
                 .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
@@ -441,17 +461,27 @@ public class OTEMiniSteamNineInOne extends OTHSteamMultiBase<OTEMiniSteamNineInO
     }
 
     @Override
-    public void onModeChangeByScrewdriver(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ) {
-        if (mInternalMode < 2) {
-            mInternalMode++;
-        } else {
-            mInternalMode = 0;
-        }
-        switch (mInternalMode) {
-            case 0 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.s9in1.mode.0"));
-            case 1 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.s9in1.mode.1"));
-            case 2 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.s9in1.mode.2"));
-        }
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new OTHPrimaryModeGui<>(
+            this,
+            "steam9",
+            MODE_MAP.length,
+            this::getPrimaryMode,
+            this::cyclePrimaryMode,
+            index -> "ote.tm.s9in1.mode." + index);
+    }
+
+    private int getPrimaryMode() {
+        return mInternalMode;
+    }
+
+    private void cyclePrimaryMode() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide()) return;
+        mInternalMode = (mInternalMode + 1) % MODE_MAP.length;
+        setSingleRecipeCheck(null);
+        scheduleRecipeCheckImmediate();
+        base.markDirty();
     }
 
     @Override

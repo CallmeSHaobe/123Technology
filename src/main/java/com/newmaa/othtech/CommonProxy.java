@@ -1,6 +1,8 @@
 package com.newmaa.othtech;
 
 import net.minecraft.block.Block;
+import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.world.World;
 import net.minecraftforge.common.MinecraftForge;
 
 import com.newmaa.othtech.common.blocks.oterender.BlockRocketRender;
@@ -9,7 +11,9 @@ import com.newmaa.othtech.common.dimensions.ross123b.Ross123bBiomeMigration;
 import com.newmaa.othtech.common.dimensions.ross123b.Ross123bSpawnHandler;
 import com.newmaa.othtech.common.entity.AyanamiHostileTargeting;
 import com.newmaa.othtech.common.entity.DroneChunkLoader;
+import com.newmaa.othtech.common.entity.EntityAyanami;
 import com.newmaa.othtech.common.entity.EntityLoader;
+import com.newmaa.othtech.common.entity.Eva00CrashEvent;
 
 import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLLoadCompleteEvent;
@@ -32,6 +36,9 @@ public class CommonProxy {
     public void init(FMLInitializationEvent event) {
         new EntityLoader();
         AyanamiDialogueNetwork.register();
+        cpw.mods.fml.common.FMLCommonHandler.instance()
+            .bus()
+            .register(new Eva00CrashEvent());
         MinecraftForge.EVENT_BUS.register(new AyanamiHostileTargeting());
         MinecraftForge.EVENT_BUS.register(new Ross123bSpawnHandler());
         MinecraftForge.EVENT_BUS.register(new Ross123bBiomeMigration());
@@ -39,7 +46,16 @@ public class CommonProxy {
 
     public void postInit(FMLPostInitializationEvent event) {}
 
-    public void serverStarting(FMLServerStartingEvent event) {}
+    public void serverStarting(FMLServerStartingEvent event) {
+        event.registerServerCommand(new Eva00CrashEvent.Command());
+    }
+
+    public Object createAyanamiHandGui(EntityPlayer player, EntityAyanami npc) {
+        return null;
+    }
+
+    public void spawnEva00Smoke(World world, boolean dense, double x, double y, double z, double vx, double vy,
+        double vz) {}
 
     public void queueAyanamiReply(int dimension, int entityId, String text) {}
 

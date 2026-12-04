@@ -25,7 +25,6 @@ import java.util.UUID;
 
 import javax.annotation.Nonnull;
 
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -446,7 +445,7 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
             .addSeparator()
             .addInfo(translateToLocal("ote.bbpf.7"))
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - PlasmaForge")
+            .addInfo("§a123Technology - PlasmaForge")
             .addController(translateToLocal("ote.bbpf.0"))
             .beginStructureBlock(47, 11, 47, false)
             .addStructureInfo(translateToLocal("ote.bbpf.12"))
@@ -657,12 +656,16 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
         return isWirelessMode;
     }
 
+    public boolean canEnableWirelessMode() {
+        return getMLevel() >= 2 && hasAstralArrayFabricators() && areEnergyHatchesEmpty();
+    }
+
     public void setWirelessModeEnabled(boolean value) {
-        if (value && (getMLevel() < 2 || !areEnergyHatchesEmpty())) {
-            isWirelessMode = false;
-            return;
-        }
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide() || isWirelessMode == value) return;
+        if (value && !canEnableWirelessMode()) return;
         isWirelessMode = value;
+        base.markDirty();
     }
 
     public boolean areEnergyHatchesEmpty() {
@@ -674,22 +677,4 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
         return super.getDefaultHasMaintenanceChecks();
     }
 
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        if (getMLevel() < 2) {
-            GTUtility.sendChatToPlayer(aPlayer, StatCollector.translateToLocal("ote.bbpf.wireless.invalid"));
-            return;
-        }
-        if (areEnergyHatchesEmpty()) {
-            setWirelessModeEnabled(!isWirelessModeEnabled());
-            if (isWirelessModeEnabled()) {
-                GTUtility.sendChatToPlayer(aPlayer, StatCollector.translateToLocal("ote.bbpf.wireless.on"));
-            } else {
-                GTUtility.sendChatToPlayer(aPlayer, StatCollector.translateToLocal("ote.bbpf.wireless.off"));
-            }
-        } else {
-            setWirelessModeEnabled(false);
-            GTUtility.sendChatToPlayer(aPlayer, StatCollector.translateToLocal("ote.bbpf.wireless.energyhatch"));
-        }
-    }
 }

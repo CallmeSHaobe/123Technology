@@ -450,7 +450,7 @@ public class OTEMegaQFT extends OTHMultiMachineBase<OTEMegaQFT> {
             .addInfo(translateToLocal("ote.tm.mqft.9"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§bAdded by: 123Technology - Make QFT great again!")
+            .addInfo("§b123Technology - Make QFT great again!")
             .addController(translateToLocal("ote.tn.mqft"))
             .beginStructureBlock(35, 46, 35, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

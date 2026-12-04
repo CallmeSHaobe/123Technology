@@ -45,9 +45,8 @@ public class OTEAbstractSanctumGui extends MTEMultiBlockBaseGui<OTEAbstractSanct
     private static final UITexture CONFIG_BACKGROUND = UITexture
         .fullImage("123technology", TEXTURE_ROOT + "config_background");
     private static final UITexture CONFIG_ICON = UITexture.fullImage("123technology", TEXTURE_ROOT + "config_icon");
-    private static final UITexture MODE_CRAFT_ICON = UITexture.fullImage("123technology", TEXTURE_ROOT + "mode_craft");
-    private static final UITexture MODE_DUPLICATE_ICON = UITexture
-        .fullImage("123technology", TEXTURE_ROOT + "mode_duplicate");
+    private static final UITexture[] MODE_ICONS = { UITexture.fullImage("123technology", "gui/modes/sanctum_0"),
+        UITexture.fullImage("123technology", "gui/modes/sanctum_1") };
     private static final UITexture[] CORE_FRAMES = { UITexture.fullImage("123technology", TEXTURE_ROOT + "core_0"),
         UITexture.fullImage("123technology", TEXTURE_ROOT + "core_1"),
         UITexture.fullImage("123technology", TEXTURE_ROOT + "core_2"),
@@ -65,7 +64,17 @@ public class OTEAbstractSanctumGui extends MTEMultiBlockBaseGui<OTEAbstractSanct
 
     public OTEAbstractSanctumGui(OTEAbstractSanctum multiblock) {
         super(multiblock);
-        withMachineModeIcons(MODE_CRAFT_ICON, MODE_DUPLICATE_ICON);
+        withMachineModeIcons(MODE_ICONS);
+    }
+
+    @Override
+    protected IWidget createModeSwitchButton(PanelSyncManager sync) {
+        return OTHPrimaryModeGui.createPrimaryModeButton(
+            sync,
+            MODE_ICONS,
+            multiblock::getMachineMode,
+            () -> multiblock.setMachineMode(multiblock.nextMachineMode()),
+            multiblock::getMachineModeName);
     }
 
     @Override

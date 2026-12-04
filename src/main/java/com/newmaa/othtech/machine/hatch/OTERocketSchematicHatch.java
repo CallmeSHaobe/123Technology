@@ -9,6 +9,7 @@ import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.cleanroommc.modularui.factory.PosGuiData;
@@ -52,7 +53,8 @@ public class OTERocketSchematicHatch extends MTEHatch implements ISmartInputHatc
             1,
             SLOT_COUNT,
             new String[] { translateToLocal("ote.tt.rocket_schematic_hatch.0"),
-                translateToLocal("ote.tt.rocket_schematic_hatch.1") });
+                translateToLocal("ote.tt.rocket_schematic_hatch.1"),
+                EnumChatFormatting.YELLOW + translateToLocal("123Technology") });
     }
 
     private OTERocketSchematicHatch(String name, int tier, String[] description, ITexture[][][] textures) {

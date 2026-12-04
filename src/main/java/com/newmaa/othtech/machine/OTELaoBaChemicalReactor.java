@@ -13,12 +13,10 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -29,6 +27,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
 import com.newmaa.othtech.utils.Utils;
@@ -53,6 +52,7 @@ import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -184,7 +184,7 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (recipe.mSpecialValue > glassTier - 3) {
+                if (mode == 0 && recipe.mSpecialValue > glassTier) {
                     return SimpleCheckRecipeResult.ofFailure("casingErr");
                 }
                 return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -207,6 +207,7 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
         updatetier();
         repairMachine();
         coilLevel = HeatingCoilLevel.None;
+        glassTier = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors)) return;
     }
 
@@ -289,16 +290,13 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(translateToLocal("ote.tm.chem.0"))
-            .addInfo(translateToLocal("ote.tm.chem.1"))
             .addInfo(translateToLocal("ote.tm.chem.2"))
             .addInfo(translateToLocal("ote.tm.chem.3"))
             .addInfo(translateToLocal("ote.tm.chem.4"))
-            .addInfo(translateToLocal("ote.tm.chem.5"))
-            .addInfo(translateToLocal("ote.tm.chem.6"))
             .addInfo(translateToLocal("ote.tm.chem.7"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - Chem-Terminator")
+            .addInfo(EnumChatFormatting.YELLOW + translateToLocal("123Technology - LaoBa Chemical Reactor"))
             .addController(translateToLocal("ote.tn.chem"))
             .beginStructureBlock(7, 13, 7, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
@@ -369,8 +367,6 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
         final IGregTechTileEntity tileEntity = getBaseMetaTileEntity();
         if (tileEntity != null) {
             tag.setBoolean("123Processing", isUnlocked);
-        }
-        if (tileEntity != null) {
             tag.setInteger("Mode", mode);
         }
     }
@@ -390,23 +386,27 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
             translateToLocal("otht.waila.mode") + EnumChatFormatting.RESET
                 + ": "
                 + EnumChatFormatting.GOLD
-                + tag.getString("Mode")
+                + translateToLocal("ote.tm.chem.mode." + tag.getInteger("Mode"))
                 + EnumChatFormatting.RESET);
     }
 
     @Override
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer aPlayer, float aX, float aY, float aZ,
-        ItemStack aTool) {
-        if (getBaseMetaTileEntity().isServerSide()) {
-            if (mode < 1) {
-                mode++;
-            } else {
-                mode = 0;
-            }
-            switch (mode) {
-                case 0 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.chem.mode.0"));
-                case 1 -> aPlayer.addChatMessage(new ChatComponentTranslation("ote.tm.chem.mode.1"));
-            }
-        }
+    protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
+        return new OTHPrimaryModeGui<>(
+            this,
+            "laoba",
+            2,
+            () -> mode,
+            this::cyclePrimaryMode,
+            index -> "ote.tm.chem.mode." + index);
+    }
+
+    private void cyclePrimaryMode() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide()) return;
+        mode = (byte) (mode == 0 ? 1 : 0);
+        setSingleRecipeCheck(null);
+        scheduleRecipeCheckImmediate();
+        base.markDirty();
     }
 }

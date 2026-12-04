@@ -33,7 +33,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
@@ -78,6 +77,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
+import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
@@ -141,7 +141,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
 
     private int oganessonParallelThisCheck;
 
-    private boolean oganessonActiveThisCheck;
+    private FluidStack oganessonThisCheck;
 
     private final ItemStackHandler upgradeInventory = new UpgradeItemStackHandler();
 
@@ -195,6 +195,16 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
     @Override
     public void saveNBTData(NBTTagCompound tag) {
         super.saveNBTData(tag);
+        saveUpgradeData(tag);
+    }
+
+    @Override
+    public void setItemNBT(NBTTagCompound tag) {
+        super.setItemNBT(tag);
+        saveUpgradeData(tag);
+    }
+
+    private void saveUpgradeData(NBTTagCompound tag) {
         tag.setDouble("manaMultiplier", manaMultiplier);
         tag.setDouble("saltMultiplier", saltMultiplier);
         tag.setDouble("bloodMultiplier", bloodMultiplier);
@@ -223,7 +233,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
 
     @Override
     public int getMaxParallelRecipes() {
-        return getMaxParallelForOverclocks(overclocksThisCheck);
+        return getMaxParallelForOverclocks(overclocksThisCheck, oganessonThisCheck != null);
     }
 
     @Override
@@ -280,6 +290,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
 
             private final Set<GTRecipe> dynamicWandRecipes = Collections.newSetFromMap(new WeakHashMap<>());
             private boolean wandFallbackLogged;
+            private boolean useOganesson;
             private String lastWandDiagnostic;
             private String lastFailureDiagnostic;
             private int lastProcessedMode = -1;
@@ -498,6 +509,10 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
             }
 
             private boolean hasItemRequirements(GTRecipe recipe, ItemStack[] availableItems) {
+                return hasItemRequirements(recipe, availableItems, false);
+            }
+
+            private boolean hasItemRequirements(GTRecipe recipe, ItemStack[] availableItems, boolean exactWand) {
                 if (recipe.mInputs == null) return true;
                 List<ItemStack> availablePool = new ArrayList<>();
                 for (ItemStack availableItem : availableItems) {
@@ -517,7 +532,8 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                         if (GTUtility.isAnyIntegratedCircuit(required)) requiredAmount = 1;
                     }
                     if (requiredAmount <= 0) continue;
-                    if (consumeAvailableItem(availablePool, required, requiredAmount) < requiredAmount) return false;
+                    if (consumeAvailableItem(availablePool, required, requiredAmount, exactWand) < requiredAmount)
+                        return false;
                 }
                 return true;
             }
@@ -545,7 +561,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                         if (GTUtility.isAnyIntegratedCircuit(required)) requiredAmount = 1;
                     }
                     if (requiredAmount <= 0) continue;
-                    int consumed = consumeAvailableItem(availablePool, required, requiredAmount);
+                    int consumed = consumeAvailableItem(availablePool, required, requiredAmount, false);
                     if (consumed < requiredAmount) {
                         missing.add(required + " x" + requiredAmount + " (short " + (requiredAmount - consumed) + ')');
                     }
@@ -555,16 +571,17 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
 
             private boolean hasAvailableItemType(List<ItemStack> availablePool, ItemStack required) {
                 for (ItemStack available : availablePool) {
-                    if (matchesRequiredItem(available, required)) return true;
+                    if (matchesRequiredItem(available, required, false)) return true;
                 }
                 return false;
             }
 
-            private int consumeAvailableItem(List<ItemStack> availablePool, ItemStack required, int amount) {
+            private int consumeAvailableItem(List<ItemStack> availablePool, ItemStack required, int amount,
+                boolean exactWand) {
                 int remaining = amount;
                 for (ItemStack available : availablePool) {
                     if (remaining <= 0) break;
-                    if (!matchesRequiredItem(available, required)) continue;
+                    if (!matchesRequiredItem(available, required, exactWand)) continue;
                     if (available.stackSize <= 0 && GTUtility.isAnyIntegratedCircuit(available)) {
                         remaining -= Math.min(remaining, 1);
                         continue;
@@ -689,7 +706,9 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                     boolean wandAugmentation = recipe
                         .getMetadataOrDefault(RecipesAbstractSanctum.WAND_AUGMENTATION_RECIPE, false);
                     if (wandAugmentation) {
-                        prepared = prepareWandAugmentationOutput(recipe);
+                        GTRecipe wandRecipe = unifyRuntimeOutputs(prepareWandAugmentationOutput(recipe));
+                        if (wandRecipe != null) dynamicWandRecipes.add(wandRecipe);
+                        return wandRecipe;
                     } else {
                         RecipesAbstractSanctum.DynamicInfusionOutput dynamicOutput = recipe
                             .getMetadata(RecipesAbstractSanctum.DYNAMIC_INFUSION_OUTPUT);
@@ -748,6 +767,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                 if (!sourceTag.hasKey("Augmentations", 9)) return null;
 
                 ItemStack output = wand.copy();
+                output.stackSize = 1;
                 NBTTagCompound outputTag = output.getTagCompound();
                 if (outputTag == null) {
                     outputTag = new NBTTagCompound();
@@ -770,18 +790,22 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                 if (result.mInputs != null) {
                     for (int i = 0; i < result.mInputs.length; i++) {
                         if (result.mInputs[i] != null && result.mInputs[i].getItem() instanceof ItemWandCasting) {
-                            result.mInputs[i] = wand.copy();
-                            if (result instanceof GTRecipe.GTRecipe_WithAlt withAlt && withAlt.mOreDictAlt != null
-                                && i < withAlt.mOreDictAlt.length) {
-                                withAlt.mOreDictAlt[i] = new ItemStack[] { wand.copy() };
-                                withAlt.mOreDictIds[i] = -1;
+                            ItemStack selectedWand = wand.copy();
+                            selectedWand.stackSize = result.mInputs[i].stackSize;
+                            result.mInputs[i] = selectedWand;
+                            if (result instanceof GTRecipe.GTRecipe_WithAlt withAlt) {
+                                if (withAlt.mOreDictAlt != null && i < withAlt.mOreDictAlt.length) {
+                                    withAlt.mOreDictAlt[i] = new ItemStack[] { selectedWand.copy() };
+                                }
+                                if (withAlt.mOreDictIds != null && i < withAlt.mOreDictIds.length) {
+                                    withAlt.mOreDictIds[i] = -1;
+                                }
                             }
                             break;
                         }
                     }
                 }
                 result.mOutputs = new ItemStack[] { output };
-                dynamicWandRecipes.add(result);
                 return result;
             }
 
@@ -871,8 +895,11 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                 if (machineMode == 1) {
                     effectiveRecipe = hideDuplicateCatalysts(effectiveRecipe);
                 }
+                useOganesson = !dynamicWand && oganessonThisCheck != null
+                    && !usesOganesson(effectiveRecipe, oganessonThisCheck);
+                int overclocks = calculateRecipeOverclocks(effectiveRecipe);
                 ParallelHelper helper = super.createParallelHelper(effectiveRecipe)
-                    .setMaxParallel(getMaxParallelForOverclocks(calculateRecipeOverclocks(effectiveRecipe)))
+                    .setMaxParallel(getMaxParallelForOverclocks(overclocks, useOganesson))
                     .setConsumption(true);
                 if (dynamicWand) {
                     double vanillaParallel = effectiveRecipe.maxParallelCalculatedByInputs(1, inputFluids, inputItems);
@@ -883,14 +910,28 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                             Arrays.toString(effectiveRecipe.mInputs));
                     }
                     helper.setMaxParallel(1)
+                        .enableBatchMode(1)
+                        .setRecipeLocked(null, false)
                         .setMaxParallelCalculator(
                             (effective, maxParallel, fluids,
-                                items) -> hasItemRequirements(effective, items)
+                                items) -> maxParallel > 0 && hasItemRequirements(effective, items, true)
                                     && hasFluidRequirements(effective, fluids) ? 1 : 0)
                         .setInputConsumer(OTEAbstractSanctum::consumeWandAugmentationInputs);
                 }
                 if (machineMode == 1) helper.setRecipeLocked(null, false);
                 return helper;
+            }
+
+            @NotNull
+            @Override
+            protected CheckRecipeResult onRecipeStart(@NotNull GTRecipe recipe) {
+                CheckRecipeResult result = super.onRecipeStart(recipe);
+                if (!result.wasSuccessful() || !useOganesson) return result;
+                if (depleteInput(oganessonThisCheck, true) && depleteInput(oganessonThisCheck)) {
+                    return result;
+                }
+                OTHTechnology.LOG.warn("AbstractSanctum could not collect the Oganesson parallel surcharge");
+                return CheckRecipeResultRegistry.NO_RECIPE;
             }
 
             private int calculateRecipeOverclocks(GTRecipe recipe) {
@@ -908,7 +949,9 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
     public gregtech.api.recipe.check.CheckRecipeResult checkProcessing() {
         int energyTier = GTUtility.getTier(getMaxInputVoltage());
         overclocksThisCheck = Math.max(0, energyTier - VoltageIndex.LuV);
-        oganessonActiveThisCheck = hasOganesson();
+        FluidStack oganesson = AbstractSanctumContent.getOganessonStack(OGANESSON_PER_RUN);
+        // Simulate the same fluid-input drain used at recipe start; ME pattern buffers are not part of it.
+        oganessonThisCheck = oganesson != null && depleteInput(oganesson, true) ? oganesson : null;
         oganessonParallelThisCheck = machineMode == 1 ? DUPLICATE_BASE_PARALLEL : 4;
         alwaysMaxParallel = true;
         powerPanelMaxParallel = Math.max(1, getMaxParallelRecipes());
@@ -916,10 +959,6 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
         gregtech.api.recipe.check.CheckRecipeResult result = super.checkProcessing();
         if (result.wasSuccessful()) {
             mMaxProgresstime = Math.max(1, mMaxProgresstime);
-            if (oganessonActiveThisCheck) {
-                FluidStack gas = AbstractSanctumContent.getOganessonStack(OGANESSON_PER_RUN);
-                if (gas != null) depleteInput(gas);
-            }
         }
         return result;
     }
@@ -1074,10 +1113,10 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
             .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.21"))
             .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.19"))
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - AbstractSanctum")
+            .addInfo("§a123Technology - AbstractSanctum")
 
             .addController(translateToLocal("ote.tn.abstract_sanctum"))
-            .beginStructureBlock(3, 3, 3, false)
+            .beginStructureBlock(41, 27, 41, false)
             .addInputBus(translateToLocal("oth.hint.input_bus"), 1)
             .addOutputBus(translateToLocal("oth.hint.output_bus"), 1)
             .addInputHatch(translateToLocal("oth.hint.fluid_input_hatch"), 1)
@@ -1143,7 +1182,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
 
     // ===================== Misc =====================
 
-    private int getMaxParallelForOverclocks(int overclockCount) {
+    private int getMaxParallelForOverclocks(int overclockCount, boolean useOganesson) {
         long parallel;
         if (machineMode == 1) {
             int shift = Math.min(Math.max(0, overclockCount), 24);
@@ -1151,18 +1190,27 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
         } else {
             parallel = 1L + 2L * Math.max(0, overclockCount);
         }
-        parallel += oganessonActiveThisCheck ? oganessonParallelThisCheck : 0;
+        parallel += useOganesson ? oganessonParallelThisCheck : 0;
         return (int) Math.min(Integer.MAX_VALUE, Math.max(1L, parallel));
     }
 
-    private boolean hasOganesson() {
-        FluidStack required = AbstractSanctumContent.getOganessonStack(OGANESSON_PER_RUN);
-        if (required == null) return false;
-        long stored = 0;
-        for (FluidStack stack : getStoredFluidsWithDualInput()) {
-            if (stack != null && stack.isFluidEqual(required)) stored += stack.amount;
+    private static boolean usesOganesson(GTRecipe recipe, FluidStack oganesson) {
+        // Never let a recipe use the Og that was counted for its parallel surcharge.
+        if (containsFluid(recipe.mFluidInputs, oganesson)) return true;
+        if (recipe.mAltFluidInputs != null) {
+            for (FluidStack[] alternatives : recipe.mAltFluidInputs) {
+                if (containsFluid(alternatives, oganesson)) return true;
+            }
         }
-        return stored >= required.amount;
+        return false;
+    }
+
+    private static boolean containsFluid(FluidStack[] fluids, FluidStack target) {
+        if (fluids == null) return false;
+        for (FluidStack fluid : fluids) {
+            if (fluid != null && fluid.amount > 0 && fluid.isFluidEqual(target)) return true;
+        }
+        return false;
     }
 
     private GTRecipe scaleRecipeCosts(GTRecipe source) {
@@ -1342,7 +1390,8 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                 int remaining = required.stackSize * multiplier;
                 for (ItemStack available : inputItems) {
                     if (remaining <= 0) break;
-                    if (available == null || available.stackSize <= 0 || !matchesRequiredItem(available, required)) {
+                    if (available == null || available.stackSize <= 0
+                        || !matchesRequiredItem(available, required, true)) {
                         continue;
                     }
                     int consumed = Math.min(remaining, available.stackSize);
@@ -1366,10 +1415,12 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
         }
     }
 
-    private static boolean matchesRequiredItem(ItemStack available, ItemStack required) {
+    private static boolean matchesRequiredItem(ItemStack available, ItemStack required, boolean exactWand) {
         if (available == null || required == null) return false;
         if (available.getItem() instanceof ItemWandCasting && required.getItem() instanceof ItemWandCasting) {
-            return true;
+            return !exactWand
+                || available.getItem() == required.getItem() && available.getItemDamage() == required.getItemDamage()
+                    && ItemStack.areItemStackTagsEqual(available, required);
         }
         if (required.getItemDamage() == OreDictionary.WILDCARD_VALUE && available.getItem() == required.getItem()) {
             return true;
@@ -1595,18 +1646,4 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
         return new OTEAbstractSanctumGui(this);
     }
 
-    @Override
-    public final void onScrewdriverRightClick(ForgeDirection side, EntityPlayer player, float x, float y, float z,
-        ItemStack tool) {
-        if (!getBaseMetaTileEntity().isServerSide()) return;
-        int previousMode = machineMode;
-        setMachineMode(nextMachineMode());
-        if (machineMode == previousMode) {
-            GTUtility.sendChatTrans(player, "ote.abstract_sanctum.chat.mode_locked");
-            return;
-        }
-        GTUtility.sendChatTrans(
-            player,
-            machineMode == 1 ? "ote.abstract_sanctum.chat.duplicate" : "ote.abstract_sanctum.chat.craft");
-    }
 }

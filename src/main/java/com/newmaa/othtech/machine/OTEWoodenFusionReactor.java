@@ -276,7 +276,7 @@ public class OTEWoodenFusionReactor extends OTHMultiMachineBase<OTEWoodenFusionR
             .addInfo(translateToLocal("ote.tm.wfr.3"))
             .addInfo(translateToLocal("ote.tm.wfr.4"))
             .addSeparator()
-            .addInfo("§7Added by: 123Technology - Steam age")
+            .addInfo("§7123Technology - Steam age")
             .addController(translateToLocal("ote.tn.wfr"))
             .beginStructureBlock(49, 7, 49, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

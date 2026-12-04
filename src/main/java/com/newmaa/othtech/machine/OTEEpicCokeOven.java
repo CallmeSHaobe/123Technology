@@ -304,7 +304,7 @@ public class OTEEpicCokeOven extends OTHMultiMachineBase<OTEEpicCokeOven> {
             .addInfo(translateToLocal("ote.tm.cocc.6"))
             .addPollutionAmount(114514)
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - CoccOven")
+            .addInfo("§a123Technology - CoccOven")
             .addController(translateToLocal("ote.tn.cocc"))
             .beginStructureBlock(97, 11, 97, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)

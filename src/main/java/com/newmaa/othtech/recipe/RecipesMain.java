@@ -84,8 +84,50 @@ public class RecipesMain implements IRecipePool {
         return GTModHandler.getModItem("gregtech", "gt.blockmachines", aAmount, aMeta);
     }
 
+    private static void addEntanglementModuleRecipes() {
+        // Launch hardware: a Mk II orbital assembler with a reinforced launch frame and confinement field.
+        TTRecipeAdder.addResearchableAssemblylineRecipeLong(
+            ItemList.SpaceElevatorModuleAssemblerT2.get(1),
+            4_000_000L,
+            2_048,
+            (int) RECIPE_UIV,
+            10,
+            new Object[] { ItemList.SpaceElevatorModuleAssemblerT2.get(1), ItemList.Robot_Arm_UIV.get(8),
+                ItemList.Electric_Piston_UIV.get(16), ItemList.Field_Generator_UIV.get(4),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 16),
+                OTHItemList.ExoticEntanglementComputationArray.get(64), ItemList.Sensor_UIV.get(4),
+                ItemList.Emitter_UIV.get(4), GTOreDictUnificator.get(OrePrefixes.gearGt, Materials.SpaceTime, 16),
+                OTHItemList.dustLookNEIM.get(64),
+                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUIV, 16),
+                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUEV, 16) },
+            new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(20 * INGOTS),
+                STANDALONE.CELESTIAL_TUNGSTEN.getFluidStack(16 * INGOTS), Materials.Lubricant.getFluid(16_000) },
+            OTHItemList.OrbitalEntanglementLaunchModule.get(1),
+            120 * SECONDS,
+            (int) RECIPE_UIV);
+
+        // Resolver hardware: precision sensing and optical computation, before any Exotic circuits exist.
+        TTRecipeAdder.addResearchableAssemblylineRecipeLong(
+            OTHItemList.OrbitalEntanglementLaunchModule.get(1),
+            4_000_000L,
+            2_048,
+            (int) RECIPE_UIV,
+            10,
+            new Object[] { ItemList.SpaceElevatorModuleAssemblerT2.get(1),
+                ItemList.ComputationalMatrixNanochipCasing.get(16), ItemList.Sensor_UIV.get(4),
+                ItemList.Emitter_UIV.get(4), GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 16),
+                ItemList.EnergisedTesseract.get(4),
+                GTOreDictUnificator.get(OrePrefixes.wireGt04, Materials.SuperconductorUIV, 16) },
+            new FluidStack[] { MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(20 * INGOTS),
+                Materials.TranscendentMetal.getMolten(10 * INGOTS), Materials.UUMatter.getFluid(4_000) },
+            OTHItemList.ExoticEntanglementResolverModule.get(1),
+            120 * SECONDS,
+            (int) RECIPE_UIV);
+    }
+
     @Override
     public void loadRecipes() {
+        addEntanglementModuleRecipes();
 
         Fluid water = FluidRegistry.getFluid(FluidRegistry.WATER.getName());
         Fluid Ewater = FluidRegistry.getFluid(RecipeFluids.registryName(Materials.Grade8PurifiedWater.mFluid));
@@ -563,12 +605,10 @@ public class RecipesMain implements IRecipePool {
             512,
             (int) TierEU.HV,
             1048576,
-            new Object[] { RecipeStacks.exact(64, ItemList.Wireless_Hatch_Energy_HV),
-                RecipeStacks.exact(64, ItemList.Wireless_Hatch_Energy_HV),
-                RecipeStacks.exact(64, ItemList.Wireless_Hatch_Energy_HV),
-                RecipeStacks.exact(64, ItemList.Wireless_Hatch_Energy_HV),
-                getGM(MetaTileEntityIDs.ActiveTransformer.ID, 1), getGM(1445, 4),
-                new ItemStack(ItemLoader.itemLeekBox, 64, 0),
+            new Object[] { RecipeStacks.exact(64, ItemList.Hatch_Energy_HV),
+                RecipeStacks.exact(64, ItemList.Hatch_Energy_HV), RecipeStacks.exact(64, ItemList.Hatch_Energy_HV),
+                RecipeStacks.exact(64, ItemList.Hatch_Energy_HV), getGM(MetaTileEntityIDs.ActiveTransformer.ID, 1),
+                getGM(1445, 4), new ItemStack(ItemLoader.itemLeekBox, 64, 0),
                 (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GoodGenerator.isModLoaded()
                     ? RecipeStacks.exact(16, Loaders.compactFusionCoil, 2)
                     : null),

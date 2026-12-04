@@ -2076,7 +2076,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         }
         tooltip.addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§aAdded by: 123Technology - Void Nexus Matrix")
+            .addInfo("§a123Technology - Void Nexus Matrix")
             .addController(translateToLocal("ote.tt.vnm"))
             .beginStructureBlock(266, 233, 266, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
@@ -2093,25 +2093,6 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     public ITexture[] getTexture(IGregTechTileEntity base, ForgeDirection side, ForgeDirection facing, int colorIndex,
         boolean active, boolean redstone) {
         return CONTROLLER_TEXTURES.get(side, facing, active);
-    }
-
-    // ===================== Player Interaction =====================
-
-    @Override
-    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer player, float x, float y, float z,
-        ItemStack tool) {
-        if (!getBaseMetaTileEntity().isServerSide()) return;
-        if (player.isSneaking()) {
-            wirelessMode = hasUpgrade(ENTER_THE_VOID) && !wirelessMode;
-        } else {
-            setMaterialInputModeEnabled(!isMaterialInputModeEnabled());
-        }
-        player.addChatMessage(
-            new net.minecraft.util.ChatComponentTranslation(
-                "ote.vnm.mode",
-                wirelessMode ? translateToLocal("ote.vnm.wireless") : translateToLocal("ote.vnm.laser"),
-                isMaterialInputModeEnabled() ? translateToLocal("ote.vnm.material")
-                    : translateToLocal("ote.vnm.essentia")));
     }
 
     // ===================== Waila =====================
@@ -2309,7 +2290,10 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     }
 
     public void setWirelessModeEnabled(boolean enabled) {
-        wirelessMode = enabled && hasUpgrade(ENTER_THE_VOID);
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide() || !hasUpgrade(ENTER_THE_VOID) || enabled == wirelessMode) return;
+        wirelessMode = enabled;
+        markDirty();
     }
 
     public boolean isMaterialInputModeEnabled() {
@@ -2317,7 +2301,9 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     }
 
     public void setMaterialInputModeEnabled(boolean enabled) {
-        boolean nextMode = enabled && hasUpgrade(EARTH_SHAPER);
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide() || !hasUpgrade(EARTH_SHAPER)) return;
+        boolean nextMode = enabled;
         if (nextMode == materialInputMode) return;
         materialInputMode = nextMode;
         scheduleRecipeCheckImmediate();
