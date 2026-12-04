@@ -191,7 +191,6 @@ public enum OTHItemList {
     LargeEssentiaGenerator,
 
     DeepSeiko,
-    DeepSeikoNaniteCell,
     PrimitiveRareEarthCatalyst,
     SpeakingStone,
     RocketSchematicHatch;

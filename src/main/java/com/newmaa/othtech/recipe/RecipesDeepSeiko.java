@@ -134,7 +134,6 @@ public class RecipesDeepSeiko implements IRecipePool {
     public void loadRecipes() {
         addRiceRecipe();
         addCasingRecipes();
-        addMachineRecipes();
         addRiceSingularityRecipe();
         addSpacetimeCoolingCore();
         addDeepSeikoBecRecipe();
@@ -232,13 +231,6 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(TierEU.RECIPE_IV)
                 .addTo(RecipeMaps.assemblerRecipes);
         }
-    }
-
-    private void addMachineRecipes() {
-        GTModHandler.addCraftingRecipe(
-            OTHItemList.DeepSeikoNaniteCell.get(1),
-            new Object[] { "BBB", "BGB", "BBB", 'B', stack(DeepSeikoCasingMeta.BLUBBER_CASING, 1), 'G',
-                ItemList.Field_Generator_UIV.get(1) });
     }
 
     private void addDsCasingAssemblyLineRecipe() {

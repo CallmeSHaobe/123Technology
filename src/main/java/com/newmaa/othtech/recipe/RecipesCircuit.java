@@ -21,19 +21,26 @@ import net.minecraftforge.fluids.FluidStack;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.item.OTHCircuitComponent;
 import com.newmaa.othtech.common.materials.BWLiquids;
+import com.newmaa.othtech.common.materials.OTHEntangled;
 import com.newmaa.othtech.common.materials.OTHMaterials;
+import com.newmaa.othtech.common.recipemap.EntanglementPointCostKey;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;
 
+import appeng.api.AEApi;
+import goodgenerator.items.GGMaterial;
+import gregtech.api.enums.CondensateType;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.NaniteTier;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.enums.VoltageIndex;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.RecipeMaps;
+import gregtech.api.recipe.metadata.BoardProcessingModuleFluidKey;
 import gregtech.api.recipe.metadata.NanochipAssemblyMatrixTierKey;
 import gregtech.api.recipe.metadata.PCBFactoryTierKey;
 import gregtech.api.util.GTModHandler;
@@ -47,9 +54,13 @@ import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitComponen
 import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.core.material.MaterialsElements;
+import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
+import gtnhintergalactic.recipe.IGRecipeMaps;
 import gtnhlanth.common.register.WerkstoffMaterialPool;
 import ic2.core.Ic2Items;
 import li.cil.oc.OpenComputers;
+import tectech.recipe.TTRecipeAdder;
+import tectech.recipe.TecTechRecipeMaps;
 import tectech.thing.CustomItemList;
 import tectech.thing.item.ItemAstralArrayFabricator;
 
@@ -509,5 +520,258 @@ public class RecipesCircuit implements IRecipePool {
             .eut(RECIPE_UHV)
             .duration(20 * SECONDS)
             .addTo(RecipeMaps.pcbFactoryRecipes);
+
+        // R03 — Orbital Assembly Module Mk II.
+        ItemStack singularity = AEApi.instance()
+            .definitions()
+            .materials()
+            .singularity()
+            .maybeStack(1)
+            .get();
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                singularity.copy(),
+                GregtechItemList.Laser_Lens_Special.get(8),
+                ItemList.ComputationalMatrixNanochipCasing.get(1),
+                ItemList.SuperconductorComposite.get(1),
+                ItemList.Tesseract.get(4),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Churitsu, 32),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.ProtoHalkonite, 32),
+                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Infinity, 64))
+            .fluidInputs(
+                MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN.getFluidStack(576),
+                Materials.Neutronium.getMolten(1440),
+                Materials.CosmicNeutronium.getMolten(1440),
+                MaterialMisc.MUTATED_LIVING_SOLDER.getFluidStack(576))
+            .itemOutputs(OTHItemList.ExoticEntanglementComputationArray.get(8))
+            .metadata(IGRecipeMaps.MODULE_TIER, 2)
+            .duration(20 * SECONDS)
+            .eut(RECIPE_UEV)
+            .addTo(IGRecipeMaps.spaceAssemblerRecipes);
+
+        // R04 — BEC requires one minimum nanite tier per item input slot.
+        NaniteTier t = NaniteTier.Transcendent;
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                singularity.copy(),
+                GregtechItemList.Laser_Lens_Special.get(16),
+                ItemList.ComputationalMatrixNanochipCasing.get(1),
+                ItemList.SuperconductorComposite.get(1),
+                ItemList.EnergisedTesseract.get(4),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Churitsu, 64),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.ProtoHalkonite, 64),
+                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUEV, 64))
+            .fluidInputs(
+                CondensateType.CelestialTungsten.getEntangled(576),
+                CondensateType.Neutronium.getEntangled(1440),
+                CondensateType.CosmicNeutronium.getEntangled(1440),
+                OTHEntangled.MutatedLivingSolder.getEntangled(576))
+            .itemOutputs(OTHItemList.ExoticEntanglementComputationArray.get(20))
+            .metadata(GTRecipeConstants.NANITE_TIERS, new NaniteTier[] { t, t, t, t, t, t, t, t })
+            .duration(150 * SECONDS)
+            .eut(RECIPE_UEV)
+            .addTo(TecTechRecipeMaps.condensateAssemblingRecipes);
+        final int researchComputationPerTick = 1024;
+        final long researchComputation = 200L * researchComputationPerTick;
+        final int researchVoltage = (int) RECIPE_UEV;
+        final int researchAmperage = 1;
+        // R05 — Exotic Circuit
+        TTRecipeAdder.addResearchableAssemblylineRecipeLong(
+            OTHItemList.ExoticEntanglementResolverArray.get(1),
+            researchComputation,
+            researchComputationPerTick,
+            researchVoltage,
+            researchAmperage,
+            new Object[] { ItemList.Circuit_Board_Exotic.get(1), OTHItemList.ExoticEntanglementResolverArray.get(4),
+                ItemList.Circuit_Parts_CapacitorXSMD.get(32), ItemList.Circuit_Parts_DiodeXSMD.get(32),
+                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUEV, 8),
+                GGMaterial.metastableOganesson.get(OrePrefixes.bolt, 64) },
+            new FluidStack[] { Materials.DTEC.getFluid(50), Materials.Kevlar.getMolten(288) },
+            ItemList.Circuit_ExoticProcessor.get(1),
+            20 * SECONDS,
+            (int) RECIPE_UEV);
+        // Resolver
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                GTOreDictUnificator.get(OrePrefixes.itemCasing, Materials.Infinity, 8),
+                GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUEV, 4),
+                ItemList.Sensor_ZPM.get(1))
+            .itemOutputs(OTHItemList.ExoticEntanglementResolverArray.get(1))
+            .metadata(EntanglementPointCostKey.INSTANCE, 1L)
+            .duration(5 * 20)
+            .eut(TierEU.UHV)
+            .addTo(Recipemaps.ExoticEntanglementResolver);
+
+        // Preserve the 200-second research baseline at the minimum available computation.
+
+        // R06 — Exotic Assembly.
+        TTRecipeAdder.addResearchableAssemblylineRecipeLong(
+            ItemList.Circuit_ExoticProcessor.get(1),
+            researchComputation,
+            researchComputationPerTick,
+            researchVoltage,
+            researchAmperage,
+            new Object[] { ItemList.Circuit_Board_Exotic.get(1), ItemList.Circuit_ExoticProcessor.get(4),
+                ItemList.Circuit_Parts_InductorXSMD.get(48), ItemList.Circuit_Parts_CapacitorXSMD.get(60),
+                ItemList.Circuit_Parts_ResistorXSMD.get(60),
+                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUIV, 4),
+                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Infinity, 24),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Kevlar, 64) },
+            new FluidStack[] { Materials.ExcitedDTEC.getFluid(100), Materials.SuperCoolant.getFluid(20000),
+                GGMaterial.metastableOganesson.getMolten(500) },
+            ItemList.Circuit_ExoticAssembly.get(1),
+            50 * SECONDS,
+            (int) RECIPE_UEV);
+
+        // R07 — Exotic Computer.
+        TTRecipeAdder.addResearchableAssemblylineRecipeLong(
+            ItemList.Circuit_ExoticAssembly.get(1),
+            researchComputation,
+            researchComputationPerTick,
+            researchVoltage,
+            researchAmperage,
+            new Object[] { ItemList.Circuit_Board_Exotic.get(2), ItemList.Circuit_ExoticAssembly.get(4),
+                ItemList.Circuit_Parts_TransistorXSMD.get(60), ItemList.Circuit_Parts_CapacitorXSMD.get(60),
+                ItemList.Circuit_Parts_ResistorXSMD.get(60), ItemList.Circuit_Parts_DiodeXSMD.get(60),
+                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUIV, 4),
+                GTOreDictUnificator.get(OrePrefixes.wireFine, Materials.Infinity, 32),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.Kevlar, 64) },
+            new FluidStack[] { Materials.ExcitedDTEC.getFluid(150), Materials.SuperCoolant.getFluid(40000),
+                GGMaterial.metastableOganesson.getMolten(1000) },
+            ItemList.Circuit_ExoticComputer.get(1),
+            100 * SECONDS,
+            (int) RECIPE_UEV);
+
+        // R08 — Exotic Mainframe. The computer is both the research sample and a recipe input.
+        TTRecipeAdder.addResearchableAssemblylineRecipeLong(
+            ItemList.Circuit_ExoticComputer.get(1),
+            researchComputation,
+            researchComputationPerTick,
+            researchVoltage,
+            researchAmperage,
+            new Object[] { MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN.getFrameBox(8),
+                ItemList.Circuit_ExoticComputer.get(4), ItemList.Circuit_Parts_TransistorXSMD.get(64),
+                ItemList.Circuit_Parts_CapacitorXSMD.get(64), ItemList.Circuit_Parts_ResistorXSMD.get(64),
+                ItemList.Circuit_Parts_InductorXSMD.get(64), ItemList.Circuit_Parts_DiodeXSMD.get(64),
+                GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUIV, 16),
+                ItemList.Circuit_Chip_APIC.get(8), GTOreDictUnificator.get(OrePrefixes.foil, Materials.Kevlar, 64),
+                GTOreDictUnificator.get(OrePrefixes.foil, Materials.RadoxPolymer, 16),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.TranscendentMetal, 64),
+                MaterialsElements.STANDALONE.ASTRAL_TITANIUM.getBolt(64) },
+            new FluidStack[] { Materials.ExcitedDTEC.getFluid(200), GGMaterial.preciousMetalAlloy.getMolten(1152),
+                Materials.UUMatter.getFluid(8000), GGMaterial.metastableOganesson.getMolten(2000) },
+            ItemList.Circuit_ExoticMainframe.get(1),
+            200 * SECONDS,
+            (int) RECIPE_UEV);
+
+        exoticNanochipRecipes();
+    }
+
+    private static void exoticNanochipRecipes() {
+        // Leave the three unassigned material slots empty (air).
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                CircuitComponent.ProcessedFoilPolybenzimidazole.getFakeStack(4),
+                CircuitComponent.ProcessedFrameboxCelestialTungsten.getFakeStack(2),
+                CircuitComponent.ScrewSixPhasedCopper.getFakeStack(2),
+                CircuitComponent.CasingUEVSuperconductor.getFakeStack(1))
+            .itemOutputs(OTHCircuitComponent.EXOTIC_MAINFRAME_CASING.getFakeStack(1))
+            .duration(20 * SECONDS)
+            .eut(TierEU.RECIPE_UMV)
+            .addTo(RecipeMaps.nanochipEncasementWrapper);
+
+        GTValues.RA.stdBuilder()
+            .hidden()
+            .metadata(BoardProcessingModuleFluidKey.INSTANCE, OTHCircuitComponent.EXOTIC_BOARD_FLUID_MODE)
+            .itemInputs(OTHCircuitComponent.EXOTIC_BOARD.getFakeStack(1))
+            .itemOutputs(OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(1))
+            .duration(30 * SECONDS)
+            .eut(RECIPE_UEV)
+            .addTo(RecipeMaps.nanochipBoardProcessorRecipes);
+        GTValues.RA.stdBuilder()
+            .fake()
+            .itemInputs(OTHCircuitComponent.EXOTIC_BOARD.getFakeStack(1))
+            .fluidInputs(GGMaterial.fluoroantimonicAcid.getFluidOrGas(0))
+            .fluidOutputs(Materials.HydrofluoricAcid.getFluid(0))
+            .itemOutputs(OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(1))
+            .duration(30 * SECONDS)
+            .eut(RECIPE_UEV)
+            .addTo(RecipeMaps.nanochipBoardProcessorRecipes);
+
+        exoticMatrixRecipe(OTHCircuitComponent.EXOTIC_PROCESSOR, 20 * SECONDS)
+            .itemInputs(
+                OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(1),
+                OTHCircuitComponent.EXOTIC_RESOLVER_ARRAY.getFakeStack(4),
+                CircuitComponent.ProcessedOpticalSMDCapacitor.getFakeStack(12),
+                CircuitComponent.ProcessedOpticalSMDDiode.getFakeStack(12),
+                CircuitComponent.ProcessedSuperconductorUEV.getFakeStack(8),
+                OTHCircuitComponent.METASTABLE_OGANESSON_BOLT.getFakeStack(16))
+            .fluidInputs(Materials.DTEC.getFluid(50), Materials.Kevlar.getMolten(288))
+            .addTo(nanochipAssemblyMatrixRecipes);
+
+        // As for Optical circuits, the Matrix needs two lower-tier circuits instead of four.
+        exoticMatrixRecipe(OTHCircuitComponent.EXOTIC_ASSEMBLY, 50 * SECONDS)
+            .itemInputs(
+                OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(1),
+                OTHCircuitComponent.EXOTIC_PROCESSOR.getFakeStack(2),
+                CircuitComponent.ProcessedOpticalSMDInductor.getFakeStack(16),
+                CircuitComponent.ProcessedOpticalSMDCapacitor.getFakeStack(20),
+                CircuitComponent.ProcessedOpticalSMDResistor.getFakeStack(20),
+                CircuitComponent.ProcessedSuperconductorUIV.getFakeStack(4),
+                CircuitComponent.ProcessedWireInfinity.getFakeStack(3),
+                OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(16))
+            .fluidInputs(
+                Materials.ExcitedDTEC.getFluid(100),
+                Materials.SuperCoolant.getFluid(20000),
+                GGMaterial.metastableOganesson.getMolten(500))
+            .addTo(nanochipAssemblyMatrixRecipes);
+
+        exoticMatrixRecipe(OTHCircuitComponent.EXOTIC_COMPUTER, 100 * SECONDS)
+            .itemInputs(
+                OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(2),
+                OTHCircuitComponent.EXOTIC_ASSEMBLY.getFakeStack(2),
+                CircuitComponent.ProcessedOpticalSMDTransistor.getFakeStack(20),
+                CircuitComponent.ProcessedOpticalSMDCapacitor.getFakeStack(20),
+                CircuitComponent.ProcessedOpticalSMDResistor.getFakeStack(20),
+                CircuitComponent.ProcessedOpticalSMDDiode.getFakeStack(20),
+                CircuitComponent.ProcessedSuperconductorUIV.getFakeStack(4),
+                CircuitComponent.ProcessedWireInfinity.getFakeStack(4),
+                OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(24))
+            .fluidInputs(
+                Materials.ExcitedDTEC.getFluid(150),
+                Materials.SuperCoolant.getFluid(40000),
+                GGMaterial.metastableOganesson.getMolten(1000))
+            .addTo(nanochipAssemblyMatrixRecipes);
+
+        exoticMatrixRecipe(OTHCircuitComponent.EXOTIC_MAINFRAME, 200 * SECONDS)
+            .itemInputs(
+                OTHCircuitComponent.EXOTIC_MAINFRAME_CASING.getFakeStack(1),
+                OTHCircuitComponent.EXOTIC_COMPUTER.getFakeStack(2),
+                CircuitComponent.ProcessedOpticalSMDTransistor.getFakeStack(24),
+                CircuitComponent.ProcessedOpticalSMDCapacitor.getFakeStack(24),
+                CircuitComponent.ProcessedOpticalSMDResistor.getFakeStack(24),
+                CircuitComponent.ProcessedOpticalSMDInductor.getFakeStack(24),
+                CircuitComponent.ProcessedOpticalSMDDiode.getFakeStack(24),
+                CircuitComponent.ProcessedSuperconductorUIV.getFakeStack(16),
+                CircuitComponent.ProcessedChipAttoPIC.getFakeStack(6),
+                OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(32),
+                CircuitComponent.ProcessedFoilRadoxPolymer.getFakeStack(16),
+                CircuitComponent.ProcessedBoltTranscendentMetal.getFakeStack(32),
+                OTHCircuitComponent.ASTRAL_TITANIUM_BOLT.getFakeStack(32))
+            .fluidInputs(
+                Materials.ExcitedDTEC.getFluid(200),
+                GGMaterial.preciousMetalAlloy.getMolten(1152),
+                Materials.UUMatter.getFluid(8000),
+                GGMaterial.metastableOganesson.getMolten(2000))
+            .addTo(nanochipAssemblyMatrixRecipes);
+    }
+
+    private static GTRecipeBuilder exoticMatrixRecipe(OTHCircuitComponent output, int duration) {
+        return GTValues.RA.stdBuilder()
+            .metadata(NanochipAssemblyMatrixTierKey.INSTANCE, VoltageIndex.UEV)
+            .metadata(GTRecipeConstants.CIRCUIT_CALIBRATION_TYPE, output.calibration())
+            .itemOutputs(output.getFakeStack(1))
+            .duration(duration)
+            .eut(TierEU.RECIPE_UIV);
     }
 }

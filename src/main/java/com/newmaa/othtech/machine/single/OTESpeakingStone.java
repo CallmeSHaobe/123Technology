@@ -13,6 +13,7 @@ import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.newmaa.othtech.machine.gui.SpeakingStoneUI;
 import com.newmaa.othtech.machine.machineclass.OTHSingleMachineBase;
 
 import gregtech.api.enums.GTValues;

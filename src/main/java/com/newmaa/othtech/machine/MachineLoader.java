@@ -6,7 +6,6 @@ import net.minecraft.util.EnumChatFormatting;
 
 import com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler;
 import com.newmaa.othtech.common.OTHItemList;
-import com.newmaa.othtech.machine.hatch.OTEDeepSeikoNaniteCell;
 import com.newmaa.othtech.machine.hatch.OTEEssentiaStockingInputBusME;
 import com.newmaa.othtech.machine.hatch.OTEHatchRack;
 import com.newmaa.othtech.machine.hatch.OTERocketSchematicHatch;
@@ -239,10 +238,52 @@ public class MachineLoader {
                 new String[] { translateToLocal("ote.speaking_stone.tooltip"),
                     EnumChatFormatting.YELLOW + "123Technology" }));
         OTHItemList.DeepSeiko.set(new OTEDeepSeiko(IDs + 9, "DeepSeiko", translateToLocal("ote.tn.ds")));
-        OTHItemList.DeepSeikoNaniteCell.set(
-            new OTEDeepSeikoNaniteCell(IDs + 67, "DeepSeikoNaniteCell", translateToLocal("ote.tn.nanite"), 0)
-                .getStackForm(1L));
 
+        addExternalMachineCredits();
+
+    }
+
+    private static void addExternalMachineCredits() {
+        // These registrations reuse upstream classes, so brand only our own item stacks.
+        addMachineCredits(
+            OTHItemList.inf_WirelessHatch,
+            OTHItemList.LargeSteamHatch,
+            OTHItemList.legendary_WirelessHatch,
+            OTHItemList.WirelessMAX,
+            OTHItemList.GTTEEnergyULV,
+            OTHItemList.GTTEDynamoULV,
+            OTHItemList.LVA,
+            OTHItemList.LVB,
+            OTHItemList.MVA,
+            OTHItemList.MVB,
+            OTHItemList.HVA,
+            OTHItemList.HVB,
+            OTHItemList.EVA,
+            OTHItemList.EVB,
+            OTHItemList.IVA,
+            OTHItemList.IVB,
+            OTHItemList.LUVA,
+            OTHItemList.LUVB,
+            OTHItemList.ZPMA,
+            OTHItemList.ZPMB,
+            OTHItemList.UVA,
+            OTHItemList.UVB,
+            OTHItemList.UHVA,
+            OTHItemList.UHVB,
+            OTHItemList.UEVA,
+            OTHItemList.UEVB,
+            OTHItemList.UIVA,
+            OTHItemList.UIVB,
+            OTHItemList.UMVA,
+            OTHItemList.UMVB,
+            OTHItemList.UXVA,
+            OTHItemList.UXVB);
+    }
+
+    private static void addMachineCredits(OTHItemList... items) {
+        for (OTHItemList item : items) {
+            AnimatedTooltipHandler.addItemTooltip(item.get(1), () -> EnumChatFormatting.YELLOW + "123Technology");
+        }
     }
 
     public static void loadMachinePostInit() {

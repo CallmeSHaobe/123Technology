@@ -23,6 +23,7 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.newmaa.othtech.common.OTHItemList;
+import com.newmaa.othtech.machine.gui.OTEHatchRackGui;
 import com.newmaa.othtech.recipe.RecipesOTEFakeQuantumComputerData;
 
 import cpw.mods.fml.relauncher.Side;
@@ -61,7 +62,8 @@ public class OTEHatchRack extends MTEHatch {
             aTier,
             4,
             new String[] { translateToLocal("gt.blockmachines.hatch.rack.desc.0"),
-                EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.hatch.rack.desc.1") });
+                EnumChatFormatting.AQUA + translateToLocal("gt.blockmachines.hatch.rack.desc.1"),
+                EnumChatFormatting.YELLOW + translateToLocal("123Technology") });
     }
 
     public OTEHatchRack(String aName, int aTier, String[] aDescription, ITexture[][][] aTextures) {

@@ -153,6 +153,13 @@ MetaItemOTH.22.name=§3通用SoC
 oth.nac.board.plastic=塑料电路板
 oth.nac.board.advanced_plastic=高级塑料电路板
 oth.nac.board.advanced=进阶电路板
+oth.nac.exotic.processed_board=预备异星电路基板
+oth.nac.exotic.mainframe_casing=异星电路机箱
+oth.nac.exotic.resolver_array=异星纠缠解算阵列
+oth.nac.exotic.oganesson_bolt=亚稳态鿫螺栓
+oth.nac.exotic.infinity_fine_wire=细无尽导线
+oth.nac.exotic.kevlar_foil=凯芙拉箔
+oth.nac.exotic.astral_titanium_bolt=星体钛螺栓
 MetaItemOTH.23.name=§5超距遥感器
 MetaItemOTH.25.name=§4切片大脑
 MetaItemOTH.26.name=§4封装切片大脑
@@ -656,13 +663,10 @@ ote.cm.imba.0=太吊炸天了.
 
 #Laoba
 ote.tm.chem.0=§e§l老登的终极造物 - 铑钯反应釜(化学反应釜 & 化工厂)
-ote.tm.chem.1=§l§a    吃饱啦!    
 ote.tm.chem.2=化工厂模式 : 耗时 = NEI耗时 * (1 - 线圈等级 * 0.15), 最低耗时倍率为0.1; 并行16, 无催化剂消耗, 有损超频
 ote.tm.chem.3=大型化学反应釜模式 : 耗时 = NEI耗时 * (1 - 线圈等级 * 0.1), 最低耗时倍率为0.1; 无限制并行, 无损超频
-ote.tm.chem.4=玻璃等级决定化工厂等级, 化工厂等级==玻璃信道等级-3
-ote.tm.chem.5=不成型请重放主机
-ote.tm.chem.6=如遇配方不执行, 请放置一个普通输入总线, 并将所有输入总线的编程电路调到一致
-ote.tm.chem.7=主机放入铱锇钐合金粉解锁化工厂无损超频及并行限制
+ote.tm.chem.4=化工厂等级等于玻璃等级；大型化学反应釜模式不受玻璃等级限制。
+ote.tm.chem.7=在主机槽放入铱锇钐合金粉，化工厂模式可无损超频且并行无上限。
 ote.cm.chem.0=1 - 输入输出总线, 输入输出仓, 能源仓 : 替换镀铑钯机械方块, 支持TecTech能源仓
 ote.tm.chem.mode.0=化工厂模式
 ote.tm.chem.mode.1=大型化学反应釜模式
@@ -710,6 +714,8 @@ ote.cm.mca.0=1 - 输入输出总线, 输入输出仓, 能源仓 : 替换脱氧�
 ote.entanglement.launcher=异星纠缠卫星轨道投送模块
 ote.entanglement.resolver=异星纠缠地面解算模块
 ote.entanglement.machine_type=§d异星§c计划 §h- "诗云"轨道算力投送/解算机
+ote.tm.so.7=§d§l啊 啊 啊 啊 哎.
+ote.tm.la.7=§d§l啊 啊 啊 啊 啊.
 ote.tm.la.0=将计算用的演算卫星发射到太空, 进行真正的"云端"计算.
 ote.tm.la.3=并不会拆掉某个行星系, 也不会用来写诗词.
 ote.tm.la.4=倘若传统已经到达了极限, 何不使太空成为机房.
@@ -1116,10 +1122,6 @@ ote.tm.ds.0b=§7或许它能帮到你很多 ?!
 ote.tm.ds.perf=§7升级结构方块可以提升整台机器的性能:加速 耗电 并行
 
 #DeepSeiko v1.3
-ote.tn.nanite=纳米蜂收容仓
-ote.tt.nanite.0=放一颗纳米蜂(1~10 级)
-ote.tt.nanite.1=决定凝聚态模式能跑什么等级的配方(不影响速度)
-ote.tt.nanite.2=10 级(MagMatter)= 什么都能跑
 ote.tm.ds.type=老登的终极造物 - 通用装配观测系统机
 ote.tm.ds.0=§b来自未知次元的高能机体
 ote.tm.ds.1=§b■ 装配线:无损超频+无需闪存
@@ -1278,9 +1280,9 @@ ote.abstract_sanctum.tooltip.5=§6◆ 并行 §7§f有损超频, 基础并行为
 ote.abstract_sanctum.tooltip.6=§5✦ 复制模式 §7, 消耗三种原料来批量复制物品!输入总线的催化剂物品不会被消耗
 ote.abstract_sanctum.tooltip.7=§6◆ 并行 §7§f无损超频, 基础并行64, 每次超频翻倍(总并行 = 64×2^n, n为超频次数)
 ote.abstract_sanctum.tooltip.8=§3◆ §7液体魔力与生命源质经输入仓供应
-ote.abstract_sanctum.tooltip.9=§e◆ §7可选择通入Og, 每轮消耗 144 mB; 使机器制作模式并行 +4, 复制模式并行 +64
+ote.abstract_sanctum.tooltip.9=§e◆ §7从流体输入仓通入 Og（不含 ME 合成仓），每轮消耗 144 mB；制作并行 +4，复制并行 +64
 ote.abstract_sanctum.tooltip.10=§a◆ §7ZPM及以上玻璃解锁多安能源仓; UIV及以上玻璃解锁激光能源仓
-ote.abstract_sanctum.tooltip.11=§c✖ §7不支持无线能源仓
+ote.abstract_sanctum.tooltip.11=§c✖ §7不支持 TecTech 多安无线能源仓；普通 GT 无线能源仓可用
 ote.abstract_sanctum.tooltip.12=§b✦ 加速公式 §7F(x, y, z)=1+3.23×(∫qx[1, x]+∫qy[1, y]+∫qz[1, z])
 ote.abstract_sanctum.tooltip.13=§8◆ 加速曲线 §7t 为对应原料倍率
 ote.abstract_sanctum.tooltip.14=§8qx(t)=0.01+1/(1+exp(160(t-1.05)))
@@ -1314,6 +1316,8 @@ fluid.entangled_oth_superconductoruiv=纠缠玻色-爱因斯坦凝聚态熔融UI
 fluid.entangled_oth_superconductoruiv.name=纠缠玻色-爱因斯坦凝聚态熔融UIV超导粗胚
 fluid.entangled_oth_superconductorumv=纠缠玻色-爱因斯坦凝聚态熔融UMV超导粗胚
 fluid.entangled_oth_superconductorumv.name=纠缠玻色-爱因斯坦凝聚态熔融UMV超导粗胚
+fluid.entangled_oth_mutatedlivingsolder=纠缠玻色-爱因斯坦凝聚态突变活性焊料
+fluid.entangled_oth_mutatedlivingsolder.name=纠缠玻色-爱因斯坦凝聚态突变活性焊料
 
 # ==== GregTech 材料名(123 Technology 迁移)====
 Material.galaxy=熔融星系

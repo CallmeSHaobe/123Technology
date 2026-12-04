@@ -338,6 +338,7 @@ public class OTELargeBin extends OTHMultiMachineBase<OTELargeBin> implements ICo
         }
 
         if (mode == 2) {
+            int baseEut = 120;
             ItemStack[] itemStack = getStoredInputsNoSeparation().toArray(new ItemStack[0]);
             boolean hasInput = false;
             for (ItemStack item : itemStack) {
@@ -359,7 +360,10 @@ public class OTELargeBin extends OTHMultiMachineBase<OTELargeBin> implements ICo
             if (!hasInput) {
                 return CheckRecipeResultRegistry.NO_RECIPE;
             }
-            mMaxProgresstime = getBaseProgressingTick();
+            if (getMaxInputEu() <= 0) {
+                return CheckRecipeResultRegistry.insufficientPower(120);
+            }
+            mMaxProgresstime = Math.max(1, getBaseProgressingTick() / (int) (getMaxInputEu() / baseEut));
             mEfficiency = 10000;
             mEfficiencyIncrease = 10000;
             return CheckRecipeResultRegistry.SUCCESSFUL;

@@ -191,7 +191,7 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
             .addStructureInfo(translateToLocal("oth.hint.pollution_scales_muffler"))
             .addInfo("§7§l" + translateToLocal("oth.tooltip.author") + "§4§l§m勃艮第大公,疯狂的富婆§4§l---§c§lSafariXiu☆")
             .addSeparator()
-            .addInfo("§4§l123Technology")
+            .addInfo("§4§l123Technology - IMBA")
             .toolTipFinisher();
 
         return tt;

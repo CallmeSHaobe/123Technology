@@ -90,7 +90,7 @@ def cloud_pixels():
 
 
 # Reference receiver: two floating crystal plates around a luminous spindle.
-RX_PAL = palette('o:22163c d:332152 s:48477f m:5e5a9e v:7874bc g:9391ca h:b9b9e8 w:f3efff c:8fd3ee t:baeaf9 p:a36edc l:d1a6f3 y:f1caff L:7d87c5 R:524478 A:9ea4d9 B:AA84cf D:382c58')
+RX_PAL = palette('o:22163c d:332152 s:48477f m:5e5a9e v:7874bc g:9391ca h:b9b9e8 w:f3efff c:8fd3ee t:baeaf9 p:a36edc l:d1a6f3 y:f1caff L:7d87c5 R:524478 A:9ea4d9 B:AA84cf D:382c58 Q:51377e E:8153bc F:c281ee G:f0bdf9')
 # Left half of the top face, from the back point to the near point.
 # The near edge is bright; the two extruded faces below it are not mirrored.
 RX_PLATE = """
@@ -135,6 +135,10 @@ def crystal_canvas():
             art = half + right
             if lower:
                 art = art.translate(cold_tones)[::-1]
+            if 1 <= j <= 10:
+                # Reflections sit on the faces, not in a straight line with the shaft.
+                mid = len(half)
+                art = art[:mid - 1] + ('vm' if lower else 'ms') + art[mid + 1:]
             tiles.append((j + y0, (32 - len(art)) // 2, art))
         # Paint the volume first, then cap it with the top face. The right
         # wall is in shadow, and a thin lavender bevel catches the edge.
@@ -147,20 +151,29 @@ def crystal_canvas():
                     rows[y + drop][x] = shade
         for y, x0, art in tiles:
             rows[y][x0:x0 + len(art)] = list(art)
+        return {(x, y + drop) for y, x0, art in tiles
+                for x in range(x0, x0 + len(art)) for drop in range(4)}
 
-    slab(1)
     slab(15, lower=True)
-    # Front-facing rim: shadow strip under the ribbon, then sparse hot glints.
+    # The bottom socket is on the lower plate's top face, not its near edge.
+    for y, art in enumerate(('sooss.', 'oQEEQo', 'sQQQQs', '.ssss.'), 20):
+        for x, key in enumerate(art, 13):
+            if key != '.':
+                rows[y][x] = key
+    # The spindle rises from that socket. Its upper end is intentionally
+    # overdrawn by the upper plate and its underside, including on lit frames.
+    for y in range(9, 22):
+        rows[y][14:18] = list('QFGE' if y < 20 else 'QEFE')
+    # Foreground ribbon, then the upper plate blocks both ribbon and spindle
+    # wherever their projections overlap the near face of the solid plate.
     for i, (x, y) in enumerate(RX_RIM[6:]):
         for xx in (x, 31 - x):
             if i < 6:
                 rows[y + 1][xx] = 'D'
             rows[y][xx] = 'w' if i == 3 else 'y' if i % 3 == 1 else 'l'
-    for y, light in enumerate('ywwy', 14):
-        rows[y][14:18] = ['p', light, light, 'p']
-    for y in (4, 5, 6, 7, 20, 21, 22, 23, 24):
-        rows[y][15:17] = ['c', 't']
-    return [[RX_PAL[c] for c in line] for line in rows]
+    upper_pixels = slab(0)
+    shaft = [(x, y) for y, row in enumerate(rows) for x, key in enumerate(row) if key in 'EFG']
+    return [[RX_PAL[c] for c in line] for line in rows], shaft, upper_pixels
 
 
 # List traces in transmission order. Head/tail colors are written only onto
@@ -171,7 +184,7 @@ OUT_LINE = [((11, 15), (20, 16)), ((10, 15), (21, 16)), ((9, 15), (22, 16)), ((8
 # Pulses travel around opposite sides of the outer loop and meet at the joint.
 IN_LINE = [((1, 13), (30, 13)), ((2, 15), (29, 15)), ((4, 16), (27, 16)),
            ((6, 17), (25, 17)), ((8, 18), (23, 18)), ((10, 18), (21, 18)),
-           ((12, 17), (19, 17)), ((14, 16), (17, 16))]
+           ((12, 17), (19, 17))]
 
 
 def only_inside(frame, rgb, points):
@@ -209,19 +222,21 @@ def poetic_cloud():
 
 
 def terminal():
-    idle = crystal_canvas()
+    idle, shaft, upper = crystal_canvas()
+    route = IN_LINE + [tuple(shaft[:2])]
     frames = [idle]
-    for head in (1, 2, 3, 4, 5, 6, 7):
+    for head in range(1, len(route)):
         frame = clone(idle)
-        paths(frame, IN_LINE, head, ('ecd6ff', 'bb91f3', '7954ba'))
+        paths(frame, route, head, ('ecd6ff', 'bb91f3', '7954ba'))
         frames.append(frame)
     caught = clone(idle)
-    only_inside(caught, 'f7e7ff', [(15, 15), (16, 15), (15, 16), (16, 16)])
-    only_inside(caught, 'cba4f5', [(14, 14), (17, 14), (14, 17), (17, 17), (15, 13), (16, 18)])
-    only_inside(caught, 'bdeeff', [(15, y) for y in (9, 10, 11, 20, 21, 22)] + [(16, y) for y in (10, 11, 12, 19, 20, 21)])
+    only_inside(caught, 'e1a6fa', shaft)
+    only_inside(caught, 'f7e7ff', [(x, y) for x, y in shaft if x == 16])
     lock = clone(idle)
-    only_inside(lock, 'b8e8fa', [(15, 5), (16, 6), (15, 7), (16, 9), (15, 22), (16, 24), (15, 25), (16, 26)])
-    return Clip([*frames, caught, lock], [(0, 29), *((i, 3) for i in range(1, 8)), (8, 4), (9, 3), (0, 3)])
+    only_inside(lock, 'b588e0', [(x, y) for x, y in shaft if y >= 20])
+    frames.extend((caught, lock))
+    assert all(frame[y][x] == idle[y][x] for frame in frames for x, y in upper)
+    return Clip(frames, [(0, 29), *((i, 3) for i in range(1, 8)), (8, 4), (9, 3), (0, 3)])
 
 
 def gif(path, clips):

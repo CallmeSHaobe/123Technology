@@ -16,6 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.newmaa.othtech.common.item.OTHCircuitComponent;
 
+import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitCalibration;
 import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitComponent;
 
 @Mixin(value = CircuitComponent.class, remap = false)
@@ -28,7 +29,8 @@ public abstract class CircuitComponentOTHMixin {
 
     @Invoker("<init>")
     private static CircuitComponent oth$newComponent(String name, int ordinal, int meta, String nameKey,
-        Supplier<ItemStack> realComponent) {
+        Supplier<ItemStack> realComponent, Supplier<CircuitComponent> unprocessed, boolean processed,
+        CircuitCalibration calibration) {
         throw new AssertionError();
     }
 
@@ -57,7 +59,11 @@ public abstract class CircuitComponentOTHMixin {
                 ordinal,
                 addition.metaId,
                 addition.nameKey,
-                addition.realStack);
+                addition.realStack,
+                addition.unprocessed,
+                addition.processed,
+                addition.calibration());
+            extended[ordinal].weight = addition.calibrationWeight;
             ordinal++;
         }
         $VALUES = extended;

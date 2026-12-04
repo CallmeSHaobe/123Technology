@@ -184,7 +184,7 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
             @NotNull
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                if (recipe.mSpecialValue > glassTier - 3) {
+                if (mode == 0 && recipe.mSpecialValue > glassTier) {
                     return SimpleCheckRecipeResult.ofFailure("casingErr");
                 }
                 return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -207,6 +207,7 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
         updatetier();
         repairMachine();
         coilLevel = HeatingCoilLevel.None;
+        glassTier = 0;
         if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors)) return;
     }
 
@@ -289,16 +290,13 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(translateToLocal("ote.tm.chem.0"))
-            .addInfo(translateToLocal("ote.tm.chem.1"))
             .addInfo(translateToLocal("ote.tm.chem.2"))
             .addInfo(translateToLocal("ote.tm.chem.3"))
             .addInfo(translateToLocal("ote.tm.chem.4"))
-            .addInfo(translateToLocal("ote.tm.chem.5"))
-            .addInfo(translateToLocal("ote.tm.chem.6"))
             .addInfo(translateToLocal("ote.tm.chem.7"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - Chem-Terminator")
+            .addInfo(EnumChatFormatting.YELLOW + translateToLocal("123Technology - LaoBa Chemical Reactor"))
             .addController(translateToLocal("ote.tn.chem"))
             .beginStructureBlock(7, 13, 7, false)
             .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
@@ -369,8 +367,6 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
         final IGregTechTileEntity tileEntity = getBaseMetaTileEntity();
         if (tileEntity != null) {
             tag.setBoolean("123Processing", isUnlocked);
-        }
-        if (tileEntity != null) {
             tag.setInteger("Mode", mode);
         }
     }
@@ -390,7 +386,7 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
             translateToLocal("otht.waila.mode") + EnumChatFormatting.RESET
                 + ": "
                 + EnumChatFormatting.GOLD
-                + tag.getString("Mode")
+                + translateToLocal("ote.tm.chem.mode." + tag.getInteger("Mode"))
                 + EnumChatFormatting.RESET);
     }
 

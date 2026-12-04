@@ -52,7 +52,7 @@ public final class OTEOrbitalEntanglementLaunchModule extends TileEntityModuleBa
     // ===================== Tuning Constants =====================
 
     private static final int MODULE_TIER = 2;
-    private static final int MIN_MOTOR_TIER = 3;
+    private static final int MIN_MOTOR_TIER = 4;
     private static final int DEFAULT_PARALLELS = 8;
     private static final int POWER_INTERVAL = 20;
     private static final int TICKS_PER_SECOND = 20;
@@ -356,12 +356,13 @@ public final class OTEOrbitalEntanglementLaunchModule extends TileEntityModuleBa
     protected MultiblockTooltipBuilder createTooltip() {
         return new MultiblockTooltipBuilder().addMachineType(translateToLocal("ote.entanglement.machine_type"))
             .addInfo(translateToLocal("ote.tm.la.0"))
+            .addInfo(translateToLocal("ote.tm.la.7"))
             .addInfo(translateToLocal("ote.tm.la.3"))
             .addInfo(translateToLocal("ote.tm.la.4"))
             .addInfo(translateToLocal("ote.tm.la.5"))
             .addInfo(translateToLocal("ote.tm.la.6"))
-            .addInfo(translateToLocal("ote.tm.la.1"))
             .addInfo(translateToLocal("ote.tm.la.2"))
+            .addInfo(translateToLocal("gt.blockmachines.multimachine.project.ig.motorT4"))
             .addSeparator()
             .addInfo(EnumChatFormatting.LIGHT_PURPLE + "§o§l123Technology - ProjectExotic : Launcher")
             .beginStructureBlock(1, 5, 2, false)

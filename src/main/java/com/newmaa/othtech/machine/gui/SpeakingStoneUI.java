@@ -1,4 +1,4 @@
-package com.newmaa.othtech.machine.single;
+package com.newmaa.othtech.machine.gui;
 
 import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
@@ -15,6 +15,8 @@ import com.cleanroommc.modularui.value.sync.StringSyncValue;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.TextWidget;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
+import com.newmaa.othtech.machine.single.OTESpeakingStone;
+import com.newmaa.othtech.machine.single.SpeakingStonePreset;
 
 public final class SpeakingStoneUI {
 

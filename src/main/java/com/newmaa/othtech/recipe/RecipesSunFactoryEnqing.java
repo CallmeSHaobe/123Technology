@@ -56,6 +56,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.dreammaster.item.NHItemList;
 import com.newmaa.othtech.common.OTHItemList;
+import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.utils.ModsEnum;
 import com.newmaa.othtech.utils.RecipeBuilder;
@@ -400,6 +401,29 @@ public class RecipesSunFactoryEnqing implements IRecipePool {
 
             .duration(16 * 20 * 64)
             .eut(TierEU.RECIPE_UEV)
+            .addTo(PCB);
+        // Exotic PCB — SpaceTime and final hydrochloric acid route only.
+        final int exoticBoardOutput = 2048;
+        // Each standard PCB batch yields 24 boards; round up to cover the Sun Factory batch.
+        final int exoticBoardBatches = (exoticBoardOutput + 23) / 24;
+        RecipeBuilder.builder()
+            .itemInputs(
+                GTUtility.getIntegratedCircuit(24),
+                setStackSize(GTOreDictUnificator.get(OrePrefixes.plate, Materials.SpaceTime, 1), exoticBoardBatches),
+                setStackSize(
+                    GTOreDictUnificator.get(OrePrefixes.foil, Materials.SixPhasedCopper, 1),
+                    12 * exoticBoardBatches),
+                setStackSize(GTOreDictUnificator.get(OrePrefixes.foil, Materials.Shijima, 1), 12 * exoticBoardBatches),
+                setStackSize(
+                    GTOreDictUnificator.get(OrePrefixes.foil, Materials.SuperconductorUEVBase, 1),
+                    12 * exoticBoardBatches))
+            .fluidInputs(
+                OTHMaterials.HCl100000.getFluid(100 * exoticBoardBatches),
+                Materials.DimensionallyShiftedSuperfluid.getFluid(576 * exoticBoardBatches),
+                Materials.DTR.getFluid(144 * exoticBoardBatches))
+            .itemOutputs(setStackSize(RecipeStacks.exact(1, ItemList.Circuit_Board_Exotic), exoticBoardOutput * a))
+            .duration(20 * 20 * 64)
+            .eut(RECIPE_UHV)
             .addTo(PCB);
         // TST PCB
         RecipeBuilder.builder()

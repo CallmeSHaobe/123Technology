@@ -159,6 +159,13 @@ MetaItemOTH.22.name=§3Universal SoC
 oth.nac.board.plastic=Plastic Circuit Board
 oth.nac.board.advanced_plastic=Advanced Plastic Circuit Board
 oth.nac.board.advanced=Advanced Circuit Board
+oth.nac.exotic.processed_board=Processed Exotic Circuit Board
+oth.nac.exotic.mainframe_casing=Exotic Circuit Casing
+oth.nac.exotic.resolver_array=Exotic Entanglement Resolver Array
+oth.nac.exotic.oganesson_bolt=Metastable Oganesson Bolt
+oth.nac.exotic.infinity_fine_wire=Fine Infinity Wire
+oth.nac.exotic.kevlar_foil=Kevlar Foil
+oth.nac.exotic.astral_titanium_bolt=Astral Titanium Bolt
 MetaItemOTH.23.name=§5Ultra-Range Telemetry Unit
 MetaItemOTH.25.name=§4Sliced Brain
 MetaItemOTH.26.name=§4Encapsulated Sliced Brain
@@ -661,13 +668,10 @@ ote.cm.imba.0=Too OP.
 
 #Laoba
 ote.tm.chem.0=§e§lLaodeng's Ultimate Creation - RhPd Reaction Vessel (Chemical Reactor & Chemical Plant)
-ote.tm.chem.1=§l§a    Full!    
 ote.tm.chem.2=Chemical Plant Mode: Time = NEI Time * (1 - Coil Tier * 0.15), min time multiplier 0.1; Parallel 16, no catalyst consumption, lossy overclocking.
 ote.tm.chem.3=Large Chemical Reactor Mode: Time = NEI Time * (1 - Coil Tier * 0.1), min time multiplier 0.1; Unlimited parallel, Perfect OC.
-ote.tm.chem.4=Glass Tier determines Chemical Plant Tier, Chemical Plant Tier == Glass Channel Tier - 3.
-ote.tm.chem.5=If structure doesn't form, re-place main block.
-ote.tm.chem.6=If recipe doesn't run, place a regular Input Bus and set all Input Bus programming circuits to the same value.
-ote.tm.chem.7=Insert Iridiosamarium Alloy Powder into main block to unlock Chemical Plant Perfect OC and parallel limit.
+ote.tm.chem.4=Chemical Plant tier equals glass tier. Large Chemical Reactor recipes have no glass-tier requirement.
+ote.tm.chem.7=Insert Iridiosamarium Alloy Powder into the controller slot for perfect overclocking and unlimited parallel in Chemical Plant mode.
 ote.cm.chem.0=1 - Input/Output Bus, Input/Output Hatch, Energy Hatch : Replace Rhodium-Plated Palladium Machine Casing, supports TecTech Energy Hatch.
 ote.tm.chem.mode.0=Chemical Plant Mode
 ote.tm.chem.mode.1=Large Chemical Reactor Mode
@@ -1121,10 +1125,6 @@ ote.tm.ds.0b=§7Perhaps it can help you a lot?!
 ote.tm.ds.perf=§7Upgrading the structure blocks improves the whole machine: speed, EU and parallel
 
 #DeepSeiko v1.3
-ote.tn.nanite=Nanite Containment Cell
-ote.tt.nanite.0=Insert one nanite (tier 1~10)
-ote.tt.nanite.1=Determines which condensate recipe tiers can run (no speed effect)
-ote.tt.nanite.2=Tier 10 (MagMatter) = runs everything
 ote.tm.ds.type=Class 2 Condensate Ultimate Weapon
 ote.tm.ds.0=§bA big fat fish from an unknown dimension
 ote.tm.ds.1=§b■ Assembly Line: lossless overclock + no data sticks needed
@@ -1278,9 +1278,9 @@ ote.abstract_sanctum.tooltip.5=§6◆ PARALLEL §7§fCrafting base 1; lossy over
 ote.abstract_sanctum.tooltip.6=§5✦ ECHO DUPLICATION §7LV recipes; copies items from three resources without consuming the catalyst input
 ote.abstract_sanctum.tooltip.7=§6◆ PARALLEL §7§fLossless overclock; duplication base 64, ×2 per overclock
 ote.abstract_sanctum.tooltip.8=§3◆ MANA CIRCUIT §7Liquid Mana and Life Essence enter through hatches
-ote.abstract_sanctum.tooltip.9=§e◆ OGANESSON SURGE §7Fixed 144 mB per run; +4 crafting parallels, +64 duplication parallels
+ote.abstract_sanctum.tooltip.9=§e◆ OGANESSON SURGE §7144 mB per run from fluid input hatches (not ME pattern buffers); +4 crafting parallels, +64 duplication parallels
 ote.abstract_sanctum.tooltip.10=§a◆ GLASS AUTHORITY §7ZPM+ glass unlocks multi-amp energy hatches; UIV+ glass unlocks laser energy hatches
-ote.abstract_sanctum.tooltip.11=§c✖ ENERGY INTERDICTION §7Wireless energy hatches are rejected
+ote.abstract_sanctum.tooltip.11=§c✖ ENERGY INTERDICTION §7TecTech multi-amp wireless energy hatches are rejected; regular GT wireless hatches are allowed
 ote.abstract_sanctum.tooltip.12=§b✦ ACCELERATION LAW §7F(x, y, z)=1+3.23×(∫qx[1, x]+∫qy[1, y]+∫qz[1, z])
 ote.abstract_sanctum.tooltip.13=§8◆ ACCELERATION CURVES §7t is the matching material multiplier
 ote.abstract_sanctum.tooltip.14=§8qx(t)=0.01+1/(1+exp(160(t-1.05)))
@@ -1315,6 +1315,8 @@ fluid.entangled_oth_superconductoruiv=Entangled Superconductor UIV Base
 fluid.entangled_oth_superconductoruiv.name=Entangled Superconductor UIV Base
 fluid.entangled_oth_superconductorumv=Entangled Superconductor UMV Base
 fluid.entangled_oth_superconductorumv.name=Entangled Superconductor UMV Base
+fluid.entangled_oth_mutatedlivingsolder=Entangled Mutated Living Solder
+fluid.entangled_oth_mutatedlivingsolder.name=Entangled Mutated Living Solder
 
 # ==== GregTech material names (123 Technology migration) ====
 Material.galaxy=Molten Galaxy
