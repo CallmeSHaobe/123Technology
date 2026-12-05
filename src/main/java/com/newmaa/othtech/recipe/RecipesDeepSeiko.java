@@ -74,7 +74,6 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoCasingMeta;
 import com.newmaa.othtech.common.item.ItemLoader;
-import com.newmaa.othtech.common.materials.BWLiquids;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.machine.OTEDeepSeiko;
 import com.newmaa.othtech.utils.ExternalRecipeItems;
@@ -126,7 +125,6 @@ public class RecipesDeepSeiko implements IRecipePool {
 
     private static final Logger AL_LOG = LogManager.getLogger("123Technology/DeepSeikoAL");
     private static final Logger BEC_LOG = LogManager.getLogger("123Technology/DeepSeikoBEC");
-    private static Map<String, Fluid> entangledToSource;
 
     // ===================== [Recipe Registration] =====================
 
@@ -2315,22 +2313,19 @@ public class RecipesDeepSeiko implements IRecipePool {
     // ===================== [Condensate Recipe Import] =====================
 
     public static void loadCondensateRecipes() {
-        if (entangledToSource == null) entangledToSource = buildEntangledToSource();
         DeepSeikoBEC.getBackend()
             .clearRecipes();
         int copied = copyBecRecipes();
         if (copied == 0) {
             BEC_LOG.warn("BEC recipe pool is empty, DeepSeikoBEC will have no recipes");
         }
-        BEC_LOG.info(
-            "DeepSeikoBEC recipe pool filled with {} recipes ({} fluid mappings)",
-            copied,
-            entangledToSource.size());
+        BEC_LOG.info("DeepSeikoBEC recipe pool filled with {} recipes", copied);
     }
 
     private static int copyBecRecipes() {
         int copied = 0;
         boolean sampleLogged = false;
+        Map<Fluid, FluidStack> sources = condensateSources();
         for (GTRecipe recipe : TecTechRecipeMaps.condensateAssemblingRecipes.getAllRecipes()) {
             if (!usable(recipe)) continue;
             try {
@@ -2347,7 +2342,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 // TecTech stores the actual fluid inputs in recipe metadata.
                 FluidStack[] entangled = recipe.getMetadata(GTRecipeConstants.CONDENSATE_INPUT);
                 if (entangled == null || entangled.length == 0) entangled = recipe.mFluidInputs;
-                copy.mFluidInputs = toOrdinaryFluids(entangled);
+                copy.mFluidInputs = toOrdinaryFluids(entangled, sources);
                 if (!sampleLogged) {
                     sampleLogged = true;
                     BEC_LOG.info(
@@ -2384,73 +2379,52 @@ public class RecipesDeepSeiko implements IRecipePool {
         return sb.toString();
     }
 
-    private static FluidStack[] toOrdinaryFluids(FluidStack[] fluids) {
+    // The generator stores its output by fluid identity. Hidden recipes still run.
+    private static Map<Fluid, FluidStack> condensateSources() {
+        Map<Fluid, FluidStack> sources = new HashMap<>();
+        for (GTRecipe recipe : TecTechRecipeMaps.condensateGeneratorRecipes.getAllRecipes()) {
+            if (recipe == null || !recipe.mEnabled || recipe.mFakeRecipe) continue;
+            FluidStack output = singleFluid(recipe.mFluidOutputs);
+            FluidStack source = singleFluid(recipe.mFluidInputs);
+            if (output == null || source == null) continue;
+            Fluid fluid = output.getFluid();
+            if (!sources.containsKey(fluid)) {
+                sources.put(fluid, source);
+                continue;
+            }
+            // A null entry keeps ambiguous outputs unresolved regardless of registration order.
+            FluidStack previous = sources.get(fluid);
+            if (previous != null && !previous.isFluidEqual(source)) {
+                BEC_LOG.warn("DeepSeikoBEC: conflicting generator inputs for {}, left as-is", fluid.getName());
+                sources.put(fluid, null);
+            }
+        }
+        return sources;
+    }
+
+    private static FluidStack[] toOrdinaryFluids(FluidStack[] fluids, Map<Fluid, FluidStack> sources) {
         if (fluids == null) return null;
         FluidStack[] result = new FluidStack[fluids.length];
         for (int i = 0; i < fluids.length; i++) {
-            FluidStack fs = fluids[i];
-            if (fs == null || fs.getFluid() == null) {
-                result[i] = fs;
-                continue;
+            FluidStack input = fluids[i];
+            if (input == null || input.getFluid() == null) continue;
+            Fluid fluid = input.getFluid();
+            FluidStack source = sources.get(fluid);
+            if (source == null && !sources.containsKey(fluid)
+                && fluid.getName()
+                    .startsWith("entangled_")) {
+                BEC_LOG.warn("DeepSeikoBEC: no generator source for {}, left as-is", fluid.getName());
             }
-            Fluid source = entangledToSource.get(
-                fs.getFluid()
-                    .getName());
-            if (source == null) {
-                String name = fs.getFluid()
-                    .getName();
-                if (name.startsWith("entangled_")) {
-                    BEC_LOG.warn("DeepSeikoBEC: no mapping for entangled fluid {}, left as-is", name);
-                }
-                result[i] = fs;
-            } else {
-                result[i] = new FluidStack(source, fs.amount);
-            }
+            // Preserve the assembler quantity, independent of the generator batch size.
+            result[i] = (source == null ? input : source).copy();
+            result[i].amount = input.amount;
         }
         return result;
     }
 
-    private static Map<String, Fluid> buildEntangledToSource() {
-        Map<String, Fluid> map = new HashMap<>();
-        put(map, "neutronium", Materials.Neutronium.getMolten(1));
-        put(map, "cosmicneutronium", Materials.CosmicNeutronium.getMolten(1));
-        put(map, "bedrockium", Materials.Bedrockium.getMolten(1));
-        put(map, "chromaticglass", MaterialsElements.STANDALONE.CHRONOMATIC_GLASS.getFluidStack(1));
-        put(map, "celestialtungsten", MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN.getFluidStack(1));
-        put(map, "infinity", Materials.Infinity.getMolten(1));
-        put(map, "hypogen", MaterialsElements.STANDALONE.HYPOGEN.getFluidStack(1));
-        put(map, "transcendentmetal", Materials.TranscendentMetal.getMolten(1));
-        put(map, "dimshiftedsuperfluid", Materials.DimensionallyShiftedSuperfluid.getFluid(1));
-        put(map, "phononmedium", Materials.PhononMedium.getFluid(1));
-        put(map, "quarkgluonplasma", Materials.QuarkGluonPlasma.getFluid(1));
-        put(map, "spacetime", Materials.SpaceTime.getMolten(1));
-        put(map, "time", Materials.Time.getMolten(1));
-        put(map, "space", Materials.Space.getMolten(1));
-        put(map, "cosmicsolder", Materials.BoundlessCosmicSolder.getFluid(1));
-        put(map, "mhdcsm", Materials.MHDCSM.getMolten(1));
-        put(map, "magmatter", Materials.MagMatter.getMolten(1));
-        put(map, "universium", Materials.Universium.getMolten(1));
-        put(map, "eternity", Materials.Eternity.getMolten(1));
-        putOth(map, "void", BWLiquids.Void.getFluidOrGas(1));
-        putOth(map, "stars", BWLiquids.Stars.getFluidOrGas(1));
-        putOth(map, "superconductoruiv", Materials.SuperconductorUIVBase.getMolten(1));
-        putOth(map, "superconductorumv", Materials.SuperconductorUMVBase.getMolten(1));
-        return map;
-    }
-
-    private static void putOth(Map<String, Fluid> map, String id, FluidStack source) {
-        if (source == null || source.getFluid() == null) {
-            BEC_LOG.warn("DeepSeikoBEC: source fluid for entangled_oth_{} is null, mapping skipped", id);
-            return;
-        }
-        map.put("entangled_oth_" + id, source.getFluid());
-    }
-
-    private static void put(Map<String, Fluid> map, String entangledId, FluidStack source) {
-        if (source == null || source.getFluid() == null) {
-            BEC_LOG.warn("DeepSeikoBEC: source fluid for entangled_{} is null, mapping skipped", entangledId);
-            return;
-        }
-        map.put("entangled_" + entangledId, source.getFluid());
+    private static FluidStack singleFluid(FluidStack[] stacks) {
+        if (stacks == null || stacks.length != 1) return null;
+        FluidStack stack = stacks[0];
+        return stack != null && stack.getFluid() != null && stack.amount > 0 ? stack : null;
     }
 }

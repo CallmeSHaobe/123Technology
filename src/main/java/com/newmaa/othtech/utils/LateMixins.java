@@ -48,7 +48,11 @@ public class LateMixins implements ILateMixinLoader {
             mixins.add("PoweredElytraTextureMixin");
         }
         if (loadedMods.contains(CROPSNH_MODID)) mixins.add(CROP_LOADER_MIXIN);
-        if (loadedMods.contains(BLOCK_RENDERER_MODID)) mixins.add("VoidNexusStructureScanMixin");
+        if (loadedMods.contains(BLOCK_RENDERER_MODID) && FMLCommonHandler.instance()
+            .getSide() == Side.CLIENT) {
+            mixins.add("VoidNexusStructureScanMixin");
+            mixins.add("VoidNexusPreviewMaterialsMixin");
+        }
         return mixins;
     }
 }
