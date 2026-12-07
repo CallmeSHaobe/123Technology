@@ -54,6 +54,7 @@ import java.util.Set;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.Fluid;
@@ -82,6 +83,7 @@ import com.newmaa.othtech.utils.RecipeStacks;
 
 import bartworks.common.loaders.ItemRegistry;
 import bartworks.system.material.WerkstoffLoader;
+import cpw.mods.fml.common.registry.GameRegistry;
 import fox.spiteful.avaritia.items.LudicrousItems;
 import goodgenerator.items.GGMaterial;
 import goodgenerator.util.ItemRefer;
@@ -169,11 +171,13 @@ public class RecipesDeepSeiko implements IRecipePool {
     }
 
     private void addSpacetimeCoolingCore() {
+        Item hardIce = GameRegistry.findItem("BiomesOPlenty", "hardIce");
+        if (hardIce == null) hardIce = GameRegistry.findItem("BiomesOPlenty", "hard_ice");
         ItemStack[] inputs = new ItemStack[] { new ItemStack(Blocks.ice, 64), new ItemStack(Blocks.packed_ice, 64),
-            firstNonNull(getModItem("BiomesOPlenty", "hardIce", 64, 0), getModItem("BiomesOPlenty", "hard_ice", 64, 0)),
-            getModItem("etfuturum", "blue_ice", 64, 0), getModItem(GraviSuite.ID, "itemSimpleItem", 64, 2),
-            RecipeStacks.casing(64, Casings.InfinityCooledCasing), ItemList.StableAdhesive.get(32),
-            ItemList.EnergisedTesseract.get(16), GTOreDictUnificator.get("plateSuperdenseCallistoIce", 64),
+            hardIce == null ? null : new ItemStack(hardIce, 64), getModItem("etfuturum", "blue_ice", 64, 0),
+            getModItem(GraviSuite.ID, "itemSimpleItem", 64, 2), RecipeStacks.casing(64, Casings.InfinityCooledCasing),
+            ItemList.StableAdhesive.get(32), ItemList.EnergisedTesseract.get(16),
+            GTOreDictUnificator.get("plateSuperdenseCallistoIce", 64),
             getModItem("universalsingularities", "universal.vanilla.singularity", 64, 3) };
 
         if (Arrays.stream(inputs)
@@ -770,10 +774,6 @@ public class RecipesDeepSeiko implements IRecipePool {
 
     // ===================== [Recipe Helpers] =====================
 
-    private static ItemStack firstNonNull(ItemStack a, ItemStack b) {
-        return a != null ? a : b;
-    }
-
     private static FluidStack fluidByNames(int amount, String... names) {
         for (String name : names) {
             FluidStack stack = FluidRegistry.getFluidStack(name, amount);
@@ -871,12 +871,7 @@ public class RecipesDeepSeiko implements IRecipePool {
 
     private static int copyVisualAssemblyLine(Set<GTItemStack> specialOutputs) {
         int copied = 0;
-        String uhvCircuitOre = OrePrefixes.circuit.get(Materials.UHV)
-            .toString();
-        Set<GTItemStack> uhvCircuits = new HashSet<>();
-        int uhvCircuitOreId = OreDictionary.getOreID(uhvCircuitOre);
-        GTOreDictUnificator.getOres(uhvCircuitOre)
-            .forEach(stack -> uhvCircuits.add(new GTItemStack(stack)));
+        Map<String, Set<GTItemStack>> oreGroups = new HashMap<>();
         for (GTRecipe recipe : RecipeMaps.assemblylineVisualRecipes.getAllRecipes()) {
             if (recipe == null || recipe.mHidden || hasSpecialOutput(recipe, specialOutputs)) continue;
             try {
@@ -886,17 +881,22 @@ public class RecipesDeepSeiko implements IRecipePool {
                     .duration(recipe.mDuration)
                     .eut(recipe.mEUt);
                 ItemStack[] inputs = filled(recipe.mInputs, GTValues.emptyItemStackArray);
-                Object[] oreInputs = restoreUhvCircuitSlots(
-                    recipe,
-                    inputs,
-                    uhvCircuitOre,
-                    uhvCircuitOreId,
-                    uhvCircuits);
-                // Forwarding every visual alternative multiplies the paths in GT's recipe lookup tree.
-                if (oreInputs == null) builder.itemInputs(inputs);
-                else builder.itemInputs(oreInputs);
-                copied += builder.addTo(DeepSeikoAL)
-                    .size();
+                Object[] imported = importAlternativeInputs(recipe, inputs, oreGroups);
+                if (imported == null) builder.itemInputsUnsafe(inputs);
+                else builder.itemInputs(imported);
+                if (imported != null && Arrays.stream(imported)
+                    .anyMatch(ItemStack[].class::isInstance)) {
+                    // The ordinary map cannot consume each explicit alternative at its own count.
+                    var display = builder.buildWithAlt();
+                    if (display.isPresent()) {
+                        DeepSeikoAL.getBackend()
+                            .addAlternatives(display.get());
+                        copied++;
+                    }
+                } else {
+                    copied += builder.addTo(DeepSeikoAL)
+                        .size();
+                }
             } catch (Throwable t) {
                 AL_LOG.warn("Failed to copy an AL visual recipe into DeepSeikoAL", t);
             }
@@ -904,40 +904,61 @@ public class RecipesDeepSeiko implements IRecipePool {
         return copied;
     }
 
-    private static Object[] restoreUhvCircuitSlots(GTRecipe recipe, ItemStack[] inputs, String uhvCircuitOre,
-        int uhvCircuitOreId, Set<GTItemStack> uhvCircuits) {
-        if (uhvCircuits.size() < 2 || !(recipe instanceof GTRecipe.GTRecipe_WithAlt withAlt) || recipe.mInputs == null)
-            return null;
-        Object[] oreInputs = null;
+    private static Object[] importAlternativeInputs(GTRecipe recipe, ItemStack[] inputs,
+        Map<String, Set<GTItemStack>> oreGroups) {
+        if (!(recipe instanceof GTRecipe.GTRecipe_WithAlt withAlt) || recipe.mInputs == null) return null;
+        Object[] imported = null;
         int target = 0;
         for (int i = 0; i < recipe.mInputs.length; i++) {
             ItemStack input = recipe.mInputs[i];
             if (input == null) continue;
-            ItemStack[] alternatives = withAlt.mOreDictAlt != null && i < withAlt.mOreDictAlt.length
-                ? withAlt.mOreDictAlt[i]
+            ItemStack[] choices = withAlt.mOreDictAlt != null && i < withAlt.mOreDictAlt.length ? withAlt.mOreDictAlt[i]
                 : null;
+            if (choices != null && choices.length != 0) {
+                choices = Arrays.stream(choices)
+                    .filter(GTUtility::isStackValid)
+                    .toArray(ItemStack[]::new);
+            }
             int oreId = withAlt.mOreDictIds != null && i < withAlt.mOreDictIds.length ? withAlt.mOreDictIds[i] : -1;
-            boolean tagged = oreId == uhvCircuitOreId;
-            if (tagged || isCompleteUhvGroup(input, alternatives, uhvCircuits)) {
-                if (oreInputs == null) oreInputs = Arrays.copyOf(inputs, inputs.length, Object[].class);
-                oreInputs[target] = new Object[] { uhvCircuitOre, input.stackSize };
+            Object ingredient = input;
+            if (choices != null && choices.length > 1) {
+                // TecTech visual recipes do not carry ore IDs. Infer one only if it preserves the entire slot.
+                String oreName = completeOreGroup(input, choices, oreId, oreGroups);
+                ingredient = oreName != null ? new Object[] { oreName, input.stackSize } : choices;
+            } else if (oreId >= 0) {
+                ingredient = new Object[] { OreDictionary.getOreName(oreId), input.stackSize };
+            } else if (choices != null && choices.length == 1) {
+                ingredient = choices[0];
+            }
+            if (ingredient != input) {
+                if (imported == null) imported = Arrays.copyOf(inputs, inputs.length, Object[].class);
+                imported[target] = ingredient;
             }
             target++;
         }
-        return oreInputs;
+        return imported;
     }
 
-    private static boolean isCompleteUhvGroup(ItemStack input, ItemStack[] alternatives, Set<GTItemStack> uhvCircuits) {
-        if (alternatives == null || alternatives.length < uhvCircuits.size()
-            || !uhvCircuits.contains(new GTItemStack(input))) return false;
+    private static String completeOreGroup(ItemStack input, ItemStack[] choices, int oreId,
+        Map<String, Set<GTItemStack>> oreGroups) {
         Set<GTItemStack> candidates = new HashSet<>();
-        for (ItemStack alternative : alternatives) {
-            if (alternative == null || alternative.stackSize != input.stackSize) return false;
-            GTItemStack key = new GTItemStack(alternative);
-            if (!uhvCircuits.contains(key)) return false;
-            candidates.add(key);
+        for (ItemStack choice : choices) {
+            if (choice.stackSize != input.stackSize) return null;
+            candidates.add(new GTItemStack(choice));
         }
-        return candidates.size() == uhvCircuits.size();
+        if (!candidates.contains(new GTItemStack(input)) || candidates.size() < 2) return null;
+        int[] ids = oreId >= 0 ? new int[] { oreId } : OreDictionary.getOreIDs(input);
+        for (int id : ids) {
+            String name = OreDictionary.getOreName(id);
+            Set<GTItemStack> group = oreGroups.computeIfAbsent(name, key -> {
+                Set<GTItemStack> members = new HashSet<>();
+                GTOreDictUnificator.getOres(key)
+                    .forEach(stack -> members.add(new GTItemStack(stack)));
+                return members;
+            });
+            if (candidates.equals(group)) return name;
+        }
+        return null;
     }
 
     private static boolean hasSpecialOutput(GTRecipe recipe, Set<GTItemStack> outputs) {
@@ -2267,6 +2288,12 @@ public class RecipesDeepSeiko implements IRecipePool {
                     tectech.thing.CustomItemList.SpacetimeCompressionFieldGeneratorTier7.get(1),
                     tectech.thing.CustomItemList.SpacetimeCompressionFieldGeneratorTier8.get(1) };
 
+                Item gravityEngine = GameRegistry.findItem(GraviSuite.ID, "itemSimpleItem");
+                if (gravityEngine == null) {
+                    AL_LOG.warn("Skipping DeepSeiko stabilization field recipes: missing GraviSuite:itemSimpleItem:3");
+                    return;
+                }
+                ItemStack engines = new ItemStack(gravityEngine, 64, 3);
                 for (int absoluteTier = 0; absoluteTier < 9; absoluteTier++) {
                     GTValues.RA.stdBuilder()
                         .itemInputs(
@@ -2284,10 +2311,10 @@ public class RecipesDeepSeiko implements IRecipePool {
                             GTOreDictUnificator
                                 .get(OrePrefixes.frameGt, Materials.SuperconductorUHVBase, 4 * (absoluteTier + 1)),
 
-                            ModItem.getModItem(GraviSuite.ID, "itemSimpleItem", 64, 3),
-                            ModItem.getModItem(GraviSuite.ID, "itemSimpleItem", 64, 3),
-                            ModItem.getModItem(GraviSuite.ID, "itemSimpleItem", 64, 3),
-                            ModItem.getModItem(GraviSuite.ID, "itemSimpleItem", 64, 3),
+                            engines.copy(),
+                            engines.copy(),
+                            engines.copy(),
+                            engines.copy(),
 
                             boltList[absoluteTier],
                             GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 2 * (absoluteTier + 1)),

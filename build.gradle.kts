@@ -37,6 +37,7 @@ val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTa
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiKeyVault.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiReasoning.java")
     source("src/main/java/com/newmaa/othtech/common/render/AyanamiRig.java")
+    source("src/main/java/com/newmaa/othtech/common/recipemap/AssemblyItemAllocation.java")
     source("src/main/java/com/newmaa/othtech/utils/ShapeLoader.java")
     source("src/main/java/com/newmaa/othtech/machine/single/SpeakingStonePreset.java")
     source(fileTree("src/main/java/com/newmaa/othtech/client/radio") {
@@ -93,9 +94,16 @@ val ayanamiKeyVaultCheck = tasks.register<JavaExec>("ayanamiKeyVaultCheck") {
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.common.dialogue.AyanamiKeyVaultCheck")
 }
+val assemblyItemAllocationCheck = tasks.register<JavaExec>("assemblyItemAllocationCheck") {
+    group = "verification"
+    description = "Verify quantities and shared inventory for DeepSeiko assembly alternatives."
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.recipemap.AssemblyItemAllocationCheck")
+}
 tasks.named("check") {
     dependsOn(flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
-        ayanamiKeyVaultCheck)
+        ayanamiKeyVaultCheck, assemblyItemAllocationCheck)
 }
 
 // Isolate only the Java 8 AAC decoder; do not install JAAD's global Java Sound providers.
