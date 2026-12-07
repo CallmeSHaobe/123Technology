@@ -337,8 +337,8 @@ public class Recipemaps {
         .build();
 
     // 迪普西科装配线（模式 A）：导入 GT 装配线配方，同产物优先使用 TST 手写版本。
-    public static final RecipeMap<OTH_RecipeMapBackend> DeepSeikoAL = RecipeMapBuilder
-        .of("otht.recipe.DeepSeikoAL", OTH_RecipeMapBackend::new)
+    public static final RecipeMap<DeepSeikoAssemblyBackend> DeepSeikoAL = RecipeMapBuilder
+        .of("otht.recipe.DeepSeikoAL", DeepSeikoAssemblyBackend::new)
         // 装配线版式：16 物品输入 / 1 输出 / 4 流体（和 GT 装配线一致）
         .maxIO(16, 1, 4, 0)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
