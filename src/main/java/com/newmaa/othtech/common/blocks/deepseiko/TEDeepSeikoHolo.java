@@ -4,13 +4,12 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 
-import com.newmaa.othtech.common.render.IRiceBowlHolo;
 import com.newmaa.othtech.machine.OTEDeepSeiko;
 
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 
-public class TEDeepSeikoHolo extends TileEntity implements IRiceBowlHolo {
+public class TEDeepSeikoHolo extends TileEntity {
 
     private static final int OWNER_NONE = Integer.MIN_VALUE;
     private static final int OWNER_CHECK_INTERVAL = 100;
@@ -18,10 +17,6 @@ public class TEDeepSeikoHolo extends TileEntity implements IRiceBowlHolo {
     private int ownerX = OWNER_NONE;
     private int ownerY = OWNER_NONE;
     private int ownerZ = OWNER_NONE;
-
-    private float timer = 0F;
-    private float fade = 0F;
-    private long lastMillis = 0L;
 
     private int ownerCheckCooldown = OWNER_CHECK_INTERVAL;
 
@@ -36,48 +31,6 @@ public class TEDeepSeikoHolo extends TileEntity implements IRiceBowlHolo {
     private boolean hasOwner() {
         return ownerY != OWNER_NONE;
     }
-
-    @Override
-    public boolean isHoloRunning() {
-        return getBlockMetadata() >= 1;
-    }
-
-    @Override
-    public boolean isHoloEating() {
-        return getBlockMetadata() >= 2;
-    }
-
-    @Override
-    public float getHoloTimer() {
-        return timer;
-    }
-
-    @Override
-    public void setHoloTimer(float value) {
-        timer = value;
-    }
-
-    @Override
-    public float getHoloFade() {
-        return fade;
-    }
-
-    @Override
-    public void setHoloFade(float value) {
-        fade = value;
-    }
-
-    @Override
-    public long getHoloLastMillis() {
-        return lastMillis;
-    }
-
-    @Override
-    public void setHoloLastMillis(long millis) {
-        lastMillis = millis;
-    }
-
-    // endregion
 
     // region 宿主自检
 

@@ -188,10 +188,10 @@ public class MachineLoader {
         OTHItemList.SteamNeinInOne
             .set(new OTEMiniSteamNineInOne(IDs + 57, "SteamNineInOne", translateToLocal("ote.tn.s9in1")));
         OTHItemList.Beeyonds.set(new OTEBeeyonds(IDs + 58, "IndustrialBeeHouse", translateToLocal("ote.tn.bee")));
+        // Deprecated
         OTHItemList.OTEBBPlasmaForge
             .set(new OTEBBPlasmaForge(IDs + 59, "OTEBBPlasmaForge", translateToLocal("ote.tn.bbpf")));
-        AnimatedTooltipHandler
-            .addItemTooltip(OTHItemList.OTEBBPlasmaForge.get(1), AuthorAnimation.getTooltipSupplier("czqwq"));
+
         OTHItemList.OTEComputer.set(new OTEComputer(IDs + 60, "OTEComputer", translateToLocal("ote.computer.name")));
         AnimatedTooltipHandler
             .addItemTooltip(OTHItemList.OTEComputer.get(1), AuthorAnimation.getTooltipSupplier("czqwq"));
@@ -238,6 +238,14 @@ public class MachineLoader {
                 new String[] { translateToLocal("ote.speaking_stone.tooltip"),
                     EnumChatFormatting.YELLOW + "123Technology" }));
         OTHItemList.DeepSeiko.set(new OTEDeepSeiko(IDs + 9, "DeepSeiko", translateToLocal("ote.tn.ds")));
+        OTHItemList.BBPlasmaForgeModule.set(
+            new OTEBBPlasmaForgeModule(
+                IDs + 79,
+                "OTEBBPlasmaForgeModule",
+                EnumChatFormatting.BOLD + translateToLocal("ote.tn.bbpm")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.BBPlasmaForgeModule.get(1),
+            AuthorAnimation.getTooltipSupplier("czqwq & NewMaa"));
 
         addExternalMachineCredits();
 

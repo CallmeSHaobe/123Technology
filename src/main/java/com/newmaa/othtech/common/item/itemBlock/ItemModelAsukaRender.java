@@ -13,8 +13,8 @@ import net.minecraftforge.client.model.IModelCustom;
 
 import org.lwjgl.opengl.GL11;
 
-import com.newmaa.othtech.common.blocks.OTEModelAsuka;
-import com.newmaa.othtech.common.render.RenderAsuka;
+import com.newmaa.othtech.common.blocks.te.OTEModelAsuka;
+import com.newmaa.othtech.common.render.eva.RenderAsuka;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
 

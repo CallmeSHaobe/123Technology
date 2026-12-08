@@ -18,6 +18,7 @@ import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
 import com.newmaa.othtech.common.entity.EntityAyanami;
 
 /** A two-block-tall interaction column at the middle of the one-shot EVA-00 wreck. */
@@ -47,7 +48,7 @@ public final class BlockEva00EntryPlug extends BlockContainer {
 
     @Override
     public TileEntity createNewTileEntity(World world, int meta) {
-        return hasTileEntity(meta) ? new TileEntityEva00EntryPlug() : null;
+        return hasTileEntity(meta) ? new OTEEva00EntryPlug() : null;
     }
 
     @Override
@@ -105,13 +106,13 @@ public final class BlockEva00EntryPlug extends BlockContainer {
                 && y > 0
                 && world.getBlock(x, y - 1, z) == this
                 && world.getBlockMetadata(x, y - 1, z) == BASE_META
-                && world.getTileEntity(x, y - 1, z) instanceof TileEntityEva00EntryPlug wreck) {
+                && world.getTileEntity(x, y - 1, z) instanceof OTEEva00EntryPlug wreck) {
                 // If an admin removes only the helper, leave the lower tile usable and don't retain ownership.
                 wreck.detachUpperHatch();
             }
             return;
         }
-        if (!world.isRemote && world.getTileEntity(x, y, z) instanceof TileEntityEva00EntryPlug wreck) {
+        if (!world.isRemote && world.getTileEntity(x, y, z) instanceof OTEEva00EntryPlug wreck) {
             if (wreck.ownsUpperHatch() && world.getBlock(x, y + 1, z) == this
                 && world.getBlockMetadata(x, y + 1, z) == HATCH_META) {
                 world.setBlockToAir(x, y + 1, z);
@@ -135,7 +136,7 @@ public final class BlockEva00EntryPlug extends BlockContainer {
             if (y < 0 || !mayOpenAt(world, activator, x, y, z, side)) return true;
         } else if (clickedMeta != BASE_META) return true;
         if (world.getBlock(x, y, z) != this || world.getBlockMetadata(x, y, z) != BASE_META
-            || !(world.getTileEntity(x, y, z) instanceof TileEntityEva00EntryPlug wreck)
+            || !(world.getTileEntity(x, y, z) instanceof OTEEva00EntryPlug wreck)
             || (upper && !wreck.ownsUpperHatch())) return true;
         if (wreck.isOpened()) {
             feedback(activator, "spent");

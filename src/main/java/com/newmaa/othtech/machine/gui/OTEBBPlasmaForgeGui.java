@@ -1,11 +1,15 @@
 package com.newmaa.othtech.machine.gui;
 
 import com.cleanroommc.modularui.api.drawable.IKey;
+import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.widgets.ListWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
+import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.machine.OTEBBPlasmaForge;
+import com.newmaa.othtech.machine.OTEBBPlasmaForgeModule;
 
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 
@@ -25,6 +29,18 @@ public class OTEBBPlasmaForgeGui extends MTEMultiBlockBaseGui<OTEBBPlasmaForge> 
             multiblock::setWirelessModeEnabled,
             baseMetaTileEntity::isServerSide);
         syncManager.syncValue("wirelessAvailable", new BooleanSyncValue(multiblock::canEnableWirelessMode));
+        if (multiblock instanceof OTEBBPlasmaForgeModule module) {
+            OTHIsaBBLinkRow.register(syncManager, module::getIsaLinkStatus);
+        }
+    }
+
+    @Override
+    protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager sync, ModularPanel parent) {
+        ListWidget<IWidget, ?> terminal = super.createTerminalTextWidget(sync, parent);
+        if (multiblock instanceof OTEBBPlasmaForgeModule) {
+            terminal.child(OTHIsaBBLinkRow.create(sync, OTHItemList.MegaIsaForge.get(1), "ote.gui.isa.bb.host"));
+        }
+        return terminal;
     }
 
     @Override

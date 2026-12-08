@@ -47,6 +47,8 @@ public final class ShapeLoaderCheck {
             }
         }
         checkDronePlatformPieces();
+        checkIsaPerimeterColumns();
+        checkBBPlasmaModulePieces();
         System.out.println(
             "PASS: " + loaded
                 + " production structures; exact whitespace, ragged layers, cache isolation, corrupt/missing resource rejection");
@@ -62,6 +64,170 @@ public final class ShapeLoaderCheck {
                 throw new AssertionError("Incorrect drone platform piece: " + names[i]);
             }
         }
+    }
+
+    private static void checkIsaPerimeterColumns() {
+        String[][] isa = ShapeLoader
+            .loadCompressed("/assets/123technology/structures/ote/OTEMegaIsaForge_shapeMain.shape.gz");
+        // Issue #205: all eight columns follow the same profile; the front-left one was at (21,8).
+        int[][] centers = { { 22, 8 }, { 42, 8 }, { 8, 22 }, { 56, 22 }, { 8, 42 }, { 56, 42 }, { 22, 56 },
+            { 42, 56 } };
+        String[][] profile = { { " E ", "EEE", " E " }, { " M ", "MDM", " M " }, { " M ", "MDM", " M " },
+            { "EEE", "EDE", "EEE" } };
+        for (int[] center : centers) {
+            for (int v = 0; v < profile.length; v++) {
+                for (int b = 0; b < 3; b++) {
+                    for (int h = 0; h < 3; h++) {
+                        if (at(isa, center[0] + h - 1, 44 + v, center[1] + b - 1) != profile[v][b].charAt(h)) {
+                            throw new AssertionError("Incorrect ISA perimeter column at " + Arrays.toString(center));
+                        }
+                    }
+                }
+            }
+        }
+        for (int v = 44; v <= 47; v++) {
+            for (int b = 7; b <= 9; b++) {
+                if (at(isa, 20, v, b) != ' ') throw new AssertionError("Old ISA perimeter column footprint remains");
+            }
+        }
+        System.out.println("PASS: ISA #205 perimeter columns align without the old protrusion");
+    }
+
+    private static void checkBBPlasmaModulePieces() {
+        String root = "/assets/123technology/structures/ote/";
+        String[][] isa = ShapeLoader.loadCompressed(root + "OTEMegaIsaForge_shapeMain.shape.gz");
+        String[][] facades = ShapeLoader.loadCompressed(root + "OTEMegaIsaForge_shapeBBFacades.shape.gz");
+        String[][] ring = ShapeLoader.loadCompressed(root + "OTEBBPlasmaForgeModule_shapeMain.shape.gz");
+        // The ring origin is (8,8,8); the ISA facade overlay starts at (31,9,20).
+        if (at(isa, 32, 46, 19) != '~' || at(isa, 30, 11, 20) != 'E'
+            || at(isa, 34, 11, 20) != 'E'
+            || at(facades, 1, 2, 0) != 'Z'
+            || at(facades, 1, 2, 24) != 'G'
+            || at(ring, 24, 3, 12) != '~') {
+            throw new AssertionError("Incorrect controller anchor or stabilisation field placeholders");
+        }
+        int facadeBlocks = 0;
+        if (facades.length != 25) throw new AssertionError("Wrong facade depth");
+        for (int b = 0; b < facades.length; b++) {
+            if (facades[b].length != 5) throw new AssertionError("Wrong facade height");
+            for (int v = 0; v < facades[b].length; v++) {
+                if (facades[b][v].length() != 3) throw new AssertionError("Wrong facade width");
+                for (int h = 0; h < 3; h++) {
+                    char c = at(facades, h, v, b);
+                    if (asField(c) != asField(at(facades, h, v, 24 - b)) || c != at(facades, 2 - h, v, b)) {
+                        throw new AssertionError("Asymmetric ISA connection faces");
+                    }
+                    if (c == ' ') continue;
+                    facadeBlocks++;
+                    if ((b != 0 && b != 24) || at(isa, h + 31, v + 9, b + 20) != ' '
+                        || (at(ring, h + 23, v + 1, b + 12) != ' ' && c != 'Z')) {
+                        throw new AssertionError("Invalid or shared ISA facade block");
+                    }
+                }
+            }
+        }
+        int ports = 0;
+        int coils = 0;
+        int controllers = 0;
+        if (ring.length != 49) throw new AssertionError("Incorrect orbital ring depth");
+        for (int b = 0; b < 49; b++) {
+            if (ring[b].length != 7) throw new AssertionError("Incorrect orbital ring height");
+            for (int v = 0; v < 7; v++) {
+                if (ring[b][v].length() != 49) throw new AssertionError("Incorrect orbital ring width");
+                for (int h = 0; h < 49; h++) {
+                    char c = at(ring, h, v, b);
+                    if (ringBlock(c) != ringBlock(at(ring, 48 - h, v, b))
+                        || ringBlock(c) != ringBlock(at(ring, h, v, 48 - b))
+                        || ((h - 24) * (h - 24) + (b - 24) * (b - 24) >= 18 * 18
+                            && ringBlock(c) != ringBlock(at(ring, b, v, h)))) {
+                        throw new AssertionError("Asymmetric ring material or elevation");
+                    }
+                    if (c == ' ') continue;
+                    if ("BDFGJKMPV~".indexOf(c) < 0 || at(isa, h + 8, v + 8, b + 8) != ' ') {
+                        throw new AssertionError("Unmapped ring material or overlap with the stock ISA structure");
+                    }
+                    if (c == 'P') ports++;
+                    if (c == 'D') coils++;
+                    if (c == '~') controllers++;
+                }
+            }
+        }
+        if (controllers != 1 || ports != 248
+            || coils != 514
+            || facadeBlocks != 26
+            || at(ring, 23, 5, 11) != 'J'
+            || at(ring, 23, 5, 37) != 'J') {
+            throw new AssertionError("Unexpected controller, hatch, coil or facade contact count");
+        }
+        for (int cap : new int[] { 7, 41 }) {
+            for (int h = 23; h <= 25; h++) {
+                for (int v = 1; v <= 5; v++) {
+                    if (at(ring, h, v, cap) == ' ') throw new AssertionError("Open outward face of the service well");
+                }
+            }
+        }
+        for (int b = 8; b <= 11; b++) {
+            for (int depth : new int[] { b, 48 - b }) {
+                for (int h = 23; h <= 25; h++) {
+                    if (at(ring, h, 5, depth) != 'J') throw new AssertionError("Missing solid service well floor");
+                    for (int v = 0; v < 5; v++) {
+                        if (at(ring, h, v, depth) != ' ') throw new AssertionError("Blocked top-entry service well");
+                    }
+                    for (int v = 0; v < 13; v++) {
+                        if (at(isa, h + 8, v, depth + 8) != ' ') throw new AssertionError("ISA blocks top access");
+                    }
+                }
+            }
+        }
+        for (int b = 8; b <= 11; b++) {
+            for (int depth : new int[] { b, 48 - b }) {
+                for (int v = 3; v <= 4; v++) {
+                    if (at(ring, 22, v, depth) != 'P' || at(ring, 26, v, depth) != 'P') {
+                        throw new AssertionError("Missing accessible BB service wall hatch position");
+                    }
+                }
+            }
+        }
+        for (int side : new int[] { -1, 1 }) {
+            if (at(isa, 32 + 10 * side, 11, 32) != 'A') {
+                throw new AssertionError("Missing original globe glass at the side contact");
+            }
+            for (int r = 11; r <= 13; r++) {
+                for (int v = 1; v <= 5; v++) {
+                    for (int b = 23; b <= 25; b++) {
+                        if (at(ring, 24 + r * side, v, b) == ' ') {
+                            throw new AssertionError("Gap between the BB side arm and the globe");
+                        }
+                    }
+                }
+            }
+        }
+        for (int b = 13; b <= 35; b++) {
+            for (int h = 23; h <= 25; h++) {
+                for (int v = 2; v <= 4; v++) {
+                    if (at(ring, h, v, b) == ' ' && at(isa, h + 8, v + 8, b + 8) == ' ') {
+                        throw new AssertionError("Unfilled BB core between the front and rear mounts");
+                    }
+                }
+            }
+        }
+        System.out.println(
+            "PASS: top-entry BB service wells, closed front caps, wall hatch access and preserved ISA contacts");
+    }
+
+    private static char asField(char c) {
+        return c == 'Z' ? 'G' : c;
+    }
+
+    private static char ringBlock(char c) {
+        return c == '~' ? ' ' : c;
+    }
+
+    private static char at(String[][] shape, int h, int v, int b) {
+        if (b < 0 || b >= shape.length || v < 0 || v >= shape[b].length || h < 0 || h >= shape[b][v].length()) {
+            return ' ';
+        }
+        return shape[b][v].charAt(h);
     }
 
     private static void write(Path path, String json) throws Exception {

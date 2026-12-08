@@ -12,6 +12,8 @@ import net.minecraft.util.Vec3;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
+import com.newmaa.othtech.common.entity.droneclass.DroneChunkLoader;
+import com.newmaa.othtech.common.entity.droneclass.FlightDynamics;
 import com.newmaa.othtech.common.item.itemMisc.ItemSuicideDrone;
 
 import cpw.mods.fml.common.registry.IEntityAdditionalSpawnData;

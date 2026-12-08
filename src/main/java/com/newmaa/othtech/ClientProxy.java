@@ -19,9 +19,9 @@ import com.newmaa.othtech.client.PoweredElytraSpeedHud;
 import com.newmaa.othtech.client.PoweredElytraTrail;
 import com.newmaa.othtech.client.SpeakingStoneClient;
 import com.newmaa.othtech.common.OTHItemList;
-import com.newmaa.othtech.common.blocks.TileEntityEva00EntryPlug;
 import com.newmaa.othtech.common.blocks.deepseiko.TEDeepSeikoHolo;
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
+import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
 import com.newmaa.othtech.common.dimensions.sky.RossFogHandler;
 import com.newmaa.othtech.common.dimensions.sky.SkyProviderHandler;
 import com.newmaa.othtech.common.entity.EntityAyanami;
@@ -34,8 +34,6 @@ import com.newmaa.othtech.common.entity.EntityLonginus;
 import com.newmaa.othtech.common.entity.EntityNukeThrowable;
 import com.newmaa.othtech.common.entity.EntityPositronShot;
 import com.newmaa.othtech.common.entity.EntitySuicideDrone;
-import com.newmaa.othtech.common.entity.RenderDogColored;
-import com.newmaa.othtech.common.entity.RenderPlayer;
 import com.newmaa.othtech.common.item.ItemLoader;
 import com.newmaa.othtech.common.item.itemArmor.ItemHelmTallHatRender;
 import com.newmaa.othtech.common.item.itemBlock.ItemModelAsukaRender;
@@ -44,16 +42,18 @@ import com.newmaa.othtech.common.item.itemBlock.ItemModelTallHatRender;
 import com.newmaa.othtech.common.item.itemMisc.ItemSuicideDrone;
 import com.newmaa.othtech.common.item.itemWeapons.RenderPositronCannon;
 import com.newmaa.othtech.common.materials.OTHMaterials;
-import com.newmaa.othtech.common.render.RenderAyanamiEntity;
-import com.newmaa.othtech.common.render.RenderDrone;
-import com.newmaa.othtech.common.render.RenderEva00EntryPlug;
-import com.newmaa.othtech.common.render.RenderEva00EntryPlugTile;
-import com.newmaa.othtech.common.render.RenderLonginus;
-import com.newmaa.othtech.common.render.RenderLonginusItem;
-import com.newmaa.othtech.common.render.RenderPositronShot;
-import com.newmaa.othtech.common.render.RenderSuicideDrone;
-import com.newmaa.othtech.common.render.RiceBowlRenderer;
-import com.newmaa.othtech.common.render.RocketRenderOTH;
+import com.newmaa.othtech.common.render.eva.RenderAyanamiEntity;
+import com.newmaa.othtech.common.render.eva.RenderEva00EntryPlug;
+import com.newmaa.othtech.common.render.eva.RenderEva00EntryPlugTile;
+import com.newmaa.othtech.common.render.eva.RenderLonginus;
+import com.newmaa.othtech.common.render.eva.RenderLonginusItem;
+import com.newmaa.othtech.common.render.eva.RenderPositronShot;
+import com.newmaa.othtech.common.render.misc.RenderDogColored;
+import com.newmaa.othtech.common.render.misc.RenderDrone;
+import com.newmaa.othtech.common.render.misc.RenderPlayer;
+import com.newmaa.othtech.common.render.misc.RenderRiceBowl;
+import com.newmaa.othtech.common.render.misc.RenderRocketRenderOTH;
+import com.newmaa.othtech.common.render.misc.RenderSuicideDrone;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.client.registry.RenderingRegistry;
@@ -88,7 +88,7 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
-        new RocketRenderOTH();
+        new RenderRocketRenderOTH();
 
         new ItemModelAyanamiRender();
         new ItemModelAsukaRender();
@@ -117,7 +117,7 @@ public class ClientProxy extends CommonProxy {
                 .register(new PoweredElytraTrail());
         }
 
-        ClientRegistry.bindTileEntitySpecialRenderer(TEDeepSeikoHolo.class, new RiceBowlRenderer());
+        ClientRegistry.bindTileEntitySpecialRenderer(TEDeepSeikoHolo.class, new RenderRiceBowl());
 
         RenderingRegistry
             .registerEntityRenderingHandler(EntityDogYellow.class, new RenderDogColored(RenderDogColored.YELLOW));
@@ -131,7 +131,7 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityAyanami.class, new RenderAyanamiEntity());
         RenderingRegistry.registerEntityRenderingHandler(EntityLonginus.class, new RenderLonginus());
         RenderingRegistry.registerEntityRenderingHandler(EntityEva00EntryPlug.class, new RenderEva00EntryPlug());
-        ClientRegistry.bindTileEntitySpecialRenderer(TileEntityEva00EntryPlug.class, new RenderEva00EntryPlugTile());
+        ClientRegistry.bindTileEntitySpecialRenderer(OTEEva00EntryPlug.class, new RenderEva00EntryPlugTile());
         RenderingRegistry.registerEntityRenderingHandler(EntityPositronShot.class, new RenderPositronShot());
         RenderingRegistry.registerEntityRenderingHandler(EntitySuicideDrone.class, new RenderSuicideDrone());
 

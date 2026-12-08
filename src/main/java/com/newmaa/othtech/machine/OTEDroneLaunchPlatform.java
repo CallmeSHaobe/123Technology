@@ -29,10 +29,10 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ChannelDataAccessor
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
-import com.newmaa.othtech.common.entity.DroneDownlinkTargets;
 import com.newmaa.othtech.common.entity.EntitySuicideDrone;
+import com.newmaa.othtech.common.entity.droneclass.DroneDownlinkTargets;
 import com.newmaa.othtech.common.item.itemMisc.ItemSuicideDrone;
-import com.newmaa.othtech.common.render.RenderDrone;
+import com.newmaa.othtech.common.render.misc.RenderDrone;
 import com.newmaa.othtech.machine.gui.OTEDroneLaunchPlatformGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.utils.ShapeLoader;

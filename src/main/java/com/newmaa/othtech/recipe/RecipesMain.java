@@ -11,8 +11,7 @@ import static gregtech.api.enums.TierEU.*;
 import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
 import static gregtech.api.recipe.RecipeMaps.centrifugeRecipes;
 import static gregtech.api.recipe.RecipeMaps.fluidExtractionRecipes;
-import static gregtech.api.util.GTModHandler.addCraftingRecipe;
-import static gregtech.api.util.GTModHandler.getModItem;
+import static gregtech.api.util.GTModHandler.*;
 import static gregtech.api.util.GTRecipeBuilder.HOURS;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
@@ -1254,16 +1253,16 @@ public class RecipesMain implements IRecipePool {
             .itemInputsUnsafe(
                 GTOreDictUnificator.get(OrePrefixes.block, Materials.Universium, 64),
                 GTUtility.copyAmountUnsafe(640, ItemList.Machine_Multi_PlasmaForge.get(1)),
-                GTUtility.copyAmountUnsafe(256, ItemList.Electric_Motor_UXV.get(1)),
-                GTUtility.copyAmountUnsafe(256, ItemList.Electric_Piston_UXV.get(1)),
-                GTUtility.copyAmountUnsafe(256, ItemList.Electric_Pump_UXV.get(1)),
-                GTUtility.copyAmountUnsafe(256, ItemList.Electric_Piston_UXV.get(1)),
-                GTUtility.copyAmountUnsafe(256, ItemList.Robot_Arm_UXV.get(1)),
-                GTUtility.copyAmountUnsafe(128, ItemList.Field_Generator_UXV.get(1)),
+                GTUtility.copyAmountUnsafe(64, ItemList.Electric_Motor_UXV.get(1)),
+                GTUtility.copyAmountUnsafe(64, ItemList.Electric_Piston_UXV.get(1)),
+                GTUtility.copyAmountUnsafe(64, ItemList.Electric_Pump_UXV.get(1)),
+                GTUtility.copyAmountUnsafe(64, ItemList.Electric_Piston_UXV.get(1)),
+                GTUtility.copyAmountUnsafe(64, ItemList.Robot_Arm_UXV.get(1)),
+                GTUtility.copyAmountUnsafe(16, ItemList.Field_Generator_UXV.get(1)),
                 GTUtility.copyAmountUnsafe(2112, ItemList.Casing_Coil_Eternal.get(2112)),
                 ItemList.EnergisedTesseract.get(64),
-                OTHItemList.UXVA.get(4),
-                OTHItemList.UEVB.get(4),
+                OTHItemList.UMVA.get(4),
+                OTHItemList.UMVB.get(4),
                 GTOreDictUnificator.get(OrePrefixes.circuit, Materials.MAX, 64),
                 GTUtility.copyAmountUnsafe(128, GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UXV, 1)),
                 GTUtility.copyAmountUnsafe(256, GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UMV, 1)),
@@ -1273,10 +1272,13 @@ public class RecipesMain implements IRecipePool {
                 (Materials.Infinity.getMolten(114514)),
                 (Materials.Eternity.getMolten(144 * 1024)),
                 Materials.Universium.getMolten(144 * 256))
-            .itemOutputs(OTHItemList.OTEBBPlasmaForge.get(1))
+            .itemOutputs(OTHItemList.BBPlasmaForgeModule.get(1))
             .eut(RECIPE_MAX)
-            .duration(HOURS * 24)
+            .duration(SECONDS * 240)
             .addTo(AssemblyLine);
+        addShapelessCraftingRecipe(
+            OTHItemList.BBPlasmaForgeModule.get(1),
+            new Object[] { OTHItemList.OTEBBPlasmaForge.get(1) });
         // OTEComputer
         GTValues.RA.stdBuilder()
             .metadata(RESEARCH_ITEM, OTHItemList.OTEHatchRack.get(1))

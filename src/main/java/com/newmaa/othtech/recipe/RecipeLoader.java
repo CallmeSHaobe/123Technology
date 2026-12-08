@@ -36,7 +36,7 @@ public class RecipeLoader {
             new RecipesWoodenFusionReactor(), new RecipesMISA(), new RecipesNaquadah(), new RecipesEIO(),
             new RecipesEXH(), new RecipesNewWetware(), new RecipesAntimonia(), new RecipesNASA(), new RecipesOTHOre(),
             new RecipesAbstractSanctum(), new RecipesDeepSeiko(), new RecipesTSTPatch(), new RecipesVoidNexus(),
-            new RecipesBee() };
+            new RecipesBBPF() };
         OTHTechnology.LOG.info("RecipeLoader: Loading OTEMiniSteamNineInOne recipes...");
         OTEMiniSteamNineInOne.loadRecipes();
         OTHTechnology.LOG.info("RecipeLoader: OTEMiniSteamNineInOne done.");

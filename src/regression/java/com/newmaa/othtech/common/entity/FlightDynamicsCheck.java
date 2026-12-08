@@ -1,5 +1,7 @@
 package com.newmaa.othtech.common.entity;
 
+import com.newmaa.othtech.common.entity.droneclass.FlightDynamics;
+
 /** Standalone numerical regression: javac FlightDynamics.java FlightDynamicsCheck.java; java ...FlightDynamicsCheck. */
 public final class FlightDynamicsCheck {
 

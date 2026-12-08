@@ -8,6 +8,7 @@ import net.minecraftforge.event.entity.EntityEvent;
 
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.dimensions.biome.BiomeGenBaseAntimonia;
+import com.newmaa.othtech.common.entity.dogclass.EntityDogBase;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 import cpw.mods.fml.common.registry.EntityRegistry;
