@@ -362,7 +362,7 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
     }
 
     private String[][] shapeWithBBFacades() {
-        // A compact overlay owns only the new front/back face plates; the stock compressed shape is unchanged.
+        // A compact overlay owns only the new front/back faceplates; the stock compressed shape is unchanged.
         String[][] facades = ShapeLoader
             .loadCompressed("/assets/123technology/structures/ote/OTEMegaIsaForge_shapeBBFacades.shape.gz");
         int hStart = horizontalOffSet - 1;
@@ -477,6 +477,10 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
             .addInfo(translateToLocal("ote.tm.mifo.4"))
             .addInfo(translateToLocal("ote.tm.mifo.5"))
             .addTecTechHatchInfo()
+            .addSeparator()
+            .addInfo(EnumChatFormatting.AQUA + translateToLocal("ote.tm.mifo.6"))
+            .addInfo(EnumChatFormatting.AQUA + translateToLocal("ote.tm.mifo.7"))
+            .addInfo(EnumChatFormatting.AQUA + translateToLocal("ote.tm.mifo.8"))
             .addSeparator()
             .addInfo("§a123Technology - Make ISA great again!")
             .addController(translateToLocal("ote.tn.mifo"))

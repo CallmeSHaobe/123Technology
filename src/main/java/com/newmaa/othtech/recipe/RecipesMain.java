@@ -1248,8 +1248,8 @@ public class RecipesMain implements IRecipePool {
             .addTo(AssemblyLine);
         // BBPF
         GTValues.RA.stdBuilder()
-            .metadata(RESEARCH_ITEM, OTHItemList.UXVA.get(1))
-            .metadata(SCANNING, new Scanning(10 * HOURS / 2, RECIPE_UXV))
+            .metadata(RESEARCH_ITEM, OTHItemList.UMVA.get(1))
+            .metadata(SCANNING, new Scanning(HOURS / 2, RECIPE_UMV))
             .itemInputsUnsafe(
                 GTOreDictUnificator.get(OrePrefixes.block, Materials.Universium, 64),
                 GTUtility.copyAmountUnsafe(640, ItemList.Machine_Multi_PlasmaForge.get(1)),
