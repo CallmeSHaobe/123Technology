@@ -35,12 +35,15 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.ModularScreen;
 import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
-import com.newmaa.othtech.common.blocks.AyanamiAction;
-import com.newmaa.othtech.common.blocks.AyanamiBlink;
 import com.newmaa.othtech.common.dialogue.AyanamiChatGui;
 import com.newmaa.othtech.common.dialogue.AyanamiDialogue;
 import com.newmaa.othtech.common.dialogue.AyanamiDialogueNetwork.LocalLine;
 import com.newmaa.othtech.common.dialogue.AyanamiEventSpeech;
+import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiAction;
+import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiBlink;
+import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiHostileTargeting;
+import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiItemClick;
+import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiItemUse;
 import com.newmaa.othtech.common.item.itemWeapons.ItemLonginus;
 
 import cpw.mods.fml.relauncher.Side;

@@ -10,9 +10,9 @@ import net.minecraftforge.client.MinecraftForgeClient;
 
 import org.lwjgl.opengl.GL11;
 
-import com.newmaa.othtech.common.blocks.OTEModelAyanami;
-import com.newmaa.othtech.common.render.AyanamiModelRenderer;
-import com.newmaa.othtech.common.render.RenderAyanami;
+import com.newmaa.othtech.common.blocks.te.OTEModelAyanami;
+import com.newmaa.othtech.common.render.eva.RenderAyanami;
+import com.newmaa.othtech.common.render.eva.RenderAyanamiModel;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
 
@@ -41,8 +41,8 @@ public class ItemModelAyanamiRender implements IItemRenderer {
             GL11.glRotated(180, 0, 1, 0);
             GL11.glTranslatef(-0.2f, 0.3f, -0.4f);
             GL11.glRotated(45, 0, 1, 0);
-            Minecraft.getMinecraft().renderEngine.bindTexture(AyanamiModelRenderer.TEXTURE);
-            AyanamiModelRenderer.renderStanding();
+            Minecraft.getMinecraft().renderEngine.bindTexture(RenderAyanamiModel.TEXTURE);
+            RenderAyanamiModel.renderStanding();
         } finally {
             GL11.glPopMatrix();
         }

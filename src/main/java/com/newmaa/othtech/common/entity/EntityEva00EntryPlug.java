@@ -8,14 +8,16 @@ import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 
+import com.newmaa.othtech.event.EventEvaPlugCrash;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
 /** Scripted descent over a pre-checked site. Never deals damage or breaks blocks. */
 public final class EntityEva00EntryPlug extends Entity {
 
-    static final int FLIGHT_TICKS = 56;
-    static final int FLIGHT_HEIGHT = 36;
+    public static final int FLIGHT_TICKS = 56;
+    public static final int FLIGHT_HEIGHT = 36;
     private UUID eventId;
     private UUID manualSummoner;
     private int groundY;
@@ -32,7 +34,7 @@ public final class EntityEva00EntryPlug extends Entity {
         ignoreFrustumCheck = true; // The nose can already be visible while the small center box is off-screen.
     }
 
-    EntityEva00EntryPlug(WorldServer world, UUID id, int x, int y, int z, float yaw, float pitch) {
+    public EntityEva00EntryPlug(WorldServer world, UUID id, int x, int y, int z, float yaw, float pitch) {
         this(world);
         eventId = id;
         groundY = y;
@@ -43,23 +45,23 @@ public final class EntityEva00EntryPlug extends Entity {
     @Override
     protected void entityInit() {}
 
-    UUID getCrashEventId() {
+    public UUID getCrashEventId() {
         return eventId;
     }
 
-    void markManualCrash(UUID summoner) {
+    public void markManualCrash(UUID summoner) {
         manualSummoner = summoner;
     }
 
-    boolean isManualCrash() {
+    public boolean isManualCrash() {
         return manualSummoner != null;
     }
 
-    UUID getManualSummoner() {
+    public UUID getManualSummoner() {
         return manualSummoner;
     }
 
-    int getGroundY() {
+    public int getGroundY() {
         return groundY;
     }
 
@@ -90,7 +92,7 @@ public final class EntityEva00EntryPlug extends Entity {
             }
             return;
         }
-        if (eventId == null || !Eva00CrashEvent.isPending(world, this)) {
+        if (eventId == null || !EventEvaPlugCrash.isPending(world, this)) {
             setDead();
             return;
         }
@@ -103,9 +105,9 @@ public final class EntityEva00EntryPlug extends Entity {
         rotationPitch = (float) (74D + (landingPitch - 74D) * blend);
         setPosition(
             posX,
-            groundY + Eva00CrashEvent.LANDING_LIFT + (FLIGHT_HEIGHT - Eva00CrashEvent.LANDING_LIFT) * (1D - fall),
+            groundY + EventEvaPlugCrash.LANDING_LIFT + (FLIGHT_HEIGHT - EventEvaPlugCrash.LANDING_LIFT) * (1D - fall),
             posZ);
-        if (flightTick == FLIGHT_TICKS) Eva00CrashEvent.land(world, this);
+        if (flightTick == FLIGHT_TICKS) EventEvaPlugCrash.land(world, this);
     }
 
     @Override
@@ -143,6 +145,6 @@ public final class EntityEva00EntryPlug extends Entity {
             : null;
         groundY = tag.getInteger("GroundY");
         flightTick = Math.max(0, Math.min(FLIGHT_TICKS, tag.getInteger("FlightTick")));
-        landingPitch = Eva00CrashEvent.LANDING_PITCH;
+        landingPitch = EventEvaPlugCrash.LANDING_PITCH;
     }
 }
