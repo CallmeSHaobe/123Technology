@@ -72,6 +72,21 @@ Strata-su & czqwq
 ~~建议添加Mod：https://github.com/RetroForge/SkinPort~~
 ***
 
+### 调试完整 GTNH 客户端
+
+不需要预装 GTNH 或启动器。首次运行时，Gradle 会自动下载并校验 **GTNH 2.9.0 官方 Java 8 客户端（Windows x64）**、TST 0.8.0、Forge 和 Minecraft 1.7.10 游戏库及资源。整合包本身约 700 MiB，首次运行需要联网；任务使用 Gradle 的 Java 8 工具链。
+
+```powershell
+.\gradlew.bat runFullGtnhClient
+.\gradlew.bat runFullGtnhClient --debug-jvm
+```
+
+也可以在 IDE 的 Gradle 运行配置中填写 `runFullGtnhClient --debug-jvm`，再用 **Remote JVM Debug** 连接 `127.0.0.1:5005`。客户端会等调试器连接后才开始启动。调试的是本次构建的正式 JAR，请用当前项目源码设置断点。
+
+也可以先运行 `./gradlew prepareFullGtnhClient` 单独下载，不启动游戏。下载缓存位于 `build/gtnh-official-cache/`，运行目录位于 `run/gtnh-official-client/`，都不读写原来的 `.minecraft`。首次创建时会在调试实例中打开 TST 的 `activateMegaSpaceStation`；后续启动会刷新 123Technology JAR、保留调试实例里的配置和存档。客户端使用本地测试身份，适用于单人调试，不用于登录需要正版认证的服务器。
+
+任务会启动可交互的客户端，不会自动跑空间站断言；退出游戏即可结束任务。执行 `gradlew clean` 会清除下载缓存，但不会删除调试客户端、配置或测试存档；下次联网运行时会按需补齐缓存。
+
 ### 关于模型
 ***
 绫波丽模型 : BlockBench bbmodel文件存于src\main\resources\assets\123technology\models
