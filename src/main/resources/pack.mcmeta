@@ -2,12 +2,5 @@
   "pack": {
     "description": "123Technology mod resources",
     "pack_format": 1
-  },
-  "language": {
-    "zh_XS": {
-      "name": "简体中文 · 谷歌生草",
-      "region": "123Technology",
-      "bidirectional": false
-    }
   }
 }
