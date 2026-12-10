@@ -112,8 +112,71 @@ public final class AyanamiRigCheck {
             Math.abs((79 + 15 + rotation[0] + RenderAyanamiRig.LONGINUS_GRIP_PITCH) + 90) < 10,
             "Longinus must point forward, not upward, on the thrust hit frame");
         near(14, thrust.oneShotTime(30, 0.5F));
-        System.out
-            .println("Ayanami rig: " + faces + " OBJ faces; clips, gait, gaze, blink, garments and grip verified");
+        checkInteractionClips(rig);
+        System.out.println(
+            "Ayanami rig: " + faces + " OBJ faces; clips, translations, gait, gaze, blink, garments and grip verified");
+    }
+
+    private static void checkInteractionClips(RenderAyanamiRig rig) {
+        check(
+            AyanamiAction.INSPECT_MACHINE.isOneShot() && AyanamiAction.EXAMINE_ITEM.isOneShot(),
+            "Interaction clips must play once");
+        check(
+            AyanamiAction.fromId(AyanamiAction.INSPECT_MACHINE.getId()) == AyanamiAction.STANDING
+                && AyanamiAction.fromId(AyanamiAction.EXAMINE_ITEM.getId()) == AyanamiAction.STANDING,
+            "Interaction clips are not decorative presets");
+        RenderAyanamiRig.Clip inspect = rig.clip(AyanamiAction.INSPECT_MACHINE);
+        RenderAyanamiRig.Clip examine = rig.clip(AyanamiAction.EXAMINE_ITEM);
+        near(68, inspect.oneShotTime(100, 0.5F));
+        near(52, examine.oneShotTime(100, 0.5F));
+        float[] translation = new float[3];
+        boolean crouched = false;
+        boolean raisedArm = false;
+        for (int tick = 1; tick < 68; tick++) {
+            inspect.sampleTranslation("torso", tick, translation);
+            crouched |= translation[1] < 0;
+            if (tick < 52) {
+                examine.sample("right_arm", tick, translation);
+                raisedArm |= translation[0] != 0 || translation[1] != 0 || translation[2] != 0;
+            }
+        }
+        check(crouched, "Inspection must lower the root");
+        check(raisedArm, "Item examination must animate the arm holding the item");
+        inspect.sampleTranslation("torso", 68, translation);
+        for (float value : translation) near(0, value);
+        translation[1] = -0.25F;
+        rig.clip(AyanamiAction.STANDING)
+            .sampleTranslation("torso", 0, translation);
+        for (float value : translation) near(0, value);
+        checkTranslatedGaze(rig);
+    }
+
+    private static void checkTranslatedGaze(RenderAyanamiRig rig) {
+        RenderAyanamiRig.Bone head = rig.root()
+            .children()
+            .stream()
+            .filter(bone -> "head".equals(bone.name()))
+            .findFirst()
+            .orElseThrow(() -> new AssertionError("Missing head"));
+        RenderAyanamiRig.Bone eye = head.children()
+            .get(0);
+        float[] pivot = head.pivot();
+        float[] rotation = { 11, -18, 6 };
+        float[] translation = { 0.1F, -0.25F, 0.05F };
+        double[] target = { 0.15, 1.2, -1.3 };
+        double[] transformed = rotatePoint(target, pivot, rotation);
+        float[] expected = new float[3];
+        check(
+            new RenderAyanamiRig.Gaze(target[0], target[1], target[2]).pupilOffset(eye, expected),
+            "Test target must produce a visible gaze offset");
+        float[] actual = new float[3];
+        new RenderAyanamiRig.Gaze(
+            transformed[0] + translation[0],
+            transformed[1] + translation[1],
+            transformed[2] + translation[2]).withoutTranslation(translation)
+                .inBoneSpace(pivot, rotation)
+                .pupilOffset(eye, actual);
+        for (int axis = 0; axis < actual.length; axis++) near(expected[axis], actual[axis]);
     }
 
     private static void checkHeldItem(RenderAyanamiRig rig, Map<String, List<double[][]>> meshes) {

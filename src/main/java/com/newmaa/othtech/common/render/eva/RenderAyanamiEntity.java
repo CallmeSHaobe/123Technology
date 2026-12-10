@@ -54,9 +54,7 @@ public final class RenderAyanamiEntity extends Render {
             action = AyanamiAction.STANDING;
         }
         // Use vanilla's interpolated horizontal-motion swing; onGround is not authoritative on the tracking client.
-        float stride = talking || action == AyanamiAction.AWAKENING
-            || action == AyanamiAction.STRIKE
-            || action == AyanamiAction.THRUST ? 0 : RenderAyanamiRig.walkingStride(swingPhase, swingAmount);
+        float stride = talking || action.isOneShot() ? 0 : RenderAyanamiRig.walkingStride(swingPhase, swingAmount);
         long elapsed = npc.worldObj.getTotalWorldTime() - npc.getActionStartTick();
         float modelYaw = 180 - bodyYaw;
         int downedTicks = npc.getDownedTicksElapsed();

@@ -1,9 +1,9 @@
 package com.newmaa.othtech.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
 
@@ -37,6 +37,8 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 
+/** Copy this template when adding an OTE multiblock; see docs/vibe.md. Do not register the template itself. */
+@IMetaTileEntity.SkipGenerateDescription
 public class _OTEMachinePattern extends OTHMultiMachineBase<_OTEMachinePattern> {
 
     // ===================== Tuning Constants =====================
@@ -170,14 +172,9 @@ public class _OTEMachinePattern extends OTHMultiMachineBase<_OTEMachinePattern> 
 
     private static IStructureDefinition<_OTEMachinePattern> STRUCTURE_DEFINITION = null;
 
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":",
-        // 结构说明一行一条，可换成 translateToLocal("ote.cm.<abbr>.<N>")
-        "1 - 能源仓 / 输入输出总线 / 输入输出仓 : 替换机械方块" };
-
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + text("otht.con") + ":", text("ote.cm.pattern.0") };
     }
 
     @Override
@@ -214,23 +211,22 @@ public class _OTEMachinePattern extends OTHMultiMachineBase<_OTEMachinePattern> 
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt
-            // TODO: 正式机器一律用 translateToLocal("ote.tm.<abbr>.<N>") + 两份 .lang
-            .addMachineType("§e§lTODO 机器类型 - Machine Pattern")
-            .addInfo("TODO 正文行 1")
-            .addInfo("TODO 正文行 2")
+            // 新机器替换 pattern 短代号，并同步 en_US / zh_CN。
+            .addMachineType(text("ote.tm.pattern.0"))
+            .addInfo(text("ote.tm.pattern.1"))
             .addPollutionAmount(POLLUTION_PER_SECOND)
             // 支持多安/激光仓用 addTecTechHatchInfo()；只支持多安用 addSupportMultiAmp()；只支持激光用 addSupportLaser()
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - §4MachinePattern")
-            .addController("TODO 控制器名称")
+            .addController(text("ote.tn.pattern"))
             .beginStructureBlock(3, 3, 3, false)
-            .addInputBus("AnyInputBus", 1)
-            .addOutputBus("AnyOutputBus", 1)
-            .addInputHatch("AnyInputHatch", 1)
-            .addOutputHatch("AnyOutputHatch", 1)
-            .addEnergyHatch("AnyEnergyHatch", 1)
-            .addMufflerHatch("AnyMufflerHatch", 1)
+            .addInputBus(text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(text("oth.hint.any_energy_hatch"), 1)
+            .addMufflerHatch(text("oth.hint.any_muffler_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }
@@ -271,6 +267,8 @@ public class _OTEMachinePattern extends OTHMultiMachineBase<_OTEMachinePattern> 
         }
         return new ITexture[] { casing };
     }
+
+    // ===================== Sounds =====================
 
     @Override
     protected SoundResource getProcessStartSound() {

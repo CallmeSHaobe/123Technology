@@ -47,6 +47,7 @@ import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
 import com.newmaa.othtech.machine.gui.OTHWirelessModeButton;
 import com.newmaa.othtech.machine.hatch.OTEHatchRack;
 import com.newmaa.othtech.machine.machineclass.OTHTTMultiMachineBaseEM;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -83,6 +84,7 @@ import tectech.thing.metaTileEntity.multi.base.LedStatus;
 import tectech.thing.metaTileEntity.multi.base.Parameters;
 import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTexture;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructable, ISurvivalConstructable {
 
     private final ArrayList<OTEHatchRack> eRacks = new ArrayList<>();
@@ -107,13 +109,6 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
     private int coolantConsumptionRate = 0;
 
     private boolean hasInsufficientCoolant = false;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("tt.keyphrase.Hint_Details") + ":",
-        translateToLocal("ote.computer.hint.0"), // 1 - Classic/Data Hatches or
-        // Computer casing
-        translateToLocal("ote.computer.hint.1") // 2 - Rack Hatches or Advanced
-    };
 
     @SuppressWarnings("SpellCheckingInspection")
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
@@ -383,7 +378,11 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("tt.keyphrase.Hint_Details") + ":",
+            OTHLocalization.text("ote.computer.hint.0"), // 1 - Classic/Data Hatches or
+            // Computer casing
+            OTHLocalization.text("ote.computer.hint.1") // 2 - Rack Hatches or Advanced
+        };
     }
 
     // computer casing
@@ -436,33 +435,36 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.computer.name"))
+        tt.addMachineType(OTHLocalization.text("ote.computer.name"))
             // .addInfo(translateToLocal("ote.computer.desc.0"))
             // the Quantum Computer
-            .addInfo(translateToLocal("ote.computer.desc.1")) // Used to generate
+            .addInfo(OTHLocalization.text("ote.computer.desc.1")) // Used to generate
             // computation (and heat)
-            .addInfo(translateToLocal("ote.computer.desc.2"))
+            .addInfo(OTHLocalization.text("ote.computer.desc.2"))
 
-            .addInfo(translateToLocal("ote.computer.output.x2"))
+            .addInfo(OTHLocalization.text("ote.computer.output.x2"))
 
-            .addInfo(translateToLocal("ote.computer.coolant"))
+            .addInfo(OTHLocalization.text("ote.computer.coolant"))
 
-            .addInfo(translateToLocal("ote.computer.desc.coolant.01"))
+            .addInfo(OTHLocalization.text("ote.computer.desc.coolant.01"))
 
             // wireless mode
             .addTecTechHatchInfo()
             .beginStructureBlock(11, 11, 16, false)
             .addOtherStructurePart(
-                translateToLocal("gt.blockmachines.hatch.certain.tier.07.name"),
-                translateToLocal("tt.keyword.Structure.AnyComputerCasing"),
+                OTHLocalization.text("gt.blockmachines.hatch.certain.tier.07.name"),
+                OTHLocalization.text("tt.keyword.Structure.AnyComputerCasing"),
                 1) // Uncertainty Resolver: Any Computer Casing on first or last slice
             .addOtherStructurePart(
-                translateToLocal("tt.keyword.Structure.DataConnector"),
-                translateToLocal("tt.keyword.Structure.AnyComputerCasing"),
+                OTHLocalization.text("tt.keyword.Structure.DataConnector"),
+                OTHLocalization.text("tt.keyword.Structure.AnyComputerCasing"),
                 1)
-            .addOtherStructurePart(translateToLocal("ote.calc.rank"), translateToLocal("gt.blockcasingsTT.0.name"), 2)
-            .addInputHatch(translateToLocal("ote.computer.coolantinput"), 1) // 新增冷却液输入
-            .addEnergyHatch(translateToLocal("tt.keyword.Structure.AnyComputerCasing"), 1) // Energy
+            .addOtherStructurePart(
+                OTHLocalization.text("ote.calc.rank"),
+                OTHLocalization.text("gt.blockcasingsTT.0.name"),
+                2)
+            .addInputHatch(OTHLocalization.text("ote.computer.coolantinput"), 1) // 新增冷却液输入
+            .addEnergyHatch(OTHLocalization.text("tt.keyword.Structure.AnyComputerCasing"), 1) // Energy
             .addSeparator()
             .addInfo("§a123Technology - ExoicComputer")
             .toolTipFinisher();

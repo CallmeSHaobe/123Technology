@@ -67,6 +67,7 @@ import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusCalculator;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusControllerTextures;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusEssentiaBuffer;
 import com.newmaa.othtech.recipe.RecipesVoidNexusUpgradePreview;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import appeng.api.networking.IGrid;
@@ -119,6 +120,7 @@ import thaumcraft.common.lib.network.playerdata.PacketSyncWarp;
 import thaumcraft.common.lib.network.playerdata.PacketWarpMessage;
 import thaumicenergistics.common.storage.EnumEssentiaStorageTypes;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     implements IConstructable, ISurvivalConstructable, IMTERenderer, INEIPreviewModifier {
 
@@ -1583,8 +1585,8 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + translateToLocal("otht.con"),
-            translateToLocal("ote.vnm.struct.description") };
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con"),
+            OTHLocalization.text("ote.vnm.struct.description") };
     }
 
     @Override
@@ -2105,19 +2107,19 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tooltip = new MultiblockTooltipBuilder();
-        tooltip.addMachineType(translateToLocal("ote.tt.vnm"));
+        tooltip.addMachineType(OTHLocalization.text("ote.tt.vnm"));
         for (int line = 1; line <= VOID_NEXUS_TOOLTIP_LINES; line++) {
-            tooltip.addInfo(translateToLocal("ote.tm.vnm." + line));
+            tooltip.addInfo(OTHLocalization.text("ote.tm.vnm." + line));
         }
         tooltip.addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - Void Nexus Matrix")
-            .addController(translateToLocal("ote.tt.vnm"))
+            .addController(OTHLocalization.text("ote.tt.vnm"))
             .beginStructureBlock(266, 233, 266, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addEnergyHatch(translateToLocal("ote.vnm.struct.module_power"), 1)
-            .addDynamoHatch(translateToLocal("ote.vnm.struct.laser_only"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addEnergyHatch(OTHLocalization.text("ote.vnm.struct.module_power"), 1)
+            .addDynamoHatch(OTHLocalization.text("ote.vnm.struct.laser_only"), 1)
             .toolTipFinisher();
         return tooltip;
     }

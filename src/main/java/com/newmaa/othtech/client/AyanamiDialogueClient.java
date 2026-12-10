@@ -68,14 +68,17 @@ public final class AyanamiDialogueClient {
         if (mc.currentScreen != null || mc.thePlayer == null || mc.theWorld == null) return;
         KeyBinding vanillaChat = mc.gameSettings.keyBindChat;
         boolean sharedWithChat = vanillaChat.getKeyCode() == talk.getKeyCode();
-        // 1.7.10 tracks only one binding per key code. Explicitly preserve ordinary chat off-target.
+        // 1.7.10 tracks only one binding per key code. Explicitly preserve ordinary chat when no Rei is reachable.
         while (talk.isPressed()) { /* consume this context binding */ }
         if (sharedWithChat) while (vanillaChat.isPressed()) { /* vanilla must not open a second screen */ }
         MovingObjectPosition hit = mc.objectMouseOver;
         if (hit != null && hit.entityHit instanceof EntityAyanami npc
             && npc.isEntityAlive()
-            && mc.thePlayer.getDistanceSqToEntity(npc) <= 64) {
+            && mc.thePlayer.getDistanceSqToEntity(npc)
+                <= AyanamiDialogueNetwork.TALK_RANGE * AyanamiDialogueNetwork.TALK_RANGE) {
             AyanamiDialogueNetwork.requestOpen(npc.getEntityId());
+        } else if (AyanamiDialogueNetwork.nearestTalkTarget(mc.thePlayer) != null) {
+            AyanamiDialogueNetwork.requestOpenNearest();
         } else if (sharedWithChat && mc.gameSettings.chatVisibility != EntityPlayer.EnumChatVisibility.HIDDEN) {
             mc.displayGuiScreen(new GuiChat());
         }

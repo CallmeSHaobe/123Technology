@@ -32,15 +32,19 @@ import java.util.function.Consumer;
 
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.network.NetworkManager;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.Vec3;
 import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.util.FakePlayer;
 
 import com.cleanroommc.modularui.factory.EntityGuiFactory;
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.container.ContainerAyanamiHand;
 import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Completion;
+import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Format;
 import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Message;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Effort;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Mode;
@@ -58,6 +62,10 @@ public final class AyanamiDialogue {
     private static final String ERROR_PREFIX = "oth.ayanami.dialogue.error.";
     private static final int MAX_CONVERSATIONS = 512;
     private static final long COOLDOWN_NANOS = TimeUnit.SECONDS.toNanos(2);
+    private static final long SEARCH_COOLDOWN = TimeUnit.SECONDS.toNanos(10);
+    private static final long GLOBAL_SEARCH_COOLDOWN = TimeUnit.SECONDS.toNanos(2);
+    private static final long PUBLIC_TOPIC_TTL = TimeUnit.MINUTES.toNanos(5);
+    private static final int SYSTEM_MESSAGE_BUDGET = 8192;
     private static final long EVENT_LINE_LIFETIME = TimeUnit.SECONDS.toNanos(5);
     private static final long EVENT_LINE_BACKOFF = TimeUnit.SECONDS.toNanos(30);
     private static final int EVENT_WORKERS = 2;
@@ -70,6 +78,10 @@ public final class AyanamiDialogue {
     private static boolean allowLoopback;
     private static boolean useMaxCompletionTokens;
     private static boolean sharePlayerInventory = true;
+    private static boolean webSearchEnabled;
+    private static String webSearchKey;
+    private static String webSearchProvider;
+    private static Format apiFormat = Format.CHAT_COMPLETIONS;
     private static Set<String> nativeItemClickItems = Collections.emptySet();
     private static Protocol reasoningProtocol = Protocol.AUTO;
     private static Mode thinkingMode = Mode.DEFAULT;
@@ -110,8 +122,9 @@ public final class AyanamiDialogue {
                 "endpoint",
                 CATEGORY,
                 "https://api.deepseek.com/chat/completions",
-                "Trusted HTTPS /v1 base URL or full Chat Completions endpoint, set by the server operator.")
+                "Trusted HTTPS /v1 base URL or an endpoint matching apiFormat, set by the server operator.")
             .trim();
+        String format = cfg.getString("apiFormat", CATEGORY, "chat_completions", "chat_completions or responses.");
         model = cfg.getString("model", CATEGORY, "deepseek-flash", "Model identifier for the configured provider.")
             .trim();
         if (cfg.getCategory(CATEGORY)
@@ -133,6 +146,21 @@ public final class AyanamiDialogue {
             CATEGORY,
             true,
             "Send the speaking player's main inventory item IDs and counts with explicit Ayanami chat requests.");
+        webSearchEnabled = cfg.getBoolean(
+            "webSearchEnabled",
+            CATEGORY,
+            true,
+            "Allow automatic web search for public questions in player-initiated chat. May incur provider costs.");
+        webSearchProvider = cfg
+            .getString(
+                "webSearchProvider",
+                CATEGORY,
+                "auto",
+                "auto uses native search only on supported official DeepSeek or OpenAI endpoints; "
+                    + "responses opts into web_search on the configured HTTPS Responses endpoint; "
+                    + "brave uses BRAVE_SEARCH_API_KEY. Never falls back to another provider automatically.")
+            .trim();
+        webSearchKey = webSearchEnabled && "brave".equalsIgnoreCase(webSearchProvider) ? readWebSearchKey() : null;
         Set<String> trusted = new HashSet<>();
         for (String value : cfg.getStringList(
             "nativeItemClickItems",
@@ -168,6 +196,7 @@ public final class AyanamiDialogue {
         configuredSettings = null;
         configuredEventSettings = null;
         try {
+            apiFormat = Format.parse(format);
             reasoningProtocol = AyanamiReasoning.read(Protocol.class, profile);
             thinkingMode = AyanamiReasoning.read(Mode.class, thinking);
             reasoningEffort = AyanamiReasoning.read(Effort.class, effort);
@@ -177,19 +206,16 @@ public final class AyanamiDialogue {
                 useMaxCompletionTokens,
                 reasoningProtocol,
                 thinkingMode,
-                reasoningEffort);
+                reasoningEffort,
+                apiFormat,
+                false);
         } catch (IllegalArgumentException e) {
             OTHTechnology.LOG.warn("Invalid Ayanami dialogue configuration; external requests remain disabled.");
         }
     }
 
     private static AyanamiChatApi.Settings createSettings(String url, String name, boolean completionTokens,
-        Protocol protocol, Mode mode, Effort effort) {
-        return createSettings(url, name, completionTokens, protocol, mode, effort, false);
-    }
-
-    private static AyanamiChatApi.Settings createSettings(String url, String name, boolean completionTokens,
-        Protocol protocol, Mode mode, Effort effort, boolean eventLine) {
+        Protocol protocol, Mode mode, Effort effort, Format format, boolean eventLine) {
         Protocol resolved = AyanamiReasoning.resolve(protocol, url, name);
         boolean mayReason = AyanamiReasoning.mayReason(AyanamiReasoning.tokenProtocol(resolved, url, name), name, mode);
         boolean heavy = effort == Effort.HIGH || effort == Effort.XHIGH || effort == Effort.MAX;
@@ -206,7 +232,34 @@ public final class AyanamiDialogue {
             completionTokens,
             protocol,
             mode,
-            effort);
+            effort,
+            format);
+    }
+
+    private enum SearchBackend {
+        NATIVE,
+        CONFIGURED_RESPONSES,
+        BRAVE,
+        UNAVAILABLE
+    }
+
+    private static SearchBackend searchBackend(AyanamiChatApi.Settings settings) {
+        if ("auto".equalsIgnoreCase(webSearchProvider)
+            && (settings.canUseDeepSeekHostedSearch() || settings.canUseOpenAiHostedSearch()))
+            return SearchBackend.NATIVE;
+        if ("responses".equalsIgnoreCase(webSearchProvider) && settings.canUseConfiguredResponsesSearch())
+            return SearchBackend.CONFIGURED_RESPONSES;
+        if ("brave".equalsIgnoreCase(webSearchProvider) && webSearchKey != null) return SearchBackend.BRAVE;
+        return SearchBackend.UNAVAILABLE;
+    }
+
+    private static String readWebSearchKey() {
+        try {
+            String key = System.getenv("BRAVE_SEARCH_API_KEY");
+            return AyanamiChatApi.validKey(key) ? key : null;
+        } catch (SecurityException ignored) {
+            return null;
+        }
     }
 
     static void queueOpen(EntityPlayerMP player, int entityId) {
@@ -214,6 +267,46 @@ public final class AyanamiDialogue {
         if (active != null && active.running
             && (active.openRequests.size() < 256 || active.openRequests.containsKey(player)))
             active.openRequests.put(player, entityId);
+    }
+
+    /** Called only when an event line is sent to this player, not when generation is queued. */
+    static void recordSceneEvent(EntityPlayerMP player, EntityAyanami npc, String kind, String text) {
+        Engine active = sceneEngine(player, npc);
+        if (active != null)
+            active.sceneMemory.rememberLine(conversation(player, npc), npc.worldObj.getTotalWorldTime(), kind, text);
+    }
+
+    /** Only call after the server commits the item transfer. Records the transferred stack, not either inventory. */
+    public static void recordHandoff(EntityPlayerMP player, EntityAyanami npc, ItemStack stack, boolean received,
+        boolean firstAwakening) {
+        Engine active = sceneEngine(player, npc);
+        if (active == null || stack == null || stack.stackSize <= 0) return;
+        Item item = stack.getItem();
+        String id = item == null ? null : Item.itemRegistry.getNameForObject(item);
+        int variant = item != null && item.getHasSubtypes() ? stack.getItemDamage() : 0;
+        active.sceneMemory.rememberHandoff(
+            conversation(player, npc),
+            npc.worldObj.getTotalWorldTime(),
+            id,
+            variant,
+            stack.stackSize,
+            received,
+            firstAwakening);
+    }
+
+    private static Engine sceneEngine(EntityPlayerMP player, EntityAyanami npc) {
+        Engine active = engine;
+        return active != null && active.running
+            && player != null
+            && !(player instanceof FakePlayer)
+            && npc != null
+            && npc.worldObj != null
+            && !npc.worldObj.isRemote
+            && player.worldObj == npc.worldObj ? active : null;
+    }
+
+    private static Conversation conversation(EntityPlayerMP player, EntityAyanami npc) {
+        return new Conversation(player.getUniqueID(), npc.dimension, npc.getUniqueID());
     }
 
     /** Server-thread check so event callers can honor the existing operator policy per recipient. */
@@ -302,6 +395,7 @@ public final class AyanamiDialogue {
         public final boolean canWriteKey;
         public final boolean enabled;
         public final boolean useMaxCompletionTokens;
+        public final Format apiFormat;
         public final Protocol reasoningProtocol;
         public final Mode thinkingMode;
         public final Effort reasoningEffort;
@@ -314,6 +408,7 @@ public final class AyanamiDialogue {
             this.canWriteKey = canWriteKey;
             enabled = AyanamiDialogue.enabled;
             useMaxCompletionTokens = AyanamiDialogue.useMaxCompletionTokens;
+            apiFormat = AyanamiDialogue.apiFormat;
             reasoningProtocol = AyanamiDialogue.reasoningProtocol;
             thinkingMode = AyanamiDialogue.thinkingMode;
             reasoningEffort = AyanamiDialogue.reasoningEffort;
@@ -334,6 +429,7 @@ public final class AyanamiDialogue {
                     reasoningProtocol,
                     thinkingMode,
                     reasoningEffort,
+                    apiFormat,
                     true).withApiKey(key);
                 configuredSettings = configuredSettings.withApiKey(key);
             } catch (IOException e) {
@@ -359,6 +455,7 @@ public final class AyanamiDialogue {
         engine.openRequests.clear();
         engine.clients.clear();
         engine.histories.clear();
+        engine.sceneMemory.clear();
         if (configuredSettings != null) configuredSettings = configuredSettings.withApiKey(null);
         configuredEventSettings = null;
         engine = null;
@@ -391,7 +488,7 @@ public final class AyanamiDialogue {
             this.npc = npc;
             this.player = player;
             this.activePanel = activePanel;
-            this.conversation = new Conversation(player.getUniqueID(), npc.dimension, npc.getUniqueID());
+            this.conversation = conversation(player, npc);
         }
 
         public synchronized boolean isAvailable() {
@@ -425,7 +522,8 @@ public final class AyanamiDialogue {
         }
 
         synchronized String updateSettings(String url, String name, boolean activate, boolean completionTokens,
-            String newApiKey, Protocol protocol, Mode mode, Effort effort, int replyLimit) {
+            String newApiKey, Protocol protocol, Mode mode, Effort effort, int replyLimit, Format requestedFormat) {
+            Format format = requestedFormat == null ? apiFormat : requestedFormat;
             Engine active = engine;
             if (active == null || config == null || !isAvailable() || !active.canEdit(player)) {
                 return ERROR_PREFIX + "settings_denied";
@@ -449,6 +547,7 @@ public final class AyanamiDialogue {
                 || !endpoint.equals(url)
                 || !model.equals(name)
                 || reasoningProtocol != protocol
+                || apiFormat != format
                 || thinkingMode != mode
                 || reasoningEffort != effort
                 || configuredSettings == null;
@@ -457,7 +556,7 @@ public final class AyanamiDialogue {
             AyanamiChatApi.Settings next = configuredSettings;
             try {
                 if (optionsChanged || replacesKey)
-                    next = createSettings(url, name, completionTokens, protocol, mode, effort);
+                    next = createSettings(url, name, completionTokens, protocol, mode, effort, format, false);
             } catch (IllegalArgumentException e) {
                 return ERROR_PREFIX + "settings_invalid";
             }
@@ -471,7 +570,7 @@ public final class AyanamiDialogue {
                 if (optionsChanged || replacesKey) {
                     if (replacesKey) active.vault.save(next.credentialBinding(), newApiKey);
                     String key = replacesKey ? newApiKey : active.readKey(next);
-                    nextEvent = createSettings(url, name, completionTokens, protocol, mode, effort, true)
+                    nextEvent = createSettings(url, name, completionTokens, protocol, mode, effort, format, true)
                         .withApiKey(key);
                     next = next.withApiKey(key);
                 }
@@ -482,6 +581,9 @@ public final class AyanamiDialogue {
                 config.getCategory(CATEGORY)
                     .get("endpoint")
                     .set(url);
+                config.getCategory(CATEGORY)
+                    .get("apiFormat")
+                    .set(format == Format.RESPONSES ? "responses" : "chat_completions");
                 config.getCategory(CATEGORY)
                     .get("model")
                     .set(name);
@@ -509,13 +611,17 @@ public final class AyanamiDialogue {
             model = name;
             enabled = activate;
             useMaxCompletionTokens = completionTokens;
+            apiFormat = format;
             reasoningProtocol = protocol;
             thinkingMode = mode;
             reasoningEffort = effort;
             maxReplyChars = replyLimit;
             configuredEventSettings = nextEvent;
             configuredSettings = next;
-            if (optionsChanged || replacesKey) active.histories.clear();
+            if (optionsChanged || replacesKey) {
+                active.histories.clear();
+                active.sceneMemory.clear();
+            }
             return "";
         }
 
@@ -539,6 +645,11 @@ public final class AyanamiDialogue {
         synchronized String historySnapshot() {
             History history = visibleHistory();
             return history == null ? "" : history.snapshot;
+        }
+
+        synchronized String sourcesSnapshot() {
+            History history = visibleHistory();
+            return history == null ? "" : history.sources;
         }
 
         synchronized String usageSnapshot() {
@@ -580,16 +691,46 @@ public final class AyanamiDialogue {
                 return;
             }
             History history = active.histories.get(conversation);
+            String previousTopic = history != null && now - history.topicAt < PUBLIC_TOPIC_TTL ? history.topic : "";
+            String typedQuery = webSearchEnabled ? AyanamiSearchRouter.query(input, previousTopic) : "";
+            boolean usePointedType = webSearchEnabled && typedQuery.isEmpty()
+                && AyanamiSearchRouter.needsPublicMachineName(input);
+            AyanamiWorldContext captured = usePointedType ? captureObservations() : null;
+            String query = usePointedType ? AyanamiSearchRouter.machineQuery(captured.publicPointedMachineName())
+                : typedQuery;
+            String searchKey = webSearchKey;
+            boolean searching = !query.isEmpty();
+            SearchBackend searchBackend = searching ? searchBackend(settings) : SearchBackend.UNAVAILABLE;
+            if (searching && searchBackend == SearchBackend.UNAVAILABLE) {
+                callback.accept(Result.error("search_unavailable"));
+                return;
+            }
+            if (searching && ((budget.hasSearched && now - budget.lastSearch < SEARCH_COOLDOWN)
+                || (active.hasSearched && now - active.lastSearch < GLOBAL_SEARCH_COOLDOWN))) {
+                callback.accept(Result.error("search_cooldown"));
+                return;
+            }
             List<Message> request = new ArrayList<>(AyanamiDialogueText.MAX_HISTORY_MESSAGES + 2);
             int replyLimit = maxReplyChars;
             // submit is dispatched by the server-side panel tick. Never query game data from the HTTP worker.
-            AyanamiWorldContext observations = captureObservations();
             String system = AyanamiDialogueText.systemPrompt(replyLimit);
-            // Preserve the Message 8,192-character limit even with nine maximum-size personal item entries.
-            String observationSuffix = observations.systemSuffix(8192 - system.length());
-            request.add(new Message("system", system + observationSuffix));
-            if (history != null) request.addAll(history.messages);
-            request.add(new Message("user", text));
+            int contextBudget = SYSTEM_MESSAGE_BUDGET - system.length()
+                - (searching ? AyanamiSearchContext.SYSTEM_RESERVE : AyanamiSearchContext.NO_SEARCH.length());
+            // Preserve the Message limit and resolve action aliases only against data sent in this request.
+            // Third-party snippets are untrusted. Even the answering model does not get private game/history data
+            // on a web turn, so a snippet cannot induce speech that reveals those data in a public bubble.
+            AyanamiWorldContext observations = searching ? null
+                : (captured == null ? captureObservations() : captured).forSystemBudget(contextBudget);
+            String observed = observations == null ? "" : observations.systemSuffix();
+            String recentEvents = searching ? ""
+                : active.sceneMemory
+                    .context(conversation, npc.worldObj.getTotalWorldTime(), contextBudget - observed.length());
+            String systemBase = system + observed + recentEvents;
+            if (!searching && history != null) request.addAll(history.modelMessages);
+            request.add(
+                new Message(
+                    "user",
+                    searching && !text.equals(query) ? text + "\nPublic search query: " + query : text));
             budget.lastSubmit = now;
             budget.hasSubmitted = true;
             budget.pending = true;
@@ -598,10 +739,47 @@ public final class AyanamiDialogue {
                     AyanamiDialogueText.Reply answer = null;
                     String error = "provider";
                     String usage = "";
+                    String searchSources = "";
+                    AyanamiSearchContext evidence = null;
+                    if (searchBackend == SearchBackend.BRAVE) {
+                        try {
+                            // Never pass a game snapshot, history, or the full LLM request to the search provider.
+                            evidence = AyanamiSearchContext.build(
+                                AyanamiWebSearch.search(searchKey, query),
+                                SYSTEM_MESSAGE_BUDGET - systemBase.length());
+                            if (evidence == null) error = "search_empty";
+                        } catch (IOException | RuntimeException ignored) {
+                            error = "search_failed";
+                        }
+                    }
                     try {
-                        Completion completion = AyanamiChatApi.completeWithUsage(settings, request);
-                        answer = AyanamiDialogueText.parse(completion.text, replyLimit);
-                        usage = completion.usage.snapshot();
+                        if (searchBackend == SearchBackend.NATIVE
+                            || searchBackend == SearchBackend.CONFIGURED_RESPONSES) {
+                            error = "search_failed";
+                            request.add(0, new Message("system", systemBase + AyanamiSearchContext.NATIVE_INSTRUCTION));
+                            Completion completion = searchBackend == SearchBackend.CONFIGURED_RESPONSES
+                                ? AyanamiChatApi.completeWithConfiguredResponsesSearch(settings, request)
+                                : AyanamiChatApi.completeWithNativeSearch(settings, request);
+                            if (!completion.searched) error = "search_not_run";
+                            else if (completion.sources.isEmpty()) error = "search_empty";
+                            else {
+                                answer = AyanamiSearchContext.speechOnly(completion.text, replyLimit);
+                                usage = completion.usage.snapshot();
+                                searchSources = AyanamiSearchContext.sourceRows(completion.sources);
+                            }
+                        } else if (!searching || evidence != null) {
+                            request.add(
+                                0,
+                                new Message(
+                                    "system",
+                                    systemBase
+                                        + (evidence == null ? AyanamiSearchContext.NO_SEARCH : evidence.evidence)));
+                            Completion completion = AyanamiChatApi.completeWithUsage(settings, request);
+                            answer = searching ? AyanamiSearchContext.speechOnly(completion.text, replyLimit)
+                                : AyanamiDialogueText.parse(completion.text, replyLimit);
+                            usage = completion.usage.snapshot();
+                            if (evidence != null) searchSources = evidence.sources;
+                        }
                     } catch (AyanamiChatApi.OutputBudgetException e) {
                         error = "output_budget";
                     } catch (AyanamiChatApi.RequestRejectedException e) {
@@ -612,6 +790,7 @@ public final class AyanamiDialogue {
                     final AyanamiDialogueText.Reply result = answer;
                     final String failure = error;
                     final String tokens = usage;
+                    final String sources = searchSources;
                     if (active.running) active.finished.add(
                         () -> finish(
                             active,
@@ -622,9 +801,15 @@ public final class AyanamiDialogue {
                             failure,
                             budget,
                             callback,
-                            observationSuffix.isEmpty() ? null : observations,
-                            replyLimit));
+                            observations,
+                            replyLimit,
+                            query,
+                            sources));
                 });
+                if (searching) {
+                    budget.hasSearched = active.hasSearched = true;
+                    budget.lastSearch = active.lastSearch = now;
+                }
             } catch (RejectedExecutionException e) {
                 budget.pending = false;
                 callback.accept(Result.error("busy"));
@@ -642,7 +827,7 @@ public final class AyanamiDialogue {
 
         private synchronized void finish(Engine active, AyanamiChatApi.Settings settings, String input,
             AyanamiDialogueText.Reply reply, String usage, String error, Budget budget, Consumer<Result> callback,
-            AyanamiWorldContext observations, int replyLimit) {
+            AyanamiWorldContext observations, int replyLimit, String query, String sources) {
             budget.pending = false;
             if (active != engine || !active.running) return;
             boolean viewOpen = isAvailable();
@@ -674,30 +859,39 @@ public final class AyanamiDialogue {
                     if (!isAvailable()) return;
                     if (!result.isEmpty()) callback.accept(Result.error(result));
                     else if (stillValid.getAsBoolean())
-                        publish(active, input, reply, usage, callback, observations, true);
+                        publish(active, input, reply, usage, callback, observations, true, "", "");
                     else callback.accept(Result.error("item_interrupted"));
                 };
                 String immediate = applyItem(observations, reply.itemAction, stillValid, itemFinished);
                 if (immediate != null) itemFinished.accept(immediate);
                 return;
             }
-            publish(active, input, reply, usage, callback, observations, viewOpen);
+            publish(active, input, reply, usage, callback, observations, viewOpen, query, sources);
         }
 
         private void publish(Engine active, String input, AyanamiDialogueText.Reply reply, String usage,
-            Consumer<Result> callback, AyanamiWorldContext observations, boolean viewOpen) {
+            Consumer<Result> callback, AyanamiWorldContext observations, boolean viewOpen, String query,
+            String sources) {
+            if ((operatorsOnly && !active.canUse(player)) || !speakerStillNearby()) return;
             History history = active.histories.computeIfAbsent(conversation, ignored -> new History());
             AyanamiDialogueText.appendExchange(history.messages, input, reply.text);
             history.snapshot = AyanamiDialogueText.encodeHistory(history.messages);
             history.usage = usage;
-            if ((operatorsOnly && !active.canUse(player)) || !speakerStillNearby()) return;
+            history.sources = sources;
+            history.topic = query;
+            history.topicAt = System.nanoTime();
+            // Retrieved content or replies derived from it must not flow into a later action-capable request.
+            if (query.isEmpty()) AyanamiDialogueText.appendExchange(history.modelMessages, input, reply.text);
             if (viewOpen && reply.itemAction == null
                 && gestureChance > 0
                 && (reply.lookTarget >= 0 || reply.action != null)
                 && npc.getRNG()
                     .nextInt(100) < gestureChance) {
                 if (reply.lookTarget >= 0) {
-                    if (observations != null) observations.lookAt(npc, reply.lookTarget);
+                    if (observations != null) {
+                        if (reply.inspect) observations.inspect(npc, player, this, reply.lookTarget);
+                        else observations.lookAt(npc, reply.lookTarget);
+                    }
                 } else npc.playDialogueGesture(reply.action);
             }
             AyanamiDialogueNetwork.sendReply(npc, reply.text);
@@ -744,8 +938,12 @@ public final class AyanamiDialogue {
     private static final class History {
 
         private final Deque<Message> messages = new ArrayDeque<>();
+        private final Deque<Message> modelMessages = new ArrayDeque<>();
         private String snapshot = "";
         private String usage = "";
+        private String sources = "";
+        private String topic = "";
+        private long topicAt;
     }
 
     private static final class Budget {
@@ -753,6 +951,8 @@ public final class AyanamiDialogue {
         boolean pending;
         boolean hasSubmitted;
         long lastSubmit;
+        boolean hasSearched;
+        long lastSearch;
     }
 
     private static final class EventLine {
@@ -783,6 +983,7 @@ public final class AyanamiDialogue {
                 return size() > MAX_CONVERSATIONS;
             }
         };
+        private final AyanamiSceneMemory<Conversation> sceneMemory = new AyanamiSceneMemory<>(MAX_CONVERSATIONS);
         private final ConcurrentHashMap<EntityPlayerMP, Integer> openRequests = new ConcurrentHashMap<>();
         private final ConcurrentLinkedQueue<Runnable> finished = new ConcurrentLinkedQueue<>();
         private final ThreadPoolExecutor executor = new ThreadPoolExecutor(
@@ -814,6 +1015,8 @@ public final class AyanamiDialogue {
         private long eventBackoffUntil;
         private volatile boolean running = true;
         private int cleanup;
+        private boolean hasSearched;
+        private long lastSearch;
         private boolean savedSettings;
         private long lastSettingsSave;
 
@@ -936,6 +1139,12 @@ public final class AyanamiDialogue {
 
         private String readKey(AyanamiChatApi.Settings settings) throws IOException {
             String key = vault.read(settings.credentialBinding());
+            // Both canonical OpenAI routes use the same account credential. Do not migrate keys on custom hosts.
+            if (key == null && settings.canUseOpenAiHostedSearch()) {
+                key = vault.read(
+                    settings.format() == Format.RESPONSES ? "https://api.openai.com/v1/chat/completions"
+                        : "https://api.openai.com/v1/responses");
+            }
             if (key != null && !AyanamiChatApi.validKey(key)) throw new IOException("Invalid stored API credential.");
             return key;
         }
@@ -943,6 +1152,12 @@ public final class AyanamiDialogue {
         private void openNearby(EntityPlayerMP player, int id) {
             if (player.worldObj == null || !player.isEntityAlive() || !player.worldObj.playerEntities.contains(player))
                 return;
+            if (id == AyanamiDialogueNetwork.OPEN_NEAREST) {
+                if (player.openContainer != player.inventoryContainer) return;
+                EntityAyanami nearest = AyanamiDialogueNetwork.nearestTalkTarget(player);
+                if (nearest != null) EntityGuiFactory.INSTANCE.open(player, nearest);
+                return;
+            }
             Entity target = player.worldObj.getEntityByID(id);
             if (!(target instanceof EntityAyanami npc) || !npc.isEntityAlive()
                 || npc.isInvisible()
@@ -975,7 +1190,9 @@ public final class AyanamiDialogue {
                 cleanup = 0;
                 long now = System.nanoTime();
                 clients.values()
-                    .removeIf(budget -> !budget.pending && now - budget.lastSubmit >= COOLDOWN_NANOS);
+                    .removeIf(
+                        budget -> !budget.pending && now - budget.lastSubmit >= COOLDOWN_NANOS
+                            && (!budget.hasSearched || now - budget.lastSearch >= SEARCH_COOLDOWN));
             }
         }
     }

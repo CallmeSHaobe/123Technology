@@ -5,7 +5,6 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElement
 import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
 
@@ -21,6 +20,7 @@ import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructa
 import com.gtnewhorizon.structurelib.structure.IItemSource;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.newmaa.othtech.machine.machineclass.OTHTTMultiMachineBaseEM;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
@@ -36,16 +36,13 @@ import tectech.thing.casing.TTCasingsContainer;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTexture;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEMiniActiveTransformer extends OTHTTMultiMachineBaseEM
     implements IConstructable, ISurvivalConstructable {
 
     private boolean grace = false;
 
     private int casingCount = 0;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.mat.0"), // 1 - Energy IO
-    };
 
     private static final IStructureDefinition<OTEMiniActiveTransformer> STRUCTURE_DEFINITION = IStructureDefinition
         .<OTEMiniActiveTransformer>builder()
@@ -158,7 +155,9 @@ public class OTEMiniActiveTransformer extends OTHTTMultiMachineBaseEM
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.mat.0"), // 1 - Energy IO
+        };
     }
 
     @Override
@@ -171,21 +170,21 @@ public class OTEMiniActiveTransformer extends OTHTTMultiMachineBaseEM
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.mat.0"))
-            .addInfo(translateToLocal("ote.tm.mat.1"))
-            .addInfo(translateToLocal("ote.tm.mat.2"))
-            .addInfo(translateToLocal("ote.tm.mat.3"))
-            .addInfo(translateToLocal("ote.tm.mat.4"))
-            .addInfo(translateToLocal("ote.tm.mat.5"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.mat.0"))
+            .addInfo(OTHLocalization.text("ote.tm.mat.1"))
+            .addInfo(OTHLocalization.text("ote.tm.mat.2"))
+            .addInfo(OTHLocalization.text("ote.tm.mat.3"))
+            .addInfo(OTHLocalization.text("ote.tm.mat.4"))
+            .addInfo(OTHLocalization.text("ote.tm.mat.5"))
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - MINI NUKE")
             // .addInfo(translateToLocal("爆炸威力等于安培数"))
             .beginStructureBlock(1, 3, 1, false)
-            .addController(translateToLocal("ote.tm.mat.6"))
-            .addCasingInfoMin(translateToLocal("ote.tm.mat.7"), 5, false)
-            .addEnergyHatch(translateToLocal("ote.tm.mat.8"), 1)
-            .addDynamoHatch(translateToLocal("ote.tm.mat.9"), 1)
+            .addController(OTHLocalization.text("ote.tm.mat.6"))
+            .addCasingInfoMin(OTHLocalization.text("ote.tm.mat.7"), 5, false)
+            .addEnergyHatch(OTHLocalization.text("ote.tm.mat.8"), 1)
+            .addDynamoHatch(OTHLocalization.text("ote.tm.mat.9"), 1)
             .toolTipFinisher();
         return tt;
     }

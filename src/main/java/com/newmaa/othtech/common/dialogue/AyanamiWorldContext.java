@@ -1,7 +1,9 @@
 package com.newmaa.othtech.common.dialogue;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -98,22 +100,24 @@ final class AyanamiWorldContext {
             if (candidate != null && visible(chunks, eye, candidate)) {
                 String label = candidate.label(chunks);
                 if (label != null) {
-                    pointed = candidate;
+                    pointed = candidate.observeTile(chunks);
                     data.addProperty("pointed", label);
                 }
             }
             JsonObject targets = new JsonObject();
             data.add("nearby", targets);
+            // Prefer real tile entities over decorative blocks sampled by the sparse rays below.
+            for (Target tile : nearbyTiles(chunks, eye)) {
+                if (nearby.size() >= MAX_NEARBY) break;
+                if (!tile.sameCell(pointed) && visible(chunks, eye, tile)) addNearby(chunks, targets, nearby, tile);
+            }
             double yaw = Math.toRadians(npc.rotationYaw);
             for (double pitch : NEARBY_PITCH) {
                 for (int n = 0; n < 8 && nearby.size() < MAX_NEARBY; n++) {
                     double angle = yaw + n * Math.PI / 4.0;
                     Target block = trace(chunks, eye, -Math.sin(angle), pitch, Math.cos(angle), RADIUS);
                     if (block == null || block.sameCell(pointed)) continue;
-                    String label = block.label(chunks);
-                    if (label == null || containsLabel(targets, label)) continue;
-                    nearby.add(block);
-                    targets.addProperty(Integer.toString(nearby.size()), label);
+                    addNearby(chunks, targets, nearby, block);
                 }
             }
         }
@@ -147,9 +151,23 @@ final class AyanamiWorldContext {
         return new AyanamiWorldContext(data.toString(), essential.toString(), pointed, nearby, personal);
     }
 
-    String systemSuffix(int budget) {
-        if (SYSTEM_PREFIX.length() + summary.length() <= budget) return SYSTEM_PREFIX + summary;
-        return SYSTEM_PREFIX.length() + essentialSummary.length() <= budget ? SYSTEM_PREFIX + essentialSummary : "";
+    AyanamiWorldContext forSystemBudget(int budget) {
+        if (SYSTEM_PREFIX.length() + summary.length() <= budget) return this;
+        if (SYSTEM_PREFIX.length() + essentialSummary.length() > budget) return null;
+        // Do not resolve target aliases absent from the shorter API request.
+        return new AyanamiWorldContext(essentialSummary, essentialSummary, null, Collections.emptyList(), personal);
+    }
+
+    String publicPointedMachineName() {
+        // Capture already required a loaded, visible target. This is a registration identifier, not a player-set name.
+        TileEntity tile = pointed == null || pointed.observedTile == null ? null : pointed.observedTile.get();
+        if (!(tile instanceof BaseMetaTileEntity machine) || tile.isInvalid()) return null;
+        IMetaTileEntity type = machine.getMetaTileEntity();
+        return type == null ? null : safeId(type.getMetaName());
+    }
+
+    String systemSuffix() {
+        return SYSTEM_PREFIX + summary;
     }
 
     /** Null means an in-progress action will report back through completion. */
@@ -163,10 +181,24 @@ final class AyanamiWorldContext {
     }
 
     void lookAt(EntityAyanami npc, int index) {
-        Target target = index == 0 ? pointed : index > 0 && index <= nearby.size() ? nearby.get(index - 1) : null;
+        Target target = resolveVisible(npc, index);
+        if (target != null) npc.lookAtDialogueBlock(target.x, target.y, target.z);
+    }
+
+    void inspect(EntityAyanami npc, EntityPlayerMP player, Object session, int index) {
+        Target target = resolveVisible(npc, index);
         if (target == null || !(npc.worldObj.getChunkProvider() instanceof ChunkProviderServer chunks)
-            || !visible(chunks, eye(npc), target)) return;
-        npc.lookAtDialogueBlock(target.x, target.y, target.z);
+            || target.observedTile == null) return;
+        TileEntity tile = target.observedTile.get();
+        if (tile != null && tile == target.loadedTile(chunks)) {
+            npc.inspectDialogueBlock(session, player, target.x, target.y, target.z);
+        }
+    }
+
+    private Target resolveVisible(EntityAyanami npc, int index) {
+        Target target = index == 0 ? pointed : index > 0 && index <= nearby.size() ? nearby.get(index - 1) : null;
+        return target != null && npc.worldObj.getChunkProvider() instanceof ChunkProviderServer chunks
+            && visible(chunks, eye(npc), target) ? target : null;
     }
 
     private static void appendInventory(JsonObject data, EntityPlayerMP player) {
@@ -202,6 +234,52 @@ final class AyanamiWorldContext {
         if (id == null) return null;
         int variant = item.getHasSubtypes() ? stack.getItemDamage() : 0;
         return variant > 0 && variant <= 65535 ? id + '#' + variant : id;
+    }
+
+    private static void addNearby(ChunkProviderServer chunks, JsonObject targets, List<Target> nearby, Target target) {
+        String label = target.label(chunks);
+        if (label == null || containsLabel(targets, label)) return;
+        nearby.add(target.observeTile(chunks));
+        targets.addProperty(Integer.toString(nearby.size()), label);
+    }
+
+    private static List<Target> nearbyTiles(ChunkProviderServer chunks, Vec3 eye) {
+        List<Target> candidates = new ArrayList<>();
+        int minX = MathHelper.floor_double(eye.xCoord - RADIUS) >> 4;
+        int maxX = MathHelper.floor_double(eye.xCoord + RADIUS) >> 4;
+        int minZ = MathHelper.floor_double(eye.zCoord - RADIUS) >> 4;
+        int maxZ = MathHelper.floor_double(eye.zCoord + RADIUS) >> 4;
+        for (int cx = minX; cx <= maxX; cx++) {
+            for (int cz = minZ; cz <= maxZ; cz++) {
+                Chunk chunk = loaded(chunks, cx << 4, cz << 4);
+                if (chunk == null) continue;
+                // Read existing tiles only: never load a chunk, instantiate a TE, or inspect its NBT or inventory.
+                for (Object value : chunk.chunkTileEntityMap.values()) {
+                    if (!(value instanceof TileEntity tile) || tile.isInvalid()
+                        || tile.yCoord < 0
+                        || tile.yCoord >= 256
+                        || distanceSq(eye, tile.xCoord, tile.yCoord, tile.zCoord) > RADIUS * RADIUS
+                        || tile.xCoord >> 4 != cx
+                        || tile.zCoord >> 4 != cz) continue;
+                    int x = tile.xCoord & 15, y = tile.yCoord, z = tile.zCoord & 15;
+                    Block block = chunk.getBlock(x, y, z);
+                    if (block != Blocks.air) {
+                        candidates.add(new Target(tile.xCoord, y, tile.zCoord, block, chunk.getBlockMetadata(x, y, z)));
+                    }
+                }
+            }
+        }
+        candidates.sort(
+            Comparator.comparingDouble((Target t) -> distanceSq(eye, t.x, t.y, t.z))
+                .thenComparingInt(t -> t.x)
+                .thenComparingInt(t -> t.y)
+                .thenComparingInt(t -> t.z));
+        return candidates;
+    }
+
+    private static double distanceSq(Vec3 eye, int x, int y, int z) {
+        double dx = x + .5D - eye.xCoord, dy = y + .5D - eye.yCoord, dz = z + .5D - eye.zCoord;
+        return dx * dx + dy * dy + dz * dz;
     }
 
     private static boolean containsLabel(JsonObject labels, String value) {
@@ -375,13 +453,31 @@ final class AyanamiWorldContext {
         final int z;
         final Block block;
         final int meta;
+        final WeakReference<TileEntity> observedTile;
 
         Target(int x, int y, int z, Block block, int meta) {
+            this(x, y, z, block, meta, null);
+        }
+
+        private Target(int x, int y, int z, Block block, int meta, TileEntity tile) {
             this.x = x;
             this.y = y;
             this.z = z;
             this.block = block;
             this.meta = meta;
+            this.observedTile = tile == null ? null : new WeakReference<>(tile);
+        }
+
+        Target observeTile(ChunkProviderServer chunks) {
+            TileEntity tile = loadedTile(chunks);
+            return tile == null ? this : new Target(x, y, z, block, meta, tile);
+        }
+
+        TileEntity loadedTile(ChunkProviderServer chunks) {
+            // The map lookup only observes existing tiles. World.getTileEntity could instantiate a tile.
+            Chunk chunk = loaded(chunks, x, z);
+            TileEntity tile = chunk == null ? null : chunk.chunkTileEntityMap.get(new ChunkPosition(x & 15, y, z & 15));
+            return tile == null || tile.isInvalid() ? null : tile;
         }
 
         boolean sameCell(Target other) {
@@ -392,14 +488,14 @@ final class AyanamiWorldContext {
             String id = safeId(Block.blockRegistry.getNameForObject(block));
             if (id == null) return null;
             String label = meta == 0 ? id : id + '#' + meta;
-            // The map lookup only observes existing tiles. World.getTileEntity could instantiate a tile.
-            Chunk chunk = loaded(chunks, x, z);
-            TileEntity tile = chunk == null ? null : chunk.chunkTileEntityMap.get(new ChunkPosition(x & 15, y, z & 15));
-            if (tile instanceof BaseMetaTileEntity machine && !tile.isInvalid()) {
+            TileEntity tile = loadedTile(chunks);
+            if (tile instanceof BaseMetaTileEntity machine) {
                 IMetaTileEntity type = machine.getMetaTileEntity();
                 String name = type == null ? null : safeId(type.getMetaName());
                 if (name != null && name.length() <= 40) label += " (GT " + name + ')';
                 else if (machine.getMetaTileID() > 0) label += " (GT type " + machine.getMetaTileID() + ')';
+            } else if (tile != null) {
+                label += " (tile entity)";
             }
             return label;
         }

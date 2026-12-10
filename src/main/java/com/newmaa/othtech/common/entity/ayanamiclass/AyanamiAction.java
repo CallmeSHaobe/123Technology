@@ -9,7 +9,9 @@ public enum AyanamiAction {
     WAVE("wave"),
     AWAKENING("awakening"),
     STRIKE("strike"),
-    THRUST("thrust");
+    THRUST("thrust"),
+    INSPECT_MACHINE("inspect_machine"),
+    EXAMINE_ITEM("examine_item");
 
     private static final AyanamiAction[] PRESETS = { STANDING, NOD, LOOK_AROUND, WAVE };
     private final String id;
@@ -20,6 +22,19 @@ public enum AyanamiAction {
 
     public String getId() {
         return id;
+    }
+
+    public boolean isOneShot() {
+        switch (this) {
+            case AWAKENING:
+            case STRIKE:
+            case THRUST:
+            case INSPECT_MACHINE:
+            case EXAMINE_ITEM:
+                return true;
+            default:
+                return false;
+        }
     }
 
     public AyanamiAction next() {

@@ -3,7 +3,6 @@ package com.newmaa.othtech.machine;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static gregtech.api.enums.HatchElement.InputBus;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
 
@@ -35,6 +34,7 @@ import com.newmaa.othtech.common.item.itemMisc.ItemSuicideDrone;
 import com.newmaa.othtech.common.render.misc.RenderDrone;
 import com.newmaa.othtech.machine.gui.OTEDroneLaunchPlatformGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import cpw.mods.fml.relauncher.Side;
@@ -60,6 +60,7 @@ import gregtech.common.render.IMTERenderer;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
 import io.netty.buffer.ByteBuf;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEDroneLaunchPlatform extends OTHMultiMachineBase<OTEDroneLaunchPlatform> implements IMTERenderer {
 
     // ===================== Tuning Constants =====================
@@ -566,13 +567,13 @@ public class OTEDroneLaunchPlatform extends OTHMultiMachineBase<OTEDroneLaunchPl
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tt.drone_launch_platform"))
-            .addInfo(EnumChatFormatting.RED + translateToLocal("ote.tm.drone_launch_platform.0"))
-            .addInfo(translateToLocal("ote.drone.info.1"))
-            .addInfo(translateToLocal("ote.drone.info.2"))
-            .addInfo(translateToLocal("ote.drone.info.3"))
-            .addInfo(translateToLocal("ote.drone.info.4"))
-            .addInfo(translateToLocal("ote.drone.info.rail_length"))
+        tt.addMachineType(OTHLocalization.text("ote.tt.drone_launch_platform"))
+            .addInfo(EnumChatFormatting.RED + OTHLocalization.text("ote.tm.drone_launch_platform.0"))
+            .addInfo(OTHLocalization.text("ote.drone.info.1"))
+            .addInfo(OTHLocalization.text("ote.drone.info.2"))
+            .addInfo(OTHLocalization.text("ote.drone.info.3"))
+            .addInfo(OTHLocalization.text("ote.drone.info.4"))
+            .addInfo(OTHLocalization.text("ote.drone.info.rail_length"))
             .addSeparator()
             .addInfo("§a123Technology - SuicideDronePlatform")
             .beginVariableStructureBlock(
@@ -583,8 +584,8 @@ public class OTEDroneLaunchPlatform extends OTHMultiMachineBase<OTEDroneLaunchPl
                 MIN_RAIL_PIECES + 2,
                 MAX_RAIL_PIECES + 2,
                 false)
-            .addController(translateToLocal("oth.hint.front_bottom"))
-            .addInputBus(translateToLocal("ote.drone.hint.input_bus"), 1)
+            .addController(OTHLocalization.text("oth.hint.front_bottom"))
+            .addInputBus(OTHLocalization.text("ote.drone.hint.input_bus"), 1)
             .toolTipFinisher();
         return tt;
     }

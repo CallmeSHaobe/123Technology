@@ -3,6 +3,9 @@ package com.newmaa.othtech.common.dialogue;
 import static net.minecraft.util.StatCollector.translateToLocal;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
+import java.awt.Desktop;
+import java.io.IOException;
+import java.net.URI;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -46,6 +49,7 @@ import com.cleanroommc.modularui.widget.scroll.VerticalScrollData;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.TextWidget;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
+import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Format;
 import com.newmaa.othtech.common.dialogue.AyanamiDialogueText.HistoryEntry;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Effort;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Mode;
@@ -56,7 +60,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import me.eigenraven.lwjgl3ify.api.InputEvents;
 
-/** MUI2 chat input and a private, read-only view of the server's recent completed dialogue. */
+/** MUI2 chat input and a private, read-only view of recent dialogue and its search sources. */
 public final class AyanamiChatGui {
 
     static final String PREFIX = "oth.ayanami.dialogue.";
@@ -83,6 +87,7 @@ public final class AyanamiChatGui {
     private static final int HISTORY_HEIGHT = 62;
     private static final int INPUT_TOP = 83;
     private static final int MAX_USAGE_CHARS = 59; // Three 19-digit longs plus two separators.
+    private static final int MAX_SOURCES_CHARS = 3072;
     private static final int SETTINGS_OVERHEAD_BYTES = 12;
 
     private AyanamiChatGui() {}
@@ -125,12 +130,14 @@ public final class AyanamiChatGui {
         StringSyncValue saveStatus = outboundString(() -> turn == null ? "" : turn.saveStatus);
         StringSyncValue history = outboundString(() -> turn == null ? "" : turn.history);
         StringSyncValue usage = outboundString(() -> turn == null ? "" : turn.usage);
+        StringSyncValue sources = outboundString(() -> turn == null ? "" : turn.sources);
         sync.syncValue("error", error);
         sync.syncValue("pending", pending);
         sync.syncValue("settings_snapshot", snapshot);
         sync.syncValue("settings_save_status", saveStatus);
         sync.syncValue("history", history);
         sync.syncValue("usage", usage);
+        sync.syncValue("sources", sources);
 
         ModularPanel panel = ModularPanel.defaultPanel("ayanami_dialogue", WIDTH, HEIGHT);
         // The panel constructor sets a center/top anchor; remove it before assigning a bottom edge.
@@ -139,7 +146,7 @@ public final class AyanamiChatGui {
         panel.horizontalCenter()
             .bottom(16)
             .background(new Rectangle().color(0xB91B2230));
-        if (sync.isClient()) addHistory(panel, history);
+        if (sync.isClient()) addHistory(panel, history, sources);
         ChatEntry input = new ChatEntry();
         StringValue draft = new StringValue("");
         input.value(draft)
@@ -202,12 +209,17 @@ public final class AyanamiChatGui {
     }
 
     @SideOnly(Side.CLIENT)
-    private static void addHistory(ModularPanel panel, StringSyncValue history) {
+    private static void addHistory(ModularPanel panel, StringSyncValue history, StringSyncValue sources) {
         panel.child(
-            new HistoryView(history).left(7)
+            new HistoryView(history, sources).left(7)
                 .top(17)
                 .size(HISTORY_WIDTH, HISTORY_HEIGHT)
                 .background(new Rectangle().color(0x8F0D1420)));
+    }
+
+    private static String boundedSources(String snapshot) {
+        // Do not truncate links; an oversized snapshot is an invalid payload, not a partial source list.
+        return snapshot == null || snapshot.length() > MAX_SOURCES_CHARS ? "" : snapshot;
     }
 
     // A getter-only MUI value still decodes forged client writes into its cache unless this is overridden.
@@ -299,15 +311,20 @@ public final class AyanamiChatGui {
         private static final int SCROLLBAR_WIDTH = 4;
         private static final int PLAYER_COLOR = 0xFFABE0DD;
         private static final int REI_COLOR = 0xFFB5C9FF;
+        private static final int LINK_COLOR = 0xFF88C9FF;
+        private static final String SOURCE_SEPARATOR = " — ";
         private final StringSyncValue history;
+        private final StringSyncValue sources;
         private final List<HistoryLine> lines = new ArrayList<>();
         private String cachedSnapshot;
+        private String cachedSources;
         private int cachedWidth;
         private int lineHeight;
 
-        private HistoryView(StringSyncValue history) {
+        private HistoryView(StringSyncValue history, StringSyncValue sources) {
             super(new VerticalScrollData(false, SCROLLBAR_WIDTH));
             this.history = history;
+            this.sources = sources;
         }
 
         @Override
@@ -337,6 +354,35 @@ public final class AyanamiChatGui {
             }
         }
 
+        @Override
+        public Interactable.Result onMousePressed(int button) {
+            Interactable.Result scroll = super.onMousePressed(button);
+            Minecraft mc = Minecraft.getMinecraft();
+            if (scroll != Interactable.Result.IGNORE || button != 0
+                || !GuiScreen.isCtrlKeyDown()
+                || !mc.gameSettings.chatLinks) return scroll;
+            FontRenderer font = mc.fontRenderer;
+            updateLines(font);
+            int x = getContext().getMouseX();
+            int y = getContext().getMouseY();
+            if (x < 0 || x >= getArea().width - SCROLLBAR_WIDTH || y < 0 || y >= getArea().height) return scroll;
+            int contentY = y + getScrollY() - 1;
+            if (contentY < 0 || lineHeight <= 0 || contentY % lineHeight >= font.FONT_HEIGHT) return scroll;
+            int index = contentY / lineHeight;
+            if (index >= lines.size()) return scroll;
+            HistoryLine line = lines.get(index);
+            if (line.url == null || x < line.textX || x >= line.textX + font.getStringWidth(line.text)) return scroll;
+            try {
+                if (Desktop.isDesktopSupported()) {
+                    Desktop desktop = Desktop.getDesktop();
+                    if (desktop.isSupported(Desktop.Action.BROWSE)) desktop.browse(URI.create(line.url));
+                }
+            } catch (IOException | RuntimeException ignored) {
+                // The platform may not have a browser; the source stays visible in the panel.
+            }
+            return Interactable.Result.SUCCESS;
+        }
+
         private void drawLines(FontRenderer font) {
             if (lines.isEmpty()) {
                 font.drawString(translateToLocal(PREFIX + "history_empty"), LABEL_X, 3, MUTED);
@@ -351,16 +397,20 @@ public final class AyanamiChatGui {
                 HistoryLine line = lines.get(i);
                 if (line.roleKey != null)
                     font.drawString(translateToLocal(PREFIX + line.roleKey), LABEL_X, y, line.color);
-                font.drawString(line.text, TEXT_X, y, INK);
+                font.drawString(line.text, line.textX, y, line.textColor);
             }
         }
 
         private void updateLines(FontRenderer font) {
             String snapshot = history.getStringValue();
+            String sourceSnapshot = boundedSources(sources.getStringValue());
             int width = Math.max(1, getArea().width - TEXT_X - SCROLLBAR_WIDTH - 4);
             int height = font.FONT_HEIGHT + 1;
-            if (snapshot.equals(cachedSnapshot) && width == cachedWidth && height == lineHeight) return;
+            if (snapshot.equals(cachedSnapshot) && sourceSnapshot.equals(cachedSources)
+                && width == cachedWidth
+                && height == lineHeight) return;
             cachedSnapshot = snapshot;
+            cachedSources = sourceSnapshot;
             cachedWidth = width;
             lineHeight = height;
             lines.clear();
@@ -368,14 +418,39 @@ public final class AyanamiChatGui {
                 String roleKey = message.assistant ? "history_rei" : "history_you";
                 int color = message.assistant ? REI_COLOR : PLAYER_COLOR;
                 for (String line : font.listFormattedStringToWidth(message.text, width)) {
-                    lines.add(new HistoryLine(roleKey, color, line));
+                    lines.add(new HistoryLine(roleKey, color, line, TEXT_X, INK));
                     roleKey = null;
+                }
+            }
+            int sourceStart = lines.size();
+            if (!sourceSnapshot.isEmpty()) {
+                lines.add(new HistoryLine("sources", MUTED, "", LABEL_X, MUTED));
+                int sourceX = LABEL_X + 6;
+                int sourceWidth = Math.max(1, getArea().width - sourceX - SCROLLBAR_WIDTH - 4);
+                if (Minecraft.getMinecraft().gameSettings.chatLinks) {
+                    for (String hint : font
+                        .listFormattedStringToWidth(translateToLocal(PREFIX + "sources_hint"), sourceWidth)) {
+                        lines.add(new HistoryLine(null, MUTED, hint, sourceX, MUTED));
+                    }
+                }
+                for (String row : sourceSnapshot.split("\n")) {
+                    int separator = row.lastIndexOf(SOURCE_SEPARATOR);
+                    String url = separator < 0 ? null
+                        : AyanamiWebSearch.usableUrl(row.substring(separator + SOURCE_SEPARATOR.length()));
+                    // Each visual line of a wrapped result opens that result's validated URL, never another row's.
+                    for (String line : font.listFormattedStringToWidth(row, sourceWidth)) {
+                        lines.add(new HistoryLine(null, MUTED, line, sourceX, url == null ? MUTED : LINK_COLOR, url));
+                    }
                 }
             }
             VerticalScrollData scroll = getScrollArea().getScrollY();
             int contentHeight = 2 + lines.size() * lineHeight;
             scroll.setScrollSize(contentHeight);
-            scroll.scrollTo(getScrollArea(), Math.max(0, contentHeight - getArea().height));
+            int bottom = Math.max(0, contentHeight - getArea().height);
+            // Long source URLs should not push the latest reply entirely above the initial viewport.
+            int initial = sourceSnapshot.isEmpty() ? bottom
+                : Math.min(bottom, Math.max(0, sourceStart - 3) * lineHeight);
+            scroll.scrollTo(getScrollArea(), initial);
         }
 
         private static final class HistoryLine {
@@ -383,11 +458,21 @@ public final class AyanamiChatGui {
             private final String roleKey;
             private final int color;
             private final String text;
+            private final int textX;
+            private final int textColor;
+            private final String url;
 
-            private HistoryLine(String roleKey, int color, String text) {
+            private HistoryLine(String roleKey, int color, String text, int textX, int textColor) {
+                this(roleKey, color, text, textX, textColor, null);
+            }
+
+            private HistoryLine(String roleKey, int color, String text, int textX, int textColor, String url) {
+                this.url = url;
                 this.roleKey = roleKey;
                 this.color = color;
                 this.text = text;
+                this.textX = textX;
+                this.textColor = textColor;
             }
         }
     }
@@ -528,9 +613,11 @@ public final class AyanamiChatGui {
         final Mode thinkingMode;
         final Effort reasoningEffort;
         final int maxReplyChars;
+        final Format apiFormat;
 
         SettingsUpdate(String endpoint, String model, boolean enabled, boolean completionTokens, byte[] key,
-            Protocol reasoningProtocol, Mode thinkingMode, Effort reasoningEffort, int maxReplyChars) {
+            Protocol reasoningProtocol, Mode thinkingMode, Effort reasoningEffort, int maxReplyChars,
+            Format apiFormat) {
             this.endpoint = endpoint;
             this.model = model;
             this.enabled = enabled;
@@ -540,6 +627,7 @@ public final class AyanamiChatGui {
             this.thinkingMode = thinkingMode;
             this.reasoningEffort = reasoningEffort;
             this.maxReplyChars = maxReplyChars;
+            this.apiFormat = apiFormat;
         }
 
         void eraseKey() {
@@ -561,6 +649,7 @@ public final class AyanamiChatGui {
         private String saveStatus = "";
         private String history = "";
         private String usage = "";
+        private String sources = "";
         private int settingsRevision;
         private int saveRevision;
         private boolean initialized;
@@ -594,7 +683,7 @@ public final class AyanamiChatGui {
         private void receiveSettings(PacketBuffer packet) {
             if (closed.get() || settingsUpdate.get() != null
                 || packet.readableBytes() < SETTINGS_OVERHEAD_BYTES
-                || packet.readableBytes() > (MAX_ENDPOINT + MAX_MODEL) * 3 + MAX_API_KEY + SETTINGS_OVERHEAD_BYTES)
+                || packet.readableBytes() > (MAX_ENDPOINT + MAX_MODEL) * 3 + MAX_API_KEY + SETTINGS_OVERHEAD_BYTES + 1)
                 return;
             byte[] key = null;
             try {
@@ -614,10 +703,17 @@ public final class AyanamiChatGui {
                 String model = decode(packet, packet.readUnsignedShort(), MAX_MODEL);
                 if (endpoint == null || model == null) return;
                 int keyLength = packet.readUnsignedShort();
-                if (keyLength > MAX_API_KEY || keyLength != packet.readableBytes()) return;
+                int tail = packet.readableBytes() - keyLength;
+                if (keyLength > MAX_API_KEY || tail < 0 || tail > 1) return;
                 key = new byte[keyLength];
                 packet.readBytes(key);
                 for (byte value : key) if (value < '!' || value > '~') return;
+                Format apiFormat = null; // Legacy updates preserve the current server format.
+                if (tail == 1) {
+                    int format = packet.readUnsignedByte();
+                    if (format >= Format.values().length) return;
+                    apiFormat = Format.values()[format];
+                }
                 SettingsUpdate update = new SettingsUpdate(
                     endpoint,
                     model,
@@ -627,7 +723,8 @@ public final class AyanamiChatGui {
                     protocols[protocol],
                     modes[thinking],
                     efforts[effort],
-                    maxReplyChars);
+                    maxReplyChars,
+                    apiFormat);
                 if (settingsUpdate.compareAndSet(null, update)) {
                     key = null; // Ownership transferred to the single-entry mailbox.
                     if (closed.get() && settingsUpdate.compareAndSet(update, null)) update.eraseKey();
@@ -684,7 +781,8 @@ public final class AyanamiChatGui {
                         update.reasoningProtocol,
                         update.thinkingMode,
                         update.reasoningEffort,
-                        update.maxReplyChars);
+                        update.maxReplyChars,
+                        update.apiFormat);
                 } finally {
                     update.eraseKey();
                 }
@@ -696,6 +794,7 @@ public final class AyanamiChatGui {
             }
             history = session.historySnapshot();
             usage = session.usageSnapshot();
+            sources = boundedSources(session.sourcesSnapshot());
             String text = incoming.getAndSet(null);
             if (pending) return;
             if (text == null) return;
@@ -720,6 +819,7 @@ public final class AyanamiChatGui {
             settingsRead.set(false);
             history = "";
             usage = "";
+            sources = "";
             session.close();
         }
     }

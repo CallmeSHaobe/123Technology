@@ -37,6 +37,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import bartworks.API.BorosilicateGlass;
 import goodgenerator.loader.Loaders;
@@ -60,6 +61,7 @@ import gtPlusPlus.core.block.ModBlocks;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEMegaCircuitAssLine extends OTHMultiMachineBase<OTEMegaCircuitAssLine> {
 
     private boolean isUnlocked = false;
@@ -77,9 +79,6 @@ public class OTEMegaCircuitAssLine extends OTHMultiMachineBase<OTEMegaCircuitAss
     private final int depthOffSet = 3;
 
     private static IStructureDefinition<OTEMegaCircuitAssLine> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.mca.0") };
 
     // Structured by NewMaa
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
@@ -201,7 +200,8 @@ public class OTEMegaCircuitAssLine extends OTHMultiMachineBase<OTEMegaCircuitAss
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.mca.0") };
     }
 
     @Override
@@ -259,22 +259,22 @@ public class OTEMegaCircuitAssLine extends OTHMultiMachineBase<OTEMegaCircuitAss
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.mca.0"))
-            .addInfo(translateToLocal("ote.tm.mca.1"))
-            .addInfo(translateToLocal("ote.tm.mca.2"))
-            .addInfo(translateToLocal("ote.tm.mca.3"))
-            .addInfo(translateToLocal("ote.tm.mca.4"))
-            .addInfo(translateToLocal("ote.tm.mca.5"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.mca.0"))
+            .addInfo(OTHLocalization.text("ote.tm.mca.1"))
+            .addInfo(OTHLocalization.text("ote.tm.mca.2"))
+            .addInfo(OTHLocalization.text("ote.tm.mca.3"))
+            .addInfo(OTHLocalization.text("ote.tm.mca.4"))
+            .addInfo(OTHLocalization.text("ote.tm.mca.5"))
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§d123Technology - CircuitAssemblerLine")
-            .addController(translateToLocal("ote.tn.mca"))
+            .addController(OTHLocalization.text("ote.tn.mca"))
             .beginStructureBlock(29, 9, 13, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

@@ -1,12 +1,19 @@
 package com.newmaa.othtech.common.dialogue;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
+import net.minecraft.util.AxisAlignedBB;
 import net.minecraftforge.common.util.FakePlayer;
 
 import com.newmaa.othtech.OTHTechnology;
@@ -25,6 +32,8 @@ import io.netty.buffer.ByteBuf;
 public final class AyanamiDialogueNetwork {
 
     public static final double BUBBLE_RANGE = 12D;
+    public static final double TALK_RANGE = 8D;
+    static final int OPEN_NEAREST = -2;
 
     private static final SimpleNetworkWrapper CHANNEL = NetworkRegistry.INSTANCE.newSimpleChannel("oth_ayanami");
     private static final int AMBIENT_TEXT = 0x80;
@@ -69,6 +78,27 @@ public final class AyanamiDialogueNetwork {
         CHANNEL.sendToServer(new Open(entityId));
     }
 
+    public static void requestOpenNearest() {
+        requestOpen(OPEN_NEAREST);
+    }
+
+    /** Run on the world thread. The client only predicts whether to use normal chat; the server picks the NPC. */
+    public static EntityAyanami nearestTalkTarget(EntityPlayer player) {
+        AxisAlignedBB bounds = player.boundingBox.expand(TALK_RANGE, TALK_RANGE, TALK_RANGE);
+        EntityAyanami nearest = null;
+        double bestDistance = TALK_RANGE * TALK_RANGE;
+        for (Object candidate : player.worldObj.getEntitiesWithinAABB(EntityAyanami.class, bounds)) {
+            if (!(candidate instanceof EntityAyanami npc) || !npc.isEntityAlive() || npc.isInvisible()) continue;
+            double distance = player.getDistanceSqToEntity(npc);
+            if (distance > bestDistance
+                || (distance == bestDistance && nearest != null && nearest.getEntityId() < npc.getEntityId())
+                || !player.canEntityBeSeen(npc)) continue;
+            nearest = npc;
+            bestDistance = distance;
+        }
+        return nearest;
+    }
+
     static void sendReply(EntityAyanami npc, String text) {
         if (npc.worldObj.isRemote || !npc.isEntityAlive()) return;
         // Broadcast only Rei's already-sanitized line, never the question, history, or inventory snapshot.
@@ -83,22 +113,77 @@ public final class AyanamiDialogueNetwork {
     }
 
     public static void sendLocalLine(EntityPlayerMP player, EntityAyanami npc, LocalLine line) {
-        CHANNEL.sendTo(new Reply(player.dimension, npc.getEntityId(), line), player);
+        if (!isEventRecipient(player, npc) || line == null) return;
+        String text = ShippedLines.get(player, line.key);
+        if (text == null) {
+            // Preserve the client-side locale-key path if the server resource is unavailable.
+            CHANNEL.sendTo(new Reply(player.dimension, npc.getEntityId(), line), player);
+        } else {
+            sendEventLine(player, npc, text, false);
+        }
     }
 
     public static void sendEventLine(EntityPlayerMP player, EntityAyanami npc, String text, boolean ambient) {
-        if (player == null || npc == null || text == null || player.worldObj != npc.worldObj) return;
+        if (!isEventRecipient(player, npc) || text == null) return;
         String cleaned = AyanamiDialogueText.clean(text, AyanamiDialogueText.MAX_REPLY);
         if (cleaned.isEmpty()) return;
         CHANNEL.sendTo(new Reply(player.dimension, npc.getEntityId(), ambient ? AMBIENT_TEXT : 0, cleaned), player);
+        AyanamiDialogue.recordSceneEvent(player, npc, ambient ? "ambient_line" : "private_line", cleaned);
     }
 
     public static void sendAmbientFallback(EntityPlayerMP player, EntityAyanami npc, int variant) {
-        if (player == null || npc == null
-            || player.worldObj != npc.worldObj
-            || variant < 1
-            || variant > AMBIENT_VARIANTS) return;
-        CHANNEL.sendTo(new Reply(player.dimension, npc.getEntityId(), AMBIENT_TEXT + variant, null), player);
+        if (!isEventRecipient(player, npc) || variant < 1 || variant > AMBIENT_VARIANTS) return;
+        String text = ShippedLines.get(player, AMBIENT_KEY_PREFIX + variant);
+        if (text == null) {
+            CHANNEL.sendTo(new Reply(player.dimension, npc.getEntityId(), AMBIENT_TEXT + variant, null), player);
+        } else {
+            sendEventLine(player, npc, text, true);
+        }
+    }
+
+    private static boolean isEventRecipient(EntityPlayerMP player, EntityAyanami npc) {
+        return player != null && !(player instanceof FakePlayer)
+            && npc != null
+            && npc.worldObj != null
+            && !npc.worldObj.isRemote
+            && player.worldObj == npc.worldObj
+            && player.isEntityAlive()
+            && npc.isEntityAlive();
+    }
+
+    /** Resolve from shipped translations, not the server's global language or another player's locale. */
+    private static final class ShippedLines {
+
+        private static final Map<String, String> ENGLISH = load("en_US");
+        private static final Map<String, String> CHINESE = load("zh_CN");
+
+        private static String get(EntityPlayerMP player, String key) {
+            String localized = "zh_cn".equals(playerLocale(player)) ? CHINESE.get(key) : null;
+            return localized != null ? localized : ENGLISH.get(key);
+        }
+
+        private static Map<String, String> load(String locale) {
+            Map<String, String> lines = new HashMap<>();
+            String path = "/assets/123technology/lang/" + locale + ".lang";
+            try (InputStream stream = AyanamiDialogueNetwork.class.getResourceAsStream(path)) {
+                if (stream == null) return lines;
+                try (
+                    BufferedReader reader = new BufferedReader(new InputStreamReader(stream, StandardCharsets.UTF_8))) {
+                    for (String line; (line = reader.readLine()) != null;) {
+                        int separator = line.indexOf('=');
+                        if (separator <= 0
+                            || !(line.startsWith("oth.ayanami.speech.") || line.startsWith(AMBIENT_KEY_PREFIX)))
+                            continue;
+                        String text = AyanamiDialogueText
+                            .clean(line.substring(separator + 1), AyanamiDialogueText.MAX_REPLY);
+                        if (!text.isEmpty()) lines.put(line.substring(0, separator), text);
+                    }
+                }
+            } catch (IOException ignored) {
+                // Keep any complete entries already read; a missing key falls back per recipient.
+            }
+            return lines;
+        }
     }
 
     public enum LocalLine {
@@ -141,7 +226,7 @@ public final class AyanamiDialogueNetwork {
 
         @Override
         public IMessage onMessage(Open message, MessageContext context) {
-            if (message.entityId >= 0)
+            if (message.entityId >= 0 || message.entityId == OPEN_NEAREST)
                 AyanamiDialogue.queueOpen(context.getServerHandler().playerEntity, message.entityId);
             return null;
         }

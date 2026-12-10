@@ -28,6 +28,7 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.value.sync.StringSyncValue;
 import com.cleanroommc.modularui.widgets.menu.DropdownWidget;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
+import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Format;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Effort;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Mode;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Protocol;
@@ -68,6 +69,7 @@ final class AyanamiChatSettingsGui {
     private boolean saving;
     private boolean enabled;
     private boolean completionTokens;
+    private Format apiFormat = Format.CHAT_COMPLETIONS;
     private Protocol reasoningProtocol = Protocol.AUTO;
     private Mode thinkingMode = Mode.DEFAULT;
     private Effort reasoningEffort = Effort.DEFAULT;
@@ -92,6 +94,7 @@ final class AyanamiChatSettingsGui {
             + (char) ('0' + view.reasoningProtocol.ordinal())
             + (char) ('0' + view.thinkingMode.ordinal())
             + (char) ('0' + view.reasoningEffort.ordinal())
+            + (char) ('0' + view.apiFormat.ordinal())
             + '\n'
             + view.maxReplyChars;
     }
@@ -113,6 +116,7 @@ final class AyanamiChatSettingsGui {
         clearKey();
         enabled = false;
         completionTokens = false;
+        apiFormat = Format.CHAT_COMPLETIONS;
         reasoningProtocol = Protocol.AUTO;
         thinkingMode = Mode.DEFAULT;
         reasoningEffort = Effort.DEFAULT;
@@ -133,11 +137,22 @@ final class AyanamiChatSettingsGui {
             }
         }.size(WIDTH, HEIGHT)
             .background(new Rectangle().color(0xF4252937));
-        endpointField = field(endpoint, MAX_ENDPOINT, 31);
-        modelField = field(model, MAX_MODEL, 62).width(194);
-        replyLengthField = field(replyLength, 4, 181).setPattern(DIGITS)
+        endpointField = field(endpoint, MAX_ENDPOINT, 42).tooltip(t -> t.addLine(IKey.lang(PREFIX + "endpoint_hint")));
+        modelField = field(model, MAX_MODEL, 74).width(194);
+        replyLengthField = field(replyLength, 4, 185).setPattern(DIGITS)
             .left(WIDTH - 69)
             .width(60);
+        SelectMenu<Format> format = menu(
+            "api_format",
+            Format.class,
+            () -> apiFormat,
+            this::selectFormat,
+            Format::values,
+            value -> choiceLabel("api_format", value),
+            211,
+            23,
+            132).directionDown()
+                .tooltip(t -> t.addLine(IKey.lang(PREFIX + "api_format_hint")));
         SelectMenu<String> presets = menu(
             "presets",
             String.class,
@@ -146,16 +161,16 @@ final class AyanamiChatSettingsGui {
             () -> MODEL_PRESETS,
             value -> value.equals(CUSTOM_MODEL) ? translateToLocal(PREFIX + "model_custom") : value,
             210,
-            62,
+            74,
             133).directionDown();
         SelectMenu<Protocol> protocol = menu("protocol", Protocol.class, () -> reasoningProtocol, value -> {
             reasoningProtocol = value;
             normalizeReasoning();
-        }, Protocol::values, value -> choiceLabel("reasoning_protocol", value), 9, 128, 112);
+        }, Protocol::values, value -> choiceLabel("reasoning_protocol", value), 9, 143, 112);
         SelectMenu<Mode> mode = menu("thinking", Mode.class, () -> thinkingMode, value -> {
             thinkingMode = value;
             normalizeReasoning();
-        }, this::allowedModes, value -> choiceLabel("thinking_mode", value), 130, 128, 100);
+        }, this::allowedModes, value -> choiceLabel("thinking_mode", value), 130, 143, 100);
         SelectMenu<Effort> effort = menu(
             "effort",
             Effort.class,
@@ -164,14 +179,14 @@ final class AyanamiChatSettingsGui {
             this::allowedEfforts,
             value -> choiceLabel("reasoning_effort", value),
             239,
-            128,
+            143,
             104);
         keyField = new MaskedKeyField();
         keyField.setTextColor(INK)
             .hintColor(MUTED)
             .hintText(translateToLocal(PREFIX + "api_key_hint"))
             .left(9)
-            .top(93)
+            .top(108)
             .size(INNER, 17)
             .background(new Rectangle().color(FIELD))
             .setEnabledIf(w -> canEdit && canWriteKey && !saving);
@@ -179,45 +194,57 @@ final class AyanamiChatSettingsGui {
             .onUpdateListener(ignored -> update(), true)
             .child(label(IKey.lang(PREFIX + "settings"), 9, 6, 150, INK))
             .child(button(IKey.lang(PREFIX + "close"), WIDTH - 59, 5, 50, panel::closeIfOpen))
-            .child(label(IKey.lang(PREFIX + "endpoint"), 9, 21, INNER, MUTED).setEnabledIf(w -> canEdit))
+            .child(label(IKey.lang(PREFIX + "endpoint"), 9, 27, 131, MUTED).setEnabledIf(w -> canEdit))
+            .child(label(IKey.lang(PREFIX + "api_format"), 143, 27, 65, MUTED).setEnabledIf(w -> canEdit))
+            .child(format)
             .child(endpointField)
-            .child(label(IKey.lang(PREFIX + "model"), 9, 52, 194, MUTED).setEnabledIf(w -> canEdit))
-            .child(label(IKey.lang(PREFIX + "model_presets"), 210, 52, 133, MUTED).setEnabledIf(w -> canEdit))
+            .child(label(IKey.lang(PREFIX + "model"), 9, 63, 194, MUTED).setEnabledIf(w -> canEdit))
+            .child(label(IKey.lang(PREFIX + "model_presets"), 210, 63, 133, MUTED).setEnabledIf(w -> canEdit))
             .child(modelField)
             .child(presets)
-            .child(label(IKey.lang(PREFIX + "api_key"), 9, 83, 55, MUTED).setEnabledIf(w -> canEdit))
+            .child(label(IKey.lang(PREFIX + "api_key"), 9, 97, 55, MUTED).setEnabledIf(w -> canEdit))
             .child(
-                label(IKey.dynamic(this::keyLabel), 67, 83, INNER - 58, MUTED).scale(0.74F)
+                label(IKey.dynamic(this::keyLabel), 67, 97, INNER - 58, MUTED).scale(0.74F)
                     .setEnabledIf(w -> canEdit))
             .child(keyField)
-            .child(label(IKey.lang(PREFIX + "reasoning_protocol"), 9, 117, 112, MUTED).setEnabledIf(w -> canEdit))
-            .child(label(IKey.lang(PREFIX + "thinking_mode"), 130, 117, 100, MUTED).setEnabledIf(w -> canEdit))
-            .child(label(IKey.lang(PREFIX + "reasoning_effort"), 239, 117, 104, MUTED).setEnabledIf(w -> canEdit))
+            .child(label(IKey.lang(PREFIX + "reasoning_protocol"), 9, 132, 112, MUTED).setEnabledIf(w -> canEdit))
+            .child(label(IKey.lang(PREFIX + "thinking_mode"), 130, 132, 100, MUTED).setEnabledIf(w -> canEdit))
+            .child(label(IKey.lang(PREFIX + "reasoning_effort"), 239, 132, 104, MUTED).setEnabledIf(w -> canEdit))
             .child(protocol)
             .child(mode)
             .child(effort)
             .child(
-                label(IKey.lang(PREFIX + "enabled"), 9, 162, 78, INK).scale(0.9F)
+                label(IKey.lang(PREFIX + "enabled"), 9, 170, 78, INK).scale(0.9F)
                     .setEnabledIf(w -> canEdit))
             .child(
                 button(
                     IKey.dynamic(() -> onOff(enabled)),
                     86,
-                    157,
+                    165,
                     40,
                     () -> { if (canEdit && !saving) enabled = !enabled; }).setEnabledIf(w -> canEdit && !saving))
             .child(
-                label(IKey.lang(PREFIX + "completion_tokens"), 141, 162, 147, INK).scale(0.78F)
-                    .setEnabledIf(w -> canEdit))
+                label(
+                    IKey.dynamic(
+                        () -> translateToLocal(
+                            PREFIX
+                                + (apiFormat == Format.RESPONSES ? "responses_output_tokens" : "completion_tokens"))),
+                    141,
+                    170,
+                    158,
+                    INK).scale(0.78F)
+                        .setEnabledIf(w -> canEdit))
             .child(
                 button(
-                    IKey.dynamic(() -> onOff(usesCompletionTokens())),
+                    IKey.dynamic(
+                        () -> apiFormat == Format.RESPONSES ? translateToLocal(PREFIX + "api_format_fixed")
+                            : onOff(usesCompletionTokens())),
                     WIDTH - 49,
-                    157,
+                    165,
                     40,
                     () -> { if (canEdit && !saving && !fixedCompletionTokens()) completionTokens = !completionTokens; })
-                        .setEnabledIf(w -> canEdit && !saving))
-            .child(label(IKey.lang(PREFIX + "max_reply_chars"), 9, 186, 258, INK).setEnabledIf(w -> canEdit))
+                        .setEnabledIf(w -> canEdit && !saving && apiFormat == Format.CHAT_COMPLETIONS))
+            .child(label(IKey.lang(PREFIX + "max_reply_chars"), 9, 190, 258, INK).setEnabledIf(w -> canEdit))
             .child(replyLengthField)
             .child(
                 button(IKey.lang(PREFIX + "save"), WIDTH - 59, 213, 50, this::save)
@@ -226,6 +253,23 @@ final class AyanamiChatSettingsGui {
                 label(IKey.dynamic(() -> statusKey.isEmpty() ? "" : translateToLocal(statusKey)), 9, 213, 278, MUTED)
                     .scale(0.85F)
                     .color(() -> statusKey.startsWith(PREFIX + "error.") ? ERROR : MUTED));
+    }
+
+    private void selectFormat(Format format) {
+        if (format == apiFormat) return;
+        apiFormat = format;
+        String address = endpointField.getText()
+            .trim();
+        String oldSuffix = format == Format.RESPONSES ? "/chat/completions" : "/responses";
+        String newSuffix = format == Format.RESPONSES ? "/responses" : "/chat/completions";
+        if (address.endsWith(oldSuffix)) {
+            String adjusted = address.substring(0, address.length() - oldSuffix.length()) + newSuffix;
+            if (adjusted.length() <= MAX_ENDPOINT) {
+                endpoint.setStringValue(adjusted);
+                endpointField.setText(adjusted);
+            }
+        }
+        normalizeReasoning();
     }
 
     private String modelPreset() {
@@ -287,6 +331,7 @@ final class AyanamiChatSettingsGui {
     }
 
     private boolean fixedCompletionTokens() {
+        if (apiFormat == Format.RESPONSES) return true;
         Protocol resolved = tokenProtocol();
         return resolved == Protocol.DEEPSEEK || AyanamiReasoning.needsCompletionTokens(
             resolved,
@@ -387,7 +432,8 @@ final class AyanamiChatSettingsGui {
         if (!previousSnapshot.equals(value)) {
             previousSnapshot = value;
             String[] fields = value.split("\n", -1);
-            canEdit = fields.length == 5 && fields[3].length() == 7 && parseReplyLength(fields[4]) != -1;
+            canEdit = fields.length == 5 && (fields[3].length() == 7 || fields[3].length() == 8)
+                && parseReplyLength(fields[4]) != -1;
             statusKey = canEdit ? "" : PREFIX + "settings_denied";
             canWriteKey = canEdit && fields[3].charAt(3) == '1' && canTransportKey();
             if (!canWriteKey) clearKey();
@@ -400,6 +446,8 @@ final class AyanamiChatSettingsGui {
                 reasoningProtocol = readChoice(flags.charAt(4), Protocol.values(), Protocol.AUTO);
                 thinkingMode = readChoice(flags.charAt(5), Mode.values(), Mode.DEFAULT);
                 reasoningEffort = readChoice(flags.charAt(6), Effort.values(), Effort.DEFAULT);
+                apiFormat = flags.length() == 8 ? readChoice(flags.charAt(7), Format.values(), Format.CHAT_COMPLETIONS)
+                    : Format.CHAT_COMPLETIONS;
             }
         }
         if (canEdit) normalizeReasoning();
@@ -468,6 +516,7 @@ final class AyanamiChatSettingsGui {
                 packet.writeBytes(idBytes);
                 packet.writeShort(keyBytes.length);
                 packet.writeBytes(keyBytes);
+                packet.writeByte(apiFormat.ordinal());
             });
         } finally {
             Arrays.fill(keyBytes, (byte) 0);

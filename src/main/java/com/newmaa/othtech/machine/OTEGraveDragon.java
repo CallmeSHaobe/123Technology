@@ -33,6 +33,7 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.interfaces.ITexture;
@@ -51,6 +52,7 @@ import kubatech.loaders.DEFCRecipes;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEGraveDragon extends OTHMultiMachineBase<OTEGraveDragon> {
 
     private static final int CASING_INDEX = (1 << 7) + (15 + 48);
@@ -58,9 +60,6 @@ public class OTEGraveDragon extends OTHMultiMachineBase<OTEGraveDragon> {
     private int MachanicalblocksDate = 0;
 
     public HeatingCoilLevel coilLevel = HeatingCoilLevel.None;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.gd.0"), };
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
@@ -250,7 +249,8 @@ public class OTEGraveDragon extends OTHMultiMachineBase<OTEGraveDragon> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.gd.0"), };
     }
 
     @Override
@@ -314,25 +314,25 @@ public class OTEGraveDragon extends OTHMultiMachineBase<OTEGraveDragon> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.gd.0"))
-            .addInfo(translateToLocal("ote.tm.gd.1"))
-            .addInfo(translateToLocal("ote.tm.gd.2"))
-            .addInfo(translateToLocal("ote.tm.gd.3"))
-            .addInfo(translateToLocal("ote.tm.gd.4"))
-            .addInfo(translateToLocal("ote.tm.gd.5"))
-            .addInfo(translateToLocal("ote.tm.gd.6"))
-            .addInfo(translateToLocal("ote.tm.gd.7"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.gd.0"))
+            .addInfo(OTHLocalization.text("ote.tm.gd.1"))
+            .addInfo(OTHLocalization.text("ote.tm.gd.2"))
+            .addInfo(OTHLocalization.text("ote.tm.gd.3"))
+            .addInfo(OTHLocalization.text("ote.tm.gd.4"))
+            .addInfo(OTHLocalization.text("ote.tm.gd.5"))
+            .addInfo(OTHLocalization.text("ote.tm.gd.6"))
+            .addInfo(OTHLocalization.text("ote.tm.gd.7"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addController(translateToLocal("ote.tn.gd"))
+            .addController(OTHLocalization.text("ote.tn.gd"))
             .beginStructureBlock(67, 63, 67, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 2)
-            .addMufflerHatch(translateToLocal("oth.hint.any_muffler_hatch"), 1)
-            .addInfo("§b§l" + translateToLocal("oth.tooltip.author") + "§l憋憋大师--HuimaoX")
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 2)
+            .addMufflerHatch(OTHLocalization.text("oth.hint.any_muffler_hatch"), 1)
+            .addInfo("§b§l" + OTHLocalization.text("oth.tooltip.author") + OTHLocalization.text("ote.tm.gd.9"))
             .addSeparator()
             .addInfo("§a123Technology - §c§lDragonGrave")
             .toolTipFinisher();

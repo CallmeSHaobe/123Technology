@@ -38,6 +38,7 @@ import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.machine.gui.OTETangShanSteelFactoryGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.Utils;
 
 import crazypants.enderio.EnderIO;
@@ -68,6 +69,7 @@ import gtPlusPlus.core.block.ModBlocks;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTETangShanSteelFactory extends OTHMultiMachineBase<OTETangShanSteelFactory> {
 
     private byte mode = 0;
@@ -101,10 +103,6 @@ public class OTETangShanSteelFactory extends OTHMultiMachineBase<OTETangShanStee
     private static final int HORIZONTAL_DIRT_METAID_C = 14;
 
     private static IStructureDefinition<OTETangShanSteelFactory> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.ts.0") + ":",
-        translateToLocal("ote.cm.ts.1") };
 
     // Structured by LyeeR
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
@@ -381,7 +379,8 @@ public class OTETangShanSteelFactory extends OTHMultiMachineBase<OTETangShanStee
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.ts.0") + ":", OTHLocalization.text("ote.cm.ts.1") };
     }
 
     @Override
@@ -465,27 +464,27 @@ public class OTETangShanSteelFactory extends OTHMultiMachineBase<OTETangShanStee
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.ts.0"))
-            .addInfo(translateToLocal("ote.tm.ts.1"))
-            .addInfo(translateToLocal("ote.tm.ts.2"))
-            .addInfo(translateToLocal("ote.tm.ts.3"))
-            .addInfo(translateToLocal("ote.tm.ts.4"))
-            .addInfo(translateToLocal("ote.tm.ts.5"))
-            .addInfo(translateToLocal("ote.tm.ts.6"))
-            .addInfo(translateToLocal("ote.tm.ts.7"))
-            .addInfo(translateToLocal("ote.tm.ts.8"))
-            .addInfo(translateToLocal("ote.tm.ts.9"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.ts.0"))
+            .addInfo(OTHLocalization.text("ote.tm.ts.1"))
+            .addInfo(OTHLocalization.text("ote.tm.ts.2"))
+            .addInfo(OTHLocalization.text("ote.tm.ts.3"))
+            .addInfo(OTHLocalization.text("ote.tm.ts.4"))
+            .addInfo(OTHLocalization.text("ote.tm.ts.5"))
+            .addInfo(OTHLocalization.text("ote.tm.ts.6"))
+            .addInfo(OTHLocalization.text("ote.tm.ts.7"))
+            .addInfo(OTHLocalization.text("ote.tm.ts.8"))
+            .addInfo(OTHLocalization.text("ote.tm.ts.9"))
             .addPollutionAmount(19200)
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - Heavy industry - SteelFactory")
-            .addController(translateToLocal("ote.tn.ts"))
+            .addController(OTHLocalization.text("ote.tn.ts"))
             .beginStructureBlock(43, 41, 42, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

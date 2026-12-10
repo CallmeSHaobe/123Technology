@@ -3,8 +3,12 @@ package com.newmaa.othtech.machine.gui;
 import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.cleanroommc.modularui.widgets.layout.Flow;
+import com.gtnewhorizons.modularui.api.math.Size;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
+import com.gtnewhorizons.modularui.api.widget.Widget;
 import com.gtnewhorizons.modularui.common.widget.DrawableWidget;
+import com.gtnewhorizons.modularui.common.widget.DynamicPositionedColumn;
+import com.gtnewhorizons.modularui.common.widget.TextWidget;
 
 public final class OTHGuiBranding {
 
@@ -37,17 +41,36 @@ public final class OTHGuiBranding {
         return column;
     }
 
+    private static final int TT_GLYPH_SIZE = 10;
+    private static final int TT_GLYPH_X = 6;
+    private static final int TT_GLYPH_Y = 10;
+    // TTMultiblockBase's legacy Scrollable starts at x=10 and is 182 pixels wide.
+    private static final int TT_TEXT_INSET = TT_GLYPH_X + TT_GLYPH_SIZE + 2 - 10;
+    private static final int TT_TEXT_WIDTH = 182 - 2;
+
+    public static void insetLegacyTecTechText(DynamicPositionedColumn column) {
+        for (Widget widget : column.getChildren()) {
+            widget.setPos(
+                widget.getPos()
+                    .add(TT_TEXT_INSET, 0));
+            // Auto-sized text already wraps within the space left after its x offset.
+            if (widget instanceof TextWidget && !widget.isAutoSized()) {
+                Size size = widget.getSize();
+                int maxWidth = TT_TEXT_WIDTH - widget.getPos().x;
+                if (size.width > maxWidth) widget.setSize(maxWidth, size.height);
+            }
+        }
+    }
+
     public static void addLegacyTecTechBranding(ModularWindow.Builder builder) {
-        // The legacy terminal's scrollable starts at x=10; keep the glyphs wholly in its six-pixel left gutter.
-        int glyphSize = 6;
         for (int i = 0; i < GLYPHS.length; i++) {
             if (GLYPHS[i].isEmpty()) continue;
             builder.widget(
                 new DrawableWidget()
                     .setDrawable(
                         com.gtnewhorizons.modularui.api.drawable.UITexture.fullImage(DOMAIN, GLYPH_PATH + GLYPHS[i]))
-                    .setSize(glyphSize, glyphSize)
-                    .setPos(4, 36 + i * glyphSize));
+                    .setSize(TT_GLYPH_SIZE, TT_GLYPH_SIZE)
+                    .setPos(TT_GLYPH_X, TT_GLYPH_Y + i * TT_GLYPH_SIZE));
         }
         builder.widget(
             new DrawableWidget()

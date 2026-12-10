@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -15,6 +16,7 @@ import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.newmaa.othtech.machine.gui.SpeakingStoneUI;
 import com.newmaa.othtech.machine.machineclass.OTHSingleMachineBase;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.SoundResource;
@@ -26,6 +28,7 @@ import gregtech.api.recipe.RecipeMapBuilder;
 import gregtech.api.render.TextureFactory;
 import io.netty.buffer.ByteBuf;
 
+@IMetaTileEntity.SkipGenerateDescription
 public final class OTESpeakingStone extends OTHSingleMachineBase {
 
     // GT5U requires a nonzero UI capacity even for a placeholder map. The stone itself has no I/O slots.
@@ -49,13 +52,13 @@ public final class OTESpeakingStone extends OTHSingleMachineBase {
     private String nowPlaying = ""; // Local metadata only; never written to disk or trusted from other players.
     private boolean radioSettingsSynced;
 
-    public OTESpeakingStone(int id, String name, String regionalName, String[] description) {
+    public OTESpeakingStone(int id, String name, String regionalName) {
         super(
             id,
             name,
             regionalName,
             4,
-            description,
+            new String[0],
             NO_RECIPES,
             0,
             0,
@@ -67,6 +70,12 @@ public final class OTESpeakingStone extends OTHSingleMachineBase {
 
     private OTESpeakingStone(OTESpeakingStone prototype) {
         super(prototype);
+    }
+
+    @Override
+    public String[] getDescription() {
+        return new String[] { OTHLocalization.text("ote.speaking_stone.tooltip"),
+            EnumChatFormatting.YELLOW + "123Technology" };
     }
 
     @Override

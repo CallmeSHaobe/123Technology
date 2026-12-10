@@ -32,6 +32,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.machine.machineclass.OTHTTMultiMachineBaseEM;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.Utils;
 
 import cpw.mods.fml.relauncher.Side;
@@ -57,6 +58,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 import squeek.applecore.api.food.FoodValues;
 import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEFoodGenerator extends OTHTTMultiMachineBaseEM implements IConstructable, ISurvivalConstructable {
 
     public int valveFood = 0;
@@ -76,10 +78,6 @@ public class OTEFoodGenerator extends OTHTTMultiMachineBaseEM implements IConstr
     private final int depthOffSet = 0;
 
     private static IStructureDefinition<OTEFoodGenerator> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.food.0") + ":",
-        translateToLocal("ote.cm.food.1") };
 
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
         .loadCompressed("/assets/123technology/structures/ote/OTEFoodGenerator_shapeMain.shape.gz");
@@ -289,7 +287,8 @@ public class OTEFoodGenerator extends OTHTTMultiMachineBaseEM implements IConstr
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.food.0") + ":", OTHLocalization.text("ote.cm.food.1") };
     }
 
     @Override
@@ -358,23 +357,23 @@ public class OTEFoodGenerator extends OTHTTMultiMachineBaseEM implements IConstr
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.food.0"))
-            .addInfo(translateToLocal("ote.tm.food.1"))
-            .addInfo(translateToLocal("ote.tm.food.2"))
-            .addInfo(translateToLocal("ote.tm.food.3"))
-            .addInfo(translateToLocal("ote.tm.food.4"))
-            .addInfo(translateToLocal("ote.tm.food.5"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.food.0"))
+            .addInfo(OTHLocalization.text("ote.tm.food.1"))
+            .addInfo(OTHLocalization.text("ote.tm.food.2"))
+            .addInfo(OTHLocalization.text("ote.tm.food.3"))
+            .addInfo(OTHLocalization.text("ote.tm.food.4"))
+            .addInfo(OTHLocalization.text("ote.tm.food.5"))
             .addPollutionAmount(100000)
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - FoodGenerator")
-            .addController(translateToLocal("ote.tn.food"))
+            .addController(OTHLocalization.text("ote.tn.food"))
             .beginStructureBlock(15, 15, 20, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

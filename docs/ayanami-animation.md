@@ -48,13 +48,29 @@ NPC、摆件和物品共用模型。站立时双脚微分。步态按移动距�
 
 受到致命伤后，丽会向后倒下，停止对话、使用物品和战斗。倒地时眼睛不再追视或眨眼，瞳孔放大并失焦。约 5 秒后完成起身并恢复满血，短暂免疫普通伤害；不会掉落手持物或个人物品，也不会生成一个新的实体。倒地进度随存档保存。
 
+可以看着机器按 **T**，直接和 8 格内最近且可见的绫波丽聊天；若准星对着丽，则优先选中她。没有可见的丽且与原版聊天共用按键时，仍打开原版聊天。想始终保留原版 T，可在控制设置中单独绑定「与绫波丽对话」。发送时服务器优先记录她也看得见的准星目标，并自动扫描她眼睛周围 5 格内可见的方块实体；不读取机器库存、能量或运行状态。
+
 ## 配置外部 AI 对话
 
-新配置的 `enabled` 默认为 `true`；旧配置中显式写的 `false` 保持不变。对准绫波丽按 **T → 设置**，输入以 `/v1` 结尾的 API 基址（也可填写完整 Chat Completions URL）、模型和服务商签发的 **API Key**，然后保存。Key 输入时用星号遮挡，保存后不回显；只改同一地址的模型或开关时，Key 留空即可。密钥绑定完整 API 地址，更换地址不会把旧密钥发送给新服务。旧版本环境变量不再读取，升级后请在游戏里重新录入一次。
+新配置的 `enabled` 默认为 `true`；旧配置中显式写的 `false` 保持不变。在绫波丽附近按 **T → 设置**，选择「API 接口」，再输入以 `/v1` 结尾的 API 基址（或与所选接口一致的完整地址）、模型和服务商签发的 **API Key**，然后保存。Key 输入时用星号遮挡，保存后不回显；只改同一地址的模型或开关时，Key 留空即可。密钥绑定完整 API 地址，更换服务不会复用旧密钥。仅 OpenAI 官方的两个标准接口可以读取同一服务的已有 Key，不需要为了切换协议重新录入。旧版本环境变量不再读取，升级后请在游戏里重新录入一次。
 
 单人房主可以录入。专用服务器由服主在 `config/123technology.cfg` 的 `ayanami_dialogue` 分类中设置 `allowInGameApiEditing=true` 并重启后，才允许通过已经启用原版加密的正版连接（服务器 `online-mode=true`）的 OP 录入；离线或未加密的多人连接不会提交密钥。
 
-API Key 不写到普通配置，而是以 AES-GCM 加密保存在服务器的 `config/ayanami-credentials`，主密钥与密文分开存放，并限制到运行服务器的系统账户。能同时读取两份文件的人仍可解密，不要把该目录发给他人或放进公开备份。只向 `/chat/completions` 发送带 Bearer 认证的请求，不用网页聊天、网页登录或浏览器会话。**不要把密钥输入普通对话栏或写入 URL。**
+API Key 不写到普通配置，而是以 AES-GCM 加密保存在服务器的 `config/ayanami-credentials`，主密钥与密文分开存放，并限制到运行服务器的系统账户。能同时读取两份文件的人仍可解密，不要把该目录发给他人或放进公开备份。使用带 Bearer 认证的官方或兼容 API，不用网页聊天、网页登录或浏览器会话。**不要把密钥输入普通对话栏或写入 URL。**
+
+服务端还会短期记住实际发给你的自主台词和剧情台词，以及你和这位绫波丽之间已经完成的物品交接。不论台词由 API 生成还是本地回退，都会在你下一次主动聊天时作为事件背景发送，不会冒充你的发言，也不会发给生成自主台词的请求。记忆按玩家、维度和绫波丽实例隔离，最多保留最近 8 条、约 10 分钟；只在服务器内存中保存。交接事实只含物品 ID、适用的子类型和数量，不读取 NBT。`sharePlayerInventory=false` 会关闭背包快照，不会隐藏你实际交接的物品。
+
+### 联网搜索
+
+不需要搜索按钮。服务器开启后，照常按 **T** 发话。比如「GTNH 最新稳定版更新了什么？」会自动查；「帮我查一下三峡大坝高度」也可以。她能沿用刚刚一次成功检索的公开主题回答「那最新版呢？」。对准一台双方可见、已加载的 GT 机器问「这台机器在 GTNH 里怎么用？」，检索使用机器注册名，不发送坐标或运行状态。认不出公开类型时不搜索。普通闲聊、当前存档状态、物品交接记忆，以及自主台词不调用搜索。
+
+- **配置**：`ayanami_dialogue` 下的 `B:webSearchEnabled` 默认 `true`，已写入的 `false` 不会被覆盖。`S:webSearchProvider=auto` 只尝试当前聊天设置对应的官方搜索，不会失败后改用其他计费服务。
+  - **DeepSeek 官方**：`deepseek-flash` 使用 Chat Completions 内置 `deepseek_web_search`，复用已保存的 DeepSeek Key。联网轮用非思考搜索，普通对话保留原思考设置。按 [DeepSeek 官方说明](https://api-docs.deepseek.com/zh-cn/guides/search.md#billing)，内置搜索不另收工具费，模型 Token 照常计费。
+  - **OpenAI 官方**：联网轮用 [Responses 的 `web_search`](https://developers.openai.com/zh-Hans/api/docs/guides/tools-web-search?api-mode=responses)，复用现有 OpenAI Key 和模型；所选模型须支持该工具。搜索工具和模型用量可能分别计费，见 [OpenAI 定价](https://developers.openai.com/zh-Hans/api/docs/pricing)。普通对话继续用「API 接口」的选择。
+  - **明确支持 `web_search` 的可信中转**：选 Responses，设置 `S:webSearchProvider=responses` 后重启。只向配置中的同一个 HTTPS Responses 地址发起请求，复用该地址已保存的 Key；无需 Brave Key。只有明确支持（包括返回 `web_search_call` 和 URL 引用）的中转才应启用。
+  - **Brave**：明确设 `S:webSearchProvider=brave`，给运行 Minecraft 客户端（单人）或专用服务器的进程配置 `BRAVE_SEARCH_API_KEY` 后重启。仅凭中转暴露的模型名不会启用官方原生搜索，也不会把中转的聊天 Key 发给官方或 Brave。切换前已有 Brave Key 的服务器，如需继续使用 Brave，请显式选择它。
+- **隐私与安全**：联网轮不会把历史、背包、交接、坐标或运行状态加入搜索或回答请求，也不能触发递物、挥手或注视等世界动作。不要在搜索问句中夹带私人信息；文本筛查不保证识别所有私人内容。联网台词不会进入之后可执行动作的模型历史。
+- **结果与限制**：每玩家发起间隔至少 10 秒，全服两次发起间隔至少 2 秒。每轮最多发起一条服务商请求用于检索，模组不自发下载结果页面。最多显示 4 条来源，只在发问者的聊天窗口显示，按住 **Ctrl** 左键可打开链接（按 Minecraft 的聊天链接设置执行）；气泡只显示台词。未执行搜索、无可用来源或服务失败都会提示。网上配方可能与本服版本或魔改不符，以当前整合包的 NEI 为准。
 
 ### 模型与深度思考
 
@@ -63,33 +79,35 @@ API Key 不写到普通配置，而是以 AES-GCM 加密保存在服务器的 `c
 | 服务 | `endpoint` | `model` 预设 | 可选推理 |
 | --- | --- | --- | --- |
 | [DeepSeek 官方](https://api-docs.deepseek.com/quick_start/pricing.md) | `https://api.deepseek.com/chat/completions` | `deepseek-flash`（V4.1 Flash）、`deepseek-v4-pro` | 开／关／模型默认；低／高／最高 |
-| [OpenAI 官方](https://developers.openai.com/api/docs/models) | `https://api.openai.com/v1/chat/completions` | `gpt-6.2-sol`、`gpt-6.2-astra` | 不能关闭；低／中／高／极高／最高 |
+| [OpenAI 官方](https://developers.openai.com/api/docs/models) | `https://api.openai.com/v1`（两个接口均可选） | `gpt-6.2-sol`、`gpt-6.2-astra` | 不能关闭；低／中／高／极高／最高 |
 | OpenAI 官方 | 同上 | `gpt-6-luna`、`gpt-4.1-mini` | Luna 可关；4.1 mini 不支持推理设置 |
-| 其他兼容服务 | 提供方给出的 HTTPS `/v1` 基址或完整 `/chat/completions` 地址 | 提供方给出的模型 ID | 默认省略推理参数；仅当服务文档支持时手动选 DeepSeek 或 OpenAI 协议 |
+| 其他兼容服务 | 提供方给出的 HTTPS `/v1` 基址或所选接口的完整地址 | 提供方给出的模型 ID | 默认省略推理参数；仅当服务文档支持时手动选 DeepSeek 或 OpenAI 协议 |
 
-「自动识别」只对已知官方地址与模型组合启用对应协议；「不发送参数」让服务端用模型默认行为，不等于强制关闭思考。DeepSeek 使用 `thinking.type` 和 `reasoning_effort`；OpenAI 使用 `reasoning_effort`，已知推理模型自动改用 `max_completion_tokens`。参考 [DeepSeek 思考模式](https://api-docs.deepseek.com/guides/thinking_mode.md) 和 [OpenAI 推理文档](https://developers.openai.com/api/docs/guides/reasoning)。高强度可能更慢、费用更高；如果没有输出最终台词就用完预算，降低等级再试。气泡只显示最终回答，不显示推理过程。
+「自动识别」只对已知官方地址与模型组合启用对应协议；「不发送参数」让服务端用模型默认行为，不等于强制关闭思考。DeepSeek 使用 `thinking.type` 和 `reasoning_effort`；OpenAI 的 Chat Completions 使用 `reasoning_effort`，已知推理模型自动改用 `max_completion_tokens`；Responses 使用 `reasoning.effort` 和 `max_output_tokens`。参考 [DeepSeek 思考模式](https://api-docs.deepseek.com/guides/thinking_mode.md) 和 [OpenAI 推理文档](https://developers.openai.com/api/docs/guides/reasoning)。高强度可能更慢、费用更高；如果没有输出最终台词就用完预算，降低等级再试。气泡只显示最终回答，不显示推理过程。
 
-例如 `https://gateway.example.com/custom/v1/` 会解析为 `https://gateway.example.com/custom/v1/chat/completions`。等价的基址与完整地址共享同一个密钥绑定；换成不同服务不会复用旧密钥。这只支持兼容 Chat Completions 的供应商，不代表支持仅提供 Responses 或其他协议的服务。
+例如，在设置里选择 **Responses**，`https://api.openai.com/v1` 会解析为 `https://api.openai.com/v1/responses`。选择 **Chat Completions** 则解析为 `https://api.openai.com/v1/chat/completions`。服主也可在配置中设置 `S:apiFormat=responses`（默认 `chat_completions`），完整 `endpoint` 后缀须与所选协议一致。第三方只有明确兼容所选协议时才可使用。
 
-仅在信任本机代理或本地模型时设置 `allowLoopbackHttp=true`；这样才可使用 `http://127.0.0.1:端口/v1/chat/completions`。本机接口也必须配置 API Key。不会跟随 HTTP 跳转。
+仅在信任本机代理或本地模型时设置 `allowLoopbackHttp=true`；这样才可使用 `http://127.0.0.1:端口/v1`。本机接口也必须配置 API Key。不会跟随 HTTP 跳转。
 
-外部对话默认只对单人房主或服务器 OP 开放。只有接受相应隐私与费用风险时，才把 `operatorsOnly` 改为 `false`。输入栏上方显示双方合计最近六条（最多三个完成的问答），较长内容可以滚动。关闭后重开仍可看到；历史按玩家与绫波丽实例隔离，只保存在当前服务端运行内存，不写存档，重启或修改 API 设置后清除，缓存满会淘汰最久未用的会话。每次手动聊天请求发送人设、这六条、当前输入和现场摘要。现场摘要包括昼夜、天气、维度类别、附近可见方块及可识别的 GT 机器类型，以及当前玩家主物品栏和快捷栏的物品 ID／数量。服主可设置 `sharePlayerInventory=false` 关闭背包共享；不发送玩家名、坐标、箱内数据、完整物品 NBT 或存档。只在玩家主动发送对话时收集和发送，提供方可能保留收到的文本。
+外部对话默认只对单人房主或服务器 OP 开放。只有接受相应隐私与费用风险时，才把 `operatorsOnly` 改为 `false`。输入栏上方显示双方合计最近六条（最多三个完成的问答），较长内容可以滚动。关闭后重开仍可看到；历史按玩家与绫波丽实例隔离，只保存在当前服务端运行内存，不写存档，重启或修改 API 设置后清除，缓存满会淘汰最久未用的会话。非搜索的手动聊天请求发送人设、近期的非搜索问答、当前输入和现场摘要。现场摘要包括昼夜、天气、维度类别、准星指向的可见方块、附近已加载且可见的方块实体（优先记录最近的机器类型），以及少量其他可见方块，以及当前玩家主物品栏和快捷栏的物品 ID／数量。服主可设置 `sharePlayerInventory=false` 关闭背包共享；不发送玩家名、坐标、箱内数据、完整物品 NBT 或存档。只在玩家主动发送对话时收集和发送，提供方可能保留收到的文本。
 
-「回复长度上限」可设为 32–1800 字符，默认 900。它限制后续请求的可见台词长度，不会清空历史，也不是计费 Token 上限。模型会收到长度提示，超过上限的文字会在服务端截断。输入框下方显示服务商为上次成功回复报告的输入、输出和总 Token；不支持或缺失的字段不估算。推理 Token 可能已计入输出，输入也可能包括提示词和对话历史。
+「回复长度上限」可设为 32–1800 字符，默认 900。它限制后续请求的可见台词长度，不会清空历史，也不是计费 Token 上限。模型会收到长度提示，超过上限的文字会在服务端截断。「设置」底部显示服务商为上次成功回复报告的输入、输出和总 Token；不支持或缺失的字段不估算。推理 Token 可能已计入输出，输入也可能包括提示词和对话历史。
 
 绫波丽的剧情人设以 UTF-8 Base64 保存于 [ayanami-persona.b64](<../src/main/resources/assets/123technology/dialogue/ayanami-persona.b64>)。服务端组装首个对话请求时自动解码，之后把解码结果作为每次请求的 `system` 消息。Base64 只避免资源里直接出现明文，不是加密；API 提供方会看到明文，不要写入密钥或真实敏感数据。人设提到的剧情事件并不会因此被实装。
 
-模型可以建议 `点头`、`环顾`、`挥手`，服务器只在 NPC 处于站立预设时按 `gestureChancePercent`（默认 40）随机触发一次，然后回到站立。设置为 0 可禁用。模型也可建议看向当前请求的一个现场目标，服务器会重新验证该方块仍在范围内、可见且未变化。模型不能提交坐标、执行命令或修改世界。
+模型可以建议 `点头`、`环顾`、`挥手` 或 `蹲下检查机器`，服务器在满足相应条件时按 `gestureChancePercent`（默认 40）触发。用准星指着机器和丽对话，例如「蹲下看看这台机器」，会让模型优先参考该目标；服务器仅在她处于站姿、当前会话仍有效、同一个方块实体还在范围内且可见时播放检查动作。设置为 0 可禁用模型建议的动作。检查不会操作机器。手动成功递给她物品后，会播放「接过物品端详」，不依赖 API；首次接过朗基努斯之枪仍优先播放原觉醒。模型不能提交坐标、执行命令或修改世界。
 
 本地验证：`.\gradlew.bat ayanamiDialogueCheck ayanamiKeyVaultCheck` 使用本机模拟服务和临时凭证库，不消耗 API 额度。实机检查建议：保存密钥后重开设置确认不回显；观察空闲、输入、等待和退出四个阶段的移动与视线；两名有权限的玩家同时打开窗口时确认不会抢走她的视线。
 
 ## 编辑关键帧
 
+「蹲下检查机器」和「接过物品端详」用 Blockbench 通用模型制作。编辑导出的项目后，运行 `python scripts/import_ayanami_blockbench_actions.py <项目.bbmodel>` 将这两段同步回游戏（只替换对应片段）。使用 20 FPS 数字旋转／位置轨道，长度分别为 68、52 tick，首尾归零；游戏在关键帧之间使用 smoothstep。位置换算为 16 个 Blockbench 单位 = 1 个游戏方块，写入可选 `translations` 轨道。
+
 在 [Ayanami.rig.json](<../src/main/resources/assets/123technology/models/Ayanami.rig.json>) 编辑关键帧，重启客户端预览：
 
 - `bones` 按父骨骼先于子骨骼排列。`pivot` 是站姿 OBJ 坐标系中的轴心，单位是方块。`meshes` 是骨骼驱动的 OBJ 分组。子骨骼继承父骨骼的变换。眼珠节点上的 `pupilTravel` 依次记录最大横向偏移、最大向下偏移和眼面坡度 `dZ/dY`；可用 `pupilUpTravel` 单独设定最大向上偏移。
 - `clips` 按动作 ID 索引。轨道对应骨骼，帧格式是 `[tick, x, y, z]`；后三项是相对原站姿的旋转角度（度）。帧时间须从 `0` 递增到 `duration`，首尾角度相同以便循环。没有轨道的骨骼不额外旋转。
-- `standing` 保持空轨道。新增可切换的预设还须更新 [AyanamiAction.java](<../src/main/java/com/newmaa/othtech/common/blocks/AyanamiAction.java>) 和语言资源。
+- `standing` 保持空轨道。新增可切换的预设还须更新 [AyanamiAction.java](<../src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiAction.java>) 和语言资源。
 
 [Ayanami.obj](<../src/main/resources/assets/123technology/models/Ayanami.obj>) 是游戏实际加载的网格，含关节分组、修整过的袖口及裙衬；[Ayanami.bbmodel](<../src/main/resources/assets/123technology/models/Ayanami.bbmodel>) 的摆姿和轴心与游戏内站姿不同，不能直接覆盖此网格。当前有六根身体骨骼（躯干、头、左右整臂、左右整腿），以及两根独立眼珠节点，没有肘膝蒙皮。挥手由整条手臂转动实现；调整肩轴时，须让轴心同时位于袖口和躯干网格内。
 

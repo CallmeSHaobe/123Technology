@@ -64,6 +64,7 @@ import com.newmaa.othtech.machine.machineclass.ForcedCompletionSoundLoop;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
 import com.newmaa.othtech.recipe.RecipesAbstractSanctum;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import cpw.mods.fml.relauncher.Side;
@@ -98,6 +99,7 @@ import thaumcraft.common.items.wands.ItemWandCasting;
 import vazkii.botania.common.block.ModBlocks;
 import vazkii.botania.common.block.ModFluffBlocks;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> {
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -1090,37 +1092,37 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.abstract_sanctum.tooltip.0"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.1"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.2"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.3"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.4"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.5"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.6"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.7"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.8"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.9"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.10"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.11"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.12"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.13"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.14"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.15"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.16"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.17"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.18"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.20"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.21"))
-            .addInfo(translateToLocal("ote.abstract_sanctum.tooltip.19"))
+        tt.addMachineType(OTHLocalization.text("ote.abstract_sanctum.tooltip.0"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.1"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.2"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.3"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.4"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.5"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.6"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.7"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.8"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.9"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.10"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.11"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.12"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.13"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.14"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.15"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.16"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.17"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.18"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.20"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.21"))
+            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.19"))
             .addSeparator()
             .addInfo("§a123Technology - AbstractSanctum")
 
-            .addController(translateToLocal("ote.tn.abstract_sanctum"))
+            .addController(OTHLocalization.text("ote.tn.abstract_sanctum"))
             .beginStructureBlock(41, 27, 41, false)
-            .addInputBus(translateToLocal("oth.hint.input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.fluid_input_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.fluid_input_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.energy_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

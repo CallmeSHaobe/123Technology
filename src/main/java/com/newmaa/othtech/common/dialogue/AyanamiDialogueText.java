@@ -26,12 +26,14 @@ final class AyanamiDialogueText {
     static final int MAX_HISTORY_MESSAGES = 6;
     static final int MAX_NEARBY_LOOK_TARGETS = 6;
     static final int PERSONAL_SLOT_COUNT = 8;
-    private static final String NEARBY_LOOK_PREFIX = "[[look:nearby:";
+    private static final String LOOK_PREFIX = "[[look:";
+    private static final String INSPECT_PREFIX = "[[inspect:";
     private static final Pattern ITEM_TAG = Pattern
         .compile("\\[\\[item:(hold|use|eat|drop|left_click|right_click|hold_right):(hand|[1-8])\\]\\]");
     private static final int MAX_ITEM_LABEL = 64;
     private static final int MAX_ITEM_LABEL_SCAN = 256;
-    private static final Pattern CONTROL_TAG = Pattern.compile("\\[\\[(?:action|look|item):[^\\[\\]\\r\\n]*\\]\\]");
+    private static final Pattern CONTROL_TAG = Pattern
+        .compile("\\[\\[(?:action|look|inspect|item):[^\\[\\]\\r\\n]*\\]\\]");
     private static final int MAX_HISTORY_WIRE = (MAX_INPUT + MAX_REPLY) * 12 + 16;
     private static final String PERSONA_PATH = "/assets/123technology/dialogue/ayanami-persona.b64";
     private static final int MAX_PERSONA_BYTES = 24 * 1024;
@@ -41,6 +43,8 @@ final class AyanamiDialogueText {
         + "If a simple gesture fits, put exactly one of [[action:nod]], [[action:look_around]], [[action:wave]] "
         + "on its own first line and put the spoken reply below it. To glance at a block in the server observations, "
         + "instead use [[look:pointed]] or [[look:nearby:N]] with the listed number. "
+        + "To stop and inspect a visible GT machine or tile entity from these observations, instead use "
+        + "[[inspect:pointed]] or [[inspect:nearby:N]]. Inspection only animates you; it does not operate the block. "
         + "In this conversation you may act once on your own npc_inventory, never on player_held or player_inventory. "
         + "To take your item out of pocket N (1–8), put [[item:hold:N]] on the first line; this swaps it with your hand. "
         + "Use [[item:eat:hand]] for food, [[item:use:hand]] for milk or a supported drinkable potion, "
@@ -53,6 +57,8 @@ final class AyanamiDialogueText {
         + "are reported metadata, not proof a click will work; missing means unknown. "
         + "Only use a listed occupied slot when it fits this exchange. Don't discard items casually or claim success in advance. "
         + "Use at most one tag total, then spoken dialogue. Otherwise begin directly with the reply. "
+        + "For 'this machine', favor pointed; otherwise only infer a nearby target when clear, or ask which one. "
+        + "Machine labels identify types, not running state or contents. "
         + "arrival_origin describes origin, not a just-awoke event. Pointed describes terrain, not item ownership.";
 
     private AyanamiDialogueText() {}
@@ -157,16 +163,14 @@ final class AyanamiDialogueText {
         boolean stacked = hasControlTag(clean(body, body.length()));
         AyanamiAction action = null;
         int lookTarget = -1;
+        boolean inspect = false;
         ItemAction itemAction = null;
         if (!stacked) {
-            if (firstLine.startsWith("[[look:")) {
-                if ("[[look:pointed]]".equals(firstLine)) lookTarget = 0;
-                else if (firstLine.length() == NEARBY_LOOK_PREFIX.length() + 3
-                    && firstLine.startsWith(NEARBY_LOOK_PREFIX)
-                    && firstLine.endsWith("]]")) {
-                        int alias = firstLine.charAt(NEARBY_LOOK_PREFIX.length()) - '0';
-                        if (alias >= 1 && alias <= MAX_NEARBY_LOOK_TARGETS) lookTarget = alias;
-                    }
+            if (firstLine.startsWith(LOOK_PREFIX)) {
+                lookTarget = targetAlias(firstLine, LOOK_PREFIX);
+            } else if (firstLine.startsWith(INSPECT_PREFIX)) {
+                lookTarget = targetAlias(firstLine, INSPECT_PREFIX);
+                inspect = lookTarget >= 0;
             } else if (firstLine.startsWith("[[action:")) {
                 switch (firstLine) {
                     case "[[action:nod]]":
@@ -196,8 +200,18 @@ final class AyanamiDialogueText {
             }
         }
         String spoken = clean(stripControlTags(clean(text, text.length())), limit);
-        if (spoken.isEmpty()) return new Reply(spoken, null, -1, null);
-        return new Reply(spoken, action, lookTarget, itemAction);
+        if (spoken.isEmpty()) return new Reply(spoken, null, -1, false, null);
+        return new Reply(spoken, action, lookTarget, inspect, itemAction);
+    }
+
+    private static int targetAlias(String line, String prefix) {
+        if (line.equals(prefix + "pointed]]")) return 0;
+        String nearby = prefix + "nearby:";
+        if (line.length() == nearby.length() + 3 && line.startsWith(nearby) && line.endsWith("]]")) {
+            int alias = line.charAt(nearby.length()) - '0';
+            if (alias >= 1 && alias <= MAX_NEARBY_LOOK_TARGETS) return alias;
+        }
+        return -1;
     }
 
     private static boolean hasControlTag(String text) {
@@ -223,7 +237,9 @@ final class AyanamiDialogueText {
     }
 
     private static boolean startsControlTag(String line) {
-        return line.startsWith("[[item:") || line.startsWith("[[look:") || line.startsWith("[[action:");
+        return line.startsWith("[[item:") || line.startsWith(LOOK_PREFIX)
+            || line.startsWith(INSPECT_PREFIX)
+            || line.startsWith("[[action:");
     }
 
     static void appendExchange(Deque<Message> history, String input, String reply) {
@@ -289,12 +305,14 @@ final class AyanamiDialogueText {
         final String text;
         final AyanamiAction action;
         final int lookTarget;
+        final boolean inspect;
         final ItemAction itemAction;
 
-        Reply(String text, AyanamiAction action, int lookTarget, ItemAction itemAction) {
+        Reply(String text, AyanamiAction action, int lookTarget, boolean inspect, ItemAction itemAction) {
             this.text = text;
             this.action = action;
             this.lookTarget = lookTarget;
+            this.inspect = inspect;
             this.itemAction = itemAction;
         }
     }
