@@ -9,7 +9,6 @@ import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
 import static gregtech.api.util.GTUtility.validMTEList;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.Arrays;
 import java.util.List;
@@ -29,6 +28,7 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.gtnewhorizon.structurelib.structure.StructureUtility;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import bartworks.API.BorosilicateGlass;
 import gregtech.api.enums.GTValues;
@@ -54,6 +54,7 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.tileentities.machines.IDualInputHatch;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTELargeCircuitAssembler extends OTHMultiMachineBase<OTELargeCircuitAssembler> {
 
     protected byte mode = 0;
@@ -92,11 +93,6 @@ public class OTELargeCircuitAssembler extends OTHMultiMachineBase<OTELargeCircui
         mMaintenanceHatches,
         mMufflerHatches,
         mExoticEnergyHatches);
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.lca.0") + ":",
-        translateToLocal("ote.cm.lca.1") + ":", translateToLocal("ote.cm.lca.2") + ":",
-        translateToLocal("ote.cm.lca.3") };
 
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
         .loadCompressed("/assets/123technology/structures/ote/OTELargeCircuitAssembler_shapeMain.shape.gz");
@@ -244,7 +240,9 @@ public class OTELargeCircuitAssembler extends OTHMultiMachineBase<OTELargeCircui
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.lca.0") + ":", OTHLocalization.text("ote.cm.lca.1") + ":",
+            OTHLocalization.text("ote.cm.lca.2") + ":", OTHLocalization.text("ote.cm.lca.3") };
     }
 
     @Override
@@ -317,25 +315,25 @@ public class OTELargeCircuitAssembler extends OTHMultiMachineBase<OTELargeCircui
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.lca.0"))
-            .addInfo(translateToLocal("ote.tm.lca.1"))
-            .addInfo(translateToLocal("ote.tm.lca.2"))
-            .addInfo(translateToLocal("ote.tm.lca.3"))
-            .addInfo(translateToLocal("ote.tm.lca.4"))
-            .addInfo(translateToLocal("ote.tm.lca.5"))
-            .addInfo(translateToLocal("ote.tm.lca.6"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.lca.0"))
+            .addInfo(OTHLocalization.text("ote.tm.lca.1"))
+            .addInfo(OTHLocalization.text("ote.tm.lca.2"))
+            .addInfo(OTHLocalization.text("ote.tm.lca.3"))
+            .addInfo(OTHLocalization.text("ote.tm.lca.4"))
+            .addInfo(OTHLocalization.text("ote.tm.lca.5"))
+            .addInfo(OTHLocalization.text("ote.tm.lca.6"))
             .addPollutionAmount(1024)
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - Light Industry - LargeCircuitAssembler")
-            .addController(translateToLocal("ote.tn.lca"))
+            .addController(OTHLocalization.text("ote.tn.lca"))
             .beginStructureBlock(13, 6, 8, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 3)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 2)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 3)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 2)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
-            .addMufflerHatch(translateToLocal("oth.hint.any_muffler_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 3)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 2)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 3)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 2)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
+            .addMufflerHatch(OTHLocalization.text("oth.hint.any_muffler_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

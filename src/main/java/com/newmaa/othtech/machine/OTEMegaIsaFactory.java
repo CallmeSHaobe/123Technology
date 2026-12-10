@@ -29,6 +29,7 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.Utils;
 
 import bartworks.API.BorosilicateGlass;
@@ -52,6 +53,7 @@ import gtPlusPlus.core.block.ModBlocks;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEMegaIsaFactory extends OTHMultiMachineBase<OTEMegaIsaFactory> {
 
     private int tierMill = 0;
@@ -69,10 +71,6 @@ public class OTEMegaIsaFactory extends OTHMultiMachineBase<OTEMegaIsaFactory> {
     private final int depthOffSet = 2;
 
     private static IStructureDefinition<OTEMegaIsaFactory> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.misa.0") + ":",
-        translateToLocal("ote.cm.misa.1") };
 
     // Structured by Monkey , LyeeR, NewMaa
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
@@ -255,7 +253,8 @@ public class OTEMegaIsaFactory extends OTHMultiMachineBase<OTEMegaIsaFactory> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.misa.0") + ":", OTHLocalization.text("ote.cm.misa.1") };
     }
 
     @Override
@@ -315,25 +314,25 @@ public class OTEMegaIsaFactory extends OTHMultiMachineBase<OTEMegaIsaFactory> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.misa.0"))
-            .addInfo(translateToLocal("ote.tm.misa.1"))
-            .addInfo(translateToLocal("ote.tm.misa.2"))
-            .addInfo(translateToLocal("ote.tm.misa.3"))
-            .addInfo(translateToLocal("ote.tm.misa.4"))
-            .addInfo(translateToLocal("ote.tm.misa.5"))
-            .addInfo(translateToLocal("ote.tm.misa.6"))
-            .addInfo(translateToLocal("ote.tm.misa.7"))
-            .addInfo(translateToLocal("ote.tm.misa.8"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.misa.0"))
+            .addInfo(OTHLocalization.text("ote.tm.misa.1"))
+            .addInfo(OTHLocalization.text("ote.tm.misa.2"))
+            .addInfo(OTHLocalization.text("ote.tm.misa.3"))
+            .addInfo(OTHLocalization.text("ote.tm.misa.4"))
+            .addInfo(OTHLocalization.text("ote.tm.misa.5"))
+            .addInfo(OTHLocalization.text("ote.tm.misa.6"))
+            .addInfo(OTHLocalization.text("ote.tm.misa.7"))
+            .addInfo(OTHLocalization.text("ote.tm.misa.8"))
             .addPollutionAmount(12321)
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - One Last ISA")
-            .addController(translateToLocal("ote.tn.misa"))
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addController(OTHLocalization.text("ote.tn.misa"))
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

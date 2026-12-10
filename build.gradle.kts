@@ -1,3 +1,4 @@
+import java.io.File
 
 plugins {
     id("com.github.ElytraServers.elytra-conventions") version "v1.1.1"
@@ -19,6 +20,42 @@ tasks.withType<JavaExec>().configureEach {
     }
 }
 
+// Download a pinned client/runtime independently of any local launcher profile.
+apply(from = "gradle/full-gtnh-client.gradle")
+val fullGtnhRun = layout.projectDirectory.dir("run/gtnh-official-client")
+val fullGtnhLaunch = layout.buildDirectory.file("gtnh-official-cache/launch.json")
+val fullGtnhJar = tasks.named("reobfJar")
+tasks.register<JavaExec>("runFullGtnhClient") {
+    group = "minecraft"
+    description = "Run the packaged mod in the automatically provisioned GTNH Java 8 client (supports --debug-jvm)."
+    dependsOn("prepareFullGtnhClient", fullGtnhJar)
+    val artifacts = files(fullGtnhJar)
+    val gameDirectory = fullGtnhRun
+    val launchFile = fullGtnhLaunch
+    val runtimeJars = objects.fileCollection()
+    classpath = runtimeJars
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(8)) })
+    mainClass.set("net.minecraft.launchwrapper.Launch")
+    debugOptions { host.set("127.0.0.1") }
+    maxHeapSize = "7G"
+    jvmArgs("-XX:+UseG1GC", "-Dfile.encoding=UTF-8")
+    doFirst {
+        val destination = gameDirectory.asFile
+        val launch = groovy.json.JsonSlurper().parse(launchFile.get().asFile) as Map<*, *>
+        val artifact = artifacts.files.single { it.isFile && it.extension == "jar" }
+        artifact.copyTo(destination.resolve("mods/OTHTechnology-full-debug.jar"), overwrite = true)
+        runtimeJars.setFrom((launch["classpath"] as List<*>).map { File(it as String) })
+        classpath = runtimeJars
+        workingDir(destination)
+        jvmArgs("-Djava.library.path=${launch["natives"]}", "-Dlog4j.configurationFile=${launch["logging"]}")
+        args("--username", "NewMaa", "--version", "GT New Horizons 2.9.0", "--gameDir", destination.absolutePath,
+            "--assetsDir", launch["assets"] as String, "--assetIndex", launch["assetIndex"] as String, "--uuid",
+            "c3287a02-2fce-4a2d-bbf7-032f20e0547c", "--accessToken", "0", "--userProperties", "{}",
+            "--userType", "legacy", "--tweakClass", "cpw.mods.fml.common.launcher.FMLTweaker")
+        logger.lifecycle("Launching provisioned GTNH client in $destination")
+    }
+}
+
 // These checks have main methods rather than JUnit tests. Keep them out of the test
 // source set and execute them explicitly as part of check, with Java 8 API checking.
 val regressionSources = sourceSets.create("regression")
@@ -36,6 +73,12 @@ val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTa
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiInputEdit.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiKeyVault.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiReasoning.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiResponses.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiDeepSeekSearch.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiSceneMemory.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiSearchContext.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiSearchRouter.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiWebSearch.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/RenderAyanamiRig.java")
     source("src/main/java/com/newmaa/othtech/common/recipemap/AssemblyItemAllocation.java")
     source("src/main/java/com/newmaa/othtech/utils/ShapeLoader.java")

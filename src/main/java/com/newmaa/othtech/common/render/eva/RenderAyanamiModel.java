@@ -39,6 +39,7 @@ public final class RenderAyanamiModel {
     private final RenderAyanamiRig rig = loadRig(model);
     private final float[] backFallLift = sampleBackFallLift(model);
     private final float[] rotation = new float[3];
+    private final float[] translation = new float[3];
     private final float[] pupilOffset = new float[3];
 
     private RenderAyanamiModel() {}
@@ -86,9 +87,7 @@ public final class RenderAyanamiModel {
             return;
         }
         RenderAyanamiRig.Clip clip = renderer.rig.clip(action);
-        float tick = action == AyanamiAction.AWAKENING || action == AyanamiAction.STRIKE
-            || action == AyanamiAction.THRUST ? clip.oneShotTime(elapsed, partialTick)
-                : clip.loopTime(elapsed, partialTick);
+        float tick = action.isOneShot() ? clip.oneShotTime(elapsed, partialTick) : clip.loopTime(elapsed, partialTick);
         renderer.renderBone(
             renderer.rig.root(),
             clip,
@@ -129,16 +128,24 @@ public final class RenderAyanamiModel {
         float aimYaw, float aimPitch, RenderAyanamiRig.Gaze gaze, float eyeClosure, float unfocused,
         Runnable heldItem) {
         clip.samplePose(bone.name, tick, stride, aimYaw, aimPitch, rotation);
+        clip.sampleTranslation(bone.name, tick, translation);
         if (unfocused > 0) {
             rotation[0] *= 1 - unfocused;
             rotation[1] *= 1 - unfocused;
             rotation[2] *= 1 - unfocused;
+            translation[0] *= 1 - unfocused;
+            translation[1] *= 1 - unfocused;
+            translation[2] *= 1 - unfocused;
         }
         boolean dilated = bone.pupilTravel != null && unfocused > 0;
         boolean rotated = rotation[0] != 0 || rotation[1] != 0 || rotation[2] != 0;
-        boolean moved = gaze != null && bone.pupilTravel != null && gaze.pupilOffset(bone, pupilOffset);
-        if (rotated || moved || dilated) GL11.glPushMatrix();
+        boolean translated = translation[0] != 0 || translation[1] != 0 || translation[2] != 0;
+        RenderAyanamiRig.Gaze localGaze = gaze != null && translated ? gaze.withoutTranslation(translation) : gaze;
+        boolean moved = localGaze != null && bone.pupilTravel != null && localGaze.pupilOffset(bone, pupilOffset);
+        boolean transformed = translated || rotated || moved || dilated;
+        if (transformed) GL11.glPushMatrix();
         try {
+            if (translated) GL11.glTranslatef(translation[0], translation[1], translation[2]);
             if (moved) GL11.glTranslatef(
                 pupilOffset[0] * (1 - unfocused),
                 pupilOffset[1] * (1 - unfocused),
@@ -163,10 +170,11 @@ public final class RenderAyanamiModel {
             }
             for (String mesh : bone.meshes) model.renderPart(mesh);
             if (!bone.children.isEmpty()) {
-                RenderAyanamiRig.Gaze localGaze = gaze != null && rotated ? gaze.inBoneSpace(bone.pivot, rotation)
-                    : gaze;
+                RenderAyanamiRig.Gaze childGaze = localGaze != null && rotated
+                    ? localGaze.inBoneSpace(bone.pivot, rotation)
+                    : localGaze;
                 for (RenderAyanamiRig.Bone child : bone.children) {
-                    renderBone(child, clip, tick, stride, aimYaw, aimPitch, localGaze, eyeClosure, unfocused, heldItem);
+                    renderBone(child, clip, tick, stride, aimYaw, aimPitch, childGaze, eyeClosure, unfocused, heldItem);
                 }
             }
             if (heldItem != null && RenderAyanamiRig.HELD_ITEM_SOCKET.equals(bone.name)) {
@@ -180,7 +188,7 @@ public final class RenderAyanamiModel {
             }
             if (eyeClosure > 0 && "head".equals(bone.name)) renderBlink(eyeClosure);
         } finally {
-            if (rotated || moved || dilated) GL11.glPopMatrix();
+            if (transformed) GL11.glPopMatrix();
         }
     }
 

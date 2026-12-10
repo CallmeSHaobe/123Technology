@@ -1,0 +1,146 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.MessageDigest
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import java.util.zip.ZipFile
+
+// Bootstrap data is deliberately separate from the mutable test instance.
+class FullGtnhBootstrap {
+    static String digest(File file, String algorithm) {
+        def md = MessageDigest.getInstance(algorithm)
+        file.withInputStream { input ->
+            byte[] buffer = new byte[65536]
+            int read
+            while ((read = input.read(buffer)) != -1) md.update(buffer, 0, read)
+        }
+        md.digest().encodeHex().toString()
+    }
+
+    static File download(File file, String url, String hash, boolean offline) {
+        String algorithm = hash.length() == 40 ? 'SHA-1' : 'SHA-256'
+        if (file.isFile() && digest(file, algorithm) == hash) return file
+        if (offline) throw new GradleException("GTNH cache missing or invalid: $file. Run without --offline to download it.")
+        file.parentFile.mkdirs()
+        def partial = Files.createTempFile(file.parentFile.toPath(), '.download-', '.part').toFile()
+        try {
+            for (int attempt = 1; attempt <= 3; attempt++) {
+                try {
+                    def conn = URI.create(url).toURL().openConnection()
+                    conn.connectTimeout = 20000
+                    conn.readTimeout = 60000
+                    conn.setRequestProperty('User-Agent', '123Technology-GTNH-Debug/1.0')
+                    conn.inputStream.withCloseable { input ->
+                        partial.withOutputStream { output -> input.transferTo(output) }
+                    }
+                    if (digest(partial, algorithm) != hash) throw new IOException('Checksum mismatch')
+                    Files.move(partial.toPath(), file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+                    return file
+                } catch (IOException e) {
+                    if (attempt == 3) throw new GradleException("Cannot provision $url: ${e.message}", e)
+                }
+            }
+        } finally {
+            Files.deleteIfExists(partial.toPath())
+        }
+        throw new AssertionError('Download retry loop completed unexpectedly')
+    }
+
+    static void unpack(File archive, File destination, Closure<String> relativePath) {
+        def root = destination.canonicalFile.toPath()
+        new ZipFile(archive).withCloseable { zip ->
+            zip.entries().each { entry ->
+                if (entry.directory) return
+                String relative = relativePath(entry.name)
+                if (relative == null) return
+                def output = root.resolve(relative).normalize()
+                if (!output.startsWith(root)) throw new GradleException("Invalid path in $archive: ${entry.name}")
+                Files.createDirectories(output.parent)
+                zip.getInputStream(entry).withCloseable { input ->
+                    Files.copy(input, output, StandardCopyOption.REPLACE_EXISTING)
+                }
+            }
+        }
+    }
+
+    static void provision(File cache, File game, File lockFile, boolean offline, def logger) {
+        def parser = new JsonSlurper()
+        def lock = parser.parse(lockFile)
+        def pack = new File(cache, 'gtnh-2.9.0-java8.zip')
+        def marker = new File(game, '.official-pack-sha256')
+        if (marker.isFile() && marker.text.trim() != lock.pack.sha256) {
+            throw new GradleException("Pinned GTNH pack changed. Back up or move $game before provisioning it again.")
+        }
+        if (!marker.isFile()) {
+            logger.lifecycle('Preparing official GTNH 2.9.0 Java 8 client (first download is about 700 MiB)...')
+            download(pack, lock.pack.url, lock.pack.sha256, offline)
+            unpack(pack, game) { name ->
+                if (!name.startsWith(lock.pack.prefix)) return null
+                String path = name.substring(lock.pack.prefix.length())
+                path.startsWith('saves/') ? null : path
+            }
+            if (!new File(game, 'mods').isDirectory()) throw new GradleException('Official GTNH archive did not contain mods/')
+            def tstConfig = new File(game, 'config/TwistSpaceTechnology.cfg')
+            if (!tstConfig.exists()) tstConfig.setText('spacestation {\n    B:activateMegaSpaceStation=true\n}\n', 'UTF-8')
+            marker.text = lock.pack.sha256 + '\n'
+        }
+        lock.mods.each { mod -> download(new File(game, "mods/${mod.file}"), mod.url, mod.sha256, offline) }
+
+        def vanilla = download(new File(cache, 'minecraft-1.7.10.json'), lock.minecraft.url, lock.minecraft.sha1, offline)
+        def mc = parser.parse(vanilla)
+        def client = download(new File(cache, 'minecraft-1.7.10.jar'), mc.downloads.client.url, mc.downloads.client.sha1, offline)
+        def logConfig = download(new File(cache, 'client-1.7.xml'), mc.logging.client.file.url, mc.logging.client.file.sha1, offline)
+        def assetsDir = new File(cache, 'assets')
+        def index = download(new File(assetsDir, "indexes/${mc.assetIndex.id}.json"), mc.assetIndex.url, mc.assetIndex.sha1, offline)
+        def natives = new File(cache, 'natives-windows-x64')
+        natives.mkdirs()
+        def classpath = []
+        lock.libraries.each { lib ->
+            def file = download(new File(cache, "libraries/${lib.path}"), lib.url, lib.sha1 ?: lib.sha256, offline)
+            if (lib.native) {
+                unpack(file, natives) { name -> name.toLowerCase(Locale.ROOT).endsWith('.dll') ? name : null }
+            } else {
+                classpath.add(file.absolutePath)
+            }
+        }
+        classpath.add(client.absolutePath)
+        logger.lifecycle('Checking Minecraft 1.7.10 assets...')
+        def executor = Executors.newFixedThreadPool(12)
+        try {
+            def jobs = parser.parse(index).objects.values().collect { it.hash }.unique().collect { String hash ->
+                ({ ->
+                    String path = "${hash.substring(0, 2)}/${hash}"
+                    download(new File(assetsDir, "objects/$path"), "https://resources.download.minecraft.net/$path", hash, offline)
+                }) as Callable<File>
+            }
+            executor.invokeAll(jobs).each { it.get() }
+        } finally {
+            executor.shutdownNow()
+        }
+        new File(cache, 'launch.json').setText(JsonOutput.toJson([
+            classpath: classpath, assets: assetsDir.absolutePath, natives: natives.absolutePath,
+            logging: logConfig.absolutePath, assetIndex: mc.assetIndex.id
+        ]), 'UTF-8')
+    }
+}
+
+// These paths never refer to a launcher profile or a separately installed client.
+def bootstrapCache = layout.buildDirectory.dir('gtnh-official-cache')
+def bootstrapGame = layout.projectDirectory.dir('run/gtnh-official-client')
+def bootstrapLock = layout.projectDirectory.file('gradle/full-gtnh-client.lock.json')
+def offlineMode = gradle.startParameter.offline
+
+tasks.register('prepareFullGtnhClient') {
+    group = 'minecraft'
+    description = 'Download and verify the pinned official GTNH Java 8 client and Minecraft runtime.'
+    doLast {
+        if (!System.getProperty('os.name').toLowerCase(Locale.ROOT).startsWith('windows') ||
+            !(System.getProperty('os.arch') in ['amd64', 'x86_64'])) {
+            throw new GradleException('The full GTNH Java 8 launch task currently supports Windows x64.')
+        }
+        FullGtnhBootstrap.provision(bootstrapCache.get().asFile, bootstrapGame.asFile,
+            bootstrapLock.asFile, offlineMode, logger)
+    }
+}

@@ -13,7 +13,6 @@ import static gregtech.api.enums.ItemList.Circuit_Integrated;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofCoil;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -42,6 +41,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.Utils;
 
 import bartworks.API.BorosilicateGlass;
@@ -68,6 +68,7 @@ import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEMegaNineInOne extends OTHMultiMachineBase<OTEMegaNineInOne> {
 
     protected int mInternalMode = 0;
@@ -116,11 +117,6 @@ public class OTEMegaNineInOne extends OTHMultiMachineBase<OTEMegaNineInOne> {
     private final int depthOffSet = 40;
 
     private static IStructureDefinition<OTEMegaNineInOne> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.mnio.0"),
-        EnumChatFormatting.LIGHT_PURPLE + translateToLocal("ote.cm.mnio.1"),
-        EnumChatFormatting.GOLD + translateToLocal("ote.cm.mnio.2") };
 
     // spotless:off
     //structured by compactFusionReactor
@@ -386,7 +382,10 @@ public class OTEMegaNineInOne extends OTHMultiMachineBase<OTEMegaNineInOne> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] {
+            EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.mnio.0"),
+            EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.cm.mnio.1"),
+            EnumChatFormatting.GOLD + OTHLocalization.text("ote.cm.mnio.2") };
     }
 
     @Override
@@ -505,33 +504,33 @@ public class OTEMegaNineInOne extends OTHMultiMachineBase<OTEMegaNineInOne> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("oth.tm.mnio.0"))
-            .addInfo(translateToLocal("oth.tm.mnio.1"))
-            .addInfo(translateToLocal("oth.tm.mnio.2"))
-            .addInfo(translateToLocal("oth.tm.mnio.3"))
-            .addInfo(translateToLocal("oth.tm.mnio.4"))
-            .addInfo(translateToLocal("oth.tm.mnio.5"))
-            .addInfo(translateToLocal("oth.tm.mnio.6"))
-            .addInfo(translateToLocal("oth.tm.mnio.7"))
-            .addInfo(translateToLocal("oth.tm.mnio.8"))
-            .addInfo(translateToLocal("oth.tm.mnio.9"))
-            .addInfo(translateToLocal("oth.tm.mnio.10"))
-            .addInfo(translateToLocal("oth.tm.mnio.11"))
-            .addInfo(translateToLocal("oth.tm.mnio.12"))
-            .addInfo(translateToLocal("oth.tm.mnio.13"))
-            .addInfo(translateToLocal("oth.tm.pollution"))
+        tt.addMachineType(OTHLocalization.text("oth.tm.mnio.0"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.1"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.2"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.3"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.4"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.5"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.6"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.7"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.8"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.9"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.10"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.11"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.12"))
+            .addInfo(OTHLocalization.text("oth.tm.mnio.13"))
+            .addInfo(OTHLocalization.text("oth.tm.pollution"))
             .addPollutionAmount(123)
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - For The Best Machine")
-            .addController(translateToLocal("ote.tn.mnio"))
+            .addController(OTHLocalization.text("ote.tn.mnio"))
             .beginStructureBlock(49, 8, 49, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
-            .addMufflerHatch(translateToLocal("oth.hint.any_muffler_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
+            .addMufflerHatch(OTHLocalization.text("oth.hint.any_muffler_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

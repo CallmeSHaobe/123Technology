@@ -8,6 +8,8 @@
 
 ## About the Mod
 
+[GitHub Releases](../../releases) include a music pack for in-game records and a Google machine-translation pack for deliberately garbled Chinese.
+
 Adds extra content to GTNH, including some references and jokes.
 
 Ideas and suggestions are welcome. Please report bugs in Issues.
@@ -15,6 +17,8 @@ Ideas and suggestions are welcome. Please report bugs in Issues.
 Some features draw inspiration from Twist Space Technology and other mods.
 
 Keep the language files up to date, or tooltips may display incorrectly.
+
+[GTNH Chinese localization repository](https://github.com/Kiwi233/Translation-of-GTNH).
 
 Explosions for 123Technology's TecTech machines can be controlled in the config file.
 
@@ -26,13 +30,9 @@ TwistSpaceTechnology is required as a dependency.
 
 ## Thanks to the Contributors
 
-Textures:
+Art assets:
 
-JulianChum ABKQPO LyeeR
-
-Some structures:
-
-JulianChum LyeeR 商陆 Tmeex
+JulianChum, ABKQPO, LyeeR, 商陆, Tmeex, HuimaoX, NSO_VOID
 
 Code support:
 
@@ -80,7 +80,7 @@ Asuka model: BlockBench `.bbmodel` file in `src/main/resources/assets/123technol
 
 Author: HuimaoX 2025-2-4
 
-Positron Cannon model
+Positron Cannon, drone, and Spear of Longinus models.
 
-Author:
+Author: NSO_VOID, November 2026
 ***

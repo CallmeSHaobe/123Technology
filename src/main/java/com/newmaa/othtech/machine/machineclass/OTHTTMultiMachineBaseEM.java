@@ -5,6 +5,8 @@ import static gregtech.api.enums.GTValues.V;
 import com.brandon3055.draconicevolution.common.tileentities.multiblocktiles.reactor.ReactorExplosion;
 import com.brandon3055.draconicevolution.common.utils.handlers.ProcessHandler;
 import com.gtnewhorizons.modularui.api.screen.ModularWindow;
+import com.gtnewhorizons.modularui.common.widget.DynamicPositionedColumn;
+import com.gtnewhorizons.modularui.common.widget.SlotWidget;
 import com.newmaa.othtech.Config;
 import com.newmaa.othtech.machine.gui.OTHGuiBranding;
 
@@ -26,6 +28,12 @@ public abstract class OTHTTMultiMachineBaseEM extends TTMultiblockBase implement
     @Override
     public void addGregTechLogo(ModularWindow.Builder builder) {
         OTHGuiBranding.addLegacyTecTechBranding(builder);
+    }
+
+    @Override
+    protected void drawTexts(DynamicPositionedColumn screenElements, SlotWidget inventorySlot) {
+        super.drawTexts(screenElements, inventorySlot);
+        OTHGuiBranding.insetLegacyTecTechText(screenElements);
     }
 
     public void repairMachine() {

@@ -91,11 +91,20 @@ public final class RenderAyanamiRig {
         for (AyanamiAction action : AyanamiAction.values()) {
             Clip clip = clip(action);
             require(clip != null && clip.duration > 0 && clip.tracks != null, "Invalid clip " + action.getId());
-            if (action == AyanamiAction.STANDING) require(clip.tracks.isEmpty(), "Standing must preserve the OBJ");
-            for (Map.Entry<String, float[][]> track : clip.tracks.entrySet()) {
-                require(byName.containsKey(track.getKey()), "Unknown animated bone " + track.getKey());
-                validateFrames(track.getValue(), clip.duration);
+            if (action == AyanamiAction.STANDING) {
+                require(
+                    clip.tracks.isEmpty() && (clip.translations == null || clip.translations.isEmpty()),
+                    "Standing must preserve the OBJ");
             }
+            validateTracks(clip.tracks, byName, clip.duration);
+            if (clip.translations != null) validateTracks(clip.translations, byName, clip.duration);
+        }
+    }
+
+    private static void validateTracks(Map<String, float[][]> tracks, Map<String, Bone> byName, int duration) {
+        for (Map.Entry<String, float[][]> track : tracks.entrySet()) {
+            require(byName.containsKey(track.getKey()), "Unknown animated bone " + track.getKey());
+            validateFrames(track.getValue(), duration);
         }
     }
 
@@ -114,7 +123,7 @@ public final class RenderAyanamiRig {
         float[] last = frames[frames.length - 1];
         require(first[0] == 0 && last[0] == duration, "Track must span the whole clip");
         for (int axis = 1; axis <= 3; axis++) {
-            require(first[axis] == last[axis], "Track must end at its starting rotation");
+            require(first[axis] == last[axis], "Track must end at its starting transform");
         }
     }
 
@@ -187,6 +196,11 @@ public final class RenderAyanamiRig {
             return new Gaze(cosine * x - sine * z, y, sine * x + cosine * z);
         }
 
+        /** Undo authored translation before undoing the pivot rotation. */
+        public Gaze withoutTranslation(float[] translation) {
+            return new Gaze(x - translation[0], y - translation[1], z - translation[2]);
+        }
+
         public Gaze inBoneSpace(float[] pivot, float[] rotation) {
             // Undo the renderer's Z/Y/X matrix in that order on the target point.
             double x = this.x - pivot[0], y = this.y - pivot[1], z = this.z - pivot[2];
@@ -237,6 +251,7 @@ public final class RenderAyanamiRig {
 
         private int duration;
         private Map<String, float[][]> tracks;
+        private Map<String, float[][]> translations;
 
         public float loopTime(long elapsedTicks, float partialTick) {
             if (elapsedTicks < 0) return 0;
@@ -274,9 +289,17 @@ public final class RenderAyanamiRig {
         }
 
         public void sample(String bone, float tick, float[] rotation) {
-            float[][] frames = tracks.get(bone);
+            sampleTrack(tracks.get(bone), tick, rotation);
+        }
+
+        /** Sample the bone's offset in blocks, in its parent's coordinate system. */
+        public void sampleTranslation(String bone, float tick, float[] translation) {
+            sampleTrack(translations == null ? null : translations.get(bone), tick, translation);
+        }
+
+        private static void sampleTrack(float[][] frames, float tick, float[] result) {
             if (frames == null) {
-                rotation[0] = rotation[1] = rotation[2] = 0;
+                result[0] = result[1] = result[2] = 0;
                 return;
             }
             int i = 1;
@@ -284,9 +307,9 @@ public final class RenderAyanamiRig {
             float[] from = frames[i - 1];
             float[] to = frames[i];
             float t = Math.max(0, Math.min(1, (tick - from[0]) / (to[0] - from[0])));
-            t = t * t * (3 - 2 * t); // Smoothstep between authored rotations.
+            t = t * t * (3 - 2 * t); // Smoothstep between authored transforms.
             for (int axis = 0; axis < 3; axis++) {
-                rotation[axis] = from[axis + 1] + (to[axis + 1] - from[axis + 1]) * t;
+                result[axis] = from[axis + 1] + (to[axis + 1] - from[axis + 1]) * t;
             }
         }
     }

@@ -13,7 +13,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
-import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -42,6 +41,7 @@ import com.newmaa.othtech.machine.gui.DeepSeikoGui;
 import com.newmaa.othtech.machine.machineclass.DeepSeikoMath;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import gregtech.api.enums.NaniteTier;
@@ -66,6 +66,8 @@ import tectech.thing.CustomItemList;
 
 @IMetaTileEntity.SkipGenerateDescription
 public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements IConstructable, ISurvivalConstructable {
+
+    private static final OTHLocalization.Scope TOOLTIP = OTHLocalization.scope("ote.tm.ds");
 
     public static final long TOKEN_COMPUTE = 100000000L;
 
@@ -255,7 +257,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     }
 
     public String getMachineModeName(int mode) {
-        return StatCollector.translateToLocal(mode == 0 ? "ote.ds.gui.mode.al" : "ote.ds.gui.mode.bec");
+        return OTHLocalization.text(mode == 0 ? "ote.ds.gui.mode.al" : "ote.ds.gui.mode.bec");
     }
 
     @Override
@@ -421,12 +423,10 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     }
 
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + StatCollector.translateToLocal("otht.con") + ":",
-            "§7" + StatCollector.translateToLocal("ote.ds.struct.0"),
-            "§7" + StatCollector.translateToLocal("ote.ds.struct.1"),
-            "§7" + StatCollector.translateToLocal("ote.ds.struct.2"),
-            "§7" + StatCollector.translateToLocal("ote.ds.struct.3"),
-            "§7" + StatCollector.translateToLocal("ote.ds.struct.4") };
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            "§7" + OTHLocalization.text("ote.ds.struct.0"), "§7" + OTHLocalization.text("ote.ds.struct.1"),
+            "§7" + OTHLocalization.text("ote.ds.struct.2"), "§7" + OTHLocalization.text("ote.ds.struct.3"),
+            "§7" + OTHLocalization.text("ote.ds.struct.4") };
     }
 
     public IStructureDefinition<OTEDeepSeiko> getStructureDefinition() {
@@ -487,35 +487,37 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         return STRUCTURE_DEFINITION;
     }
 
+    // GregTech rebuilds this builder after a client resource reload.
+    @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(EnumChatFormatting.BLUE + StatCollector.translateToLocal("ote.tm.ds.type"))
-            .addInfo(StatCollector.translateToLocal("ote.tm.ds.0"))
-            .addInfo(StatCollector.translateToLocal("ote.tm.ds.0b"))
-            .addInfo(StatCollector.translateToLocal("ote.tm.ds.1"))
-            .addInfo(StatCollector.translateToLocal("ote.tm.ds.2"))
-            .addInfo(StatCollector.translateToLocal("ote.tm.ds.3"))
-            .addInfo(StatCollector.translateToLocal("ote.tm.ds.4"))
-            .addInfo(StatCollector.translateToLocal("ote.tm.ds.5"))
-            .addInfo(StatCollector.translateToLocal("ote.tm.ds.5b"))
-            .addInfo(StatCollector.translateToLocal("ote.tm.ds.perf"))
-            .addInfo(StatCollector.translateToLocal("ote.tm.ds.perf2"))
-            .addInfo(StatCollector.translateToLocal("ote.tm.ds.6"))
-            .addInfo(StatCollector.translateToLocal("ote.tm.ds.7"))
+        tt.addMachineType(EnumChatFormatting.BLUE + TOOLTIP.text("type"))
+            .addInfo(TOOLTIP.text("0"))
+            .addInfo(TOOLTIP.text("0b"))
+            .addInfo(TOOLTIP.text("1"))
+            .addInfo(TOOLTIP.text("2"))
+            .addInfo(TOOLTIP.text("3"))
+            .addInfo(TOOLTIP.text("4"))
+            .addInfo(TOOLTIP.text("5"))
+            .addInfo(TOOLTIP.text("5b"))
+            .addInfo(TOOLTIP.text("perf"))
+            .addInfo(TOOLTIP.text("perf2"))
+            .addInfo(TOOLTIP.text("6"))
+            .addInfo(TOOLTIP.text("7"))
             .addSeparator()
             .addInfo(EnumChatFormatting.RED + "123Technology - The TERMINATOR of BEC && AL. ")
             .beginStructureBlock(33, 23, 60, false)
-            .addController(StatCollector.translateToLocal("ote.tm.ds.hint.controller"))
-            .addInputBus(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 1)
-            .addOutputBus(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 1)
-            .addInputHatch(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 1)
-            .addOutputHatch(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 1)
-            .addEnergyHatch(StatCollector.translateToLocal("ote.tm.ds.hint.bays"), 1)
+            .addController(TOOLTIP.text("hint.controller"))
+            .addInputBus(TOOLTIP.text("hint.bays"), 1)
+            .addOutputBus(TOOLTIP.text("hint.bays"), 1)
+            .addInputHatch(TOOLTIP.text("hint.bays"), 1)
+            .addOutputHatch(TOOLTIP.text("hint.bays"), 1)
+            .addEnergyHatch(TOOLTIP.text("hint.bays"), 1)
             .addStructureInfo("")
-            .addStructureInfo(StatCollector.translateToLocal("ote.tm.ds.hint.rings.2"))
-            .addStructureInfo(StatCollector.translateToLocal("ote.tm.ds.hint.rings.4"))
-            .addStructureInfo(StatCollector.translateToLocal("ote.tm.ds.hint.rings.5"))
-            .addStructureInfo(StatCollector.translateToLocal("ote.tm.ds.hint.rings.6"))
+            .addStructureInfo(TOOLTIP.text("hint.rings.2"))
+            .addStructureInfo(TOOLTIP.text("hint.rings.4"))
+            .addStructureInfo(TOOLTIP.text("hint.rings.5"))
+            .addStructureInfo(TOOLTIP.text("hint.rings.6"))
             .toolTipFinisher();
         return tt;
     }
@@ -533,7 +535,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             long leftTicks = (long) Math.max(0, this.mMaxProgresstime - this.mProgresstime);
             long etaSec = leftTicks / 20L;
             info.add(
-                EnumChatFormatting.LIGHT_PURPLE + StatCollector.translateToLocal("ote.ds.info.points")
+                EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.ds.info.points")
                     + ": "
                     + GTUtility.formatShortenedLong(donePoints)
                     + " / "
@@ -542,28 +544,28 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                     + String.format("%.1f", 100.0F * this.mProgresstime / Math.max(1, this.mMaxProgresstime))
                     + "%)");
             info.add(
-                EnumChatFormatting.LIGHT_PURPLE + StatCollector.translateToLocal("ote.ds.info.rate")
+                EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.ds.info.rate")
                     + ": "
                     + GTUtility.formatShortenedLong(rate)
                     + " "
-                    + StatCollector.translateToLocal("ote.ds.info.perTick")
+                    + OTHLocalization.text("ote.ds.info.perTick")
                     + "   §7"
-                    + StatCollector.translateToLocal("ote.ds.info.eta")
+                    + OTHLocalization.text("ote.ds.info.eta")
                     + " "
                     + etaSec
                     + " "
-                    + StatCollector.translateToLocal("ote.ds.info.seconds"));
+                    + OTHLocalization.text("ote.ds.info.seconds"));
         }
         info.add(
-            StatCollector.translateToLocal("ote.ds.gui.probe.boost") + ": "
+            OTHLocalization.text("ote.ds.gui.probe.boost") + ": "
                 + EnumChatFormatting.GOLD
                 + "×"
                 + String.format("%.1f", this.mSpeedMult)
                 + (this.isSpeedUnlocked()
-                    ? " " + EnumChatFormatting.DARK_GREEN + StatCollector.translateToLocal("ote.ds.gui.probe.ultimate")
+                    ? " " + EnumChatFormatting.DARK_GREEN + OTHLocalization.text("ote.ds.gui.probe.ultimate")
                     : ""));
         info.add(
-            StatCollector.translateToLocal("ote.ds.gui.probe.rings") + ": "
+            OTHLocalization.text("ote.ds.gui.probe.rings") + ": "
                 + EnumChatFormatting.AQUA
                 + this.getTimeLevel()
                 + " / "
@@ -571,7 +573,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                 + " / "
                 + this.getStabLevel());
         if (this.isTokenInserted()) {
-            info.add(EnumChatFormatting.GOLD + StatCollector.translateToLocal("ote.ds.gui.token"));
+            info.add(EnumChatFormatting.GOLD + OTHLocalization.text("ote.ds.gui.token"));
         }
 
         return (String[]) info.toArray(new String[0]);
@@ -660,7 +662,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     public static gregtech.api.util.shutdown.ShutDownReason computeCardShutDown() {
         return gregtech.api.util.shutdown.ShutDownReasonRegistry
-            .outOfStuff(StatCollector.translateToLocal("ote.ds.lang.computeCard"), 1);
+            .outOfStuff(OTHLocalization.text("ote.ds.lang.computeCard"), 1);
     }
 
     public float effectiveBecBaseRate() {

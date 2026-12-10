@@ -3,7 +3,6 @@ package com.newmaa.othtech.machine;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -25,6 +24,7 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.machine.machineclass.FishtorioLootTable;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.TAE;
@@ -47,6 +47,7 @@ import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 import gtneioreplugin.plugin.item.ItemDimensionDisplay;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEFishtorio extends OTHMultiMachineBase<OTEFishtorio> {
 
     /** 一次全物品池抽奖需要的恩情数量 */
@@ -63,9 +64,6 @@ public class OTEFishtorio extends OTHMultiMachineBase<OTEFishtorio> {
     private final int depthOffSet = 0;
 
     private static IStructureDefinition<OTEFishtorio> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.ft.0") };
 
     /** 7×4×5 的空心壳体, 切片顺序是 [深度][高度][宽度] */
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
@@ -201,7 +199,8 @@ public class OTEFishtorio extends OTHMultiMachineBase<OTEFishtorio> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.ft.0") };
     }
 
     @Override
@@ -234,27 +233,27 @@ public class OTEFishtorio extends OTHMultiMachineBase<OTEFishtorio> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(EnumChatFormatting.DARK_GREEN + translateToLocal("ote.tm.ft.0"))
-            .addInfo(EnumChatFormatting.ITALIC + translateToLocal("ote.tm.ft.1"))
-            .addInfo(EnumChatFormatting.ITALIC + translateToLocal("ote.tm.ft.2"))
-            .addInfo(EnumChatFormatting.ITALIC + translateToLocal("ote.tm.ft.3"))
-            .addInfo(EnumChatFormatting.WHITE + translateToLocal("ote.tm.ft.4"))
-            .addInfo(EnumChatFormatting.WHITE + translateToLocal("ote.tm.ft.9"))
-            .addInfo(EnumChatFormatting.WHITE + translateToLocal("ote.tm.ft.7"))
-            .addInfo(translateToLocal("ote.tm.ft.8"))
-            .addInfo(translateToLocal("ote.tm.ft.10"))
-            .addInfo(translateToLocal("ote.tm.ft.6"))
+        tt.addMachineType(EnumChatFormatting.DARK_GREEN + OTHLocalization.text("ote.tm.ft.0"))
+            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.ft.1"))
+            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.ft.2"))
+            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.ft.3"))
+            .addInfo(EnumChatFormatting.WHITE + OTHLocalization.text("ote.tm.ft.4"))
+            .addInfo(EnumChatFormatting.WHITE + OTHLocalization.text("ote.tm.ft.9"))
+            .addInfo(EnumChatFormatting.WHITE + OTHLocalization.text("ote.tm.ft.7"))
+            .addInfo(OTHLocalization.text("ote.tm.ft.8"))
+            .addInfo(OTHLocalization.text("ote.tm.ft.10"))
+            .addInfo(OTHLocalization.text("ote.tm.ft.6"))
             .addSupportMultiAmp()
             .addSupportLaser()
             .addSeparator()
             .addInfo("§a123Technology - Fishtorio")
-            .addController(translateToLocal("ote.tn.ft"))
+            .addController(OTHLocalization.text("ote.tn.ft"))
             .beginStructureBlock(7, 4, 5, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

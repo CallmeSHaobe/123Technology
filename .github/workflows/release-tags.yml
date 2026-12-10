@@ -3,12 +3,15 @@ name: Release tagged build
 on:
   push:
     tags: [ '*' ]
+  release:
+    types: [published]
 
 permissions:
   contents: write
 
 jobs:
   release-tags:
+    if: github.event_name == 'push'
     uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/release-tags.yml@master
     secrets: inherit
 
@@ -26,3 +29,22 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ github.ref_name }}
         run: gh release upload "$RELEASE_TAG" libs/123Technology_Musics.zip --clobber
+
+  release-google-chaos-pack:
+    needs: release-tags
+    # GITHUB_TOKEN-created releases do not trigger a second Actions run, so upload in
+    # the tag run too. A manually published release skips the reusable build job.
+    if: ${{ !cancelled() && (github.event_name == 'release' || needs.release-tags.result == 'success') }}
+    runs-on: ubuntu-latest
+    concurrency:
+      group: google-chaos-pack-${{ github.event.release.tag_name || github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.release.tag_name || github.ref }}
+      - name: Upload versioned resource pack to Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name || github.ref_name }}
+        run: gh release upload "$RELEASE_TAG" libs/123Technology-Google-Chaos-ResourcePack.zip --clobber

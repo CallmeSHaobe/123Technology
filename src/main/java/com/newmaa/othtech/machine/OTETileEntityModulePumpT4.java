@@ -18,6 +18,7 @@ import com.gtnewhorizons.modularui.common.widget.DynamicPositionedColumn;
 import com.gtnewhorizons.modularui.common.widget.FakeSyncWidget;
 import com.gtnewhorizons.modularui.common.widget.SlotWidget;
 import com.gtnewhorizons.modularui.common.widget.TextWidget;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -96,6 +97,7 @@ public abstract class OTETileEntityModulePumpT4 extends TileEntityModuleBase {
 
     protected abstract int getParallelRecipes();
 
+    @IMetaTileEntity.SkipGenerateDescription
     public static class ModulePumpT4 extends OTETileEntityModulePumpT4 {
 
         /** Voltage tier of this module */
@@ -161,20 +163,20 @@ public abstract class OTETileEntityModulePumpT4 extends TileEntityModuleBase {
         @Override
         protected MultiblockTooltipBuilder createTooltip() {
             final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-            tt.addMachineType(translateToLocal("ote.tm.pump.0"))
-                .addInfo(translateToLocal("ote.tm.pump.1"))
-                .addInfo(EnumChatFormatting.LIGHT_PURPLE + translateToLocal("ote.tm.pump.2"))
-                .addInfo(translateToLocal("ote.tm.pump.3"))
-                .addInfo(translateToLocal("ote.tm.pump.4"))
-                .addInfo(translateToLocal("ote.tm.pump.5"))
-                .addInfo(translateToLocal("ote.tm.pump.6"))
-                .addInfo(translateToLocal("ote.tm.pump.7"))
-                .addInfo(translateToLocal("ote.tm.pump.8"))
+            tt.addMachineType(OTHLocalization.text("ote.tm.pump.0"))
+                .addInfo(OTHLocalization.text("ote.tm.pump.1"))
+                .addInfo(EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.tm.pump.2"))
+                .addInfo(OTHLocalization.text("ote.tm.pump.3"))
+                .addInfo(OTHLocalization.text("ote.tm.pump.4"))
+                .addInfo(OTHLocalization.text("ote.tm.pump.5"))
+                .addInfo(OTHLocalization.text("ote.tm.pump.6"))
+                .addInfo(OTHLocalization.text("ote.tm.pump.7"))
+                .addInfo(OTHLocalization.text("ote.tm.pump.8"))
                 .addSeparator()
                 .beginStructureBlock(1, 5, 2, false)
-                .addCasingInfoRange(translateToLocal("ote.tm.pump.9"), 0, 9, false)
-                .addOutputHatch(translateToLocal("ote.tm.pump.10"), 1)
-                .addInfo(translateToLocal("ote.tm.pump.11"))
+                .addCasingInfoRange(OTHLocalization.text("ote.tm.pump.9"), 0, 9, false)
+                .addOutputHatch(OTHLocalization.text("ote.tm.pump.10"), 1)
+                .addInfo(OTHLocalization.text("ote.tm.pump.11"))
                 .addSeparator()
                 .addInfo("§a123Technology - SpacePump")
                 .toolTipFinisher();

@@ -36,6 +36,7 @@ import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
 import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.OTHTTMultiMachineBaseEM;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import forestry.api.apiculture.EnumBeeType;
 import forestry.api.apiculture.FlowerManager;
@@ -68,6 +69,7 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEBeeyonds extends OTHTTMultiMachineBaseEM implements IConstructable, ISurvivalConstructable {
 
     private static final int MAX_SLOTS = 12;
@@ -95,9 +97,6 @@ public class OTEBeeyonds extends OTHTTMultiMachineBaseEM implements IConstructab
     private boolean outputMode = false;
 
     private int activeBees = 0;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.bee.0"), };
 
     private static final IStructureDefinition<OTEBeeyonds> STRUCTURE_DEFINITION = IStructureDefinition
         .<OTEBeeyonds>builder()
@@ -409,7 +408,8 @@ public class OTEBeeyonds extends OTHTTMultiMachineBaseEM implements IConstructab
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.bee.0"), };
     }
 
     @Override
@@ -422,24 +422,24 @@ public class OTEBeeyonds extends OTHTTMultiMachineBaseEM implements IConstructab
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.bee.0"))
-            .addInfo(translateToLocal("ote.tm.bee.1"))
-            .addInfo(translateToLocal("ote.tm.bee.2"))
-            .addInfo(translateToLocal("ote.tm.bee.3"))
-            .addInfo(translateToLocal("ote.tm.bee.4"))
-            .addInfo(translateToLocal("ote.tm.bee.5"))
-            .addInfo(translateToLocal("ote.tm.bee.6"))
-            .addInfo(translateToLocal("ote.tm.bee.7"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.bee.0"))
+            .addInfo(OTHLocalization.text("ote.tm.bee.1"))
+            .addInfo(OTHLocalization.text("ote.tm.bee.2"))
+            .addInfo(OTHLocalization.text("ote.tm.bee.3"))
+            .addInfo(OTHLocalization.text("ote.tm.bee.4"))
+            .addInfo(OTHLocalization.text("ote.tm.bee.5"))
+            .addInfo(OTHLocalization.text("ote.tm.bee.6"))
+            .addInfo(OTHLocalization.text("ote.tm.bee.7"))
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - Beeyonds")
             .beginStructureBlock(23, 22, 5, false)
-            .addController(translateToLocal("ote.tn.bee"))
-            .addEnergyHatch(translateToLocal("oth.hint.any_plastic_concrete"), 1)
-            .addInputBus(translateToLocal("oth.hint.any_plastic_concrete"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_plastic_concrete"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_plastic_concrete"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_plastic_concrete"), 1)
+            .addController(OTHLocalization.text("ote.tn.bee"))
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_plastic_concrete"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_plastic_concrete"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_plastic_concrete"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_plastic_concrete"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_plastic_concrete"), 1)
             .toolTipFinisher();
         return tt;
     }

@@ -42,6 +42,7 @@ import com.newmaa.othtech.machine.gui.OTESunFactoryGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
 import com.newmaa.othtech.machine.machineclass.OTHSoundResource;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import bartworks.API.BorosilicateGlass;
 import gregtech.api.enums.Materials;
@@ -64,6 +65,7 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.block.BlockQuantumGlass;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTESunFactory extends OTHMultiMachineBase<OTESunFactory> {
 
     private int stabilisationFieldMetadata = 0;
@@ -93,9 +95,6 @@ public class OTESunFactory extends OTHMultiMachineBase<OTESunFactory> {
     private final int depthOffSet = 51;
 
     private static IStructureDefinition<OTESunFactory> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.sf.0") };
 
     // Structured by JulianChum Version 1 & 2
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
@@ -327,7 +326,8 @@ public class OTESunFactory extends OTHMultiMachineBase<OTESunFactory> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.sf.0") };
     }
 
     @Override
@@ -397,37 +397,37 @@ public class OTESunFactory extends OTHMultiMachineBase<OTESunFactory> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.sf.0"))
-            .addInfo(translateToLocal("ote.tm.sf.1"))
-            .addInfo(translateToLocal("ote.tm.sf.2"))
-            .addInfo(translateToLocal("ote.tm.sf.3"))
-            .addInfo(translateToLocal("ote.tm.sf.4"))
-            .addInfo(translateToLocal("ote.tm.sf.5"))
-            .addInfo(translateToLocal("ote.tm.sf.attention"))
-            .addInfo(translateToLocal("ote.tm.sf.6"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.sf.0"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.1"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.2"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.3"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.4"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.5"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.attention"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.6"))
             .addSeparator()
-            .addInfo(translateToLocal("ote.tm.sf.7"))
-            .addInfo(translateToLocal("ote.tm.sf.8"))
-            .addInfo(translateToLocal("ote.tm.sf.9"))
-            .addInfo(translateToLocal("ote.tm.sf.10"))
-            .addInfo(translateToLocal("ote.tm.sf.11"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.7"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.8"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.9"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.10"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.11"))
             .addSeparator()
-            .addInfo(translateToLocal("ote.tm.sf.12"))
-            .addInfo(translateToLocal("ote.tm.sf.13"))
-            .addInfo(translateToLocal("ote.tm.sf.14"))
-            .addInfo(translateToLocal("ote.tm.sf.15"))
-            .addInfo(translateToLocal("ote.tm.sf.16"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.12"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.13"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.14"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.15"))
+            .addInfo(OTHLocalization.text("ote.tm.sf.16"))
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - §c§zBeautiful World!")
-            .addController(translateToLocal("ote.tn.sf"))
+            .addController(OTHLocalization.text("ote.tn.sf"))
             .beginStructureBlock(63, 32, 63, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
-            .addMufflerHatch(translateToLocal("oth.hint.any_muffler_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
+            .addMufflerHatch(OTHLocalization.text("oth.hint.any_muffler_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }
