@@ -1743,3 +1743,6 @@ oth.eva00.crash.summon.landing_failed=落点已不可用，插入栓未落地。
 # 异星纠缠解算配方
 oth.recipe.entanglement_resolver=异星纠缠解算
 oth.recipe.entanglement_resolver.point_cost=算力点数消耗：%s / 次
+
+oth.recipe.void_nexus_upgrades.any_uxv=任意UXV电路×4（可混合不同种类）
+oth.recipe.void_nexus_upgrades.unbound_keystone=异界要石必须未绑定维度

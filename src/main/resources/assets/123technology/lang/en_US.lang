@@ -1744,3 +1744,6 @@ oth.eva00.crash.summon.landing_failed=The landing site is no longer available. R
 # Exotic Entanglement Resolver Recipes
 oth.recipe.entanglement_resolver=Exotic Entanglement Resolving
 oth.recipe.entanglement_resolver.point_cost=Entanglement cost: %s per run
+
+oth.recipe.void_nexus_upgrades.any_uxv=Any UXV circuits x4 (different types may be mixed)
+oth.recipe.void_nexus_upgrades.unbound_keystone=The planar keystone must be unbound

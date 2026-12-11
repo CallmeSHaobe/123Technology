@@ -2325,7 +2325,7 @@ public class RecipesDeepSeiko implements IRecipePool {
     private static int copyBecRecipes() {
         int copied = 0;
         boolean sampleLogged = false;
-        Map<Fluid, FluidStack> sources = condensateSources();
+        Map<Fluid, Fluid> sources = condensateSources();
         for (GTRecipe recipe : TecTechRecipeMaps.condensateAssemblingRecipes.getAllRecipes()) {
             if (!usable(recipe)) continue;
             try {
@@ -2343,6 +2343,11 @@ public class RecipesDeepSeiko implements IRecipePool {
                 FluidStack[] entangled = recipe.getMetadata(GTRecipeConstants.CONDENSATE_INPUT);
                 if (entangled == null || entangled.length == 0) entangled = recipe.mFluidInputs;
                 copy.mFluidInputs = toOrdinaryFluids(entangled, sources);
+                if (recipe.mAltFluidInputs != null) {
+                    copy.mAltFluidInputs = Arrays.stream(recipe.mAltFluidInputs)
+                        .map(slot -> toOrdinaryFluids(slot, sources))
+                        .toArray(FluidStack[][]::new);
+                }
                 if (!sampleLogged) {
                     sampleLogged = true;
                     BEC_LOG.info(
@@ -2380,44 +2385,51 @@ public class RecipesDeepSeiko implements IRecipePool {
     }
 
     // The generator stores its output by fluid identity. Hidden recipes still run.
-    private static Map<Fluid, FluidStack> condensateSources() {
-        Map<Fluid, FluidStack> sources = new HashMap<>();
+    private static Map<Fluid, Fluid> condensateSources() {
+        Map<Fluid, Fluid> sources = new HashMap<>();
         for (GTRecipe recipe : TecTechRecipeMaps.condensateGeneratorRecipes.getAllRecipes()) {
             if (recipe == null || !recipe.mEnabled || recipe.mFakeRecipe) continue;
             FluidStack output = singleFluid(recipe.mFluidOutputs);
             FluidStack source = singleFluid(recipe.mFluidInputs);
             if (output == null || source == null) continue;
-            Fluid fluid = output.getFluid();
-            if (!sources.containsKey(fluid)) {
-                sources.put(fluid, source);
-                continue;
-            }
-            // A null entry keeps ambiguous outputs unresolved regardless of registration order.
-            FluidStack previous = sources.get(fluid);
-            if (previous != null && !previous.isFluidEqual(source)) {
-                BEC_LOG.warn("DeepSeikoBEC: conflicting generator inputs for {}, left as-is", fluid.getName());
-                sources.put(fluid, null);
+            FluidStack[][] alternatives = recipe.mAltFluidInputs;
+            if (alternatives == null || alternatives.length == 0 || alternatives[0] == null) {
+                recordCondensateSource(sources, output.getFluid(), source);
+            } else {
+                for (FluidStack candidate : alternatives[0]) {
+                    recordCondensateSource(sources, output.getFluid(), candidate);
+                }
             }
         }
         return sources;
     }
 
-    private static FluidStack[] toOrdinaryFluids(FluidStack[] fluids, Map<Fluid, FluidStack> sources) {
+    private static void recordCondensateSource(Map<Fluid, Fluid> sources, Fluid output, FluidStack candidate) {
+        if (candidate == null || candidate.getFluid() == null || candidate.amount <= 0) return;
+        Fluid source = candidate.getFluid();
+        if (!sources.containsKey(output)) {
+            sources.put(output, source);
+        } else if (sources.get(output) != null && sources.get(output) != source) {
+            BEC_LOG.warn("DeepSeikoBEC: conflicting generator inputs for {}, left as-is", output.getName());
+            sources.put(output, null);
+        }
+    }
+
+    private static FluidStack[] toOrdinaryFluids(FluidStack[] fluids, Map<Fluid, Fluid> sources) {
         if (fluids == null) return null;
         FluidStack[] result = new FluidStack[fluids.length];
         for (int i = 0; i < fluids.length; i++) {
             FluidStack input = fluids[i];
             if (input == null || input.getFluid() == null) continue;
             Fluid fluid = input.getFluid();
-            FluidStack source = sources.get(fluid);
+            Fluid source = sources.get(fluid);
             if (source == null && !sources.containsKey(fluid)
                 && fluid.getName()
                     .startsWith("entangled_")) {
                 BEC_LOG.warn("DeepSeikoBEC: no generator source for {}, left as-is", fluid.getName());
             }
             // Preserve the assembler quantity, independent of the generator batch size.
-            result[i] = (source == null ? input : source).copy();
-            result[i].amount = input.amount;
+            result[i] = source == null ? input.copy() : new FluidStack(source, input.amount);
         }
         return result;
     }

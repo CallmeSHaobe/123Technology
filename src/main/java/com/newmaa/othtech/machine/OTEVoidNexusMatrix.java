@@ -67,6 +67,7 @@ import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusCalculator;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusControllerTextures;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusEssentiaBuffer;
 import com.newmaa.othtech.recipe.RecipesVoidNexusUpgradePreview;
+import com.newmaa.othtech.recipe.RecipesVoidNexusUpgradePreview.UpgradeMaterial;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import appeng.api.networking.IGrid;
@@ -139,6 +140,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     private static final char[] TIERED_SLOT_SYMBOLS = { 'C', 'D', 'E', 'G', 'H' };
     private static final int INPUT_BUS_MIN = 1;
     private static final int ROUND_TICKS = VoidNexusCalculator.BURN_TICKS;
+    private static final long POWER_OUTPUT_MULTIPLIER = 2L;
     private static final int STAR_ROUND_TICKS = 72_000;
     private static final long UNIFIED_PARALLEL = 2_000_000L;
     private static final int BLOOD_PER_TICK = 1_440;
@@ -637,9 +639,9 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         if (hasUpgrade(WHISPER_OF_VOID) && hasStargateCoreCrystal() && u26BonusPercent > 0) {
             power *= 1.0D + u26BonusPercent / 100.0D;
         }
-        // Catalyst penalties are intentionally the final multiplier in the calculation chain.
         power *= activeCatalystMultiplier;
-        return (long) Math.min(Long.MAX_VALUE, Math.floor(power));
+        long generatedEUt = (long) Math.floor(power);
+        return safeMultiply(generatedEUt, POWER_OUTPUT_MULTIPLIER);
     }
 
     private void accumulateRuntimeBonuses() {
@@ -1049,7 +1051,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             upgradeStatusKey = "ote.vnm.gui.purchase.prerequisites";
             return false;
         }
-        List<ItemStack> cost = RecipesVoidNexusUpgradePreview.getCost(upgradeId);
+        List<UpgradeMaterial> cost = RecipesVoidNexusUpgradePreview.getCost(upgradeId);
         if (cost == null) {
             upgradeStatusKey = "ote.vnm.gui.purchase.materials_unavailable";
             return false;
@@ -1067,7 +1069,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         return true;
     }
 
-    private boolean consumeUpgradeMaterials(List<ItemStack> cost) {
+    private boolean consumeUpgradeMaterials(List<UpgradeMaterial> cost) {
         if (cost.isEmpty()) return true;
         List<MTEHatchInputBus> buses = new ArrayList<>();
         for (MTEHatchInputBus bus : filterValidMTEs(mInputBusses)) {
@@ -1076,11 +1078,11 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         }
 
         Map<ItemStack, Integer> reserved = new IdentityHashMap<>();
-        for (ItemStack required : cost) {
-            int remaining = required.stackSize;
+        for (UpgradeMaterial required : cost) {
+            int remaining = required.amount();
             for (MTEHatchInputBus bus : buses) {
                 for (ItemStack stored : bus.getRealInventory()) {
-                    if (!matchesUpgradeMaterial(required, stored)) continue;
+                    if (!required.matches(stored)) continue;
                     int previouslyReserved = reserved.getOrDefault(stored, 0);
                     int amount = Math.min(remaining, stored.stackSize - previouslyReserved);
                     if (amount <= 0) continue;
@@ -1096,20 +1098,6 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         reserved.forEach((stack, amount) -> stack.stackSize -= amount);
         for (MTEHatchInputBus bus : buses) bus.getBaseMetaTileEntity()
             .markDirty();
-        return true;
-    }
-
-    private static boolean matchesUpgradeMaterial(ItemStack required, ItemStack stored) {
-        if (stored == null || stored.stackSize <= 0 || !required.isItemEqual(stored)) return false;
-        NBTTagCompound requiredTag = required.getTagCompound();
-        if (requiredTag == null) return true;
-        NBTTagCompound storedTag = stored.getTagCompound();
-        if (storedTag == null) return false;
-        for (Object key : requiredTag.func_150296_c()) {
-            String name = (String) key;
-            if (!requiredTag.getTag(name)
-                .equals(storedTag.getTag(name))) return false;
-        }
         return true;
     }
 
