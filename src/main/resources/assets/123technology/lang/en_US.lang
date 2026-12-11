@@ -20,7 +20,7 @@ ote.speaking_stone.gui.presets.international=International Stations
 ote.speaking_stone.gui.presets.back=Back
 ote.speaking_stone.now_playing_unavailable=Live radio
 ote.speaking_stone.gui.stream_url=Stream URL
-ote.speaking_stone.gui.stream_url.help=Click outside to apply. Custom multiplayer URLs require client permission.
+ote.speaking_stone.gui.stream_url.help=Click outside the field to apply. Custom multiplayer URLs require client permission.
 ote.speaking_stone.gui.broadcast_on=Broadcast: Enabled
 ote.speaking_stone.gui.broadcast_off=Broadcast: Disabled
 ote.speaking_stone.gui.radius=Radius (blocks)
@@ -34,78 +34,78 @@ ote.speaking_stone.stream_failed=Speaking Stone could not read the stream. Check
 ote.speaking_stone.audio_failed=Speaking Stone could not output audio. Check your audio device.
 
 # Common machine structure hints
-oth.hint.any_input_bus=AnyInputBus
-oth.hint.any_output_bus=AnyOutputBus
-oth.hint.any_input_hatch=AnyInputHatch
-oth.hint.any_output_hatch=AnyOutputHatch
-oth.hint.any_energy_hatch=AnyEnergyHatch
-oth.hint.any_muffler_hatch=AnyMufflerHatch
-oth.hint.any_dynamo_hatch=AnyDynamoHatch
+oth.hint.any_input_bus=Any Input Bus
+oth.hint.any_output_bus=Any Output Bus
+oth.hint.any_input_hatch=Any Input Hatch
+oth.hint.any_output_hatch=Any Output Hatch
+oth.hint.any_energy_hatch=Any Energy Hatch
+oth.hint.any_muffler_hatch=Any Muffler Hatch
+oth.hint.any_dynamo_hatch=Any Dynamo Hatch
 oth.hint.front_bottom=Front bottom
 oth.hint.heat_proof_casing=Heat Proof Machine Casing
 oth.hint.heating_coils=Heating Coils (including advanced coils)
-oth.hint.two_middle_layers=Two middle Layers
-oth.hint.any_bottom_casing=Any bottom layer casing
-oth.hint.top_middle=Top middle
-oth.hint.fluid_outputs_bottom=Fluid outputs, Any bottom layer casing
-oth.hint.pollution_gases_top=Pollution gases (CO2/CO/SO2), Any top layer casing
-oth.hint.pollution_scales_muffler=Pollution gas output amount scales with Muffler Hatch tier
+oth.hint.two_middle_layers=The two middle layers
+oth.hint.any_bottom_casing=Any bottom casing
+oth.hint.top_middle=Top center
+oth.hint.fluid_outputs_bottom=Fluid outputs: any bottom-layer casing
+oth.hint.pollution_gases_top=Pollution gases (CO2/CO/SO2): any top-layer casing
+oth.hint.pollution_scales_muffler=Pollution gas output increases with Muffler Hatch tier
 oth.hint.any_plastic_concrete=Any Plastic Concrete
 oth.hint.input_bus=Input Bus
 oth.hint.output_bus=Output Bus
 oth.hint.fluid_input_hatch=Fluid Input Hatch
 oth.hint.energy_hatch=Energy Hatch
 oth.tooltip.author=Author:
-ote.cm.mtc.0=1 - Muffler, energy, item/fluid input/output hatches: replace Thermal Processing Machine Casings; supports TecTech energy hatches.
+ote.cm.mtc.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, and Input/Output Hatch: replace Thermal Processing Machine Casings; supports TecTech Energy Hatches.
 
 # Drone platform: final machine name and tooltip pending
-item.SuicideDronePig.name=PIG Suicide Drone
-item.SuicideDroneAngelica.name=Angelica Suicide Drone
-item.SuicideDroneNuclear.name=PIG Suicide Drone (Gray Nuclear Livery)
-item.SuicideDroneNvidia.name=PIG Suicide Drone (Black NVIDIA Livery)
+item.SuicideDronePig.name=P-1G "Lancet" Suicide Drone
+item.SuicideDroneAngelica.name=Angelica "Lancet" Suicide Drone
+item.SuicideDroneNuclear.name=P-1G "Lancet" Suicide Drone (Gray Nuclear Livery)
+item.SuicideDroneNvidia.name=P-1G "Lancet" Suicide Drone (Black NVIDIA Livery)
 ote.drone.tooltip.pig=Standard P-1G livery
 ote.drone.tooltip.angelica=Angelica edition
-death.attack.droneBlast=%1$s was caught in the blast from %2$s
+death.attack.droneBlast=%1$s was blown to pieces by %2$s's explosion
 ote.drone.tooltip.nuclear=Gray livery with a radiation symbol
 ote.drone.tooltip.nvidia=Black livery with a green NVIDIA logo
 ote.tn.drone_launch_platform="Lancet"-Class Suicide Drone Launch Platform
-ote.tt.drone_launch_platform=The Youngsters' Ultimate Weapon - OTH Drone Launch Platform
+ote.tt.drone_launch_platform=Xiaodeng's Ultimate Weapon - OTH Drone Launch Platform
 ote.tm.drone_launch_platform.0=Consumes drone items to attack coordinates or automatically hunt drone downlinks in this dimension
 ote.drone.gui.target=Manual target (current dimension)
 ote.drone.gui.coordinate_selector=Coord. Selector
-ote.drone.gui.coordinate_selector.help=Insert an Ender IO Coordinate Selector recorded in this dimension to copy its coordinates and disarm continuous launch. The selector is not consumed.
+ote.drone.gui.coordinate_selector.help=Insert an Ender IO Coordinate Selector with coordinates saved in this dimension to copy them and turn off continuous launch. The selector is not consumed.
 ote.drone.gui.mode.coordinates=Mode: Coordinates
 ote.drone.gui.mode.downlink=Mode: Hunt Downlinks
-ote.drone.gui.mode.help=Auto: attacks the nearest loaded GT drone downlink 16-4096 blocks away in this dimension, regardless of ownership. Ignores manual coordinates. No target consumes no item. Switching disarms. No obstacle avoidance.
+ote.drone.gui.mode.help=Auto: attacks the nearest loaded GT drone downlink 16-4096 blocks away in this dimension, regardless of ownership. Ignores manual coordinates. No drone is consumed if there is no target. Switching modes disables continuous launch. No obstacle avoidance.
 ote.drone.gui.enabled=Continuous launch: ON
 ote.drone.gui.disabled=Continuous launch: OFF
-ote.drone.gui.help=Enter target and launch speed, leave the field, then enable. Uses 1 drone every 5s. Editing disarms the launcher.
-ote.drone.gui.speed=Speed km/h
+ote.drone.gui.help=Enter the target and launch speed, then leave the input fields before enabling continuous launch. Uses 1 drone every 5 s. Editing the settings disables continuous launch.
+ote.drone.gui.speed=Launch Speed (km/h)
 ote.drone.gui.speed.help=50-300 km/h, default 200; assumes 1 block = 1 meter at 20 TPS. Also sets powered cruise airspeed.
-ote.drone.info.1=Physical input buses only; no power required; launches once every 5 seconds
+ote.drone.info.1=Standard Input Buses only; no power required; launches once every 5 seconds
 ote.drone.hint.input_bus=Any Solid Steel Machine Casing (A)
-ote.drone.info.rail_length=Blueprint stack size sets rail slices (7-64); one fixed head and end add 2 blocks. Total length: 9-66.
-ote.drone.info.2=Explosion strength: PIG 4, Angelica 8. Explosions destroy blocks.
+ote.drone.info.rail_length=The blueprint stack size sets the number of rail segments (7-64); the fixed head and end add 2 blocks. Total length: 9-66 blocks.
+ote.drone.info.2=Explosion strength: P-1G 4, Angelica 8. Explosions destroy blocks.
 ote.drone.info.3=Catapulted toward the controller front; propeller thrust and wing lift sustain flight.
 ote.drone.info.4=Keep the forward launch path clear. No obstacle avoidance; route surroundings and destination chunks load automatically during flight.
-entity.123technology.entitySuicideDrone.name=Suicide Drone
+entity.123technology.entitySuicideDrone.name=OTH Suicide Drone
 
 # Machine names
 ote.tn.imba=The IMBA EBF
 
 # Rocket assembly workshop (previously missing keys)
-ote.tm.nasa.0=Integrated Rocket Assembly Workshop
+ote.tm.nasa.0=The Pinnacle of Aerospace Engineering - Integrated Rocket Assembly Workshop
 ote.tm.nasa.1=Quickly manufactures certain "items". Use them responsibly.
 ote.tm.nasa.2=Uses lossy overclocking by default. A T8 schematic chip unlocks perfect overclocking.
 ote.tm.nasa.3=Insert a schematic chip into the dedicated hatch to unlock recipes and enable operation.
 ote.tm.nasa.4=While running, the item being assembled appears on the launch pad to the controller's right.
-ote.tm.nasa.5="Throw the label of being backward to the far side of the Moon!"
+ote.tm.nasa.5="Send the label of backwardness to the far side of the Moon!"
 otht.cm.nasa.0=1 - Install energy hatches, input and output buses, input and output hatches, and one Schematic Chip Hatch in the designated casing positions; see the structure preview.
 
 # Machine status
 ote.computer.chat.wireless.enabled=Wireless mode enabled
 ote.computer.chat.wireless.disabled=Wireless mode disabled
-ote.bin.chat.processing_time=Current processing time: %s tick
+ote.bin.chat.processing_time=Current processing time: %s ticks
 otht.machine.mode.unknown=Unknown Mode %s
 
 # Recipe display
@@ -113,14 +113,14 @@ oth.recipe.eio.anySoulVial=Any Soul Vial
 oth.recipe.eio.anySpawner=Any Spawner
 oth.recipe.eio.boundSpawner=Bound Spawner
 oth.recipe.main.formerNineInOne=This used to be nine-in-one.
-oth.recipe.main.any256000Items=Any 256,000 items each
+oth.recipe.main.any256000Items=256,000 items of any kind per Singularity
 oth.recipe.main.anyItem=Any item
 oth.recipe.wetware.humanReplica=§b§nHuman Replica-RK800-01
-oth.recipe.deepSeiko.unlockCondensate=Machine upgrade→ Unlock condensate
+oth.recipe.deepSeiko.unlockCondensate=Machine upgrade → Unlock condensate
 oth.recipe.deepSeiko.condensateRequirement=Consumes 4× Condensate Adapters
-oth.recipe.deepSeiko.naniteUpgrade=Machine upgrade→ Swarm T%s→ T%s
+oth.recipe.deepSeiko.naniteUpgrade=Machine upgrade → Swarm T%s → T%s
 oth.recipe.deepSeiko.naniteRequirement=Requires %s tier-%s nanoswarms
-oth.recipe.deepSeiko.ultimateUpgrade=Machine upgrade→ Ultimate objective (total compute ×2)
+oth.recipe.deepSeiko.ultimateUpgrade=Machine upgrade → Ultimate objective (total computation ×2)
 oth.recipe.deepSeiko.ultimateRequirement=UXV casings %s + magnetic nanoswarms %s + stargate plates %s
 
 # Items and bee breeding
@@ -130,7 +130,7 @@ oth.bee.mutation.activeMachineBelow=Needs a running GT Machine below to breed
 #translated by DeepSeek,I hope someone can help to fix the mistakes of the translation.
 #Godbless. why the naquadah has been translated into silicon rock ? Unbengable
 #MetaItems
-MetaItemOTH.0.name=Iridiosamarium Powder
+MetaItemOTH.0.name=Iridiosamarium Alloy Powder
 tt.123=§7IrOsSm☆
 MetaItemOTH.1.name=NeI Alloy Powder
 tt.nei=NeI
@@ -138,7 +138,7 @@ MetaItemOTH.2.name=Ashes
 tt.snas=SnAs
 MetaItemOTH.3.name=Blue Dog Ingot
 tt.dog=Dog
-MetaItemOTH.5.name=WTF THE SANB
+MetaItemOTH.5.name=Shredded Eel
 MetaItemOTH.6.name=§5Casimir Substrate
 MetaItemOTH.7.name=§5Spacetime Circuit Board
 MetaItemOTH.8.name=§5Paradox Nullifier
@@ -157,7 +157,7 @@ MetaItemOTH.20.name=§7Cosmic SoC
 MetaItemOTH.21.name=§5Paradox Infinite SoC
 MetaItemOTH.22.name=§3Universal SoC
 oth.nac.board.plastic=Plastic Circuit Board
-oth.nac.board.advanced_plastic=Advanced Plastic Circuit Board
+oth.nac.board.advanced_plastic=Better Circuit Board
 oth.nac.board.advanced=Advanced Circuit Board
 oth.nac.exotic.processed_board=Processed Exotic Circuit Board
 oth.nac.exotic.mainframe_casing=Exotic Circuit Casing
@@ -169,7 +169,7 @@ oth.nac.exotic.astral_titanium_bolt=Astral Titanium Bolt
 MetaItemOTH.23.name=§5Ultra-Range Telemetry Unit
 MetaItemOTH.25.name=§4Sliced Brain
 MetaItemOTH.26.name=§4Encapsulated Sliced Brain
-MetaItemOTH.30.name=Exotic Entanglement Computation Array
+MetaItemOTH.30.name=Exotic Entanglement Computation Satellite
 MetaItemOTH.31.name=Exotic Entanglement Resolver Array
 MetaItemOTH.64.name=Antimony Stardust
 MetaItemOTH.65.name=Primitive Rare Earth Catalyst
@@ -177,24 +177,24 @@ IsaMillModule.1.name=§aNeI Alloy Grinder Complex
 IsaMillModule.2.name=§aIridiosamarium Alloy Grinder Complex
 IsaMillModule.3.name=§cHypogen Grinder Complex
 IsaMillModule.4.name=§7Eternal Grinder Complex
-tt.boardCasimir=§aA substrate capable of implanting Casimir fins, almost no interaction with the external world. The end of spacetime?
+tt.boardCasimir=§aA substrate that can hold embedded Casimir fins and barely interacts with the outside world. The end of spacetime?
 tt.boardTrans=§aA miniature space containing past, present, future, and infinite possibilities.
 tt.capTrans=§aA chip with infinite storage capacity, capable of containing all paradoxes brought by time in a single spacetime.
 tt.dioTrans=§aTo prevent information pollution from multidimensional spacetimes, each spacetime is unilaterally injected with an information stream upon formation. This is the unique light of Genesis.
 tt.energyHatchSpacetime=§aFor general spacetime circuits, limited computation can also be performed via external energy input.
-tt.finCasimir=§aPairs of tiny fins reaching the fundamental units of spacetime, capable of drawing endless energy from the vacuum quantum ocean. *Beware of vacuum decay!
+tt.finCasimir=§aPairs of fins as small as the fundamental units of spacetime. They can draw endless energy from the vacuum quantum ocean. *Beware of vacuum decay!
 tt.induTrans=§aConventional power supply cannot easily break through hyperdimensional limits, thus requiring a miniaturized device that can power different spacetimes simultaneously.
 tt.beeISA=§7Nanoswarm§a's ultimate form...
 tt.beeMag=§6The swarm buzzes...
 tt.itemEnqing=§e§lEyes shining with light.... Provides laser source support for the §4§lSun Factory§e§l
-tt.yellowPeach=§eGrown by Yellow Peach Grass, as sweet as canned.
+tt.yellowPeach=§eFruit from Yellow Peach Grass, as sweet as canned peaches.
 tt.yellowPeach.effect=§bRestores 12 hunger and grants §dSpeed V§b for 30 seconds.
 tt.leCasimir=§aA modular power source that extends fins into the interdimensional void to draw energy, an essential component for high-level spacetime circuits.
 tt.resTrans=§aAn encapsulated multidimensional spacetime generation device, providing the multidimensional spacetime foundation for the massive spacetime annealing required during computation.
 tt.glassSingularity=§5§l「Emit Life-Dissolving Rainbow」
 tt.machineSingularity=§a§lCompressed to palm size.
 tt.socCosmic=§4§oThe Milky Way's star river lies motionless across the firmament, as if §b§l§ofrozen§4§o....
-tt.socInf=§7§k//§9§lGive life to time, give civilization to the years. §7§k//
+tt.socInf=§7§k//§9§lGive life to time; give civilization to the years. §7§k//
 tt.socNor=§c§lAll is One...
 tt.transTrans=§aBreaks through the limitations of distance and time within any encapsulated space, making hyperdimensional communication possible.
 tt.neiISA=Check NEI..
@@ -203,7 +203,7 @@ tt.HYP=Indestructible..
 tt.SPE=Grinding past, present, and future
 tt.brains=It's still beating...
 tt.slicedBrains=I think, therefore I am.
-tt.wrapBrains=You must imagine, the brain in the circuit board is happy.
+tt.wrapBrains=You must imagine the brain in the circuit board happy.
 tt.ani=99.8% Antimony Content
 
 #Tab
@@ -217,7 +217,7 @@ tt.br.0=Am I still alive...?
 tt.br.1=Was I ever alive...?
 tt.br.2=I think, therefore I am.
 tt.br.3=It looks like it's still beating...
-tt.br.4=The first brain, where does it come from..?
+tt.br.4=Where did the first brain come from..?
 tt.br.5=You know, one must pay some price for doing such things.
 tt.lb.0=Full and satisfied
 tt.tst.0=§7Oh TST, oh TST, with you life is wonderful and worry-free~
@@ -241,15 +241,15 @@ tt.longinus.throw=Hold right-click for 0.5 s, then release to throw. Pick the sp
 tt.longinus.damage=1,000 damage on impact. Unlimited durability.
 entity.123technology.entityLonginus.name=Thrown Spear of Longinus
 death.attack.longinus=%1$s was struck by %2$s's Spear of Longinus
-death.attack.longinus.item=%1$s was struck by %2$s using %3$s
-item.itemPositronCannon.name=Positron Cannon
+death.attack.longinus.item=%1$s was struck by %2$s's thrown %3$s
+item.itemPositronCannon.name=OTH Prototype Handheld Positron Cannon Mk. II
 tt.positron.charge=Stored energy
 tt.positron.use=Hold right-click for 2 s to fire automatically; releasing early cancels the shot. The fast, wide beam pierces entities and blocks; its trail vanishes on detonation.
 tt.positron.cost=100,000,000 EU per shot. Requires a tier 8 (UV) charger; free in creative mode.
 tt.positron.noEnergy=Positron Cannon needs at least 100,000,000 EU to fire.
 item.itemRecord.name=§eIridiosamarium Record
-item.record.PRK_A.desc=Botyop Electronic Ensemble - Attack
-item.record.PRK_B.desc=Botyop Electronic Ensemble - The Chollima Gallops
+item.record.PRK_A.desc=Pochonbo Electronic Ensemble - Attack
+item.record.PRK_B.desc=Pochonbo Electronic Ensemble - The Chollima Gallops
 item.record.EVA_A.desc=Yoko Takahashi - A Cruel Angel's Thesis
 item.record.EVA_B.desc=ARIANNE - Komm, süsser Tod (Come, Sweet Death)
 item.record.EVA_C.desc=Claire - Fly Me To The Moon
@@ -276,7 +276,7 @@ oth.comb.glass=Glass Comb
 #Entities
 entity.123technology.Ayanami.name=Ayanami Rei
 entity.123technology.DogYellow.name=§eYellow Dog
-entity.123technology.CustomPlayer.name=§4Self-Replicant
+entity.123technology.CustomPlayer.name=§4Self-Replicating Entity
 
 #Blocks
 tile.modelTallHat.name=White Christmas Hat (Block)
@@ -304,12 +304,12 @@ oth.ayanami.ambient.1=The rain sounds closer now.
 oth.ayanami.ambient.2=The nights here are quieter than I expected.
 oth.ayanami.ambient.3=The way back… should be this way.
 oth.ayanami.ambient.4=One more thing. I’ll ask tomorrow.
-oth.ayanami.action.strike=Strike
+oth.ayanami.action.strike=Counterattack
 oth.ayanami.dialogue.idle=Type a message, then press Enter.
 oth.ayanami.dialogue.settings=Settings
 oth.ayanami.dialogue.close=Close
 oth.ayanami.dialogue.settings_loading=Reading server settings...
-oth.ayanami.dialogue.settings_denied=In-game settings are unavailable for this player.
+oth.ayanami.dialogue.settings_denied=You do not have permission to change the server's API settings in-game.
 oth.ayanami.dialogue.max_reply_chars=Max reply length (chars)
 oth.ayanami.dialogue.error.reply_length_invalid=Enter a reply length from 32 to 1800.
 oth.ayanami.dialogue.usage_heading=Token usage - latest chat request
@@ -340,7 +340,7 @@ oth.ayanami.dialogue.reasoning_effort_high=High
 oth.ayanami.dialogue.reasoning_effort_xhigh=Extra high
 oth.ayanami.dialogue.reasoning_effort_max=Max
 oth.ayanami.dialogue.error.reasoning_unsupported=This model or reasoning API does not support the selected options.
-oth.ayanami.dialogue.error.output_budget=Thinking used the output budget. Lower the reasoning effort.
+oth.ayanami.dialogue.error.output_budget=Reasoning used up the output budget. Lower the reasoning effort.
 oth.ayanami.dialogue.error.provider_options=API rejected the request. Check the URL, model ID and reasoning options.
 oth.ayanami.dialogue.api_key=API Key
 oth.ayanami.dialogue.api_key_configured=Key configured; leave blank to keep it.
@@ -355,7 +355,7 @@ oth.ayanami.dialogue.save=Save
 oth.ayanami.dialogue.settings_saving=Saving...
 oth.ayanami.dialogue.settings_saved=Saved.
 oth.ayanami.dialogue.waiting=Waiting for Rei...
-oth.ayanami.dialogue.privacy=Replies are public nearby; chat may share items.
+oth.ayanami.dialogue.privacy=Nearby players can see replies. Chat may include information about items and surroundings.
 oth.ayanami.dialogue.invalid_input=Enter a valid message.
 oth.ayanami.dialogue.error.item_session=The conversation ended before Rei could use the item.
 oth.ayanami.dialogue.error.item_busy=Rei is busy. Try again in a moment.
@@ -363,10 +363,10 @@ oth.ayanami.dialogue.error.item_missing=Rei could not find the item from this co
 oth.ayanami.dialogue.error.item_changed=Rei’s items have changed. Ask again.
 oth.ayanami.dialogue.error.item_unsupported=That item or slot does not support this action.
 oth.ayanami.dialogue.error.item_not_allowed=This item is not approved for native use on the server.
-oth.ayanami.dialogue.error.item_requires_hold=This item needs a held right-click and release.
+oth.ayanami.dialogue.error.item_requires_hold=Hold the right mouse button, then release it to use this item.
 oth.ayanami.dialogue.error.item_hook_denied=The game or a mod blocked this item use.
 oth.ayanami.dialogue.error.item_hook_failed=Native item use failed; the item may need a real player or a target.
-oth.ayanami.dialogue.error.item_no_effect=The air click had no effect; this item may require a block or entity target.
+oth.ayanami.dialogue.error.item_no_effect=Right-clicking in the air had no effect. This item may need a block or entity target.
 oth.ayanami.dialogue.error.item_interrupted=Rei’s held right-click was interrupted.
 oth.ayanami.dialogue.error.item_unavailable=Rei can’t perform that item action right now.
 oth.ayanami.dialogue.error.unavailable=Dialogue closed. Move closer and open it again.
@@ -375,7 +375,7 @@ oth.ayanami.dialogue.error.configuration=The server AI configuration is invalid.
 oth.ayanami.dialogue.error.permission=Only server operators may use external AI.
 oth.ayanami.dialogue.error.length=Messages may contain up to 400 characters.
 oth.ayanami.dialogue.error.empty=Enter a message.
-oth.ayanami.dialogue.error.cooldown=Wait before sending another message.
+oth.ayanami.dialogue.error.cooldown=Wait a moment or let the current reply finish before sending another message.
 oth.ayanami.dialogue.error.busy=The service is busy. Try again shortly.
 oth.ayanami.dialogue.error.provider=AI request failed. Check the key, model and network.
 oth.ayanami.dialogue.error.key_channel=Saving a key requires the local host or an authorized administrator on an encrypted connection.
@@ -441,7 +441,7 @@ solarsystem.antimoniaSystem=Antimony Star System
 death.attack.Acid=Although this may be unscientific, %1$s was killed by Aqua Regia
 
 #Machine_ToolTips
-oth.tm.pollution=§cNote: If power trips and reports "Cannot exhaust pollution", try placing multiple Muffler Hatches
+oth.tm.pollution=§cNote: If the machine shuts down with "Failed to output the pollution.", try installing more Muffler Hatches.
 
 #Thaumonomicon
 tc.research_category.123technology=123Technology
@@ -450,7 +450,7 @@ tc.research_text.OTH_PEACH_CAN_INFUSION=Infuse a Nailong Casing into the expensi
 tc.research_name.OTH_NAILONG_INFUSION=Nailong Casing Infusion
 tc.research_text.OTH_NAILONG_INFUSION=Infuse a ZPM Machine Casing into the true Nailong Casing
 tc.research_name.OTH_ABSTRACT_SANCTUM=Nailong Sanctum Controller
-tc.research_text.OTH_ABSTRACT_SANCTUM=Forge three schools of magic into a terminal controller
+tc.research_text.OTH_ABSTRACT_SANCTUM=Forge the power of three schools of magic into the ultimate controller
 tc.research_page.OTH_ABSTRACT_SANCTUM.1=Using an LuV Machine Casing as its core, bind Gaia Spirits, Bloody Ichorium, uncharged Blood Infused Diamonds and Nailong Casings together. The completed Nailong Sanctum Controller can take over and mass-produce infusion, Botania and Blood Magic recipes.
 tc.aspect.sechsieben=Sechsieben
 
@@ -458,7 +458,7 @@ tc.aspect.sechsieben=Sechsieben
 otht.con=Construction Details
 
 #Machine_TT
-ote.tt.exc.0=Time Cost
+ote.tt.exc.0=Time Taken
 
 #Machine_Name
 ote.tn.mnio=Ultimate Compressed Mega Processing Factory
@@ -469,16 +469,16 @@ ote.tn.max=MAX 1,048,576A Wireless Energy Hatch (123)
 ote.tn.long=Divine General · Miracle and magic are not free~ I'm such a fool · Noodles hard with extra salted vegetables, double minced garlic and oil, plus leek box~ Peerless under heaven and earth, world-destroying, invincible diamond cannon · Crude · Primitive · Stable · Advanced · Alien · Perfect · Primordial · Chaotic · Final Annihilation~ Wireless Energy Hatch();
 ote.tn.mqft=Dirac Tide
 ote.tn.mebf=Mega Blazing Blast Furnace
-ote.tn.fz=Mega Gelid Cryo Freezer
+ote.tn.fz=Mega Gelid Cryotheum Freezer
 ote.tn.sinopec=Sinopec Integrated Factory
-ote.tn.chem=RhPd Mysterious Chemical Plant
+ote.tn.chem=Mysterious Rhodium-Palladium Chemical Plant
 ote.tn.ts=Tangshan Steel Mill
-ote.tn.eec=Soul Devouring Prison
+ote.tn.eec=Soul-Devouring Prison
 ote.tn.sf=The Red Sun Rises - Greatest Leader Kim's Enqing Parts Factory
 ote.tn.lca=Large Circuit Assembler
 ote.tn.cocc=Epic Coke Oven T123
 ote.tn.wfr=Compressed Wood Fusion Reactor Mk 0
-ote.tn.misa=Isa Processing Integrated Factory OTH
+ote.tn.misa=OTH Integrated Isa Processing Factory
 ote.tn.food=Food Generator
 ote.tn.nfg=Universal Naquadah Fuel Engine
 ote.tn.mat=Mini Active Transformer
@@ -491,39 +491,51 @@ ote.tn.gd=Dragon's Grave
 ote.tn.ft=Alien Fishery
 ote.tn.pump=Space Drill Module MK-123
 ote.tn.s9in1=Small Steam Processing Factory
-ote.tn.bee=Beeyonds Home
-ote.tn.bbpf=Hyperdimensional Biebie Plasma Forge
+ote.tn.bee=Beeyonds' Home
+ote.tn.bbpf=Hyperdimensional Biebie Plasma Forge (Deprecated)
+ote.tn.bbpm=Hyperdimensional Biebie Plasma Forge Module
+ote.bbpf_module.link=Replace the Gallifreyan Stabilisation Field Generator at the center of the front globe mount with this controller. Match the ISA controller's facing, rotation, and flip.
+ote.bbpf_module.processing=Uses the original BB Plasma Forge recipes, Heating Coils, and wireless rules. Inputs, outputs, and power connections are independent.
+ote.bbpf_module.controller=Gallifreyan Stabilisation Field Generator at the center of the front globe mount
+ote.bbpf_module.front=Enter from above the ring; hatch slots are on both walls of the service well and on the underside of the ring
+GT5U.gui.text.recipe_result.oth_bbpf_module_no_isa=Not connected to a formed ISA Forge
+ote.gui.isa.bb.unlinked=Unlinked
+ote.gui.isa.bb.incomplete=Detected, not formed
+ote.gui.isa.bb.connected=Connected
+ote.gui.isa.bb.module=BB Module
+ote.gui.isa.bb.host=ISA Forge
 ote.tn.nasa=Integrated Rocket Assembly Workshop (WIP)
 
 #Machine_Addition
-GT5U.gui.text.nowater=§4Machine shoooootdown due to Blazing Heat or Furnace Temperature
-GT5U.gui.text.HeatErr=§4Machine shoooootdown due to insufficient furnace temperature
-GT5U.gui.text.nolava=§4Machine shoooootdown due to Gelid Cryo
-GT5U.gui.text.noEnqing=§bMachine shoooootdown due to insufficient Enqing
-GT5U.gui.text.voltage=§bMachine shoooootdown due to insufficient Energy Hatch voltage
-GT5U.gui.text.nohatch=§4Wireless mode shoooootdown due to presence of Energy Hatch
-GT5U.gui.text.bin_tier_low=§4Structure tier insufficient. Mode 1(Recycler) requires Tier 2, Mode 2(AE Singularity) requires Tier 3, Mode 3(Neutronium Compressor) requires Tier 4. Please upgrade the structure.
+GT5U.gui.text.nowater=§4Insufficient Blazing Pyrotheum or furnace temperature
+GT5U.gui.text.HeatErr=§4Insufficient furnace temperature
+GT5U.gui.text.nolava=§4Insufficient Gelid Cryotheum
+GT5U.gui.text.noEnqing=§bInsufficient Enqing
+GT5U.gui.text.voltage=§bInsufficient Energy Hatch voltage
+GT5U.gui.text.nohatch=§4Wireless mode cannot run while an Energy Hatch is installed
+GT5U.gui.text.bin_tier_low=§4Structure tier too low. Recycler mode requires tier 2, AE Singularity mode requires tier 3, and Neutronium Compressor mode requires tier 4. Upgrade the structure first.
+otht.recipe.bbpf=BBPF
 otht.recipe.EVACannon=§l§6EVA Custom Positron Rifle GT
 otht.evaCannon=%s was blasted to ashes by the positron rifle
 otht.recipe.SINOPEC=§l§aSinopec
 otht.recipe.TSSF=§l§cTangshan Steel Mill
-otht.recipe.MEEC=§l§4Soul Devouring Prison
-GT5U.gui.text.casingErr=§4Machine shoooootdown due to insufficient casing tier
-GT5U.gui.text.tierMill=§4Machine shoooootdown due to insufficiently hard grinder
-GT5U.gui.text.glassErr=§4Machine shoooootdown due to insufficient glass tier
-GT5U.gui.text.nofb=§4Machine shoooootdown due to Laodeng trying to use Space Assembly without Star Matrix
+otht.recipe.MEEC=§l§4Soul-Devouring Prison
+GT5U.gui.text.casingErr=§4Insufficient machine casing tier
+GT5U.gui.text.tierMill=§4The Grinder Complex tier is too low for this recipe
+GT5U.gui.text.glassErr=§4Insufficient glass tier
+GT5U.gui.text.nofb=§4Laodeng, insert a Star Matrix before using Space Assembly
 GT5U.gui.text.bee_needqueen=§4Only queens are accepted here; mate princesses with drones first
 otht.recipe.MegaPCB=§4§lMega PCB Factory
 otht.recipe.MegaPCB_A=§4§lSMD Workshop
 otht.recipe.MegaPCB_B=§4§lNMD Wafer Fab
 otht.recipe.MegaPCB_C=§4§lComponent Aggregator
-otht.nei.isa.1=§aGrinding requires NeI Alloy Grinder Complex, recipe tier 1
-otht.nei.isa.2=§aGrinding requires Iridiosamarium Alloy Grinder Complex, recipe tier 2
-otht.nei.isa.3=§aGrinding requires Hypogen Grinder Complex, recipe tier 3
-otht.nei.isa.4=§aGrinding requires Eternal Grinder Complex, recipe tier 4
+otht.nei.isa.1=§aTier 1 milling requires a NeI Alloy Grinder Complex
+otht.nei.isa.2=§aTier 2 milling requires an Iridiosamarium Alloy Grinder Complex
+otht.nei.isa.3=§aTier 3 milling requires a Hypogen Grinder Complex
+otht.nei.isa.4=§aTier 4 milling requires an Eternal Grinder Complex
 otht.recipe.COC=§c§lEpic Coke Oven T123
 otht.recipe.WoodenFusionReactor=§b§lCompressed Wood Fusion Reactor Mk 0
-otht.recipe.MISA=§2§lIsa Integrated Factory
+otht.recipe.MISA=§2§lIntegrated Isa Factory
 otht.recipe.NQF=Compressed Naquadah Fuel Refinery
 otht.recipe.fuel.nq=§7§lUniversal Naquadah Fuel Engine
 otht.recipe.MCA=Advanced High Energy Circuit Assembly Line
@@ -544,8 +556,8 @@ otht.waila.wirelesseu=Current Wireless EU Consumption
 otht.waila.gen=Current Power Generation
 otht.waila.bonus.speed=Current Time Multiplier
 otht.waila.mode=Current Mode
-otht.waila.123=Currently has Iridiosamarium Alloy Powder inserted
-otht.waila.perfectoc=Perfect Overclock Currently Enabled
+otht.waila.123=Iridiosamarium Alloy Powder Inserted
+otht.waila.perfectoc=Perfect Overclocking Enabled
 otht.waila.bin.input=Current Singularity Mode Total Item Input
 otht.waila.tier=Current Machine Tier
 otht.waila.isa.tier=Current Isa Tier
@@ -553,7 +565,7 @@ otht.waila.oc.amount=Current Overclock Count
 otht.waila.bonus.output=Current Output Multiplier
 otht.waila.gen.wire=Current Wired Generation
 otht.waila.gen.wireless=Current Wireless Generation
-otht.waila.mode.wireless=Wireless Mode Currently Enabled
+otht.waila.mode.wireless=Wireless Mode Enabled
 otht.waila.eff=Current Generation Efficiency
 otht.waila.gen.plasma=Current Plasma Output per kL
 otht.waila.tier.steam=Current Steam Tier
@@ -562,26 +574,26 @@ otht.waila.gen.requirefluid=Requires Catalyst
 
 #9in1
 oth.tm.mnio.0=§c§lLaodeng's Ultimate Creation - 9-in-1 (Mega Processing Factory)
-oth.tm.mnio.1=§a15 processes. Use the GUI mode button to switch category and programming circuits 20, 21, or 22 to select a process within the category.
-oth.tm.mnio.2=§aMetal Category: Compressor, Lathe, Electric Magnetizer
+oth.tm.mnio.1=§a15 processes. Use the GUI mode button to switch categories and Programmed Circuits 20, 21, or 22 to select a process within the category.
+oth.tm.mnio.2=§aMetal Category: Compressor, Lathe, Electromagnetic Polarizer
 oth.tm.mnio.3=§aFluid Category: Fermenter, Fluid Extractor, Extractor
 oth.tm.mnio.4=§aMisc Category: Laser Engraver, Autoclave, Fluid Solidifier
-oth.tm.mnio.5=§aIsa Category: Isa Mill, Industrial Flotation Plant, Vacuum Dryer
-oth.tm.mnio.6=§aCol Category: Molecular Reassembler, Brewery, Fluid Heater
-oth.tm.mnio.7=§bParallel time cost formula from a certain §9Ice Fairy
-oth.tm.mnio.8=§bVoltage tier increase by 1, parallel -9, minimum 9, default 64.
+oth.tm.mnio.5=§aIsa Category: IsaMill, Flotation Cell, Vacuum Furnace
+oth.tm.mnio.6=§aCol Category: Molecular Transformer, Brewery, Fluid Heater
+oth.tm.mnio.7=§bParallel count and recipe time formulas from a certain §9Ice Fairy
+oth.tm.mnio.8=§bEach additional voltage tier reduces the maximum parallel count by 9, from a default of 64 down to a minimum of 9.
 oth.tm.mnio.9=§bRecipe Time = NEI Time * (1 + (Energy Hatch Tier * 16%))
 oth.tm.mnio.10=§bEU Consumption: (1 / Coil Tier) * 0.1, minimum 0.01
-oth.tm.mnio.11=§bHypogen Coil unlocks stable black hole, Electrum Flux Alloy Coil unlocks HIP
+oth.tm.mnio.11=§bHypogen Coil Blocks unlock the stable black hole; Fluxed Electrum Coil Blocks unlock HIP
 oth.tm.mnio.12=§bPerforms 3/4 overclocking (4x EU, 3x speed per overclock).
 oth.tm.mnio.13=§e9-in-1, we revere you! ---Sukune_News
 ote.tm.m9in1.mode.0=Compress-Lathe-Magnetize (Metal)
 ote.tm.m9in1.mode.1=Ferment-Fluid Extract-Extract (Fluid)
 ote.tm.m9in1.mode.2=Laser Engrave-Autoclave-Fluid Solidify (Misc)
-ote.tm.m9in1.mode.3=Isa-Float-Vacuum Dry (Isa)
-ote.tm.m9in1.mode.4=Molecular-Brew-Fluid Heat (Col)
-ote.cm.mnio.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Multi-Machine Casing, supports TecTech Energy Hatch.
-ote.cm.mnio.1=God said, "Let there be light, " and there was 9-in-1.
+ote.tm.m9in1.mode.3=Milling-Flotation-Vacuum Furnace (Isa)
+ote.tm.m9in1.mode.4=Molecular-Brewing-Fluid Heating (Col)
+ote.cm.mnio.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, and Input/Output Hatch: replace Multi-Machine Casings; supports TecTech Energy Hatches.
+ote.cm.mnio.1=God said, "Let there be light," and there was 9-in-1.
 ote.cm.mnio.2=There are no two suns in the sky; 9-in-1 is the only sun in our hearts.
 
 #EIO
@@ -589,22 +601,22 @@ ote.tm.eio.0=§lZhongdeng's Ultimate Creation - Ender IO Complex
 ote.tm.eio.1=The souls of monsters shall finally be liberated.
 ote.tm.eio.2=Is this the charm of industrialization..?
 ote.tm.eio.3=Using advanced EU-based machines to replace RF machines is a great advancement.
-ote.tm.eio.4=Processes recipes for some EIO machines, like Head Assembler, Soul Binder, etc.
-ote.tm.eio.5=Performs Perfect OC, default parallel 64.
+ote.tm.eio.4=Runs recipes from Ender IO machines such as the Head Assembler and Soul Binder.
+ote.tm.eio.5=Performs perfect overclocking; 64 parallels by default.
 ote.tm.eio.6=Use the GUI mode button to switch to Spawner Binding (114 EU/t for 100 ticks).
-ote.cm.eio.0=1 - Input/Output Bus, Input/Output Hatch, Energy Hatch : Replace Soularium Block, supports TecTech Energy Hatch.
+ote.cm.eio.0=1 - Input/Output Bus, Input/Output Hatch, and Energy Hatch: replace Soularium Blocks; supports TecTech Energy Hatches.
 ote.tm.eio.mode.0=Spawner Binding Mode Active
 ote.tm.eio.mode.1=Spawner Binding Mode Inactive
 
 #EpicCoccOven
 ote.tm.cocc.0=§d§nXiaodeng's Ultimate Creation, Zhongdeng's Hope, Laodeng's Unattainable Dream - Epic Coke Oven
 ote.tm.cocc.1=§n§cNever underestimate the power of Xiaodeng...
-ote.tm.cocc.2=§oThe true ultimate machine, no exorbitant cost, no messy mechanics(
+ote.tm.cocc.2=§oThe true ultimate machine: no exorbitant cost, no messy mechanics.
 ote.tm.cocc.3=§oAll it does is burn specific materials into coke.
-ote.tm.cocc.4=§eConversion Ratio: Diamond(dust)-> Coke 1:1024, Coal(dust)-> Coke 1:16, Dirt-> Coke 1:1 (How is this done?)
-ote.tm.cocc.5=§eTime: 1800 * 20ticks - (Coal Output / 5)ticks, Power: 0 EU/t
-ote.tm.cocc.6=§c§lNote: Machine pollution too high: If power trips reporting "Cannot exhaust pollution", try placing multiple Muffler Hatches.
-ote.cm.cocc.0=1 - Input/Output Bus, Input/Output Hatch, Muffler Hatch : Replace Deoxidized Steel Machine Casing.
+ote.tm.cocc.4=§eConversion Ratio: Diamond or Diamond Dust -> Coke 1:1024, Coal or Coal Dust -> Coke 1:16, Dirt -> Coke 1:1 (How is this done?)
+ote.tm.cocc.5=§eTime: 1800 * 20 ticks - (Coke Output / 5) ticks, minimum 200 ticks. Power: 0 EU/t.
+ote.tm.cocc.6=§c§lNote: If the machine shuts down with "Failed to output the pollution.", try installing more Muffler Hatches.
+ote.cm.cocc.0=1 - Input/Output Bus, Input/Output Hatch, and Muffler Hatch: replace Solid Steel Machine Casings.
 
 #Fishtorio
 ote.tm.ft.0=§lLaodeng's Ultimate Creation - Alien Fishery
@@ -614,51 +626,51 @@ ote.tm.ft.3='Fish' includes fish, walruses, leek boxes, Cetus Algae, Cubic Fish,
 ote.tm.ft.4=The Dimension Block in the controller slot decides the pool: T0 rolls T0 dimension dusts, T1/T2 and so on
 ote.tm.ft.9=Dimension dust pool parallels = voltage tier^3, still 5 s per run, 1A of the hatch tier per parallel
 ote.tm.ft.6=Random output, oh the dreaded gacha. LOL.
-ote.tm.ft.7=Input 1000 Gratitude for one roll of the whole item pool; parallels = voltage tier^1.4, each run always costs only 1000 Gratitude and still 5 s, 1A of the hatch tier per parallel
+ote.tm.ft.7=Spend 1,000 Enqing per run to roll from the full item pool. Parallels = voltage tier^1.4; each run takes 5 s and draws 1 A at the hatch voltage per parallel.
 ote.tm.ft.8=§cThe whole item pool never yields any item from GTNH Core / Universal Singularities / SG Craft
 ote.tm.ft.10=§cAlso never yields: Creative ME storage/fluid cells, Essentia cells, Deep Dark Portal, Creative Vending Upgrade (editable in config)
-ote.tm.ft.11=§6Supports Multi-Amp and Laser hatches; §coverflow output is voided (always on)
-ote.cm.ft.0=1 - Input/Output Bus, Input/Output Hatch, Energy Hatch : Replace Fishery Machine Casing; put the Dimension Block in the controller slot or an input bus
+ote.tm.ft.11=§6Supports Multi-Amp and Laser Energy Hatches; §call excess output is voided
+ote.cm.ft.0=1 - Input/Output Bus, Input/Output Hatch, and Energy Hatch: replace Fishery Machine Casings; place the Dimension Block in the controller slot or an Input Bus.
 GT5U.gui.text.recipe_result.ft_no_dim=§4No Dimension Block in the controller slot
 GT5U.gui.text.recipe_result.ft_no_pool=§4Nothing to roll for this dimension tier
-GT5U.gui.text.recipe_result.ft_no_enqing=§4Not enough Gratitude (needs 1000)
+GT5U.gui.text.recipe_result.ft_no_enqing=§4Not enough Enqing (requires 1,000)
 
 #FoodGenerator
 ote.tm.food.0=Just a generator.
 ote.tm.food.1=No more worrying about eating too much.
 ote.tm.food.2=Fengkuang Di burns all the food.
-ote.tm.food.3=Power: Food Hunger Value^2 * Coil Tier * Machine Casing Tier * 2, Max Generation 1A MAX/t, 64 parallel, can burn up to one stack of identical food at a time.
-ote.tm.food.4=§c§lNote: Machine pollution too high: If power trips reporting "Cannot exhaust pollution", try placing multiple Muffler Hatches.
+ote.tm.food.3=Power output: food hunger value^2 * coil tier * machine casing tier * 2 EU/t, up to 1 A at MAX. 64 parallels; burns up to one stack of identical food per run.
+ote.tm.food.4=§c§lNote: If the machine shuts down with "Failed to output the pollution.", try installing more Muffler Hatches.
 ote.tm.food.5=Praise the great rich lady Safari_xiu! Without her, there would be no 123 today LOL.
-ote.cm.food.0=1 - Input/Output Bus, Input/Output Hatch, Muffler Hatch : Replace Deoxidized Steel Machine Casing.
-ote.cm.food.1=2 - Dynamo Hatch : Replace rear Deoxidized Steel Machine Casing.
+ote.cm.food.0=1 - Input/Output Bus, Input/Output Hatch, and Muffler Hatch: replace Solid Steel Machine Casings.
+ote.cm.food.1=2 - Dynamo Hatch: replaces a rear Solid Steel Machine Casing.
 
 #Dragon Grave
 ote.tm.gd.0=§c§lLaodeng's Ultimate Creation - Black Dragon Tamer (New Dragon Research Aggregation Device)
 ote.tm.gd.1=§e§oDragon Research stacked thousands of times, industrial progress for the first time.
 ote.tm.gd.2=§c§oPraise the NHU God, the Egg Machine is about to start...
-ote.tm.gd.3=Tier 3 Machine Casing unlocks Perfect OC.
-ote.tm.gd.4=Parallel = Machine Casing Tier * 128, highest tier unlocks int parallel.
+ote.tm.gd.3=Tier 3 machine casings unlock perfect overclocking.
+ote.tm.gd.4=Maximum parallels = machine casing tier * 128. The highest tier raises the limit to 2,147,483,647.
 ote.tm.gd.5=§eTime Multiplier = 1 - 0.05 * Coil Tier
 ote.tm.gd.6=§eMachine Casing Tier limits executable recipe tier.
-ote.tm.gd.7=§eWhen changing structure, re-place the main block to detect structure.
-ote.cm.gd.0=1 - Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Naquadah Polymer Machine Casing, supports TecTech Energy Hatch.
+ote.tm.gd.7=§eAfter modifying the structure, remove and place the controller again to recheck it.
+ote.cm.gd.0=1 - Energy Hatch, Input/Output Bus, and Input/Output Hatch: replace Naquadah Polymer Machine Casings; supports TecTech Energy Hatches.
 
 #Heat Exchanger
 ote.tm.exc.0=The True Heat Devourer - Vacuum Cryo Heat Exchanger
 ote.tm.exc.1=Recycles waste heat from hot ingot smelting into supercritical steam.
-ote.tm.exc.2=Theoretically recovers 50% of the EU from hot ingot freezer recipes.
+ote.tm.exc.2=Can theoretically recover 50% of the EU used by hot ingot Vacuum Freezer recipes.
 ote.tm.exc.3=Does physics still exist?
-ote.tm.exc.4=Power: 123 EU/t, time cost use main block parameters to adjust.
-ote.cm.exc.0=1 - Input/Output Bus, Input/Output Hatch, Energy Hatch : Replace Tungstensteel Machine Casing, supports TecTech Energy Hatch.
+ote.tm.exc.4=Power: 123 EU/t. Adjust the processing time in the controller's parameters.
+ote.cm.exc.0=1 - Input/Output Bus, Input/Output Hatch, and Energy Hatch: replace Robust Tungstensteel Machine Casings; supports TecTech Energy Hatches.
 
 #IMBA EBF
 ote.tm.imba.0=§lSuper OP Blast Furnace
 ote.tm.imba.1=§6§lNo Power Consumption!
-ote.tm.imba.2=§6§lint Parallel!
+ote.tm.imba.2=§6§lUp to 2,147,483,647 parallels!
 ote.tm.imba.3=§6§lAny job finishes in 10 ticks!
 ote.tm.imba.4=§6§lBuilt-in neutron star! No upper furnace temperature limit!
-ote.tm.imba.5=§1§oA Enqing from the EOHBUF author.
+ote.tm.imba.5=§1§oA blessing from the creator of EOHBUF.
 ote.tm.imba.6=§6"Legend says a god designed this machine while drunk and forgot to delete it upon waking. Thus, it descended to the mortal world."
 ote.tm.imba.7=§4§lPerformance? Maxed out! Cost? Suspiciously low!
 ote.tm.imba.8=§cYou might even wonder, 'Wow, is this really allowed to be built?'
@@ -668,24 +680,24 @@ ote.cm.imba.0=Too OP.
 
 #Laoba
 ote.tm.chem.0=§e§lLaodeng's Ultimate Creation - RhPd Reaction Vessel (Chemical Reactor & Chemical Plant)
-ote.tm.chem.2=Chemical Plant Mode: Time = NEI Time * (1 - Coil Tier * 0.15), min time multiplier 0.1; Parallel 16, no catalyst consumption, lossy overclocking.
-ote.tm.chem.3=Large Chemical Reactor Mode: Time = NEI Time * (1 - Coil Tier * 0.1), min time multiplier 0.1; Unlimited parallel, Perfect OC.
+ote.tm.chem.2=Chemical Plant Mode: Time = NEI Time * (1 - Coil Tier * 0.15), with a minimum time multiplier of 0.1. Up to 16 parallels, no catalyst consumption, and lossy overclocking.
+ote.tm.chem.3=Large Chemical Reactor Mode: Time = NEI Time * (1 - Coil Tier * 0.1), with a minimum time multiplier of 0.1. Unlimited parallels and perfect overclocking.
 ote.tm.chem.4=Chemical Plant tier equals glass tier. Large Chemical Reactor recipes have no glass-tier requirement.
-ote.tm.chem.7=Insert Iridiosamarium Alloy Powder into the controller slot for perfect overclocking and unlimited parallel in Chemical Plant mode.
-ote.cm.chem.0=1 - Input/Output Bus, Input/Output Hatch, Energy Hatch : Replace Rhodium-Plated Palladium Machine Casing, supports TecTech Energy Hatch.
+ote.tm.chem.7=Insert Iridiosamarium Alloy Powder into the controller slot to unlock perfect overclocking and unlimited parallels in Chemical Plant mode.
+ote.cm.chem.0=1 - Input/Output Bus, Input/Output Hatch, and Energy Hatch: replace Advanced Rhodium Plated Palladium Machine Casings; supports TecTech Energy Hatches.
 ote.tm.chem.mode.0=Chemical Plant Mode
 ote.tm.chem.mode.1=Large Chemical Reactor Mode
 
 #Bin
 ote.tm.bin.0=Trash Can | Recycler | AE Singularity Producer | Neutronium Compressor
 ote.tm.bin.1=Destroy everything, is that all?
-ote.tm.bin.2=Supports ME Input buses. Use the GUI mode button to switch modes and a wire cutter to adjust processing time.
+ote.tm.bin.2=Supports ME Input Buses. Use the GUI mode button to switch modes and a Wire Cutter to adjust processing time.
 ote.tm.bin.3=Recycler Mode power is parallel * 30 EU/t.
-ote.tm.bin.4=In Recycler Mode, Voltage Tier + 1, Parallel + 2560, fixed output of 50% scrap of input item quantity.
-ote.tm.bin.5=In Singularity Producer Mode, parallel is 1, produces one singularity per 256000 any items.
-ote.tm.bin.6=In Neutronium Compressor Mode, performs normal OC, parallel 256.
+ote.tm.bin.4=Recycler Mode: +1 voltage tier, +2,560 maximum parallels, and a fixed Scrap yield of 50% of the input item count (rounded down).
+ote.tm.bin.5=Singularity Producer Mode: 1 parallel. Produces one Singularity per 256,000 items of any kind.
+ote.tm.bin.6=Neutronium Compressor Mode: 256 parallels with standard overclocking.
 ote.tm.bin.12=Structure center.
-ote.tm.bin.13=0x Deoxidized Steel Machine Casing (minimum).
+ote.tm.bin.13=0x Solid Steel Machine Casing (minimum).
 ote.tm.bin.14=Any Input Bus, Input Hatch, Output Bus, Energy Hatch, Dynamo Hatch.
 ote.cm.bin.0=1 - Input/Output Bus, Input Hatch, Energy Hatch, Dynamo Hatch.
 ote.tm.bin.mode.0=Trash Can Mode
@@ -696,34 +708,35 @@ ote.tm.bin.mode.3=Neutronium Compressor Mode
 #LCA
 ote.tm.lca.0=§e§lLight Industry Plan - Large Circuit Assembler
 ote.tm.lca.1=§lPlain and simple...
-ote.tm.lca.2=Energy Hatch Tier limits recipe tier.
-ote.tm.lca.3=§q§lUpgrade Electronic Unit Machine Casing for a more §4§lcool§q§l appearance (§e§lThis is just so cooooool and useful!§q§l)
+ote.tm.lca.2=The Energy Hatch tier limits the recipe tier.
+ote.tm.lca.3=§q§lUpgrade the Precise Electronic Unit Casings for a §4§lcooler§q§l look (§e§lThis is just so cooooool and useful!§q§l)
 ote.tm.lca.4=Speed + 123%
-ote.tm.lca.5=Performs Perfect OC.
+ote.tm.lca.5=Performs perfect overclocks.
 ote.tm.lca.6=Structure is not complicated at all!
-ote.cm.lca.0=1 - Muffler Hatch, Energy Hatch : Replace Precision Machine Casing, supports TecTech Energy Hatch.
+ote.cm.lca.0=1 - Muffler Hatch, Energy Hatch: Replace Precise Electronic Unit Casings. Supports TecTech Energy Hatches.
 ote.cm.lca.1=2 - Output Hatch, Output Bus.
 ote.cm.lca.2=3 - Input Hatch, Input Bus.
 ote.cm.lca.3=Details for reference only because I can't write hatch position restrictions LOL.
 
 #MCA
 ote.tm.mca.0=§d§lThe Ultimate Secret of Circuit Assembly - Advanced High Energy Circuit Assembly Line
-ote.tm.mca.1=§qCheap and useful circuit assembly facility, inherits the original circuit assembly packaging mechanism, but directly supports assemblies.
+ote.tm.mca.1=§qAn affordable circuit assembly facility that retains the original Circuit Assembly Line's packaging mechanic and accepts assemblies directly.
 ote.tm.mca.2=§q§o"Is it a bit too OP?"
-ote.tm.mca.3=§bGlass Tier determines its appearance. If structure doesn't form, re-place main block.
-ote.tm.mca.4=Default parallel 128. Voltage Tier increase by 1, parallel + 16.
-ote.tm.mca.5=Insert UEV Field Generator into main block to unlock Perfect OC.
-ote.cm.mca.0=1 - Input/Output Bus, Input/Output Hatch, Energy Hatch : Replace Deoxidized Steel Machine Casing, supports TecTech Energy Hatch.
+ote.tm.mca.3=§bThe glass tier determines the machine's appearance. If it fails to form, break and replace the controller.
+ote.tm.mca.4=Starts at 128 parallels and gains 16 per additional voltage tier.
+ote.tm.mca.5=Insert a UEV Field Generator into the controller slot to enable perfect overclocking.
+ote.cm.mca.0=1 - Input/Output Bus, Input/Output Hatch, Energy Hatch: Replace Solid Steel Machine Casings. Supports TecTech Energy Hatches.
 
 # Orbital Entanglement
 ote.entanglement.launcher=Orbital Entanglement Launch Module
-ote.entanglement.resolver=Exotic Entanglement Resolver Station
+ote.entanglement.resolver=Exotic Entanglement Ground Resolver Module
 ote.entanglement.machine_type=§dProject §cExotic §h- "Cloud of Poems" Orbital Computing Modules
 ote.tm.la.0=Launch computing satellites into space for true "cloud" computing.
 ote.tm.la.3=No star systems will be dismantled, and no poems will be written.
 ote.tm.la.4=If conventional computing has reached its limit, why not turn space into a data center?
 ote.tm.la.5=EU/t = actual parallels × (default duration / set duration)^0.78 × base EU/t per parallel (default: 1 A UHV).
 ote.tm.la.6=Settings: parallel limit [0, 2147483647]; duration [1, 2147483647] ticks.
+ote.tm.la.7=§d§lAh, ah, ah, ah, ah.
 ote.tm.la.1=Requires tier III or better accelerator tracks.
 ote.tm.la.2=Compute points are shared within the dimension.
 ote.tm.so.0=Receives computing power from space and binds it to resolver arrays. No item NBT is used.
@@ -731,63 +744,64 @@ ote.tm.so.3=Though worlds apart, we are still neighbors.
 ote.tm.so.4=If conventional computing has reached its limit, why not turn space into a data center?
 ote.tm.so.5=EU/t = actual parallels × (default duration / set duration)^0.91 × base EU/t per parallel (default: 1 A UHV).
 ote.tm.so.6=Settings: parallel limit [0, 2147483647]; duration [1, 2147483647] ticks.
+ote.tm.so.7=§d§lAh, ah, ah, ah... sigh.
 ote.tm.so.1=Requires tier III or better accelerator tracks.
 ote.tm.so.2=Compute points are shared within the dimension.
 ote.entanglement.setting.parallels=Parallel limit (0 disables starts)
 ote.entanglement.setting.duration=Duration (ticks)
 ote.entanglement.structure=Install in a Space Elevator module slot
-ote.entanglement.balance=Dimension points: %s
-GT5U.gui.text.recipe_result.oth_entanglement_full=This dimension's entanglement balance is full.
-GT5U.gui.text.recipe_result.oth_entanglement_no_points=This dimension has too few entanglement points for this batch.
+ote.entanglement.balance=Compute points in this dimension: %s
+GT5U.gui.text.recipe_result.oth_entanglement_full=This dimension has reached its compute point cap.
+GT5U.gui.text.recipe_result.oth_entanglement_no_points=This dimension does not have enough compute points to start this batch.
 GT5U.gui.text.recipe_result.oth_entanglement_invalid_launch=The launch does not match its saved credit receipt.
 
 #pump
 ote.tm.pump.0=Space Drill Module
-ote.tm.pump.1=Adds Space Drill functionality to Space Elevator.
+ote.tm.pump.1=Adds a Space Drill to the Space Elevator.
 ote.tm.pump.2=§lI am Pleasant Goat!
-ote.tm.pump.3=Receives power directly from Space Elevator, does not use Energy Hatch.
-ote.tm.pump.4=Set planet and gas type determine output fluid.
+ote.tm.pump.3=Draws power directly from the Space Elevator, without an Energy Hatch.
+ote.tm.pump.4=The selected planet and gas type determine the fluid output.
 ote.tm.pump.5=With fluid voiding off, available output space limits parallels and batch size.
 ote.tm.pump.6=§9Operating Voltage: §aMAX§r per parallel; the energy buffer limits total parallels.
 ote.tm.pump.7=Can process up to §e5§r different recipes simultaneously.
-ote.tm.pump.8=Requires §6MK-V§r or higher acceleration track.
-ote.tm.pump.9=Space Elevator Base Machine Casing.
-ote.tm.pump.10=Any Space Elevator Base Machine Casing.
+ote.tm.pump.8=Requires a §6MK-V§r or higher accelerator track.
+ote.tm.pump.9=Space Elevator Base Casing.
+ote.tm.pump.10=Any Space Elevator Base Casing.
 ote.tm.pump.11=§b§lAuthor:§lBiebie Master--HuimaoX
 
 #MEBF
 ote.tm.mebf.1=§lLaodeng's Ultimate Creation - Industrial Blast Furnace
 ote.tm.mebf.2=§b  EU Consumption: 90%
 ote.tm.mebf.3=§b  Speed + 120%
-ote.tm.mebf.4=§6  Does not consume Blazing Pyrotheum, but Input Hatch must have at least 123 * 1000L Blazing Pyrotheum to run.
+ote.tm.mebf.4=§6  Requires at least 123,000 L of Blazing Pyrotheum in an Input Hatch but does not consume it.
 ote.tm.mebf.5=§l 「Blazing Pyrotheum, you only need a few thousand and then it's obsolete」---Modified Wind Brother Quote
 ote.tm.mebf.6=Please note glass tier requirement.
 ote.tm.mebf.7=Checks for presence of Blazing Pyrotheum in Input Hatch during structure check.
 ote.tm.mebf.0=§lLaodeng's Ultimate Creation - Industrial Blast Furnace
-ote.cm.mebf.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Blazing Blast Furnace Casing, supports TecTech Energy Hatch, has glass restriction (Really!)
+ote.cm.mebf.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Volcanus Casings. Supports TecTech Energy Hatches, subject to the glass tier restriction (Really!)
 
 #EEC
 ote.tm.eec.0=§e§lLaodeng's Ultimate Creation - Soul Devouring Prison (Industrial Slaughterhouse)
 ote.tm.eec.1=§l§4"The Bodhisattva Avalokiteshvara, practicing deep Prajna Paramita, clearly saw the emptiness of all five aggregates, transcending all suffering."
-ote.tm.eec.2=§l§4Advanced tech control prevents this machine from connecting to Blood Magic rituals, automatically destroys all enchanted and durability-damaged gear. Place all powered spawners in the HV input bus. Supports up to 16*.
+ote.tm.eec.2=§l§4Advanced technology prevents this machine from connecting to Blood Magic rituals. Enchanted or damaged equipment is automatically destroyed. Put all Powered Spawners into the HV Input Bus. Supports up to 16 spawners.
 ote.tm.eec.3=§n§bThe charm of industrialization......?
 ote.tm.eec.4=Parallel: 134217728, Fixed Power: 64A MAX per spawner, Fortune Level 32.
 ote.tm.eec.5=Note: Multiblock structure has too many blocks, cannot preview structure.
-ote.tm.eec.6=Stats: Soul Sand * 2200, Botmium Alloy Block * 1493, Radioactive Naquadah Alloy Machine Casing * 12309
-ote.tm.eec.7=Obsidian * 611, Steel Frame * 169, Deoxidized Steel Machine Casing * 100
-ote.tm.eec.8=Boron Glass Series Block * 240, Space Elevator Support Structure Block * 918, Molecular Machine Casing * 2271
-ote.tm.eec.9=Quantum Glass * 1101, Containment Field Generator * 44, Shadow Iron Bars * 111
-ote.tm.eec.10=Dimension Bridge Machine Casing * 233, Dimension Infusion Machine Casing * 241, Spacetime Warp Machine Casing * 32
-ote.cm.eec.0=1 - Muffler Hatch, Energy Hatch, Input Bus (HV), Output Bus, Input/Output Hatch: Replace Transdimensional Machine Casings; supports TecTech Energy Hatches. May the souls of the monsters never haunt you.
+ote.tm.eec.6=Stats: Soul Sand * 2200, Block of Botmium * 1493, Radiant Naquadah Alloy Casing * 12309
+ote.tm.eec.7=Obsidian * 611, Steel Frame Box * 169, Solid Steel Machine Casing * 100
+ote.tm.eec.8=Boron Glass * 240, Space Elevator Support Structure * 918, Molecular Casing * 2271
+ote.tm.eec.9=Quantum Glass * 1101, Containment Field Generator * 44, Dark Iron Bars * 111
+ote.tm.eec.10=Dimensional Bridge * 233, Dimensional Injection Casing * 241, Spacetime Altering Casing * 32
+ote.cm.eec.0=1 - Muffler Hatch, Energy Hatch, Input Bus (HV), Output Bus, Input/Output Hatch: Replace Dimensionally Transcendent Casings. Supports TecTech Energy Hatches. May the souls of the monsters never haunt you.
 
 #Freezer
 ote.tm.fz.0=§lLaodeng's Ultimate Creation - Vacuum Freezer
 ote.tm.fz.1=§b  EU Consumption: 100%
 ote.tm.fz.2=§b  Speed + 100%
 ote.tm.fz.3=§b  Parallel: 1024
-ote.tm.fz.4=§6  Does not consume Gelid Cryotheum, but Input Hatch must have at least 123 * 1000L Gelid Cryotheum to run.
+ote.tm.fz.4=§6  Requires at least 123,000 L of Gelid Cryotheum in an Input Hatch but does not consume it.
 ote.tm.fz.5=§q§l「The Giant Cryotheum tier is awkward. Above it is the TST Freezer, below it is the vanilla cube. Giant Cryotheum is stuck in the middle, can't go up or down. 」
-ote.cm.fz.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Gelid Cryo Casing, supports TecTech Energy Hatch.
+ote.cm.fz.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Advanced Cryogenic Casings. Supports TecTech Energy Hatches.
 ote.cm.fz.1=You actually built it?
 
 #MegaIsaFactory
@@ -795,13 +809,13 @@ ote.tm.misa.0=§2§lIsa Lord's Ultimate Creation - Isa Integrated Factory
 ote.tm.misa.1=§oThe magical Isa series, merging trash and chemical products into one, isn't that amazing?
 ote.tm.misa.2=§oClick the machine main block in NEI to get an all-in-one masterpiece...
 ote.tm.misa.3=§dMany Laodengs' favorite one-stop solution: threw away the messy processes, just to save some TPS.
-ote.tm.misa.4=Performs Perfect OC.
+ote.tm.misa.4=Performs perfect overclocks.
 ote.tm.misa.5=Time Multiplier: 1 / Coil Tier
 ote.tm.misa.6=Power Multiplier: Glass Tier ^ -0.1
 ote.tm.misa.7='Grinder Complex' item determines the recipe tier the machine can execute.
 ote.tm.misa.8=§aAnd even has §4unexpected§a surprises hehe...
-ote.cm.misa.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Isa Machine Casing, supports TecTech Energy Hatch.
-ote.cm.misa.1=2 - Muffler Hatch, replace Vacuum Furnace Casing.
+ote.cm.misa.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Vacuum Casings. Supports TecTech Energy Hatches.
+ote.cm.misa.1=2 - Muffler Hatch: Replace IsaMill Exterior Casings.
 
 #MegaIsaForge
 ote.tm.mifo.0=§b§lLaodeng's Ultimate Creation - Divine Isa Machine (Laodeng Maker & Space Assembler)
@@ -809,70 +823,70 @@ ote.tm.mifo.1=§c§l'I rejected the §4Blood Magic's favor§c and the §eBee's s
 ote.tm.mifo.2=§dIsa Lord Certified
 ote.tm.mifo.3=§7Unimaginable speed and parallel.
 ote.tm.mifo.4=Time = NEI Time * { 1 / {Voltage Tier^[(Glass Tier / 2)+1]}^(1/3)}
-ote.tm.mifo.5=§qInsert Star Matrix into main block to unlock Space Assembly Mode.
-ote.cm.mifo.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Ultimate Molecular Machine Casing, supports TecTech Energy Hatch.
+ote.tm.mifo.5=§qInsert an Astral Array Fabricator into the controller slot to unlock Space Assembly Mode.
+ote.cm.mifo.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Ultimate Molecular Casings. Supports TecTech Energy Hatches.
 ote.tm.mifo.mode.0=Isa Forge Mode
 ote.tm.mifo.mode.1=Space Assembly Mode
 
 #MegaNqFF
-ote.tm.mnf.0=§z§lEpic Machine that Instakills Eight Giant Vapes - Compressed Naquadah Fuel Refinery
+ote.tm.mnf.0=§z§lAn Epic Machine That Puts Eight Giant Steam Machines to Shame - Compressed Naquadah Fuel Refinery
 ote.tm.mnf.1=§l§oDonut Happy Plus Series
 ote.tm.mnf.2=Higher tier coils allow more parallel and acceleration:
 ote.tm.mnf.3=Tier 1 Coil: 16 parallel, overclock once; Tier 2 Coil: 32 parallel, overclock twice;
 ote.tm.mnf.4=Tier 3 Coil: 64 parallel, overclock thrice; Tier 4 Coil: 256 parallel, overclock four times.
-ote.tm.mnf.5=Tier 4 Coil unlocks §cunique recipe pool.
-ote.tm.mnf.6=§bUse the GUI mode button to switch modes. The §cunique recipe pool§b allows higher-tier single-step recipes.
+ote.tm.mnf.5=Tier 4 coils unlock the §cexclusive recipe pool.
+ote.tm.mnf.6=§bUse the GUI mode button to switch modes. The §cexclusive recipe pool§b allows higher-tier single-step recipes.
 ote.cm.mnf.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Naquadah Fuel Refinery Casing, supports TecTech Energy Hatch.
 ote.tm.mnf.mode.0=Naquadah Fuel Refinery Mode
 ote.tm.mnf.mode.1=Compressed Naquadah Fuel Refinery Mode
-ote.tm.mnf.parallel.max=Max Parallel
+ote.tm.mnf.parallel.max=Maximum Parallel
 
 #MQFT
 ote.tm.mqft.0=§e§lAnother Creation of Laodengs - §b「Dirac Inverter」
 ote.tm.mqft.1=§b§lManipulation of virtual particles stirs up waves in the quantum sea...
-ote.tm.mqft.2=§dProvides basic materials, allowing complex chemical and physical processes to be completed in one step.
+ote.tm.mqft.2=§dSupply basic materials to complete complex chemical and physical processes in one step.
 ote.tm.mqft.3=§dRelies on virtual particles in the quantum sea, output can exceed input scale.
 ote.tm.mqft.4=§d*Mass is still conserved, just converted from virtual to real particles.
 ote.tm.mqft.5=Dirac Inversion Mode has unexpected surprises.
-ote.tm.mqft.6=§9Time Dilation Field Generator each tier reduces recipe time by 10%.
-ote.tm.mqft.7=§9Stabilization Field Generator tier <6, output unchanged.
-ote.tm.mqft.8=§9Stabilization Field Generator tier ≤8, ≥6, output doubled.
-ote.tm.mqft.9=§9Stabilization Field Generator tier ≥9, output tripled.
-ote.cm.mqft.0=1 - Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Molecular Machine Casing, supports TecTech Energy Hatch.
+ote.tm.mqft.6=§9Each Time Dilation Field Generator tier reduces recipe duration by 10%.
+ote.tm.mqft.7=§9Stabilisation Field Generator tiers below 6 leave output unchanged.
+ote.tm.mqft.8=§9Stabilisation Field Generator tiers 6–8 double the output.
+ote.tm.mqft.9=§9Stabilisation Field Generator tiers 9 and above triple the output.
+ote.cm.mqft.0=1 - Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Mining Black Plutonium Casings. Supports TecTech Energy Hatches.
 
 #MAT
 ote.tm.mat.0=Zhongdeng's Mini Nuke : Mini Active Transformer
-ote.tm.mat.1=Due to outdated IV tech, destroying the main block while conducting energy will still cause explosion, loss unchanged.
+ote.tm.mat.1=Due to outdated IV technology, breaking the controller while it is transferring power still causes an explosion. Transmission losses are unchanged.
 ote.tm.mat.2=Will it really be useful?
 ote.tm.mat.3=Is Samarium enough? Should be enough? Come on! Try Mini!
-ote.tm.mat.4=Please do not use Extreme High Current Laser Hatch, otherwise the active might break.
+ote.tm.mat.4=Please do not use extremely high-amperage laser hatches, or the transformer may break.
 ote.tm.mat.5=§c§lWarning: Explosion is Dragon Pile-style, power proportional to input! Disable in config on servers!
 ote.tm.mat.6=Structure center.
-ote.tm.mat.7=0x Super Machine Casing (minimum).
+ote.tm.mat.7=0x High Power Casing (minimum).
 ote.tm.mat.8=Any Energy Hatch, Laser Target Hatch.
 ote.tm.mat.9=Any Dynamo Hatch, Laser Source Hatch.
-ote.cm.mat.0=1 - Energy Hatch, Dynamo Hatch or Laser Hatch : Replace Super Machine Casing.
+ote.cm.mat.0=1 - Energy Hatch, Dynamo Hatch, or Laser Hatch: Replace High Power Casings.
 
 #NqFuelGU
 ote.tm.nfg.0=Tonghua's Dream
 ote.tm.nfg.1= §l§4"Not enough power, right? -v-"
 ote.tm.nfg.2=Upgraded version of Tonghua, can support Naquadah Fuel, but cannot use traditional fuel ~ Truly clean energy.
-ote.tm.nfg.3=Time cost determined by main block parameters, unit tick, wireless mode actual power is total generation / time(tick).
+ote.tm.nfg.3=The controller's duration setting is in ticks. Effective wireless output (EU/t) = total energy generated / duration in ticks.
 ote.tm.nfg.4=Same design as Tonghua, but also has large Naquadah bonuses (Really?)
-ote.tm.nfg.5=Consumes all fuel and promoter in input hatch at once.
-ote.tm.nfg.6=Thanks to the great Iridiosamarium, all output power will be tripled.
+ote.tm.nfg.5=Consumes all matching fuel and promoter in the input hatches at once.
+ote.tm.nfg.6=Thanks to the great Iridiosamarium, energy output is tripled.
 ote.tm.nfg.7=Tier 2 pipe casings unlock wireless mode. Use the GUI button while idle to switch.
-ote.tm.nfg.8=§aHigher tier structure requires higher tier §cpromoter§a, Tier 1: Atomic Separation Promoter, Tier 2: Hyperdimensional Plasma Promoter.
+ote.tm.nfg.8=§aHigher-tier structures require higher-tier §cpromoters§a: Tier 1 uses Atomic Separation Promoter; Tier 2 uses Hyperdimensional Plasma Promoter.
 ote.tm.nfg.9=§aEfficiency increases with runtime, +1% per second, max always 200%.
-ote.tm.nfg.10=Calculation: Total Power = Fuel Amount * Output Coefficient(3) * Efficiency * Fuel Output Power * Recipe Time.
+ote.tm.nfg.10=Total energy (EU) = fuel amount × output multiplier (3) × efficiency × recipe power (EU/t) × recipe duration (ticks).
 ote.tm.nfg.12=§aNote: If set time cost < 20 ticks, efficiency will not accumulate.
 ote.tm.nfg.13=§4You know what will happen.
 ote.tm.nfg.14=§eWarning: Forcing wired mode with high-tier Naquadah fuel will cause the power meter to spin backwards :<.
-ote.tm.nfg.15=§cSupports TecTech Multi-Amp Dynamo Hatch, Laser Hatch, but please try to use 1,073,741,824A Laser Hatch directly connected to capacitor bank.
+ote.tm.nfg.15=§cSupports TecTech Multi-Amp Dynamo Hatches and Laser Source Hatches. Prefer a 1,073,741,824 A Laser Source Hatch linked directly to a capacitor bank.
 ote.tm.nfg.16=Power Kun(generator).
-ote.cm.nfg.0=4 - Dynamo Hatch or Laser Hatch : Replace Anti-Radiation Naquadah Machine Casing, supports TecTech Dynamo Hatch.
-ote.cm.nfg.1=3 - Input Hatch Output Hatch : Replace Anti-Radiation Naquadah Machine Casing.
-ote.cm.nfg.2=2 - Muffler Hatch (Decoration : Replace Anti-Radiation Naquadah Machine Casing).
+ote.cm.nfg.0=4 - Dynamo Hatch or Laser Source Hatch: Replace Radiant Naquadah Alloy Casings. Supports TecTech Dynamo Hatches.
+ote.cm.nfg.1=3 - Input Hatch, Output Hatch: Replace Radiant Naquadah Alloy Casings.
+ote.cm.nfg.2=2 - Muffler Hatch (decorative): Replace Radiant Naquadah Alloy Casings.
 ote.tm.nfg.mode.0=Wireless Mode Active
 ote.tm.nfg.mode.1=Wireless Mode Inactive
 ote.gui.mode.wireless=Wireless mode
@@ -888,50 +902,50 @@ ote.bbpf.0=§d§lLaodeng's Legendary Creation - Hyperdimensional Biebie Forge
 ote.bbpf.1="§cSo the DTPF without catalyst reduction is this good -V-"
 ote.bbpf.2=§lParallel Formula: 1230 + Coil Tier * 1230
 ote.bbpf.3="Mom doesn't have to worry about catalyst residue anymore"
-ote.bbpf.4=§aInsert §cAstral Array Fabricators§r§a to enable Perfect OC/int parallel + unlock wireless mode.
+ote.bbpf.4=§aInsert an §cAstral Array Fabricator§r§a to enable perfect overclocking, raise the maximum parallels to 2,147,483,647, and unlock wireless mode.
 ote.bbpf.5=Toggle Wireless Mode.
-ote.bbpf.6=If wireless power is insufficient, input materials will directly §cdestroyed.
-ote.bbpf.7=§cSupports Multi-Amp Hatch/TecTech Laser/Energy Hatch.
+ote.bbpf.6=If the wireless energy debit fails after the initial power check, the inputs may be §clost.
+ote.bbpf.7=§cSupports standard Energy Hatches, Multi-Amp Energy Hatches, and TecTech Laser Target Hatches.
 ote.bbpf.wireless.off=This machine's power is sealed (Wireless Off).
 ote.bbpf.wireless.on=This machine unleashes its full power (Wireless On).
 ote.bbpf.wireless.energyhatch=Please remove all energy hatches before enabling wireless mode.
-ote.bbpf.wireless.invalid=The Astral Array Fabricators is required to use wireless mode.
+ote.bbpf.wireless.invalid=An Astral Array Fabricator is required to use wireless mode.
 ote.bbpf.8=§6"The fury of innumerable Coreflames, consume me!"§r§7 - tearing dimensions apart, burning causality itself
 ote.bbpf.9=§7Each coil tier: energy §c-8%§7, duration §a-8%§7. A §fMAX (Eternal) coil§7 costs only §b1%§7 energy at §b100x§7 speed
-ote.bbpf.10=§7At MLevel 2 the parallel count breaks the int ceiling: §f2,147,483,647§7, no longer bound by coil tier
+ote.bbpf.10=§7At machine level 2, the parallel limit rises to the integer maximum of §f2,147,483,647§7, regardless of coil tier.
 ote.bbpf.11=§7Wireless mode: requires an Astral Array Fabricator and is toggled in the GUI. §cDo not install energy hatches.§7 Parallel is capped by available wireless energy, charged in full at recipe start.
 ote.bbpf.12=§7Structure: §f605§7 heating coils - the source of heat and efficiency
-ote.bbpf.13=§7plus §f1,864§7 transcendent casings, §f153§7 bridge casings, §f250§7 injection casings (hatches)
+ote.bbpf.13=§7plus §f1,864§7 Dimensionally Transcendent Casings, §f153§7 Dimensional Bridges, and §f250§7 Dimensional Injection Casings (hatch positions)
 ote.bbpf.14=§7§f54§7 quantum glass blocks float at the core, staring into the dimensional rift
 
 #computer
 ote.calc.rank=Computer Case
 ote.computer.name=§l§uAlien§c Quantum Supercomputer§r
-ote.computer.hint.0=1 - Base Hatch, Optical Interface, or Electronic Computer Machine Casing
-ote.computer.hint.1=2 - Computer Case or Super Machine Casing
+ote.computer.hint.0=1 - Standard Hatch, Optical Connector, or Computer Casing
+ote.computer.hint.1=2 - Computer Rack or High Power Casing
 ote.computer.hint.2=3 - Coolant Input Hatch or Computer Heat Vent
 ote.computer.desc=You need it to process the string of numbers above.
 ote.computer.cfgi.0=Overclock Ratio
 ote.computer.cfgi.1=Overvoltage Ratio
-ote.computer.cfgo.1=Generate Computation
+ote.computer.cfgo.1=Computation Output
 ote.computer.desc.0=§l§uAlien§c Quantum Supercomputer
-ote.computer.desc.1=Used to generate Computation (and heat).
-ote.computer.desc.2=Galactic computation power in the palm of your hand.
-ote.computer.coolant=Requires Super Coolant to operate. Formula: Coolant Required: (Computation / 50) × Overclock^1.2 × Overvoltage^0.6 L/tick"
+ote.computer.desc.1=Generates computation (and heat).
+ote.computer.desc.2=Galactic computing power in the palm of your hand.
+ote.computer.coolant=Requires Super Coolant to run. Coolant consumption (L/t) = (computation / 50) × overclock ratio^1.2 × overvoltage ratio^0.6.
 ote.computer.coolantinput=Any Input Hatch (Coolant Input Hatch)
 ote.computer.info.coolant_usage=Coolant Consumption: %s
 ote.computer.desc.coolant.01=§c[§lCoolant System]§r Coolant input supports §cME Input Hatch§r!
-ote.computer.noliquid=Insufficient Super Coolant, cannot compute.
+ote.computer.noliquid=Not enough Super Coolant to run.
 ote.computer.output.x2=§cDue to Biebie God's favor, all output computation is doubled, §r§l please note coolant consumption.
-ote.computer.recipe=Alien Computer Usable Component Recipes
+ote.computer.recipe=Alien Computer Component Recipes
 
 #SINOPEC
 ote.tm.sinopec.0=§q§lHeavy Industry Plan - Sinopec Integrated Factory
 ote.tm.sinopec.1=§l§aThe final destination of black gold...
 ote.tm.sinopec.2=§lOne-stop solution.
 ote.tm.sinopec.3=Coil Tier < 10: Time Multiplier = 1 - Coil Tier * 0.1, ≥10 fixed at 0.1.
-ote.tm.sinopec.4=Insert Iridiosamarium Alloy Powder into main block to unlock Perfect OC and parallel limit, default parallel 64.
-ote.cm.sinopec.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Tungstensteel Machine Casing, supports TecTech Energy Hatch.
+ote.tm.sinopec.4=Insert Iridiosamarium Alloy Powder into the controller slot to enable perfect overclocking and remove the default 64-parallel cap.
+ote.cm.sinopec.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Robust Tungstensteel Machine Casings. Supports TecTech Energy Hatches.
 ote.cm.sinopec.1=2 - Muffler Hatch : Chimney top center machine casing, actually can be placed next to main block too.
 
 #SunFactory
@@ -940,10 +954,10 @@ ote.tm.sf.1=§e§lMain! Body! Southbound!
 ote.tm.sf.2=§5Cutting-edge high-tech megastructure imported from a mysterious northern country on a certain peninsula.
 ote.tm.sf.3=§5Utilizes the power of 「Enqing」 to transform raw materials into circuit board components in one step.
 ote.tm.sf.4=§5Possesses a fearsome yield rate and flawless precision.
-ote.tm.sf.attention=§c§lAttention: Enqing input is not allow to use ME crafting buffer!
-ote.tm.sf.5=§aConsumes Enqing to operate: 1t/each.
+ote.tm.sf.attention=§c§lWarning: Enqing cannot be supplied through a Crafting Input Bus (ME) or Crafting Input Buffer (ME)!
+ote.tm.sf.5=§aConsumes one Enqing per tick while running.
 ote.tm.sf.6=Set recipe NEI output multiplier in config, default 1x, rounded.
-ote.tm.sf.7=§bInsert a Nanoswarm into main block, gain acceleration based on stack size (log2(swarm count), floor decimal).
+ote.tm.sf.7=§bInsert a stack of Nanoswarms into the controller slot. The speed bonus scales with floor(log2(stack size)).
 ote.tm.sf.8=§bCarbon Nanoswarm -- -2%
 ote.tm.sf.9=§bSpacetime Nanoswarm -- 30%
 ote.tm.sf.10=§bEternal Nanoswarm -- 75%
@@ -952,7 +966,7 @@ ote.tm.sf.12=sfg Channel = 0 unlocks PCB Factory.
 ote.tm.sf.13=sfg Channel = 2 unlocks SMD Workshop.
 ote.tm.sf.14=sfg Channel = 5 unlocks NMD Wafer Fab.
 ote.tm.sf.15=sfg Channel = 8 unlocks Component Aggregator.
-ote.tm.sf.16=If structure doesn't form after changing field generator, pls re-place controller. Use machine GUI buttons to switch mode.
+ote.tm.sf.16=If the structure fails to form after changing the field generator, break and replace the controller. Use the GUI mode button to switch modes.
 ote.sf.mode.1=PCB Factory Mode
 ote.sf.mode.2=SMD Workshop Mode
 ote.sf.mode.3=NMD Wafer Fab Mode
@@ -964,7 +978,7 @@ ote.sf.chat.mode.3=Switched to §bNMD Wafer Fab Mode
 ote.sf.chat.mode.4=Switched to §bComponent Aggregator Mode
 # GT's zh_CN.lang lacks this key, keep a translated copy so the mode button tooltip is not English
 GT5U.gui.button.mode_switch=Mode Switch
-ote.cm.sf.0=1 - Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Ultimate Molecular Machine Casing, supports TecTech Energy Hatch.
+ote.cm.sf.0=1 - Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Ultimate Molecular Casings. Supports TecTech Energy Hatches.
 
 #TangShan
 ote.tm.ts.0=§e§lHeavy Industry Plan - Tangshan Steel Mill
@@ -972,21 +986,21 @@ ote.tm.ts.1=§l§8Endless black smoke continuously billows from the chimneys.
 ote.tm.ts.2=§l§8The inevitable path of industrialization......
 ote.tm.ts.3=§l§8One-stop solution for various steel-related alloys: GTPP / GT5U, and some BW.
 ote.tm.ts.4=Normal Time Multiplier: 1 / Coil Tier.
-ote.tm.ts.5=Wireless Time = 240s / Programming Circuit ID ^ 2)
-ote.tm.ts.6=Wireless EU Consumption = Power * Time * Programming Circuit ID ^ 2
+ote.tm.ts.5=Wireless Duration = 240 s / (Programmed Circuit configuration²), rounded down to whole ticks (minimum 1 tick).
+ote.tm.ts.6=Wireless Energy (EU) = recipe power (EU/t) × processed recipe duration (ticks, before the wireless override) × Programmed Circuit configuration².
 ote.tm.ts.7=Please note furnace temperature requirement.
 ote.tm.ts.8=Use the GUI button while idle to toggle wireless power.
-ote.tm.ts.9=Non-wireless mode performs Perfect OC.
+ote.tm.ts.9=Performs perfect overclocks in wired mode.
 ote.tm.ts.10=
-ote.cm.ts.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Deoxidized Steel Machine Casing, supports TecTech Energy Hatch.
-ote.cm.ts.1=2 - Muffler Hatch : Replace Deoxidized Steel Machine Casing (on chimney, actually can be placed next to main block too).
+ote.cm.ts.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Solid Steel Machine Casings. Supports TecTech Energy Hatches.
+ote.cm.ts.1=2 - Muffler Hatch: Replace Solid Steel Machine Casings (on the chimney or beside the controller).
 
 #WoodenFusion
 ote.tm.wfr.0=§c§lThe Final Fantasy of the Steam Age - Steam Fusion Reactor
 ote.tm.wfr.1=§b§oAll it does, through some unknowable means, is convert steam into Hydrogen Plasma.
 ote.tm.wfr.2=EU Consumption: 0, Time: (Input Steam Amount(L) / 1000) * 20sec, higher tier steam reduces runtime.
 ote.tm.wfr.3=Time: Normal Steam - 100%, Superheated Steam: 50%, Supercritical Steam: 10%.
-ote.tm.wfr.4=Output: Normal Steam - 1000L / 1L Hydrogen Plasma, Superheated Steam: 1000L / 10L Hydrogen Plasma, Supercritical Steam: 1000L / 100L Hydrogen Plasma.
+ote.tm.wfr.4=Hydrogen Plasma per 1,000 L of steam: Steam = 1 L, Superheated Steam = 10 L, Supercritical Steam = 100 L.
 ote.cm.wfr.0=1 - Input/Output Hatch : Replace Stone Bricks.
 
 #Steam 9in1
@@ -1001,23 +1015,23 @@ ote.tm.s9in1.4=§7§o§nIn response, creator Drum Master released a new batch of
 ote.tm.s9in1.5=§7§o§nBut the Laodengs blessed by the mysterious machine will forever remember its legend and pass down the fine tradition of parallel +2.
 ote.tm.s9in1.6=§7§o§nYOU. You, Laodeng, hope after hearing this freshly made-up story, you will forever remember the great 9-in-1 God and his parallel +2~UwUb.
 ote.tm.s9in1.7=§l§bThe 9-in-1 of the Steam Age, what a remarkable inheritance!
-ote.tm.s9in1.8=§cNine processes. The GUI mode button switches category; programming circuits 20, 21, or 22 select a process within that category.
+ote.tm.s9in1.8=§cNine processes. Use the GUI mode button to switch categories and a Programmed Circuit set to 20, 21, or 22 to select a process within the category.
 ote.tm.s9in1.9=Category 1: §cWater Pump-Alloy Smelter-Extract (Name: metalProcess0),
 ote.tm.s9in1.10=Category 2: §cOre Wash-Pulverize-Forge (Name: oreProcess0),
 ote.tm.s9in1.11=Category 3: §cCompress-Mix-Centrifuge (Name: metalProcess1),
-ote.tm.s9in1.12=Default parallel 256, time cost 85% of NEI recipe time. If recipe doesn't run, try disabling input isolation. Supports advanced input/output bus/hatch.
+ote.tm.s9in1.12=Defaults to 256 parallels and 85% of the NEI recipe duration. If the recipe won't start, try disabling Input Separation. Supports advanced input/output buses and hatches.
 ote.tm.s9in1.13=Simply too Biebie.
-ote.cm.s9in1.0=1 - Muffler Hatch, Steam Input Hatch, Input/Output Bus, Input/Output Hatch : Replace Copper Plated Brick.
-ote.cm.s9in1.1=Is this the Steam Age?.
+ote.cm.s9in1.0=1 - Muffler Hatch, Steam Input Hatch, Input/Output Bus, Input/Output Hatch: Replace Bronze Plated Bricks.
+ote.cm.s9in1.1=Is this the Steam Age?
 ote.cm.s9in1.2=There are no two suns in the sky; 9-in-1 is the only sun in our hearts.
 #Water Factory
 
 #Beeyonds
-ote.tm.bee.0=§aBeedeng's Primary Creation - Beeyonds Home (Large Industrial Apiary)
+ote.tm.bee.0=§aBeedengs' First Creation - Beeyonds' Home (Large Industrial Apiary)
 ote.tm.bee.1=An HV Large Apiary. #Really only for bees!
 ote.tm.bee.2=Seriously, why not use Industrial Apiaries :)
 ote.tm.bee.3=Insert queens to produce continuously, up to 12 slots
-ote.tm.bee.4=Each active queen consumes ceil(3.8^highest energy hatch voltage tier) EU/t; fewer queens run if the energy hatch cannot supply them
+ote.tm.bee.4=Each active queen consumes ceil(3.8 ^ highest Energy Hatch voltage tier) EU/t. Fewer queens run if there is not enough power.
 ote.tm.bee.5=Use the GUI mode button to switch between Produce and Retrieve. Retrieve returns stored queens to the output bus.
 ote.tm.bee.6=With all 12 slots filled, gain 10% output per voltage tier above EV, up to 1.5x
 ote.tm.bee.7=Place each queen's required flowers inside the glass enclosure above the grass; production pauses when any required flower is missing
@@ -1027,7 +1041,7 @@ ote.waila.bee.tier=Energy Hatch Tier
 ote.waila.bee.energy=Power Usage
 ote.tm.bee.mode.produce=Switched to: Produce Mode
 ote.tm.bee.mode.out=Switched to: Retrieve Mode
-ote.cm.bee.0=1 - Energy Hatch (exactly 1, laser hatches count), Input/Output Bus/Hatch: Replace Plastic Concrete Block.
+ote.cm.bee.0=1 - Energy Hatch (exactly 1; laser hatches count), Input/Output Bus/Hatch: Replace Plascrete Blocks.
 
 
 #MegaThermalCentrifuge
@@ -1045,20 +1059,20 @@ ote.tm.quhub.0=§lXiaodeng's Comical Creation - One Big Region.
 ote.tm.quhub.1=§bOnly standard and multi-amp Dynamo Hatches and Energy Hatches are supported
 ote.tm.quhub.2=§cLaser Target and Laser Source Hatches are not supported
 ote.tm.quhub.5=§bThe blueprint determines the number of stacked slices; maximum slices = coil tier^3
-ote.cm.quhub.0=1 - Energy Hatch / Multi-Amp Energy Hatch / Dynamo Hatch / Multi-Amp Dynamo Hatch : replace Deoxidized Steel Machine Casing (no laser hatches)
+ote.cm.quhub.0=1 - Energy Hatch / Multi-Amp Energy Hatch / Dynamo Hatch / Multi-Amp Dynamo Hatch: Replace Solid Steel Machine Casings (no laser hatches).
 
 #WTFHatch
-ote.tm.wtf.0=Stores energy in a global network.
+ote.tm.wtf.0=Stores energy in the global network.
 ote.tm.wtf.1=Does not connect to wires. This block can draw EU from the network.
 ote.tm.wtf.2=No need to worry about energy overflow.
-ote.tm.wtf.3=Ignore one hundred words here, LOL.
+ote.tm.wtf.3=One hundred words omitted here.
 ote.tm.wtf.4=Just a joke, don't use if buggy, hehe.
 
 #custom_hatch
 ote.tm.largesteamhatch.name=Large Steam Input Hatch
-ote.tm.largesteamhatch.desc=§l§oused to input large amounts of steam
-ote.en.hv=HV 1073741824A Energy Hatch
-ote.dy.hv=HV 2147483647A Dynamo Hatch
+ote.tm.largesteamhatch.desc=§l§oUsed to input large amounts of steam
+ote.en.hv=HV 1,073,741,824A Energy Hatch
+ote.dy.hv=HV 2,147,483,647A Dynamo Hatch
 
 
 #Laser Hatches
@@ -1072,8 +1086,8 @@ ote.la.eva=EV 1,073,741,824A Laser Source Hatch
 ote.la.evb=EV 1,073,741,824A Laser Target Hatch
 ote.la.iva=IV 1,073,741,824A Laser Source Hatch
 ote.la.ivb=IV 1,073,741,824A Laser Target Hatch
-ote.la.luv=LUV 1,073,741,824A Laser Source Hatch
-ote.la.luvb=LUV 1,073,741,824A Laser Target Hatch
+ote.la.luv=LuV 1,073,741,824A Laser Source Hatch
+ote.la.luvb=LuV 1,073,741,824A Laser Target Hatch
 ote.la.zpm=ZPM 1,073,741,824A Laser Source Hatch
 ote.la.zpmb=ZPM 1,073,741,824A Laser Target Hatch
 ote.la.uv=UV 1,073,741,824A Laser Source Hatch
@@ -1089,28 +1103,28 @@ ote.la.umvb=UMV 1,073,741,824A Laser Target Hatch
 ote.la.uxv=UXV 1,073,741,824A Laser Source Hatch
 ote.la.uxvb=UXV 1,073,741,824A Laser Target Hatch
 
-oth.clone.whereami=where am i?
+oth.clone.whereami=Where am I?
 
 #DeepSeiko
 MetaItemOTH.24.name=Whale GPU A1
 MetaItemOTH.27.name=Whale GPU A2
-MetaItemOTH.28.name=Whale GPU A3 Full-Power
+MetaItemOTH.28.name=Whale GPU A3 (Full-Power Edition)
 MetaItemOTH.29.name=Whale Core Data Hard Drive
 item.WhiteRice.name=White Rice
 item.YellowPeach.name=§eYellow Peach
 item.SpoiledRice.name=Spoiled Rice
 tt.ds.rice.0=§bIngredient of the Rice Singularity
-tt.ds.rice.1=§7Compressed into a single point inside a stable black hole
+tt.ds.rice.1=§7Compressed into a single point inside a pseudostable black hole
 tt.ds.rice.spoiled.0=§2It went bad...
-tt.ds.rice.spoiled.1=§7Not usable for the Rice Singularity
+tt.ds.rice.spoiled.1=§7Cannot be used to make a Rice Singularity (who would eat spoiled rice?)
 tile.dsCasing.0.name=Blubber Casing
 tile.dsCasing.1.name=Blubber Filler Block
 tile.dsCasing.2.name=Baleen Grille
 tile.dsCasing.3.name=Tail Fin Frame
 
 #DeepSeiko machines
-ote.tn.ds=DeepSeiko the Big Fat Fish
-gt.blockmachines.deepseiko.name=DeepSeiko the Big Fat Fish
+ote.tn.ds=§b§lDeepSeiko General-Purpose Assembly and Observation System Prototype
+gt.blockmachines.deepseiko.name=§b§lDeepSeiko General-Purpose Assembly and Observation System Prototype
 ote.ds.mode.al=§bSwitched: Assembly Line mode (P0)
 ote.ds.mode.bec=§dSwitched: Condensate mode (needs Condensate Adapter)
 ote.tm.ds.5b=§d■ Condensate: unlock the ultimate upgrade for full performance
@@ -1125,13 +1139,13 @@ ote.tm.ds.0b=§7Perhaps it can help you a lot?!
 ote.tm.ds.perf=§7Upgrading the structure blocks improves the whole machine: speed, EU and parallel
 
 #DeepSeiko v1.3
-ote.tm.ds.type=Class 2 Condensate Ultimate Weapon
-ote.tm.ds.0=§bA big fat fish from an unknown dimension
-ote.tm.ds.1=§b■ Assembly Line: lossless overclock + no data sticks needed
+ote.tm.ds.type=Laodeng's Ultimate Creation - General-Purpose Assembly and Observation System
+ote.tm.ds.0=§bA high-energy machine from an unknown dimension
+ote.tm.ds.1=§b■ Assembly Line: perfect overclocking, no Data Sticks required
 ote.tm.ds.2=§b■ Assembly Line: structure block tiers give extra bonuses
-ote.tm.ds.3=§d■ Condensate: only the recipe's own fluids are needed; still BEC point mechanics, but stronger
-ote.tm.ds.4=§d■ Condensate: unlock it in the machine upgrade panel, and raise nanite tier as recipes require
-ote.tm.ds.5=§d■ Condensate: compute cards give extra speed (Optical, Quantum, Planck, D99, D199, D999)... and 690?!
+ote.tm.ds.3=§d■ Condensate: uses only the recipe's original fluid inputs and an enhanced version of the standard BEC point system
+ote.tm.ds.4=§d■ Condensate: unlock it in the Machine Upgrade panel, then raise the Nanoswarm tier as required by the recipe
+ote.tm.ds.5=§d■ Condensate: compute cards boost speed (Optical, Quantum, Planck, D99, D199, D999)... and a 690?!
 ote.tm.ds.6=§cA§6t§et§ae§bn§dt§ci§6o§en §ai§bs §da§cl§6l §ey§ao§bu §dn§ce§6e§ed§a.
 ote.tm.ds.7=§dAuthors: §bLokisidus §d&& §9§zDeepSeek 41F
 
@@ -1146,13 +1160,13 @@ tile.dsCasing.10.name=Right Fin
 tile.dsCasing.11.name=Top Fin
 tile.nailongCasing.0.name=Nailong Casing
 tile.nailongCasing.1.name=Canned Yellow Peach Casing
-channels.123technology.ds_left_fin=Left fin channel (1 = Left Fin block; 2~10 = Time Dilation Field Generator, Crude~Hongmeng)
-channels.123technology.ds_right_fin=Right fin channel (1 = Right Fin block; 2~10 = Spacetime Compression Field Generator, Crude~Hongmeng)
-channels.123technology.ds_top_fin=Top fin channel (1 = Top Fin block; 2~10 = Stabilisation Field Generator, Crude~Hongmeng)
+channels.123technology.ds_left_fin=Left Fin channel (1 = Left Fin block; 2–10 = Crude through Gallifreyan Time Dilation Field Generator)
+channels.123technology.ds_right_fin=Right Fin channel (1 = Right Fin block; 2–10 = Crude through Gallifreyan Spacetime Compression Field Generator)
+channels.123technology.ds_top_fin=Top Fin channel (1 = Top Fin block; 2–10 = Crude through Gallifreyan Stabilisation Field Generator)
 
 #DeepSeiko recipe failure messages (SimpleCheckRecipeResult keys are prefixed with GT5U.gui.text.recipe_result.)
-GT5U.gui.text.recipe_result.ds_need_adapter=Condensate mode is locked (spend 4 Condensate Adapters in the Machine Checkup panel)
-GT5U.gui.text.recipe_result.ds_nanite_low=Swarm tier is below this recipe's requirement (upgrade it in the Machine Checkup panel)
+GT5U.gui.text.recipe_result.ds_need_adapter=Condensate mode is locked (spend 4 Condensate Adapters in the Machine Upgrade panel)
+GT5U.gui.text.recipe_result.ds_nanite_low=Nanoswarm tier is below this recipe's requirement (upgrade it in the Machine Upgrade panel)
 
 #DeepSeiko blueprint structure description ("Hint N dot:" prefix is parsed by BlockRenderer6343 highlight, keep the format)
 
@@ -1161,16 +1175,16 @@ ote.ds.gui.mode.al=Assembly Line
 ote.ds.gui.mode.bec=Condensate
 
 item.DeepSeikoToken.name=DeepSeiko Debug Token
-tt.ds.token.0=Debug gold token (not intended for normal play)
+tt.ds.token.0=Gold debug token (not intended for normal play)
 
 # DeepSeiko v1.8 machine checkup / debug token
 otht.recipe.DeepSeikoUpgrade=§b§lDeepSeiko Upgrades
 ote.ds.upg.title=Machine Upgrade
 ote.ds.upg.bec=Unlock Condensate
-ote.ds.upg.nanite=Swarm +1 Tier
+ote.ds.upg.nanite=Nanoswarm Tier +1
 ote.ds.upg.ultimate=Ultimate upgrade
 ote.ds.gui.token=Debug token active: max compute / all upgrades / perfect feeding
-tt.ds.token.1=Insert into the controller compute slot: max compute + all upgrades
+tt.ds.token.1=Insert into the controller's compute slot for maximum computation and all three upgrades
 tt.ds.token.2=Not consumed, removing it restores everything (debug item, not for normal play)
 
 # DeepSeiko v1.9 console / rings / coolant
@@ -1198,12 +1212,12 @@ tt.ds.singularity.0=§b1234 bowls of white rice compressed into one point
 tt.ds.singularity.1=§7Requires the Pseudostable Black Hole Containment Field (stable black hole)
 ote.ds.gui.alNoUpgrade=Not available in Assembly Line mode
 GT5U.gui.text.recipe_result.ds_need_card=Condensate mode needs a compute card in the controller slot (debug token also counts)
-ote.tm.ds.hint.controller=Controller: tip of the head
-ote.tm.ds.hint.bays=Standard bays on the head ring, any hatch
-ote.tm.ds.hint.rings.2=Each channel level 1~10: 1 = fin block, 2~10 = field generator (Crude~Hongmeng)
-ote.tm.ds.hint.rings.6=§bTop Fin (stability)§7: §a+2.5% speed§7 and §b-2.5% EU§7 per level=> §a×1.20 §7/ §b×0.80 at max
-ote.tm.ds.hint.rings.5=§7Right Fin (space): §b-5% EU§7 per level, min §b×0.50
-ote.tm.ds.hint.rings.4=§7Left Fin (time): §a+5% speed§7 per level (shorter duration), max §a×1.50
+ote.tm.ds.hint.controller=Controller: center of the snout tip
+ote.tm.ds.hint.bays=Standard hatch bays around the head ring; accepts any hatch
+ote.tm.ds.hint.rings.2=Each channel ranges from 1 to 10: 1 = fin block; 2–10 = matching field generator (Crude through Gallifreyan)
+ote.tm.ds.hint.rings.6=§bTop Fin (stability)§7: §a+2.5% speed§7 and §b-2.5% EU§7 per effective level above 1, up to §a×1.20 §7/ §b×0.80
+ote.tm.ds.hint.rings.5=§7Right Fin (space): §b-5% EU§7 per effective level above 1, plus an extra 10% reduction at max for §b×0.50
+ote.tm.ds.hint.rings.4=§7Left Fin (time): §a+5% speed§7 per effective level above 1, plus an extra 10% at max for §a×1.50
 GT5U.gui.text.shutdown.ds_no_card=§cCompute card removed
 
 # CropsNH Rice Crop
@@ -1211,17 +1225,17 @@ cropsnh_crops.rice=Rice
 
 # CropsNH Yellow Peach Grass
 cropsnh_crops.yellowPeachGrass=Yellow Peach Grass
-cropsnh_crops.yellowPeachGrass.flavour=Peaches hang between the blades, as sweet as canned.
+cropsnh_crops.yellowPeachGrass.flavour=Peaches hang between the blades, as sweet as canned peaches.
 
 # CropsNH Bee Grass
 cropsnh_crops.beeGrass=Bee Grass
 
 # -- DeepSeiko: MUI2 panel / chat / shutdown (localized 2026-10-29) --
-ote.ds.chat.modeLocked=§cCannot switch mode while crafting
+ote.ds.chat.modeLocked=§cCannot switch modes while crafting
 ote.ds.lang.computeCard=Compute Card
 ote.ds.gui.compute=Compute
 ote.ds.gui.boost=Speed
-ote.ds.gui.power=Power
+ote.ds.gui.power=EU Use
 ote.ds.gui.rate=Rate
 ote.ds.gui.ring.time=Time
 ote.ds.gui.ring.space=Space
@@ -1232,9 +1246,9 @@ ote.ds.gui.ultimate=Ultimate
 ote.ds.gui.state.unlocked=Unlocked
 ote.ds.gui.state.locked=Locked
 ote.ds.gui.state.done=Done
-ote.ds.gui.state.todo=Not done
+ote.ds.gui.state.todo=Incomplete
 ote.ds.info.points=Points
-ote.ds.info.rate=Rate
+ote.ds.info.rate=Progress Rate
 ote.ds.info.perTick=pts/t
 ote.ds.info.eta=ETA
 ote.ds.info.seconds=s
@@ -1242,62 +1256,62 @@ ote.ds.upg.done.bec=§6Condensate: done
 ote.ds.upg.done.nanite=§6Nanites: done
 ote.ds.upg.done.ultimate=§6Ultimate: done
 ote.ds.upg.allDone=§6All upgrades done
-ote.ds.gui.avatar1=§1I have not eaten today QAQ
-ote.ds.gui.avatar2=§1You stared at me - feed me!?!
-oth.clone.speak=Clone: who am I--? %s
-entity.123technology.entityNukeThrowable.name=Nuke Throwable
+ote.ds.gui.avatar1=§1I didn't get enough to eat again today QAQ
+ote.ds.gui.avatar2=§1You can see me, so why haven't you fed me?!
+oth.clone.speak=Clone: Who am I...? %s
+entity.123technology.entityNukeThrowable.name=Thrown Nuke
 entity.123technology.DogRed.name=§cRed Dog
 entity.123technology.DogBlue.name=§9Blue Dog
 #Items
 item.dogSpawnEgg.name=Dog Spawn Egg
 # AbstractSanctum
-ote.tn.abstract_sanctum=AbstractSanctum
+ote.tn.abstract_sanctum=Nailong Sanctum
 ote.abstract_sanctum.mode.craft=Crafting Mode
 ote.abstract_sanctum.mode.duplicate=Duplication Mode
 ote.abstract_sanctum.chat.craft=Switched to Crafting Mode
 ote.abstract_sanctum.chat.duplicate=Switched to Duplication Mode
 ote.abstract_sanctum.chat.mode_locked=Cannot switch modes while the machine is running
 ote.abstract_sanctum.gui.mana=Mana
-ote.abstract_sanctum.gui.salt=World Salt
-ote.abstract_sanctum.gui.blood=Blood
+ote.abstract_sanctum.gui.salt=Salis Mundus
+ote.abstract_sanctum.gui.blood=Life Essence
 ote.abstract_sanctum.gui.config=§b✦ Material Multipliers ✦
 ote.abstract_sanctum.gui.range=§8Range 1.0-10.0, step 0.1
-ote.abstract_sanctum.gui.open_usage=§eClick to view related NEI recipes and bookmarks
+ote.abstract_sanctum.gui.open_usage=§eClick to view related NEI recipes. You can bookmark them there.
 ote.abstract_sanctum.gui.parallel=§6Current parallels:§f %s
-ote.abstract_sanctum.gui.core.active=§b✦ Sanctum Core: §aMana circuits resonating
-ote.abstract_sanctum.gui.core.idle=§5✦ Sanctum Core: §7Idle; rune array remains stable
+ote.abstract_sanctum.gui.core.active=§b✦ Nailong Core: §aMana circuits resonating
+ote.abstract_sanctum.gui.core.idle=§5✦ Nailong Core: §7Idle; rune array remains stable
 ote.abstract_sanctum.upgrade.mana=§bEternal Mana Pool: Mana cost is reduced to zero
-ote.abstract_sanctum.upgrade.salt=§6Akashic Record: World Salt cost is reduced to zero
+ote.abstract_sanctum.upgrade.salt=§6Akashic Record: Salis Mundus cost is reduced to zero
 ote.abstract_sanctum.upgrade.blood=§cArmok's Blood Orb: Life Essence cost is reduced to zero
-ote.abstract_sanctum.tooltip.0=§d✦ AbstractSanctum ✦ §7- Arcane Craft Integration
-ote.abstract_sanctum.tooltip.1=§d❖ §7"Arcane mass production? Hold my mana pool."
-ote.abstract_sanctum.tooltip.2=§5❖ §7"Mages cast spells. Machines work overtime."
-ote.abstract_sanctum.tooltip.3=§b❖ §7"Duplication is not cheating. It is throughput."
-ote.abstract_sanctum.tooltip.4=§b✦ CRAFTING RITE §7Recasts ancient recipes from Botania, Thaumcraft and Blood Magic
-ote.abstract_sanctum.tooltip.5=§6◆ PARALLEL §7§fCrafting base 1; lossy overclock, +2 per overclock
-ote.abstract_sanctum.tooltip.6=§5✦ ECHO DUPLICATION §7LV recipes; copies items from three resources without consuming the catalyst input
-ote.abstract_sanctum.tooltip.7=§6◆ PARALLEL §7§fLossless overclock; duplication base 64, ×2 per overclock
+ote.abstract_sanctum.tooltip.0=§d✦ The Ultimate Solution for the Warped ✦ §7- Arcane Integration Complex
+ote.abstract_sanctum.tooltip.1=§d❖ §7Today, by combining the power of all three schools of magic, we may finally behold its true form!
+ote.abstract_sanctum.tooltip.2=§5❖ §7What... is that?
+ote.abstract_sanctum.tooltip.3=§b❖ §7Hahahahahahahahaha!
+ote.abstract_sanctum.tooltip.4=§b✦ CRAFTING MODE §7Supports most recipes from Botania, Thaumcraft, and Blood Magic
+ote.abstract_sanctum.tooltip.5=§6◆ PARALLEL §7§fImperfect overclocking: 1 base parallel, +2 parallels per overclock
+ote.abstract_sanctum.tooltip.6=§5✦ DUPLICATION MODE §7LV recipes consume three resources to duplicate items in bulk; the catalyst item in the Input Bus is not consumed
+ote.abstract_sanctum.tooltip.7=§6◆ PARALLEL §7§fPerfect overclocking: 64 base parallels, doubled per overclock (64 × 2^n, where n is the number of overclocks)
 ote.abstract_sanctum.tooltip.8=§3◆ MANA CIRCUIT §7Liquid Mana and Life Essence enter through hatches
 ote.abstract_sanctum.tooltip.9=§e◆ OGANESSON SURGE §7144 mB per run from fluid input hatches (not ME pattern buffers); +4 crafting parallels, +64 duplication parallels
-ote.abstract_sanctum.tooltip.10=§a◆ GLASS AUTHORITY §7ZPM+ glass unlocks multi-amp energy hatches; UIV+ glass unlocks laser energy hatches
-ote.abstract_sanctum.tooltip.11=§c✖ ENERGY INTERDICTION §7TecTech multi-amp wireless energy hatches are rejected; regular GT wireless hatches are allowed
+ote.abstract_sanctum.tooltip.10=§a◆ GLASS REQUIREMENTS §7ZPM+ glass unlocks Multi-Amp Energy Hatches; UIV+ glass unlocks Laser Target Hatches
+ote.abstract_sanctum.tooltip.11=§c✖ ENERGY RESTRICTIONS §7Does not support TecTech Multi-Amp Wireless Energy Hatches; regular GregTech Wireless Energy Hatches are supported
 ote.abstract_sanctum.tooltip.12=§b✦ ACCELERATION LAW §7F(x, y, z)=1+3.23×(∫qx[1, x]+∫qy[1, y]+∫qz[1, z])
 ote.abstract_sanctum.tooltip.13=§8◆ ACCELERATION CURVES §7t is the matching material multiplier
 ote.abstract_sanctum.tooltip.14=§8qx(t)=0.01+1/(1+exp(160(t-1.05)))
 ote.abstract_sanctum.tooltip.15=§8qy(t)=0.01+1/(1+exp(8(t-3.50)))
 ote.abstract_sanctum.tooltip.16=§8qz(t)=0.01+1/(1+exp(40(t-1.20)))
-ote.abstract_sanctum.tooltip.17=§9 Keep the machine supplied with enough Mana, World Salt and Life Essence!
-ote.abstract_sanctum.tooltip.18=§6✦ ENDGAME CORES §7Three dedicated GUI slots can remove Mana, World Salt and Life Essence costs
+ote.abstract_sanctum.tooltip.17=§9Keep the machine supplied with enough Mana, Salis Mundus, and Life Essence!
+ote.abstract_sanctum.tooltip.18=§6✦ ENDGAME CORES §7Three dedicated GUI upgrade slots independently remove the costs of Mana, Salis Mundus, and Life Essence
 ote.abstract_sanctum.tooltip.19=§9Author: §z§l§bNMC's Envoy of the End - 0g123451
-ote.abstract_sanctum.tooltip.20=§c§lConfigure whether the sinister Nailong's laughter echoes across the world while this machine runs...
+ote.abstract_sanctum.tooltip.20=§c§lUse the config file to choose whether the sinister Nailong's laughter echoes across the world while this machine runs...
 ote.abstract_sanctum.tooltip.21=§c§lIs this what they call §eMilk§c Sickness?
-otht.recipe.AbstractSanctumCraft=AbstractSanctum - Crafting
-otht.recipe.AbstractSanctumDuplicate=AbstractSanctum - Duplication
-ote.ds.nei.nanite.line1=§bRequires upgrading the nanite swarm
+otht.recipe.AbstractSanctumCraft=Nailong Sanctum - Crafting
+otht.recipe.AbstractSanctumDuplicate=Nailong Sanctum - Duplication
+ote.ds.nei.nanite.line1=§bRequires the machine's Nanite upgrade
 ote.ds.nei.nanite.line2=§bto tier %s
-GT5U.gui.text.recipe_result.ote_no_schematic=§4The machine needs the required schematic chip in its Schematic Chip Hatch.
+GT5U.gui.text.recipe_result.ote_no_schematic=§4The required rocket schematic is missing from the Schematic Chip Hatch.
 ote.tn.rocket_schematic_hatch=Schematic Chip Hatch
-ote.tt.rocket_schematic_hatch.0=8 slots, accepts only T1-T8 rocket schematics
+ote.tt.rocket_schematic_hatch.0=8 slots; accepts only T1–T8 rocket schematics
 ote.tt.rocket_schematic_hatch.1=Supplies schematic chips to the Rocket Assembly Workshop without consuming them.
 ote.nasa.missing_schematic_hatch=Install one Schematic Chip Hatch in a designated hatch position.
 ote.nasa.schematic_hatch_hint=Install one in any designated hatch position
@@ -1307,16 +1321,16 @@ ote.nasa.waila.perfect_oc.disabled=Perfect Overclock: Disabled
 otht.tier.1=Ross123b
 
 # ==== entangled condensate fluids (123 Technology) ====
-fluid.entangled_oth_void=Entangled Void Entropy Flow
-fluid.entangled_oth_void.name=Entangled Void Entropy Flow
-fluid.entangled_oth_stars=Entangled Molten Stardust
-fluid.entangled_oth_stars.name=Entangled Molten Stardust
-fluid.entangled_oth_superconductoruiv=Entangled Superconductor UIV Base
-fluid.entangled_oth_superconductoruiv.name=Entangled Superconductor UIV Base
-fluid.entangled_oth_superconductorumv=Entangled Superconductor UMV Base
-fluid.entangled_oth_superconductorumv.name=Entangled Superconductor UMV Base
-fluid.entangled_oth_mutatedlivingsolder=Entangled Mutated Living Solder
-fluid.entangled_oth_mutatedlivingsolder.name=Entangled Mutated Living Solder
+fluid.entangled_oth_void=Entangled Void Entropy Flow Bose-Einstein Condensate
+fluid.entangled_oth_void.name=Entangled Void Entropy Flow Bose-Einstein Condensate
+fluid.entangled_oth_stars=Entangled Molten Stardust Bose-Einstein Condensate
+fluid.entangled_oth_stars.name=Entangled Molten Stardust Bose-Einstein Condensate
+fluid.entangled_oth_superconductoruiv=Entangled Molten UIV Superconductor Base Bose-Einstein Condensate
+fluid.entangled_oth_superconductoruiv.name=Entangled Molten UIV Superconductor Base Bose-Einstein Condensate
+fluid.entangled_oth_superconductorumv=Entangled Molten UMV Superconductor Base Bose-Einstein Condensate
+fluid.entangled_oth_superconductorumv.name=Entangled Molten UMV Superconductor Base Bose-Einstein Condensate
+fluid.entangled_oth_mutatedlivingsolder=Entangled Mutated Living Solder Bose-Einstein Condensate
+fluid.entangled_oth_mutatedlivingsolder.name=Entangled Mutated Living Solder Bose-Einstein Condensate
 
 # ==== GregTech material names (123 Technology migration) ====
 Material.galaxy=Molten Galaxy
@@ -1333,8 +1347,8 @@ Material.hcl1000=Strange Hydrochloric Acid
 Material.hcl10000=Magic Hydrochloric Acid
 Material.hcl100000=Final Hydrochloric Acid
 Material.irossm=Iridiosamarium
-Material.gunmu=Observable log0 - Hyperology Polymer
-Material.degunmu=Unobservable log0 - Hyperology Polymer
+Material.gunmu=§qObservable log0 - Hyperology Polymer
+Material.degunmu=§8Unobservable log0 - Hyperology Polymer
 
 # ==== GT fluid names (123 Technology migration) ====
 fluid.galaxy=Molten Galaxy
@@ -1363,8 +1377,8 @@ fluid.hcl10000=Magic Hydrochloric Acid
 fluid.hcl10000.name=Magic Hydrochloric Acid
 fluid.hcl100000=Final Hydrochloric Acid
 fluid.hcl100000.name=Final Hydrochloric Acid
-fluid.molten.irossm=Molten IrOsSm
-fluid.molten.irossm.name=Molten IrOsSm
+fluid.molten.irossm=Molten Iridiosamarium
+fluid.molten.irossm.name=Molten Iridiosamarium
 fluid.molten.gunmu=Molten Observable log0 - Hyperology Polymer
 fluid.molten.gunmu.name=Molten Observable log0 - Hyperology Polymer
 fluid.molten.degunmu=Molten Unobservable log0 - Hyperology Polymer
@@ -1385,9 +1399,9 @@ item.PsionicStabilizer.name=Psionic Stabilizer
 ote.tn.pmm=Psionic Manifestation Module
 ote.tm.pmm.machine_type=Psionic Manifestation Module
 ote.tm.pmm.controller=Psionic Manifestation Module Controller
-ote.pmm.struct.description=5x2x5; Arcane Casings at the base, replaceable by input bus, input hatch and output bus
+ote.pmm.struct.description=5 × 2 × 5; base Arcane Casings can be replaced with an Input Bus, an Input Hatch, or an Output Bus
 ote.tm.pmm.1=Install as an optional Void Nexus Matrix module by replacing a Bloody Ichorium block placed by auto-build
-ote.tm.pmm.2=Requires a Void Nexus Matrix with "Psionic Harmony" and EU from the host's input energy hatches; generation output is not used to charge modules
+ote.tm.pmm.2=Requires a Void Nexus Matrix with "Psionic Harmony". Draws EU from the host's Energy Hatches, not from its generated power.
 ote.tm.pmm.3="Life Weave Contract" unlocks nanite acceleration in the controller, 20% per tier
 ote.tm.pmm.4=Supply overclocking fluids directly to this module. The host does not accept them for overclocking
 ote.tm.pmm.5=Host input energy is split evenly among linked modules, with unused shares redistributed; recipes can skip unlimited tiers, with overclocking limited only by buffered EU and overclock fluid
@@ -1407,7 +1421,7 @@ ote.pmm.gui.nanite=§7"Life Weave Contract" nanites: §a
 ote.pmm.gui.potential=§7"Outer Plane Guest" potential speed: §d
 ote.pmm.gui.permanent=§7"Dark River" permanent speed: §d
 ote.pmm.gui.total_speed=§7Duration after node acceleration: §b
-ote.pmm.gui.overclock=§7Overclock rounds / duration divisor: §e
+ote.pmm.gui.overclock=§7Overclocks / duration divisor: §e
 ote.pmm.gui.final_duration=§7Final duration including overclock: §b
 ote.pmm.gui.progress=§7Recipe progress: §f
 ote.tm.vnm.1=§d✦ Where the six phases meet, the echoes of essentia are forged into eternal embers that light the void.
@@ -1417,8 +1431,8 @@ ote.tm.vnm.4=§6━━━━━━━━━━━━━━━━━━━━
 ote.tm.vnm.5=§6✦ STRUCTURE (WARNING: This structure is enormous and may cause a crash)
 ote.tm.vnm.6=§bStructure §7 266 × 233 × 266; controller offset (133, 115, 129).
 ote.tm.vnm.7=§bPlacement §7 Recommended controller height: Y=118. Leave a large, clear area around it.
-ote.tm.vnm.8=§bOutput §7 Base parallel 2,000,000; generation accepts laser dynamo hatches only.
-ote.tm.vnm.9=§bInput §7 At least one input bus or dual input hatch; essentia must come from the Advanced Essentia Stocking Input Bus (ME).
+ote.tm.vnm.8=§bOutput §7 2,000,000 base parallels. Only Laser Source Hatches are accepted for wired power output.
+ote.tm.vnm.9=§bInput §7 Requires at least one Input Bus or Dual Input Hatch to form. Essentia mode draws essentia from the Advanced Essentia Stocking Input Bus (ME).
 ote.tm.vnm.10=§bCharging §7 Host input energy hatches charge Psionic Modules only; they do not fund generation.
 ote.tm.vnm.11=§bControls §7 After unlocking the corresponding nodes, use the separate GUI buttons for wireless output and essentia/item input.
 ote.tm.vnm.12=§6━━━━━━━━━━━━━━━━━━━━
@@ -1429,7 +1443,7 @@ ote.tm.vnm.16=§6T2 UEV §7C Wyvern Aggregate Casing(10) / D BartWorks Real Glas
 ote.tm.vnm.17=§6T3 UIV §7C Draconic Aggregate Casing(11) / D Omni-Infused Glass(2) / E Heat-Resistant Trinium Plated Casing(11) / G Metastable Oganesson Advanced Casing(10111) / H GoodGenerator Magic Casing(0)
 ote.tm.vnm.18=§6T4 UMV §7C Chaotic Aggregate Casing(12) / D Endless Psionic Crystal Glass(6) / E Gravity Stabilization Casing(0) / G Psionically Infused Reality Stabilization Block(3) / H Fusion Machine Casing Mk-IV(0)
 ote.tm.vnm.19=§6T5 UXV §7C Subspace Potential Shielding Block(4) / D Stable Spacetime Potential Glass(7) / E Gravity Stabilization Casing(0) / G Void Spatial Stabilization Block(5) / H Psionically Wrapped Machine Stabilization Shell(2)
-ote.tm.vnm.20=§7F and the Arcane Casings near the controller (X) are hatch-replacement positions. Auto-build places Bloody Ichorium blocks in the Psionic Manifestation Module slots (A).
+ote.tm.vnm.20=§7F and the Arcane Casings near the controller (X) are hatch positions not shown in the NEI preview. Auto-build places Bloody Ichorium blocks in the Psionic Manifestation Module slots (A).
 ote.tm.vnm.21=§6━━━━━━━━━━━━━━━━━━━━
 ote.tm.vnm.22=§6✦ COMBUSTION CATALYSTS
 ote.tm.vnm.23=§7Let E be the total essentia this round. All divisions use integer floor. Higher stages require all previous catalyst tiers as well.
@@ -1465,11 +1479,11 @@ otht.nei.void_nexus.aspect=§7Aspect: §b%s §8(%s)
 otht.nei.void_nexus.heat=§7Base heat: §6%s EU
 otht.nei.void_nexus.level=§7Heat level: §d%s
 otht.nei.void_nexus.note=§8The icon is display-only; runtime essentia is pulled from the Advanced Essentia Stocking Input Bus (ME)
-ote.vnm.struct.description=266x233x266 external scan; snow positions accept hatches, and the controller requires a wand.
-ote.vnm.struct.wands=A Thaumcraft wand is required in the controller host.
-ote.vnm.struct.laser_only=Only laser dynamo hatches are accepted.
+ote.vnm.struct.description=266 × 233 × 266 scanned structure. Install a Thaumcraft wand in the controller slot.
+ote.vnm.struct.wands=Place a Thaumcraft wand in the controller slot.
+ote.vnm.struct.laser_only=Only Laser Source Hatches are accepted for wired power output.
 ote.vnm.struct.module_power=Used only to charge Psionic Modules.
-ote.vnm.struct.no_laser=At least one laser dynamo hatch is required.
+ote.vnm.struct.no_laser=At least one Laser Source Hatch is required.
 ote.vnm.struct.upgrade_mismatch=Tier blocks do not match. Check the C, D, E, G and H blocks listed for the same tier.
 ote.vnm.struct.incomplete=Structure incomplete. Use a hologram projector to check the missing or incorrect block positions.
 ote.vnm.mode=Wireless output: %s. Item input: %s
@@ -1481,32 +1495,32 @@ ote.vnm.potential.no_input=§cNo Void Potential item is present in the input bus
 ote.vnm.potential.empty=§cThe machine has no Void Potential to withdraw
 ote.vnm.potential.no_output=§cThe output bus is missing or has insufficient space
 ote.vnm.wireless=ON
-ote.vnm.laser=Laser hatches
-ote.vnm.material=ON
+ote.vnm.laser=Laser Source Hatches
+ote.vnm.material=Item Input
 ote.vnm.essentia=Essentia
 ote.vnm.waila.power=Generation
 ote.vnm.waila.stage=Stage
 ote.vnm.waila.potential=Void Potential
-ote.vnm.waila.deviation=Phase deviation
+ote.vnm.waila.deviation=Six-phase deviation
 ote.vnm.waila.heat=Average heat
-ote.vnm.waila.parallel=Parallel
+ote.vnm.waila.parallel=Base parallels
 ote.vnm.waila.modules=Linked modules
 ote.vnm.waila.u26=Stargate Crystal bonus
 ote.vnm.gui.active=Matrix core online
 ote.vnm.gui.idle=Matrix core offline
 ote.vnm.gui.upgrade_map=Open Void Ascension Grid
-ote.vnm.gui.upgrade_hint=Inspect 28 research nodes, Void Potential and synchronization state
+ote.vnm.gui.upgrade_hint=Inspect 28 research nodes, Void Potential, and the matrix's synchronization status
 ote.vnm.gui.wireless=Toggle wireless mode
 ote.vnm.gui.u16_required=Requires "Enter the Void"
 ote.vnm.gui.u17_required=Requires "Earth Shaper"
-ote.vnm.gui.mode.animation=§7Void runtime animation
+ote.vnm.gui.mode.animation=§7Void operation animation
 ote.vnm.gui.mode.on=§aON
 ote.vnm.gui.mode.off=§8OFF
 ote.vnm.gui.mode.wireless=§7Energy link
 ote.vnm.gui.mode.material=§7Fuel input mode
 ote.vnm.gui.mode.items=§dItem mode uses items with essentia aspects from item input buses.
-ote.vnm.gui.mode.essentia=§bEssentia mode draws essentia from Advanced ME Essentia Stocking Input Buses.
-ote.vnm.gui.mode.free=§7Can toggle at any time
+ote.vnm.gui.mode.essentia=§bEssentia mode draws essentia from Advanced Essentia Stocking Input Buses (ME).
+ote.vnm.gui.mode.free=§7Can toggle at any time (or can you?)
 ote.vnm.gui.required_structure_tier=Requires structure tier T%s (current T%s)
 ote.vnm.gui.synchronized=§bSynchronized / unlocked
 ote.vnm.gui.header=§b✦ VOID LINK // NEXUS COMMAND
@@ -1558,7 +1572,7 @@ ote.vnm.gui.purchase.stage_locked=§cThe current machine stage is insufficient
 ote.vnm.gui.purchase.tier_locked=§cThe current structure tier is insufficient
 ote.vnm.gui.purchase.unformed=§cForm the Matrix before activating nodes
 ote.vnm.gui.prerequisites=Prerequisite nodes: %s
-ote.vnm.gui.purchase.prerequisites=§cRequired prerequisite nodes are not unlocked
+ote.vnm.gui.purchase.prerequisites=§cPrerequisite nodes are not unlocked
 ote.vnm.gui.purchase.materials_missing=§cMissing upgrade materials. Check regular item input buses and the NEI cost.
 ote.vnm.gui.purchase.materials_unavailable=§cThe upgrade materials could not be registered
 ote.vnm.gui.lore=§dResearch records
@@ -1567,7 +1581,7 @@ GT5U.gui.text.recipe_result.void_nexus_wand_charge=The host wand is missing or l
 GT5U.gui.text.recipe_result.psionic_module_not_connected=The Psionic Manifestation Module is not linked to a Void Nexus Matrix
 GT5U.gui.text.recipe_result.psionic_module_harmony_required=The host has not completed "Psionic Harmony"
 GT5U.gui.text.recipe_result.psionic_module_advanced_locked="Find One's Own Path" is required for the advanced manifestation recipe
-GT5U.gui.text.recipe_result.psionic_module_insufficient_buffer=The module buffer cannot pay the next tick of recipe power
+GT5U.gui.text.recipe_result.psionic_module_insufficient_buffer=The module does not have enough buffered EU for the next tick.
 
 tc.research_name.OTH_VOID_NEXUS_1=Psionic Theory
 tc.research_page.OTH_VOID_NEXUS_1.description=For a long time, essentia has been regarded as a fundamental building block of our world. It can be extracted, stored, mixed, and used to change the form of matter. <BR>Yet we have never truly understood the nature of essentia itself. <BR>The six primal aspects are not entirely independent. There seems to be a subtle link between them, one that may hold more energy than anything we currently understand. <BR>We are no longer content merely to use essentia. <BR>We will try to understand it.
@@ -1586,7 +1600,7 @@ tc.research_page.OTH_VOID_NEXUS_5.description=We can now reliably extract and co
 tc.research_page.OTH_VOID_NEXUS_5.effect=Increases aspect combustion efficiency by 10%. <BR>Raises the relative multiplier for tier 9 aspects to 1.8.
 tc.research_name.OTH_VOID_NEXUS_6=Void Link Theory
 tc.research_page.OTH_VOID_NEXUS_6.description=We managed to create a stable fold in space inside the matrix. <BR>During one experiment, however, the energy readings suddenly changed in a way we could not explain. <BR>Some of the energy went missing without following its expected path. <BR>It seemed to have entered a region we could not observe. <BR>Further experiments showed that this was no accident. We had discovered a realm outside reality, and early results confirmed that we could establish a link to it. <BR>We call it the Void. <BR>From now on, we won't just draw power from our own world. <BR>We will try to reach beyond it.
-tc.research_page.OTH_VOID_NEXUS_6.effect=When all six phases are perfectly balanced, the phase multiplier is B = 1.8 - 0.8D. <BR>Every 3,600 s of operation, there is a 45% chance that nearby players gain 1 temporary Warp. <BR>Unlocks Void Potential. <BR>Void Potential is an internal currency earned through the activities below and spent on branch upgrades. <BR>Gain 1 Void Potential per 7,200 s of continuous operation. <BR>Gain 1 Void Potential per 1G essentia consumed. <BR>Gain 1 Void Potential per 900 s of operation with all six phases perfectly balanced.
+tc.research_page.OTH_VOID_NEXUS_6.effect=Phase multiplier: B = 1.8 - 0.8D, where D is phase deviation. <BR>Every 3,600 s of operation, there is a 45% chance that nearby players gain 1 temporary Warp. <BR>Unlocks Void Potential, an internal currency spent on branch upgrades. <BR>Gain 1 Void Potential per 7,200 s of continuous operation, per 1 billion essentia consumed, and per 900 s of operation with all six phases perfectly balanced.
 tc.research_name.OTH_VOID_NEXUS_7=Soul Moon Nest
 tc.research_page.OTH_VOID_NEXUS_7.description=The Void is not empty. <BR>After we established the first stable link, we picked up an unusual energy fluctuation. <BR>It had a distinct rhythm, as though some distant celestial body were breathing. <BR>More surprisingly, the signal carried a wealth of information about souls, memory, and perception. <BR>We tried to model its rhythm and built a structure capable of holding the fluctuation. <BR>We call it the Soul Moon Nest. <BR>Perhaps the Void has a moon of its own somewhere in its depths.
 tc.research_page.OTH_VOID_NEXUS_7.effect=Doubles the heat values of the Time, Soul, and Stars aspects. <BR>Increases power output by 10%.
@@ -1604,10 +1618,10 @@ tc.research_page.OTH_VOID_NEXUS_11.description=In earlier experiments, we tried 
 tc.research_page.OTH_VOID_NEXUS_11.effect=Phase multiplier: B = 2 - D. <BR>Increases aspect combustion efficiency by 50%. <BR>Increases the matrix's power output by 25%. <BR>Every 3,600 s of operation, there is a 75% chance that nearby players gain 1 normal Warp. <BR>Unlocks the Psionic Manifestation Module. <BR>The Psionic Manifestation Module can produce Manifested Psionics from 1 Shijima Ingot in 1,800 s at UIV voltage. <BR>Supply a Psionic Stabilizer to the matrix itself to double EU output per round.
 tc.research_name.OTH_VOID_NEXUS_12=Moon Nest Contract
 tc.research_page.OTH_VOID_NEXUS_12.description=The Soul Moon Nest is not easily tamed. <BR>The power it carries comes from something beyond matter. <BR>We cannot control it directly, but we can try to form a bond with it. <BR>Once the contract is sealed, our relationship will be about more than supplying and drawing power. <BR>We give it a place to dwell. <BR>In return, it lets us reach deeper into the realm of souls and stars.
-tc.research_page.OTH_VOID_NEXUS_12.effect=Increases the matrix's power output by 15%. <BR>Allows Molten Infinity to be fed into the Psionic Manifestation Module for overclocking. <BR>Each overclock consumes 1,440 mL.
+tc.research_page.OTH_VOID_NEXUS_12.effect=Increases the matrix's power output by 15%. <BR>Feed Molten Infinity into the Psionic Manifestation Module. Each 1,440 L provides one imperfect overclock.
 tc.research_name.OTH_VOID_NEXUS_13=Implement Contract
 tc.research_page.OTH_VOID_NEXUS_13.description=A tool does not understand its own purpose. <BR>Yet over years of use, it takes on something of its wielder's will. <BR>We finally found a way to preserve that will and use it to reinforce the matrix. <BR>Once the contract is sealed, the machine will no longer rely on external tools to maintain its structure. <BR>It can become a tool in its own right. <BR>A tool that can generate power, transmit it, and keep improving itself.
-tc.research_page.OTH_VOID_NEXUS_13.effect=Increases the matrix's power output by 15%. <BR>The Psionic Manifestation Module gains parallels equal to the host matrix's power output divided by (max × 100), rounded down, plus 4 additional parallels.
+tc.research_page.OTH_VOID_NEXUS_13.effect=Increases the matrix's power output by 15%. <BR>The Psionic Manifestation Module gains 4 parallels plus the host matrix's output in EU/t divided by (100 × MAX-tier voltage), rounded down.
 tc.research_name.OTH_VOID_NEXUS_14=Life Weave Contract
 tc.research_page.OTH_VOID_NEXUS_14.description=Life has never been a matter of simply existing. <BR>It grows, changes, and rebuilds itself through countless cycles. <BR>We finally understand what the Life Weave is for. <BR>It does not seek to create life. <BR>It gives what already exists a way to endure.
 tc.research_page.OTH_VOID_NEXUS_14.effect=Increases the matrix's power output by 15%. <BR>Install Nanites of different tiers in the Psionic Manifestation Module controller for a 20% speed boost per tier.
@@ -1616,7 +1630,7 @@ tc.research_page.OTH_VOID_NEXUS_15.description=We no longer try to control the W
 tc.research_page.OTH_VOID_NEXUS_15.effect=Increases the machine's power output by 15%<BR>Unlocks three additional Psionic Manifestation Modules
 tc.research_name.OTH_VOID_NEXUS_16=Enter the Void
 tc.research_page.OTH_VOID_NEXUS_16.description=We can now establish a stable connection to the Void. <BR>But contact has always been one-sided. <BR>We can observe it and draw on its power, yet we cannot truly understand it. <BR>We have begun experimenting with a different way to connect. <BR>Instead of continuing to send signals from our world into the Void, <BR>we will send part of the Matrix into the Void itself. <BR>The machine will no longer fully obey the spatial laws of our world. <BR>We do not know what lies on the other side. <BR>But we are ready.
-tc.research_page.OTH_VOID_NEXUS_16.effect=Unlocks wireless energy mode<BR>Supplying Manifested Psionics multiplies EU output per round by 2.5<BR>For every 60 s of operation, there is a 100% chance that nearby players gain 1 permanent Warp
+tc.research_page.OTH_VOID_NEXUS_16.effect=Unlocks wireless power output. <BR>Supply a Psionic Stabilizer to the matrix for 2.5 times the EU output per round. <BR>Nearby players gain 1 permanent Warp every 60 s of operation.
 tc.research_name.OTH_VOID_NEXUS_17=Earth Shaper
 tc.research_page.OTH_VOID_NEXUS_17.description=Matter is the most tangible expression of the world. <BR>Rock, metal, and even the tiny particles that make up everything seem to follow a common set of rules. <BR>In the Void, we found those rules expressed in a different way. <BR>Matter there does not always take a fixed form. <BR>By studying this phenomenon, we have learned to alter the composition of matter to a limited degree. <BR>If we can understand the force that shapes the world, perhaps we will no longer be bound by the forms matter already takes.
 tc.research_page.OTH_VOID_NEXUS_17.effect=Increases EU output by 20%<BR>Unlocks item input mode<BR>In this mode:<BR>EU output is reduced by 80%<BR>Aspect combustion efficiency is reduced by 80%<BR>Items can be fed directly into the machine instead of essentia
@@ -1628,41 +1642,41 @@ tc.research_page.OTH_VOID_NEXUS_19.description=Gold has not always meant wealth.
 tc.research_page.OTH_VOID_NEXUS_19.effect=Increases EU output by 20%<BR>Multiplies the Terminus aspect's heat value by 4<BR>Raises the cap on the Gloria aspect's additional bonus to 2 times its original value
 tc.research_name.OTH_VOID_NEXUS_20=Endless Tide
 tc.research_page.OTH_VOID_NEXUS_20.description=Tides are an ancient force. <BR>They move oceans, redraw the edges of continents, and shape the lives of countless creatures. <BR>In the Void, this force seems unbound by space or distance. <BR>Energy flows, gathers, and disperses toward places unknown. <BR>We tried to harness this current to draw energy from the Void into the Matrix. <BR>The experiment succeeded. <BR>The energy never stops. <BR>It simply flows onward.
-tc.research_page.OTH_VOID_NEXUS_20.effect=Increases EU output by 20%<BR>Supply Molten Spacetime to overclock the Psionic Manifestation Module<BR>Each 1440 mL provides one overclock round
+tc.research_page.OTH_VOID_NEXUS_20.effect=Increases EU output by 20%. <BR>Feed Molten Spacetime into the Psionic Manifestation Module. Each 1,440 L provides one perfect overclock.
 tc.research_name.OTH_VOID_NEXUS_21=Vast Mountain
 tc.research_page.OTH_VOID_NEXUS_21.description=Mountain ranges are the world's oldest witnesses. <BR>Over the ages, they have endured countless changes and yet retained their shape. <BR>We found something similar in the Void. <BR>Some spatial structures there are almost impossibly stable. <BR>They are not immune to outside influences. They take every change into themselves. <BR>If the Matrix could do the same, we would no longer have to worry about what the Void's power might do to the fabric of reality.
 tc.research_page.OTH_VOID_NEXUS_21.effect=Increases EU output by 20%<BR>The machine no longer inflicts Warp on nearby players while running
 tc.research_name.OTH_VOID_NEXUS_22=Hollow Point
 tc.research_page.OTH_VOID_NEXUS_22.description=A hollow is not the same as nothingness. <BR>Under extreme spatial conditions, matter and energy can be compressed into states we scarcely understand. <BR>We found that shrinking a spatial structure in the Void into a small enough region yields an astonishing energy density. <BR>This is not compression in the usual sense. <BR>It is more like squeezing an entire world into a point that cannot be observed.
-tc.research_page.OTH_VOID_NEXUS_22.effect=Increases EU output by 20%<BR>After every three rounds of operation, the next round's EU output increases by 400%; the cycle then repeats
+tc.research_page.OTH_VOID_NEXUS_22.effect=Increases EU output by 20%. <BR>Every third round produces five times the normal EU output.
 tc.research_name.OTH_VOID_NEXUS_23=Empty Throne
 tc.research_page.OTH_VOID_NEXUS_23.description=A throne does not necessarily need a ruler. <BR>Once all the rules are in place and every command can carry itself out, the throne is only a symbol. <BR>We found structures in the Void that keep running without any outside intervention. <BR>They seem to need neither awareness nor anyone to direct them. <BR>The rules themselves govern them. <BR>We decided to bring such a structure into the Matrix.
-tc.research_page.OTH_VOID_NEXUS_23.effect=Increases EU output by 20%<BR>The machine supplies 1 A of MAX per tick to the wireless grid even without aspect input
+tc.research_page.OTH_VOID_NEXUS_23.effect=Increases EU output by 20%. <BR>At UMV stage or higher, the machine can generate 1 A at MAX-tier voltage without essentia or item fuel. With wireless output enabled, this power is sent to the wireless grid.
 tc.research_name.OTH_VOID_NEXUS_24=Dark River
 tc.research_page.OTH_VOID_NEXUS_24.description=In the deepest reaches of the Void runs a river no one can observe. <BR>It has no beginning and no end. <BR>Everything that flows into it gradually loses its original form. <BR>We tried to trace it to its source, only to find that the river does not actually exist in space. <BR>It is more like a process that never stops. <BR>Entropy, corruption, decay, and every irretrievable loss all seem to flow in the same direction. <BR>If we can harness that current, perhaps wasted energy need not be lost after all.
-tc.research_page.OTH_VOID_NEXUS_24.effect=Increases EU output by 50%<BR>Every 360 s of continuous operation permanently increases Psionic Manifestation Module speed by 1%, up to 1000% of its original speed
+tc.research_page.OTH_VOID_NEXUS_24.effect=Increases EU output by 50%. <BR>Every 360 s of continuous operation adds a permanent 1 percentage point to Psionic Manifestation Module speed, up to a +1,000% speed bonus.
 tc.research_name.OTH_VOID_NEXUS_25=Reforge the Void
 tc.research_page.OTH_VOID_NEXUS_25.description=We have explored several regions of the Void. <BR>We have seen matter shaped, space folded, and energy flow under different laws. <BR>It has gradually become clear that the Void is not a wholly separate world. <BR>It is more like a place where all possibilities converge. <BR>It has no fixed boundaries and need not obey any absolute rule. <BR>So why shouldn't we change it?<BR>We are no longer content merely to explore. <BR>We will try to shape the Void ourselves.
-tc.research_page.OTH_VOID_NEXUS_25.effect=Supply Universium, Molten Eternity, or Molten Magnetohydrodynamically Constrained Star Matter to the Psionic Manifestation Module. Each 28800 mL/14400 mL/5670 mL, respectively, provides one round of extreme overclocking (8/4)
+tc.research_page.OTH_VOID_NEXUS_25.effect=Feed Molten Universium, Molten Eternity, or Molten Magnetohydrodynamically Constrained Star Matter into the Psionic Manifestation Module. Each 28,800 L, 14,400 L, or 5,670 L, respectively, provides one extreme overclock (÷8 duration, ×4 EU/t).
 tc.research_name.OTH_VOID_NEXUS_26=Whisper of Void
 tc.research_page.OTH_VOID_NEXUS_26.description=After we reshaped the Void, we began to hear something. <BR>It came from no known life form and carried no message we could readily understand. <BR>It seemed as though something was answering us. <BR>At first, all we could record were erratic fluctuations in energy. <BR>As we studied them, we found that the fluctuations seemed to carry a warning. <BR>They foreshadowed changes about to take place in the Void. <BR>We do not know who is whispering. <BR>But we have learned to listen.
-tc.research_page.OTH_VOID_NEXUS_26.effect=Insert a Stargate Core Crystal into the host machine. The EU output bonus rises by 14% every 1145 s of operation, up to 1919810%. For every 10 s the machine is idle, the bonus drops by 1000%, down to 0. Removing the Stargate Core Crystal immediately clears the entire bonus
+tc.research_page.OTH_VOID_NEXUS_26.effect=Insert a Stargate Core Crystal into the controller. Every 1,145 s of operation adds 14 percentage points to the EU output bonus, up to +1,919,810%. For every 10 s the machine is idle, the bonus loses 1,000 percentage points, to a minimum of zero. Removing the crystal clears the entire bonus immediately.
 tc.research_name.OTH_VOID_NEXUS_27=End of Reincarnation
 tc.research_page.OTH_VOID_NEXUS_27.description=Time is not a simple straight line. <BR>In the Void, we found that certain events recur in exactly the same form. <BR>These repetitions are not coincidences or replays of something recorded. <BR>It is more as though the world itself keeps returning to the same state. <BR>We tried to bring this phenomenon into the Matrix. <BR>If an energy conversion can be recorded, can it happen again?<BR>If a process can be repeated, must we pay the same price each time?<BR>We are close to an answer.
-tc.research_page.OTH_VOID_NEXUS_27.effect=Allows the machine to burn Astral Array Fabricators. <BR>An Astral Array Fabricator is consumed alongside the aspects, forcing the round to last 3600 s and counting it as six-phase balanced regardless of how many aspects are supplied. Void Potential output for the round is multiplied by 4, and energy output is multiplied by 36000%.
+tc.research_page.OTH_VOID_NEXUS_27.effect=Allows the machine to burn Astral Array Fabricators. <BR>Burning one alongside the essentia forces the round to last 3,600 s and makes all six phases count as perfectly balanced. Void Potential gains for the round are multiplied by 4, and power output is multiplied by 360.
 tc.research_name.OTH_VOID_NEXUS_28=Find One's Own Path
 tc.research_page.OTH_VOID_NEXUS_28.description=We have mastered the laws of the Void. <BR>We can shape matter, cross space, manipulate energy, and even influence time to a degree. <BR>But all our research rests on a single premise. <BR>The Matrix must depend on the Void. <BR>It requires a connection, inputs, maintenance, and a steady supply of energy from outside. <BR>We began to ask ourselves a question. <BR>If the Void ever stops answering us, can the Matrix keep running?<BR>We tried removing every external command. <BR>We removed the preset connections. <BR>We removed its dependence on existing rules. <BR>In the end, we found a new possibility. <BR>The Matrix no longer needs to find a path into the Void. <BR>It can find its own way out.
 tc.research_page.OTH_VOID_NEXUS_28.effect=Allows Void Potential to be withdrawn and deposited<BR>Unlocks advanced recipes for producing Manifested Psionics
 
 ote.tn.essentia_generator=Large Essentia Generator
 gt.blockmachines.OTHLargeEssentiaGenerator.name=Large Essentia Generator
-tile.oth.essentia_intake.name=Essentia Intake
+tile.oth.essentia_intake.name=Essentia Intake Hatch
 oth.essentia.structure=9 × 3 × 9. The controller sits at the center of the top layer.
-oth.essentia.output=Fit one dynamo on the bottom cross. The best diffusion cell limits fluid and dynamo hatch tiers to EV/IV/LuV/UV.
-oth.essentia.upgrades=Use a catalyst upgrade on the controller to unlock its fuel family.
-oth.essentia.one_dynamo=Install exactly one dynamo hatch.
-oth.essentia.hatch_tier=A fluid or dynamo hatch exceeds the diffusion cell tier.
-oth.essentia.me_tier=The Advanced ME Essentia Stocking Input Bus requires all 25 diffusion cells at tier 4.
+oth.essentia.output=Place one Dynamo Hatch on the bottom cross. The highest-tier diffusion cell sets the maximum tier of Fluid Hatches and the Dynamo Hatch: EV, IV, LuV, or UV for diffusion cell tiers 1–4, respectively.
+oth.essentia.upgrades=Right-click the controller with an Essentia Catalyst Chip to unlock its fuel family.
+oth.essentia.one_dynamo=Install exactly one Dynamo Hatch.
+oth.essentia.hatch_tier=A Fluid Hatch or Dynamo Hatch exceeds the tier allowed by the diffusion cells.
+oth.essentia.me_tier=The Advanced Essentia Stocking Input Bus (ME) requires all 25 diffusion cells to be tier 4.
 oth.essentia.gui.output=Output: %s EU/t
 oth.essentia.gui.structure=Structure tier %s · Stability %s
 oth.essentia.gui.unformed=Structure incomplete
@@ -1679,55 +1693,55 @@ oth.essentia.gui.family.mechanics=Mechanical
 oth.essentia.gui.family.sprite=Spirit
 oth.essentia.gui.family.radiation=Radiation
 oth.essentia.gui.family.electric=Electric
-oth.essentia.filter=Essentia intake filter: %s
+oth.essentia.filter=Essentia Intake Hatch filter: %s
 oth.essentia.installed=Installed %s
 tc.research_name.OTH_ESSENTIA_GENERATOR=Large Essentia Generator
 tc.research_text.OTH_ESSENTIA_GENERATOR=Convert essentia into industrial power
-oth.essentia.research=Pipe essentia into an intake on the bottom cross. Use a single-aspect container on the intake to set its filter, or sneak with an empty hand to clear it. It stores 1,000 units. The 25 diffusion cells contribute 1, 2, 5 or 10 stability each. Each measure of fuel yields its adjusted EU value times total stability divided by 25. The dynamo emits whole amperes and carries excess energy forward.
-item.oth.essentia_upgrade_null.name=Blank Essentia Catalyst
-item.oth.essentia_upgrade_air.name=Air Essentia Catalyst
-item.oth.essentia_upgrade_thermal.name=Thermal Essentia Catalyst
-item.oth.essentia_upgrade_unstable.name=Unstable Essentia Catalyst
-item.oth.essentia_upgrade_victus.name=Vital Essentia Catalyst
-item.oth.essentia_upgrade_tainted.name=Tainted Essentia Catalyst
-item.oth.essentia_upgrade_mechanics.name=Mechanical Essentia Catalyst
-item.oth.essentia_upgrade_spirit.name=Spirit Essentia Catalyst
-item.oth.essentia_upgrade_radiation.name=Radiation Essentia Catalyst
-item.oth.essentia_upgrade_electric.name=Electric Essentia Catalyst
-oth.essentia.reagents=Each family tries fluids in the order shown. Air uses liquid air ×1.5 or air ×1. Thermal uses super coolant ×9, cryotheum ×5, IC2 coolant ×1.5, ice ×1.2, distilled water ×1 or water ×0.5. Unstable uses xenon ×4, krypton ×3, argon ×2.5, neon ×2.2, helium ×2 or nitrogen ×1. Mechanics requires lubricant. These four families wait when their reagent is missing.
-oth.essentia.reagents_extra=Other fuels can burn dry. Vital uses liquid XP ×2 or life essence ×6. Tainted fuels can release flux gas. Purifying fluid gives ×60 and suppresses flux, while liquid death changes yield and doubles the risk. Spirit and hollow tears scale with diffusion stability in opposite directions. Radiation accepts molten caesium ×2, uranium-235 ×3, naquadah ×4 or atomic separation catalyst ×16. Electric fuels scale by 3 to the power of the dynamo tier.
+oth.essentia.research=Pipe essentia into an Essentia Intake Hatch on the bottom cross. Right-click the hatch with a container holding only one aspect to set its filter. Sneak-right-click with an empty hand to clear it. Each hatch stores 1,000 units. Each of the 25 diffusion cells contributes 1, 2, 5, or 10 stability, depending on its tier. Each unit of essentia yields its reagent-adjusted EU value multiplied by total stability and divided by 25. The Dynamo Hatch outputs whole amperes and carries unused energy over to the next tick.
+item.oth.essentia_upgrade_null.name=Blank Essentia Catalyst Chip
+item.oth.essentia_upgrade_air.name=Pneumatic Essentia Catalyst Chip
+item.oth.essentia_upgrade_thermal.name=Thermal Essentia Catalyst Chip
+item.oth.essentia_upgrade_unstable.name=Unstable Essentia Catalyst Chip
+item.oth.essentia_upgrade_victus.name=Vital Essentia Catalyst Chip
+item.oth.essentia_upgrade_tainted.name=Tainted Essentia Catalyst Chip
+item.oth.essentia_upgrade_mechanics.name=Mechanical Essentia Catalyst Chip
+item.oth.essentia_upgrade_spirit.name=Spirit Essentia Catalyst Chip
+item.oth.essentia_upgrade_radiation.name=Radiation Essentia Catalyst Chip
+item.oth.essentia_upgrade_electric.name=Electric Essentia Catalyst Chip
+oth.essentia.reagents=For each fuel family, reagents are tried in the order listed. Pneumatic: Liquid Air ×1.5 or Air ×1. Thermal: Super Coolant ×9, Gelid Cryotheum ×5, IC2 Coolant ×1.5, Ice ×1.2, Distilled Water ×1, or Water ×0.5. Unstable: Xenon ×4, Krypton ×3, Argon ×2.5, Neon ×2.2, Helium ×2, or Nitrogen ×1. Mechanical: Lubricant is required. These four families do not consume essentia if their reagent is unavailable.
+oth.essentia.reagents_extra=Other fuel families can burn without reagents. Vital: Liquid XP ×2 or Life Essence ×6. Tainted fuels may release Flux Gas; Purifying Fluid multiplies their heat value by 60 and prevents Flux Gas, while Liquid Death changes their heat value and doubles the chance of releasing Flux Gas from 20% to 40%. Spirit fuels get a larger boost from Spirit fluid at higher stability and from Hollow Tears at lower stability. Radiation: Molten Caesium ×2, Molten Uranium-235 ×3, Molten Naquadah ×4, or Molten Atomic Separation Catalyst ×16. Electric fuel heat is multiplied by 3 raised to the Dynamo Hatch tier.
 # ==== 补 Tectech 三族力场发生器方块名（TT lang 缺 per-tier 键，迪普西科结构检测提示需要）====
-gt.spacetime_compression_field_generator.0.name=CrudeSpacetime Compression Field Generator
-gt.spacetime_compression_field_generator.1.name=PrimitiveSpacetime Compression Field Generator
-gt.spacetime_compression_field_generator.2.name=StableSpacetime Compression Field Generator
-gt.spacetime_compression_field_generator.3.name=AdvancedSpacetime Compression Field Generator
-gt.spacetime_compression_field_generator.4.name=SuperbSpacetime Compression Field Generator
-gt.spacetime_compression_field_generator.5.name=ExoticSpacetime Compression Field Generator
-gt.spacetime_compression_field_generator.6.name=PerfectSpacetime Compression Field Generator
-gt.spacetime_compression_field_generator.7.name=TiplerSpacetime Compression Field Generator
-gt.spacetime_compression_field_generator.8.name=GallifreyanSpacetime Compression Field Generator
-gt.time_acceleration_field_generator.0.name=CrudeTime Acceleration Field Generator
-gt.time_acceleration_field_generator.1.name=PrimitiveTime Acceleration Field Generator
-gt.time_acceleration_field_generator.2.name=StableTime Acceleration Field Generator
-gt.time_acceleration_field_generator.3.name=AdvancedTime Acceleration Field Generator
-gt.time_acceleration_field_generator.4.name=SuperbTime Acceleration Field Generator
-gt.time_acceleration_field_generator.5.name=ExoticTime Acceleration Field Generator
-gt.time_acceleration_field_generator.6.name=PerfectTime Acceleration Field Generator
-gt.time_acceleration_field_generator.7.name=TiplerTime Acceleration Field Generator
-gt.time_acceleration_field_generator.8.name=GallifreyanTime Acceleration Field Generator
-gt.stabilisation_field_generator.0.name=CrudeStabilisation Field Generator
-gt.stabilisation_field_generator.1.name=PrimitiveStabilisation Field Generator
-gt.stabilisation_field_generator.2.name=StableStabilisation Field Generator
-gt.stabilisation_field_generator.3.name=AdvancedStabilisation Field Generator
-gt.stabilisation_field_generator.4.name=SuperbStabilisation Field Generator
-gt.stabilisation_field_generator.5.name=ExoticStabilisation Field Generator
-gt.stabilisation_field_generator.6.name=PerfectStabilisation Field Generator
-gt.stabilisation_field_generator.7.name=TiplerStabilisation Field Generator
-gt.stabilisation_field_generator.8.name=GallifreyanStabilisation Field Generator
+gt.spacetime_compression_field_generator.0.name=Crude Spacetime Compression Field Generator
+gt.spacetime_compression_field_generator.1.name=Primitive Spacetime Compression Field Generator
+gt.spacetime_compression_field_generator.2.name=Stable Spacetime Compression Field Generator
+gt.spacetime_compression_field_generator.3.name=Advanced Spacetime Compression Field Generator
+gt.spacetime_compression_field_generator.4.name=Superb Spacetime Compression Field Generator
+gt.spacetime_compression_field_generator.5.name=Exotic Spacetime Compression Field Generator
+gt.spacetime_compression_field_generator.6.name=Perfect Spacetime Compression Field Generator
+gt.spacetime_compression_field_generator.7.name=Tipler Spacetime Compression Field Generator
+gt.spacetime_compression_field_generator.8.name=Gallifreyan Spacetime Compression Field Generator
+gt.time_acceleration_field_generator.0.name=Crude Time Dilation Field Generator
+gt.time_acceleration_field_generator.1.name=Primitive Time Dilation Field Generator
+gt.time_acceleration_field_generator.2.name=Stable Time Dilation Field Generator
+gt.time_acceleration_field_generator.3.name=Advanced Time Dilation Field Generator
+gt.time_acceleration_field_generator.4.name=Superb Time Dilation Field Generator
+gt.time_acceleration_field_generator.5.name=Exotic Time Dilation Field Generator
+gt.time_acceleration_field_generator.6.name=Perfect Time Dilation Field Generator
+gt.time_acceleration_field_generator.7.name=Tipler Time Dilation Field Generator
+gt.time_acceleration_field_generator.8.name=Gallifreyan Time Dilation Field Generator
+gt.stabilisation_field_generator.0.name=Crude Stabilisation Field Generator
+gt.stabilisation_field_generator.1.name=Primitive Stabilisation Field Generator
+gt.stabilisation_field_generator.2.name=Stable Stabilisation Field Generator
+gt.stabilisation_field_generator.3.name=Advanced Stabilisation Field Generator
+gt.stabilisation_field_generator.4.name=Superb Stabilisation Field Generator
+gt.stabilisation_field_generator.5.name=Exotic Stabilisation Field Generator
+gt.stabilisation_field_generator.6.name=Perfect Stabilisation Field Generator
+gt.stabilisation_field_generator.7.name=Tipler Stabilisation Field Generator
+gt.stabilisation_field_generator.8.name=Gallifreyan Stabilisation Field Generator
 
 tile.eva00_entry_plug.name=EVA-00 Entry Plug Wreck
 entity.123technology.Eva00EntryPlug.name=Falling EVA-00 Entry Plug
-oth.eva00.crash.landed=[Emergency Signal] EVA-00 entry plug down. Overworld (X, Z, Y): (%s, %s, %s). Right-click the center hatch.
+oth.eva00.crash.landed=[NERV Emergency Bulletin] EVA-00 entry plug crash confirmed. Landing site in the Overworld (X, Z, Y): (%s, %s, %s). Response team, deploy immediately and open the center hatch.
 oth.eva00.crash.waiting=No entry plug landing has been detected.
 oth.eva00.crash.spent=The entry plug is already open.
 oth.eva00.crash.blocked=There is no safe exit beside the hatch.
@@ -1739,7 +1753,7 @@ oth.eva00.crash.summon.started=[NERV Emergency Bulletin] EVA-00 entry plug desce
 
 gui.oth.ayanami.hand.title=Rei Ayanami · Held Item
 gui.oth.ayanami.hand.chat=Chat
-oth.eva00.crash.summon.landing_failed=The landing site is no longer available. Run the summon command again to retry.
+oth.eva00.crash.summon.landing_failed=The landing site is no longer available. The entry plug did not land. Run the summon command again to retry.
 
 # Exotic Entanglement Resolver Recipes
 oth.recipe.entanglement_resolver=Exotic Entanglement Resolving

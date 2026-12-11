@@ -19,10 +19,10 @@ import net.minecraft.world.World;
 
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
-import com.newmaa.othtech.common.entity.EntityDogBase;
 import com.newmaa.othtech.common.entity.EntityDogBlue;
 import com.newmaa.othtech.common.entity.EntityDogRed;
 import com.newmaa.othtech.common.entity.EntityDogYellow;
+import com.newmaa.othtech.common.entity.dogclass.EntityDogBase;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;

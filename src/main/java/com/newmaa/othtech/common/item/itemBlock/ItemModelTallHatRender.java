@@ -13,8 +13,8 @@ import net.minecraftforge.client.model.IModelCustom;
 
 import org.lwjgl.opengl.GL11;
 
-import com.newmaa.othtech.common.blocks.OTEModelTallHat;
-import com.newmaa.othtech.common.render.RenderTallHat;
+import com.newmaa.othtech.common.blocks.te.OTEModelTallHat;
+import com.newmaa.othtech.common.render.misc.RenderTallHat;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
 

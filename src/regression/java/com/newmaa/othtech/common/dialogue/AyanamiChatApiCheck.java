@@ -19,12 +19,12 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.newmaa.othtech.common.blocks.AyanamiAction;
 import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Message;
 import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Settings;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Effort;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Mode;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Protocol;
+import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiAction;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 

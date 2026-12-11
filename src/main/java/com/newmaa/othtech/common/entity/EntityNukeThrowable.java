@@ -6,6 +6,8 @@ import net.minecraft.util.DamageSource;
 import net.minecraft.util.MovingObjectPosition;
 import net.minecraft.world.World;
 
+import com.newmaa.othtech.common.entity.nukeclass.ExplosionHandlerNuke;
+
 public class EntityNukeThrowable extends EntityThrowable {
 
     public EntityNukeThrowable(World worldIn) {

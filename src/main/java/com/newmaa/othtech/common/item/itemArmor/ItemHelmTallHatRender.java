@@ -12,7 +12,7 @@ import net.minecraftforge.client.model.IModelCustom;
 
 import org.lwjgl.opengl.GL11;
 
-import com.newmaa.othtech.common.render.RenderTallHat;
+import com.newmaa.othtech.common.render.misc.RenderTallHat;
 
 public class ItemHelmTallHatRender implements IItemRenderer {
 
