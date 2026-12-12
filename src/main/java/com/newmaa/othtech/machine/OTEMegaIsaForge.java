@@ -16,18 +16,23 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
 
+import com.gtnewhorizon.structurelib.structure.AutoPlaceEnvironment;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
-import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
+import com.newmaa.othtech.machine.gui.OTEIsaForgeGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.ShapeLoader;
 
 import bartworks.API.BorosilicateGlass;
 import gregtech.api.GregTechAPI;
@@ -69,6 +74,11 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
     private final int depthOffSet = 19;
 
     private static IStructureDefinition<OTEMegaIsaForge> STRUCTURE_DEFINITION = null;
+    private static final int BB_MODULE_CONNECT_INTERVAL = 20;
+
+    // Server-side runtime state only. The base shape and its hatch lists do not include the BB module.
+    private OTEBBPlasmaForgeModule bbModule;
+    private boolean bbDockReady;
 
     private static final String[] description = new String[] {
         EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.mifo.0") };
@@ -210,10 +220,122 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
     }
 
     @Override
+    protected void onStructureCheckFinished(IGregTechTileEntity tile) {
+        super.onStructureCheckFinished(tile);
+        bbDockReady = mMachine;
+        OTEBBPlasmaForgeModule previous = bbModule;
+        updateBBModule(tile);
+        if (bbModule != null && bbModule == previous) bbModule.onIsaRevalidated();
+    }
+
+    @Override
+    public void onPostTick(IGregTechTileEntity tile, long tick) {
+        super.onPostTick(tile, tick);
+        if (tile.isServerSide() && tick % BB_MODULE_CONNECT_INTERVAL == 0) updateBBModule(tile);
+    }
+
+    private void updateBBModule(IGregTechTileEntity tile) {
+        OTEBBPlasmaForgeModule candidate = bbDockReady && mMachine ? findBBModule(tile) : null;
+        if (bbModule == candidate) return;
+        disconnectBBModule();
+        bbModule = candidate;
+        if (candidate != null) candidate.connectToIsa(this);
+    }
+
+    private int[] getBBModuleOffset() {
+        int[] offset = new int[3];
+        getExtendedFacing().getWorldOffset(
+            new int[] { OTEBBPlasmaForgeModule.ISA_TO_MODULE_H, OTEBBPlasmaForgeModule.ISA_TO_MODULE_V,
+                OTEBBPlasmaForgeModule.ISA_TO_MODULE_B },
+            offset);
+        return offset;
+    }
+
+    private OTEBBPlasmaForgeModule findBBModule(IGregTechTileEntity tile) {
+        int[] offset = getBBModuleOffset();
+        int x = tile.getXCoord() + offset[0];
+        int y = tile.getYCoord() + offset[1];
+        int z = tile.getZCoord() + offset[2];
+        World world = tile.getWorld();
+        if (world == null || !world.blockExists(x, y, z)) return null;
+        TileEntity target = world.getTileEntity(x, y, z);
+        if (target instanceof IGregTechTileEntity gt && !gt.isDead()
+            && gt.getMetaTileEntity() instanceof OTEBBPlasmaForgeModule module
+            && module.getBaseMetaTileEntity() == gt
+            && module.getExtendedFacing()
+                .equals(getExtendedFacing())) {
+            return module;
+        }
+        return null;
+    }
+
+    boolean isBBModuleConnected(OTEBBPlasmaForgeModule module) {
+        IGregTechTileEntity tile = getBaseMetaTileEntity();
+        // A previously formed host cannot start new module recipes while a recheck is pending.
+        if (!bbDockReady || !mMachine
+            || mUpdated
+            || mUpdate > 0
+            || mStructureChanged
+            || bbModule != module
+            || tile == null
+            || tile.isDead()) return false;
+        World world = tile.getWorld();
+        int x = tile.getXCoord();
+        int y = tile.getYCoord();
+        int z = tile.getZCoord();
+        return world != null && world.blockExists(x, y, z)
+            && world.getTileEntity(x, y, z) == tile
+            && findBBModule(tile) == module;
+    }
+
+    public enum BBModuleStatus {
+        UNLINKED,
+        INCOMPLETE,
+        CONNECTED
+    }
+
+    public BBModuleStatus getBBModuleStatus() {
+        return getBBModuleStatus(bbModule);
+    }
+
+    BBModuleStatus getBBModuleStatus(OTEBBPlasmaForgeModule module) {
+        IGregTechTileEntity tile = getBaseMetaTileEntity();
+        if (tile == null || !tile.isServerSide() || module == null || !isBBModuleConnected(module)) {
+            return BBModuleStatus.UNLINKED;
+        }
+        return module.mMachine && !module.mUpdated && module.mUpdate <= 0 && !module.mStructureChanged
+            ? BBModuleStatus.CONNECTED
+            : BBModuleStatus.INCOMPLETE;
+    }
+
+    void forgetBBModule(OTEBBPlasmaForgeModule module) {
+        if (bbModule == module) bbModule = null;
+    }
+
+    private void disconnectBBModule() {
+        OTEBBPlasmaForgeModule previous = bbModule;
+        bbModule = null;
+        if (previous != null) previous.disconnectFromIsa(this);
+    }
+
+    @Override
+    public void onRemoval() {
+        bbDockReady = false;
+        disconnectBBModule();
+        super.onRemoval();
+    }
+
+    @Override
+    public void onUnload() {
+        bbDockReady = false;
+        disconnectBBModule();
+        super.onUnload();
+    }
+
+    @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         repairMachine();
         buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, horizontalOffSet, verticalOffSet, depthOffSet);
-
     }
 
     @Override
@@ -239,11 +361,69 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
         return description;
     }
 
+    private String[][] shapeWithBBFacades() {
+        // A compact overlay owns only the new front/back face plates; the stock compressed shape is unchanged.
+        String[][] facades = ShapeLoader
+            .loadCompressed("/assets/123technology/structures/ote/OTEMegaIsaForge_shapeBBFacades.shape.gz");
+        int hStart = horizontalOffSet - 1;
+        int vStart = verticalOffSet + OTEBBPlasmaForgeModule.ISA_TO_MODULE_V - 2;
+        int bStart = depthOffSet + OTEBBPlasmaForgeModule.ISA_TO_MODULE_B;
+        String[][] merged = shapeMain.clone();
+        for (int b = 0; b < facades.length; b++) {
+            merged[bStart + b] = merged[bStart + b].clone();
+            for (int v = 0; v < facades[b].length; v++) {
+                String overlay = facades[b][v];
+                char[] row = merged[bStart + b][vStart + v].toCharArray();
+                for (int h = 0; h < overlay.length(); h++) {
+                    char symbol = overlay.charAt(h);
+                    if (symbol == ' ') continue;
+                    if (row[hStart + h] != ' ') {
+                        throw new IllegalStateException("BB face plate must not replace a stock ISA block");
+                    }
+                    row[hStart + h] = symbol;
+                }
+                merged[bStart + b][vStart + v] = new String(row);
+            }
+        }
+        return merged;
+    }
+
+    private static IStructureElement<OTEMegaIsaForge> bbControllerSlot() {
+        IStructureElement<OTEMegaIsaForge> field = ofBlock(StabilisationFieldGenerators, 8);
+        return new IStructureElement<>() {
+
+            @Override
+            public boolean check(OTEMegaIsaForge isa, World world, int x, int y, int z) {
+                if (field.check(isa, world, x, y, z)) return true;
+                return world.getTileEntity(x, y, z) instanceof IGregTechTileEntity tile && !tile.isDead()
+                    && tile.getMetaTileEntity() instanceof OTEBBPlasmaForgeModule;
+            }
+
+            @Override
+            public boolean spawnHint(OTEMegaIsaForge isa, World world, int x, int y, int z, ItemStack trigger) {
+                return !check(isa, world, x, y, z) && field.spawnHint(isa, world, x, y, z, trigger);
+            }
+
+            @Override
+            public boolean placeBlock(OTEMegaIsaForge isa, World world, int x, int y, int z, ItemStack trigger) {
+                return check(isa, world, x, y, z) || field.placeBlock(isa, world, x, y, z, trigger);
+            }
+
+            @Override
+            public PlaceResult survivalPlaceBlock(OTEMegaIsaForge isa, World world, int x, int y, int z,
+                ItemStack trigger, AutoPlaceEnvironment env) {
+                return check(isa, world, x, y, z) ? PlaceResult.SKIP
+                    : field.survivalPlaceBlock(isa, world, x, y, z, trigger, env);
+            }
+        };
+    }
+
     @Override
     public IStructureDefinition<OTEMegaIsaForge> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
             STRUCTURE_DEFINITION = StructureDefinition.<OTEMegaIsaForge>builder()
-                .addShape(STRUCTURE_PIECE_MAIN, shapeMain)
+                .addShape(STRUCTURE_PIECE_MAIN, shapeWithBBFacades())
+                .addElement('Z', bbControllerSlot())
                 .addElement(
                     'A',
                     withChannel(
@@ -363,13 +543,7 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
 
     @Override
     protected @NotNull MTEMultiBlockBaseGui<?> getGui() {
-        return new OTHPrimaryModeGui<>(
-            this,
-            "isa_forge",
-            2,
-            () -> mode,
-            this::cyclePrimaryMode,
-            index -> "ote.tm.mifo.mode." + index);
+        return new OTEIsaForgeGui(this, () -> mode, this::cyclePrimaryMode);
     }
 
     private void cyclePrimaryMode() {

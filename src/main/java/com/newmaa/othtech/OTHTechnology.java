@@ -18,14 +18,14 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.OreDictionaryLoader;
 import com.newmaa.othtech.common.beeyonds.OTHBeeyonds;
 import com.newmaa.othtech.common.blocks.BlockEva00EntryPlug;
-import com.newmaa.othtech.common.blocks.TileEntityEva00EntryPlug;
+import com.newmaa.othtech.common.blocks.BlockRocketRender;
 import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.fluids.AntimoniaFluids;
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
-import com.newmaa.othtech.common.blocks.oterender.BlockRocketRender;
-import com.newmaa.othtech.common.blocks.oterender.OTERocketRender;
+import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
+import com.newmaa.othtech.common.blocks.te.OTERocketRender;
 import com.newmaa.othtech.common.compat.thaumcraft.EssentiaGeneratorCompat;
 import com.newmaa.othtech.common.compat.thaumcraft.ThaumcraftResearchCompat;
 import com.newmaa.othtech.common.compat.thaumcraft.VoidNexusResearchCompat;
@@ -46,6 +46,7 @@ import com.newmaa.othtech.machine.MachineLoader;
 import com.newmaa.othtech.machine.machineclass.OTHMobHandlerLoader;
 import com.newmaa.othtech.quest.QuestLoader;
 import com.newmaa.othtech.recipe.RecipeLoader;
+import com.newmaa.othtech.recipe.RecipesBee;
 import com.newmaa.othtech.recipe.RecipesDeepSeiko;
 import com.newmaa.othtech.recipe.RecipesMCATransformer;
 
@@ -136,7 +137,7 @@ public class OTHTechnology {
         cpw.mods.fml.common.registry.GameRegistry
             .registerBlock(BlockEva00EntryPlug.INSTANCE, BlockEva00EntryPlug.REGISTRY_NAME);
         cpw.mods.fml.common.registry.GameRegistry
-            .registerTileEntity(TileEntityEva00EntryPlug.class, TileEntityEva00EntryPlug.REGISTRY_NAME);
+            .registerTileEntity(OTEEva00EntryPlug.class, OTEEva00EntryPlug.REGISTRY_NAME);
         EssentiaGeneratorCompat.registerParts();
         new ItemLoader(event);
         new OreDictionaryLoader(event);
@@ -243,6 +244,7 @@ public class OTHTechnology {
         safeStep("VoidNexusResearchCompat", VoidNexusResearchCompat::register);
         safeStep("EssentiaGeneratorResearch", EssentiaGeneratorCompat::registerResearch);
         safeStep("OTHBeeyonds", OTHBeeyonds::new);
+        new RecipesBee().loadRecipes();
         LOG.info("completeInit: finished.");
     }
 

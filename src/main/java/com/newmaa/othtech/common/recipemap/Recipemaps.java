@@ -26,6 +26,7 @@ import gregtech.api.recipe.RecipeMapBuilder;
 import gregtech.api.recipe.maps.AssemblyLineFrontend;
 import gregtech.api.recipe.maps.FluidOnlyFrontend;
 import gregtech.api.recipe.maps.FuelBackend;
+import gregtech.api.recipe.maps.LargeNEIFrontend;
 import gregtech.api.recipe.maps.QuantumComputerFrontend;
 import gregtech.api.util.GTRecipeBuilder;
 import gregtech.nei.formatter.HeatingCoilSpecialValueFormatter;
@@ -277,6 +278,15 @@ public class Recipemaps {
             builder -> builder.setDisplayStack(OTHItemList.SteamNeinInOne.get(1))
                 .setMaxRecipesPerPage(4))
         .build();
+    public static final RecipeMap<OTH_RecipeMapBackend> BBPF = RecipeMapBuilder
+        .of("otht.recipe.bbpf", OTH_RecipeMapBackend::new)
+        .maxIO(9, 9, 9, 9)
+        .dontUseProgressBar()
+        .frontend(LargeNEIFrontend::new)
+        .neiHandlerInfo(
+            builder -> builder.setDisplayStack(OTHItemList.BBPlasmaForgeModule.get(1))
+                .setMaxRecipesPerPage(4))
+        .build();
     public static final RecipeMap<OTH_RecipeMapBackend> NASA = RecipeMapBuilder
         .of("otht.recipe.nasa", OTH_RecipeMapBackend::new)
         .maxIO(OTH_GeneralFrontendFireRocket.MAX_ITEM_INPUTS, 1, OTH_GeneralFrontendFireRocket.MAX_FLUID_INPUTS, 0)
@@ -327,23 +337,17 @@ public class Recipemaps {
 
     public static final RecipeMap<OTH_RecipeMapBackend> DeepSeikoBEC = RecipeMapBuilder
         .of("otht.recipe.DeepSeikoBEC", OTH_RecipeMapBackend::new)
-        // 与 TecTech 凝聚态装配页一致：16 物品输入 / 1 输出 / 4 流体
         .maxIO(16, 1, 4, 0)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
-        // 复用 TecTech 的 BECAssemblyFrontend（原版装配线排版 + 纳米蜂群行），见 DeepSeikoBECFrontend
         .frontend(DeepSeikoBECFrontend::new)
-        // NEI 页签图标 = 迪普西科调试硬币
         .neiHandlerInfo(b -> b.setDisplayStack(OTHItemList.DeepSeikoToken.get(1)))
         .build();
 
-    // 迪普西科装配线（模式 A）：导入 GT 装配线配方，同产物优先使用 TST 手写版本。
-    public static final RecipeMap<OTH_RecipeMapBackend> DeepSeikoAL = RecipeMapBuilder
-        .of("otht.recipe.DeepSeikoAL", OTH_RecipeMapBackend::new)
-        // 装配线版式：16 物品输入 / 1 输出 / 4 流体（和 GT 装配线一致）
+    public static final RecipeMap<DeepSeikoAssemblyBackend> DeepSeikoAL = RecipeMapBuilder
+        .of("otht.recipe.DeepSeikoAL", DeepSeikoAssemblyBackend::new)
         .maxIO(16, 1, 4, 0)
         .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
         .frontend(AssemblyLineFrontend::new)
-        // NEI 页签图标 = **银色**调试币（无附魔光效）—— 和金色的凝聚态/机体升级页一眼区分
         .neiHandlerInfo(b -> b.setDisplayStack(OTHItemList.DeepSeikoTokenSilver.get(1)))
         .build();
 
@@ -352,7 +356,6 @@ public class Recipemaps {
         .maxIO(9, 1, 0, 0)
         .dontUseProgressBar()
         .frontend(OTH_GeneralFrontend::new)
-        // 页签图标 = 凝聚态适配舱（和上面两张地图的调试币区分开）
         .neiHandlerInfo(
             b -> b.setDisplayStack(new ItemStack(DeepSeikoBlocks.dsCasing, 1, DeepSeikoCasingMeta.CONDENSATE_ADAPTER)))
         .build();

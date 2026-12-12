@@ -39,6 +39,7 @@ import org.jetbrains.annotations.NotNull;
 
 import com.gtnewhorizon.structurelib.alignment.constructable.ISurvivalConstructable;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.machine.gui.OTEBBPlasmaForgeGui;
@@ -57,7 +58,6 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.recipe.RecipeMap;
-import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.recipe.check.SimpleCheckRecipeResult;
@@ -163,7 +163,7 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
 
     @Override
     public RecipeMap<?> getRecipeMap() {
-        return RecipeMaps.plasmaForgeRecipes;
+        return null;
     }
 
     @Override
@@ -362,7 +362,7 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
         setCoilLevel(HeatingCoilLevel.None);
 
         // 线圈等级由 checkPiece 扫描结构时通过 ofCoil 写入 mCoilLevel,必须先扫描再判断
-        if (!checkPiece(STRUCTURE_PIECE_MAIN, 23, 5, 20, errors)) return;
+        if (!checkForgeStructure(errors)) return;
         if (getCoilLevel() == HeatingCoilLevel.None) {
             errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
         }
@@ -388,6 +388,10 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
         repairMachine();
     }
 
+    protected boolean checkForgeStructure(List<StructureError> errors) {
+        return checkPiece(STRUCTURE_PIECE_MAIN, 23, 5, 20, errors);
+    }
+
     @Override
     public void construct(ItemStack stackSize, boolean hintsOnly) {
         buildPiece(STRUCTURE_PIECE_MAIN, stackSize, hintsOnly, 23, 5, 20);
@@ -400,18 +404,20 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
         return survivalBuildPiece(STRUCTURE_PIECE_MAIN, stackSize, 23, 5, 20, realBudget, env, false, true);
     }
 
+    protected static IStructureElement<OTEBBPlasmaForge> forgeHatchElement() {
+        return buildHatchAdder(OTEBBPlasmaForge.class)
+            .atLeast(InputHatch, OutputHatch, InputBus, OutputBus, Energy.or(ExoticEnergy), Maintenance)
+            .casingIndex(DIM_INJECTION_CASING)
+            .hint(1)
+            .buildAndChain(sBlockCasings1, 13);
+    }
+
     public IStructureDefinition<OTEBBPlasmaForge> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
             STRUCTURE_DEFINITION = StructureDefinition.<OTEBBPlasmaForge>builder()
                 .addShape(STRUCTURE_PIECE_MAIN, shapeMain)
                 .addElement('A', ofBlock(sBlockCasings1, 12))
-                .addElement(
-                    'B',
-                    buildHatchAdder(OTEBBPlasmaForge.class)
-                        .atLeast(InputHatch, OutputHatch, InputBus, OutputBus, Energy.or(ExoticEnergy), Maintenance)
-                        .casingIndex(DIM_INJECTION_CASING)
-                        .hint(1)
-                        .buildAndChain(sBlockCasings1, 13))
+                .addElement('B', forgeHatchElement())
                 .addElement('C', ofBlock(sBlockCasings1, 14))
                 .addElement(
                     'D',
@@ -422,7 +428,7 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
                 .addElement('G', ofBlock(BlockQuantumGlass.INSTANCE, 0))
                 .build();
         }
-        return STRUCTURE_DEFINITION;
+        return null;
     }
 
     // ===================== Tooltip =====================
@@ -431,32 +437,8 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(translateToLocal("ote.bbpf.0"))
-            .addInfo(translateToLocal("ote.bbpf.1"))
-            .addInfo(translateToLocal("ote.bbpf.8"))
-            .addSeparator()
-            .addInfo(translateToLocal("ote.bbpf.2"))
-            .addInfo(translateToLocal("ote.bbpf.9"))
-            .addInfo(translateToLocal("ote.bbpf.10"))
-            .addInfo(translateToLocal("ote.bbpf.3"))
-            .addSeparator()
-            .addInfo(translateToLocal("ote.bbpf.4"))
-            .addInfo(translateToLocal("ote.bbpf.11"))
-            .addInfo(translateToLocal("ote.bbpf.6"))
-            .addSeparator()
-            .addInfo(translateToLocal("ote.bbpf.7"))
-            .addSeparator()
-            .addInfo("§a123Technology - PlasmaForge")
-            .addController(translateToLocal("ote.bbpf.0"))
+            .addInfo(translateToLocal("Nothing but 滚木 here."))
             .beginStructureBlock(47, 11, 47, false)
-            .addStructureInfo(translateToLocal("ote.bbpf.12"))
-            .addStructureInfo(translateToLocal("ote.bbpf.13"))
-            .addStructureInfo(translateToLocal("ote.bbpf.14"))
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
-            .addSubChannelUsage(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
         return tt;
     }

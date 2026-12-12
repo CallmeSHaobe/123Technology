@@ -24,7 +24,7 @@ import gregtech.api.util.GTUtility;
 import tectech.thing.gui.TecTechUITextures;
 
 /** The GT mode button slot, using each controller's existing persisted mode as its source of truth. */
-public final class OTHPrimaryModeGui<T extends MTEMultiBlockBase> extends OTHMultiMachineGui<T> {
+public class OTHPrimaryModeGui<T extends MTEMultiBlockBase> extends OTHMultiMachineGui<T> {
 
     private static final String DOMAIN = "123technology";
     private static final String STATE = "othPrimaryMode";

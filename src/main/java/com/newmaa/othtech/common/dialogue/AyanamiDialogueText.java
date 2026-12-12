@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import com.newmaa.othtech.common.blocks.AyanamiAction;
 import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Message;
+import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiAction;
 
 /** Strict text-only boundary between model output and the NPC's animation presets. */
 final class AyanamiDialogueText {

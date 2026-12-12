@@ -193,7 +193,8 @@ public enum OTHItemList {
     DeepSeiko,
     PrimitiveRareEarthCatalyst,
     SpeakingStone,
-    RocketSchematicHatch;
+    RocketSchematicHatch,
+    BBPlasmaForgeModule;
 
     private boolean mHasNotBeenSet;
     private boolean mDeprecated;

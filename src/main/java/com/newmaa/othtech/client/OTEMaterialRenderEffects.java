@@ -1,9 +1,9 @@
 package com.newmaa.othtech.client;
 
 import com.newmaa.othtech.common.materials.OTHMaterials;
-import com.newmaa.othtech.common.render.OTEGunmuObservableRenderer;
-import com.newmaa.othtech.common.render.OTEGunmuUnobservableRenderer;
-import com.newmaa.othtech.common.render.OTEPsionicMaterialRenderer;
+import com.newmaa.othtech.common.render.materials.RenderGunmuObservable;
+import com.newmaa.othtech.common.render.materials.RenderGunmuUnobservable;
+import com.newmaa.othtech.common.render.materials.RenderPsionicMaterial;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -13,9 +13,9 @@ public final class OTEMaterialRenderEffects {
 
     public static final boolean ENABLED = true;
 
-    private static final OTEGunmuObservableRenderer OBSERVABLE = new OTEGunmuObservableRenderer();
-    private static final OTEGunmuUnobservableRenderer UNOBSERVABLE = new OTEGunmuUnobservableRenderer();
-    private static final OTEPsionicMaterialRenderer PSIONIC = new OTEPsionicMaterialRenderer();
+    private static final RenderGunmuObservable OBSERVABLE = new RenderGunmuObservable();
+    private static final RenderGunmuUnobservable UNOBSERVABLE = new RenderGunmuUnobservable();
+    private static final RenderPsionicMaterial PSIONIC = new RenderPsionicMaterial();
 
     private OTEMaterialRenderEffects() {}
 
