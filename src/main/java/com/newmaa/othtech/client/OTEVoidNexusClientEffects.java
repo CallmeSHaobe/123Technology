@@ -45,6 +45,7 @@ public final class OTEVoidNexusClientEffects {
     private static final int VORTEX_ARM_COUNT = 6;
 
     private final List<MachineFx> machines = new ArrayList<>();
+    private final List<MachineFx> visible = new ArrayList<>();
     private static OTEVoidNexusClientEffects instance;
     private World trackedWorld;
 
@@ -69,6 +70,7 @@ public final class OTEVoidNexusClientEffects {
         if (effects.trackedWorld != base.getWorld()) {
             effects.trackedWorld = base.getWorld();
             effects.machines.clear();
+            effects.visible.clear();
         }
         MachineFx machine = effects.findMachine(base);
         if (machine == null) {
@@ -87,9 +89,11 @@ public final class OTEVoidNexusClientEffects {
         if (world != trackedWorld) {
             trackedWorld = world;
             machines.clear();
+            visible.clear();
         }
         if (world == null) {
             machines.clear();
+            visible.clear();
             return;
         }
         updateFadeStates(world);
@@ -224,7 +228,7 @@ public final class OTEVoidNexusClientEffects {
         double cameraZ = viewer.lastTickPosZ + (viewer.posZ - viewer.lastTickPosZ) * partialTicks;
         double maxDistanceSq = SKY_RADIUS * SKY_RADIUS;
 
-        List<MachineFx> visible = new ArrayList<>();
+        visible.clear();
         for (MachineFx machine : machines) {
             if (!machine.isLoaded(trackedWorld) || machine.fade <= 0.001F) continue;
             double dx = machine.x + 0.5D - cameraX;
@@ -274,8 +278,10 @@ public final class OTEVoidNexusClientEffects {
         drawOrbitingRiftRings(time, fade, 7);
         drawFracturedVoidLattice(time, fade);
         drawPrismaticShards(time, fade);
-        drawNeuralWeb(time, fade * detailFade);
-        drawEscapingParticles(time, fade * detailFade);
+        if (detailFade > 0F) {
+            drawNeuralWeb(time, fade * detailFade);
+            drawEscapingParticles(time, fade * detailFade);
+        }
         drawMachineMist(time, fade);
         GL11.glPopMatrix();
     }

@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.BooleanSupplier;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -66,12 +67,19 @@ import com.newmaa.othtech.machine.machineclass.voidnexus.PsionicOutputQueue;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusCalculator;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusControllerTextures;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusEssentiaBuffer;
+import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusInputBuffer;
 import com.newmaa.othtech.recipe.RecipesVoidNexusUpgradePreview;
 import com.newmaa.othtech.recipe.RecipesVoidNexusUpgradePreview.UpgradeMaterial;
 import com.newmaa.othtech.utils.ShapeLoader;
 
+import appeng.api.config.Actionable;
 import appeng.api.networking.IGrid;
+import appeng.api.networking.security.IActionHost;
+import appeng.api.networking.security.MachineSource;
+import appeng.api.storage.data.IAEItemStack;
 import appeng.me.GridAccessException;
+import appeng.util.Platform;
+import appeng.util.item.AEItemStack;
 import bartworks.common.loaders.ItemRegistry;
 import bartworks.system.material.TileEntityMetaGeneratedBlock;
 import bartworks.system.material.WerkstoffLoader;
@@ -79,6 +87,7 @@ import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.INEIPreviewModifier;
 import gregtech.api.interfaces.IOutputBus;
 import gregtech.api.interfaces.ITexture;
@@ -98,11 +107,13 @@ import gregtech.api.util.ExoticEnergyInputHelper;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.shutdown.ShutDownReason;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.misc.WirelessNetworkManager;
 import gregtech.common.render.IMTERenderer;
 import gregtech.common.tileentities.machines.MTEHatchCraftingInputME;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
+import gregtech.common.tileentities.machines.MTEHatchInputME;
 import gtPlusPlus.core.block.ModBlocks;
 import io.netty.buffer.ByteBuf;
 import kubatech.loaders.BlockLoader;
@@ -157,6 +168,8 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     private static final byte WARP_STICKY = 1;
     private static final byte WARP_TEMPORARY = 2;
 
+    private static final CheckRecipeResult THEORY_REQUIRED = SimpleCheckRecipeResult
+        .ofFailurePersistOnShutdown("void_nexus_theory_required");
     private static final CheckRecipeResult WAND_CHARGE_MISSING = SimpleCheckRecipeResult
         .ofFailurePersistOnShutdown("void_nexus_wand_charge");
 
@@ -169,6 +182,9 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     private VoidNexusCalculator.Stage stage = VoidNexusCalculator.Stage.UHV;
     private final VoidNexusEssentiaBuffer bufferedEssentia = new VoidNexusEssentiaBuffer();
+    private final VoidNexusInputBuffer paidInputs = new VoidNexusInputBuffer();
+    private BooleanSupplier pendingRound;
+    private boolean stargateCoreVerified;
     private int structureTier;
     private long activePower;
     private long activeGeneratedPower;
@@ -192,6 +208,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     private double lastAverageHeat;
     private boolean activeBalanced;
     private boolean activeStarArray;
+    private boolean activeIdleMode;
     private boolean runningTickSeen;
     private boolean wirelessMode;
     private boolean materialInputMode;
@@ -210,7 +227,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     private static final class StackConsumption {
 
-        private final ItemStack stack;
+        private ItemStack stack;
         private final int amount;
 
         private StackConsumption(ItemStack stack, int amount) {
@@ -223,40 +240,15 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         }
     }
 
-    private final class CatalystPlan {
+    private static final class CatalystPlan {
 
-        private final List<FluidRequirement> fluids = new ArrayList<>();
+        private final Map<Fluid, Long> fluids = new LinkedHashMap<>();
         private final List<StackConsumption> items = new ArrayList<>();
         private boolean blocked;
         private double penaltyMultiplier = 1.0D;
 
         private boolean canRun() {
             return !blocked;
-        }
-
-        private void consume() {
-            if (blocked) return;
-            for (FluidRequirement requirement : fluids) requirement.consume(OTEVoidNexusMatrix.this);
-            for (StackConsumption item : items) item.consume();
-        }
-    }
-
-    private final class FluidRequirement {
-
-        private final FluidStack fluid;
-        private final long amount;
-        private final boolean critical;
-        private final double missingPenalty;
-
-        private FluidRequirement(FluidStack fluid, long amount, boolean critical, double missingPenalty) {
-            this.fluid = fluid;
-            this.amount = amount;
-            this.critical = critical;
-            this.missingPenalty = missingPenalty;
-        }
-
-        private void consume(OTEVoidNexusMatrix machine) {
-            machine.consumeFluidAmount(fluid, amount);
         }
     }
 
@@ -290,13 +282,10 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     @Override
     public void saveNBTData(NBTTagCompound tag) {
-        bufferedEssentia.writeToNBT(tag);
-        tag.setLong("voidRound", roundCounter);
+        savePermanentState(tag);
         tag.setLong("voidRunTicks", continuousTicks);
         tag.setLong("voidBalancedTicks", balancedTicks);
-        tag.setLong("voidPotential", virtualPotential);
-        tag.setLong("voidSourceRemainder", sourcePotentialRemainder);
-        tag.setLong("voidPsionicAcceleration", psionicAcceleration);
+        tag.setBoolean("voidIdleMode", activeIdleMode);
         tag.setLong("voidGeneratedPower", activeGeneratedPower);
         tag.setLong("voidBasePower", activePowerBeforeBonuses);
         tag.setLong("voidConsumedEssentia", lastConsumedEssentia);
@@ -309,23 +298,34 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         tag.setLong("voidU26Uptime", u26UptimeTicks);
         tag.setLong("voidU26Downtime", u26DowntimeTicks);
         tag.setInteger("voidU26Bonus", u26BonusPercent);
+        super.saveNBTData(tag);
+    }
+
+    private void savePermanentState(NBTTagCompound tag) {
+        bufferedEssentia.writeToNBT(tag);
+        paidInputs.writeToNBT(tag);
+        tag.setLong("voidRound", roundCounter);
+        tag.setLong("voidPotential", virtualPotential);
+        tag.setLong("voidSourceRemainder", sourcePotentialRemainder);
+        tag.setLong("voidPsionicAcceleration", psionicAcceleration);
         tag.setLong("voidPurchasedUpgrades", purchasedUpgradeMask);
         tag.setBoolean("voidWireless", wirelessMode);
         tag.setBoolean("voidMaterialInput", materialInputMode);
         tag.setBoolean("voidAnimationEnabled", voidAnimationEnabled);
         tag.setBoolean("automaticPotentialOutput", automaticPotentialOutput);
-        super.saveNBTData(tag);
     }
 
     @Override
     public void setItemNBT(NBTTagCompound tag) {
         super.setItemNBT(tag);
-        bufferedEssentia.writeToNBT(tag);
+        savePermanentState(tag);
     }
 
     @Override
     public void loadNBTData(NBTTagCompound tag) {
         bufferedEssentia.readFromNBT(tag);
+        paidInputs.readFromNBT(tag);
+        activeIdleMode = tag.getBoolean("voidIdleMode");
         roundCounter = tag.getLong("voidRound");
         continuousTicks = tag.getLong("voidRunTicks");
         balancedTicks = tag.getLong("voidBalancedTicks");
@@ -362,6 +362,13 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     public void onFirstTick_EM(IGregTechTileEntity base) {
         super.onFirstTick_EM(base);
         ownerUUID = base.getOwnerUuid();
+    }
+
+    @Override
+    public void stopMachine(@NotNull ShutDownReason reason) {
+        super.stopMachine(reason);
+        stopRoundBeforeStart();
+        runningTickSeen = false;
     }
 
     @Override
@@ -426,12 +433,15 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     @Override
     public @NotNull CheckRecipeResult checkProcessing_EM() {
-        List<ItemStack> storedInputs = getStoredInputs();
-        if (storedInputs == null) storedInputs = new ArrayList<>();
-        stargateCorePresent = containsStargateCoreCrystal(storedInputs);
-        stargateCoreCheckTick = getVoidWorldTime();
+        pendingRound = null;
+        if (!hasUpgrade(PSIONIC_THEORY)) {
+            stopRoundBeforeStart();
+            return THEORY_REQUIRED;
+        }
+        Map<ItemStack, MTEHatchInputBusME> meSources = new IdentityHashMap<>();
+        List<ItemStack> storedInputs = collectRoundItems(meSources);
+        refreshStargateCoreState();
 
-        boolean hasPsionicStabilizer = false;
         ItemStack stabilizerStack = null;
         ItemStack starArrayStack = null;
         List<StackConsumption> fuelStacks = new ArrayList<>();
@@ -439,21 +449,14 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         for (ItemStack stack : storedInputs) {
             if (stack == null || stack.getItem() == null || stack.stackSize <= 0) continue;
 
-            if (isPsionicStabilizer(stack)) {
-                hasPsionicStabilizer = true;
+            // Paid stacks are first. Never replace them with a fresh withdrawal on a retry.
+            if (stabilizerStack == null && isPsionicStabilizer(stack)) {
                 stabilizerStack = stack;
                 continue;
             }
-            if (isStarArray(stack) && hasUpgrade(END_OF_REINCARNATION)) {
+            if (starArrayStack == null && isStarArray(stack) && hasUpgrade(END_OF_REINCARNATION)) {
                 starArrayStack = stack;
             }
-        }
-
-        boolean starArray = starArrayStack != null;
-        int duration = starArray ? STAR_ROUND_TICKS : ROUND_TICKS;
-        if (!canUseHostWand(duration)) {
-            stopRoundBeforeStart();
-            return WAND_CHARGE_MISSING;
         }
 
         Map<Aspect, Long> fuelAmounts = new LinkedHashMap<>();
@@ -502,7 +505,17 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             return CheckRecipeResultRegistry.NO_FUEL_FOUND;
         }
 
-        boolean bloodApplied = !fuelAmounts.isEmpty() && hasBloodForRound(duration);
+        boolean starArray = !idleMode && starArrayStack != null;
+        int duration = starArray ? STAR_ROUND_TICKS : ROUND_TICKS;
+        if (!canUseHostWand(duration)) {
+            stopRoundBeforeStart();
+            return WAND_CHARGE_MISSING;
+        }
+        if (!idleMode && stabilizerStack != null) fuelStacks.add(new StackConsumption(stabilizerStack, 1));
+        if (starArray) fuelStacks.add(new StackConsumption(starArrayStack, 1));
+
+        List<FluidStack> storedFluids = collectRoundFluids();
+        boolean bloodApplied = !idleMode && hasBloodForRound(duration, storedFluids);
         List<VoidNexusCalculator.Fuel> fuels = new ArrayList<>(fuelAmounts.size());
         for (Map.Entry<Aspect, Long> entry : fuelAmounts.entrySet()) {
             fuels.add(new VoidNexusCalculator.Fuel(entry.getKey(), entry.getValue()));
@@ -511,37 +524,150 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         long nextRound = roundCounter == Long.MAX_VALUE ? Long.MAX_VALUE : roundCounter + 1L;
         VoidNexusCalculator.Config config = buildCalculatorConfig(
             starArray,
-            hasPsionicStabilizer,
+            !idleMode && stabilizerStack != null,
             bloodApplied,
             hasUpgrade(HOLLOW_POINT) && positiveModulo(nextRound, 3L) == 0L);
 
         VoidNexusCalculator.Result result = idleMode ? createIdleResult()
             : VoidNexusCalculator.calculate(stage, fuels, config);
-        CatalystPlan catalystPlan = buildCatalystPlan(result.totalEssentia, storedInputs);
+        CatalystPlan catalystPlan = buildCatalystPlan(result.totalEssentia, storedInputs, storedFluids);
+        if (!catalystPlan.canRun() || result.power * catalystPlan.penaltyMultiplier < 1.0D) {
+            stopRoundBeforeStart();
+            return CheckRecipeResultRegistry.NO_FUEL_FOUND;
+        }
+        if (bloodApplied) {
+            catalystPlan.fluids.put(FluidRegistry.getFluid("lifeessence"), (long) BLOOD_PER_TICK * duration);
+        }
+        catalystPlan.items.addAll(fuelStacks);
+
+        // Do not change GT's virtual stocking slots. Their end hook reports failure but cannot tell us how much
+        // AE actually extracted. Commit against the real networks only after all GT read transactions close.
+        pendingRound = () -> {
+            if (!reserveItems(catalystPlan.items, meSources)) return false;
+            if (!paidInputs.reserveFluids(catalystPlan.fluids, fluid -> depleteInputQuantity(fluid, false))) {
+                return false;
+            }
+            if (!useMaterials && !bufferedEssentia.pay(
+                fuelAmounts,
+                (aspect, amount) -> OTEEssentiaStockingInputBusME.extractEssentia(essentiaBusses, aspect, amount))) {
+                return false;
+            }
+            for (StackConsumption cost : catalystPlan.items) cost.consume();
+            paidInputs.finish(catalystPlan.fluids);
+            if (!catalystPlan.items.isEmpty()) {
+                for (MTEHatchInputBus bus : filterValidMTEs(mInputBusses)) {
+                    bus.getBaseMetaTileEntity()
+                        .markDirty();
+                }
+            }
+            beginRound(result, catalystPlan, nextRound, starArray, idleMode, duration);
+            return true;
+        };
+        return CheckRecipeResultRegistry.GENERATING;
+    }
+
+    @Override
+    public void endRecipeProcessing() {
+        BooleanSupplier commit = pendingRound;
+        pendingRound = null;
+        super.endRecipeProcessing();
+        if (commit == null) return;
+        if (checkRecipeResult.wasSuccessful() && !commit.getAsBoolean()) {
+            setResultIfFailure(CheckRecipeResultRegistry.NO_FUEL_FOUND);
+        }
+        if (!checkRecipeResult.wasSuccessful()) stopRoundBeforeStart();
+        updateSlots();
+        markDirty();
+    }
+
+    private List<ItemStack> collectRoundItems(Map<ItemStack, MTEHatchInputBusME> meSources) {
+        List<ItemStack> inputs = paidInputs.startItemPlan();
+        for (MTEHatchInputBus bus : filterValidMTEs(mInputBusses)) {
+            if (bus instanceof MTEHatchCraftingInputME) continue;
+            if (bus instanceof MTEHatchInputBusME me) {
+                ItemStack manual = me.getRealInventory()[me.getManualSlot()];
+                if (manual != null) inputs.add(manual);
+                if (me instanceof OTEEssentiaStockingInputBusME) continue;
+                for (int slot = MTEHatchInputBusME.SLOT_COUNT - 1; slot >= 0; slot--) {
+                    ItemStack offered = me.getStackInSlot(slot);
+                    if (offered == null || offered.stackSize <= 0) continue;
+                    inputs.add(offered);
+                    meSources.put(offered, me);
+                }
+            } else {
+                int circuit = bus instanceof MTEHatchInputBusDebug ? bus.getSizeInventory() - 1 : bus.getCircuitSlot();
+                for (int slot = bus.getSizeInventory() - 1; slot >= 0; slot--) {
+                    if (slot == circuit) continue;
+                    ItemStack stack = bus.getStackInSlot(slot);
+                    if (stack != null) inputs.add(stack);
+                }
+            }
+        }
+        return inputs;
+    }
+
+    private List<FluidStack> collectRoundFluids() {
+        List<FluidStack> fluids = getStoredFluids();
+        if (mInputHatches.size() < 2) return fluids;
+        // GT combines all networks by fluid ID. Restore one snapshot per grid without counting shared stock twice.
+        Set<FluidStack> virtual = Collections.newSetFromMap(new IdentityHashMap<>());
+        Map<IGrid, Map<Fluid, FluidStack>> grids = new IdentityHashMap<>();
+        for (var hatch : filterValidMTEs(mInputHatches)) {
+            if (!(hatch instanceof MTEHatchInputME me)) continue;
+            FluidStack[] slots = me.getStoredFluids();
+            Collections.addAll(virtual, slots);
+            try {
+                IGrid grid = me.getProxy()
+                    .getGrid();
+                if (grid == null) continue;
+                Map<Fluid, FluidStack> stock = grids.computeIfAbsent(grid, ignored -> new LinkedHashMap<>());
+                for (FluidStack slot : slots) {
+                    if (slot != null && slot.amount > 0) stock.put(slot.getFluid(), slot);
+                }
+            } catch (GridAccessException ignored) {}
+        }
+        if (!virtual.isEmpty()) {
+            fluids.removeIf(virtual::contains);
+            for (Map<Fluid, FluidStack> stock : grids.values()) fluids.addAll(stock.values());
+        }
+        return fluids;
+    }
+
+    private boolean reserveItems(List<StackConsumption> costs, Map<ItemStack, MTEHatchInputBusME> meSources) {
+        for (StackConsumption cost : costs) {
+            if (cost.stack.stackSize < cost.amount) return false;
+            MTEHatchInputBusME me = meSources.get(cost.stack);
+            if (me == null) continue;
+            if (!me.isAllowedToWork()) return false;
+            try {
+                var proxy = me.getProxy();
+                IAEItemStack request = AEItemStack.create(cost.stack)
+                    .setStackSize(cost.amount);
+                IAEItemStack extracted = Platform.poweredExtraction(
+                    proxy.getEnergy(),
+                    proxy.getStorage()
+                        .getItemInventory(),
+                    request,
+                    new MachineSource((IActionHost) me.getBaseMetaTileEntity()));
+                if (extracted == null) return false;
+                cost.stack = extracted.getItemStack();
+                paidInputs.hold(cost.stack);
+                if (cost.stack.stackSize != cost.amount) return false;
+            } catch (GridAccessException unavailable) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private void beginRound(VoidNexusCalculator.Result result, CatalystPlan catalystPlan, long nextRound,
+        boolean starArray, boolean idleMode, int duration) {
         activePowerBeforeBonuses = result.power;
-        activeCatalystBlocked = !catalystPlan.canRun();
-        activeCatalystMultiplier = activeCatalystBlocked ? 0.0D : catalystPlan.penaltyMultiplier;
-        applyCatalystPenalties(result, catalystPlan);
-        if (result.power <= 0L) {
-            stopRoundBeforeStart();
-            return CheckRecipeResultRegistry.NO_FUEL_FOUND;
-        }
-
-        if (!useMaterials && !bufferedEssentia.pay(
-            fuelAmounts,
-            (aspect, amount) -> OTEEssentiaStockingInputBusME.extractEssentia(essentiaBusses, aspect, amount))) {
-            markDirty();
-            stopRoundBeforeStart();
-            return CheckRecipeResultRegistry.NO_FUEL_FOUND;
-        }
-
+        activeCatalystBlocked = false;
+        activeCatalystMultiplier = catalystPlan.penaltyMultiplier;
+        activeIdleMode = idleMode;
         roundCounter = nextRound;
         lastConsumedEssentia = result.totalEssentia;
-        if (bloodApplied) consumeBloodForRound(duration);
-        catalystPlan.consume();
-        for (StackConsumption fuel : fuelStacks) fuel.consume();
-        if (stabilizerStack != null) stabilizerStack.stackSize--;
-        if (starArrayStack != null) starArrayStack.stackSize--;
         creditSourcePotential(result.totalEssentia, starArray);
 
         activeGeneratedPower = calculateCurrentPower(activePowerBeforeBonuses);
@@ -554,9 +680,6 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         mEUt = 0;
         mMaxProgresstime = duration;
         mEfficiency = 10_000;
-        updateSlots();
-        markDirty();
-        return CheckRecipeResultRegistry.GENERATING;
     }
 
     // ===================== Runtime Ticks and Bonuses =====================
@@ -578,7 +701,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         activeGeneratedPower = calculateCurrentPower(activePowerBeforeBonuses);
         activePower = activeGeneratedPower;
         if (activePower > 0L) {
-            if (wirelessMode && hasUpgrade(ENTER_THE_VOID) && ownerUUID != null) {
+            if ((activeIdleMode || wirelessMode) && hasUpgrade(ENTER_THE_VOID) && ownerUUID != null) {
                 WirelessNetworkManager.addEUToGlobalEnergyMap(ownerUUID, BigInteger.valueOf(activePower));
             } else {
                 addEnergyOutput_EM(activePower, 1);
@@ -593,15 +716,24 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         if (!base.isServerSide()) return;
 
         allocatePsionicModulePower();
-        if (automaticPotentialOutput && virtualPotential > 0L) withdrawPotentialToOutputBus();
+        if (mMachine && tick % 20L == 0L && automaticPotentialOutput && virtualPotential > 0L) {
+            withdrawPotentialToOutputBus();
+        }
         boolean renderActive = isRenderActiveOnServer();
         if (renderActive != lastSentRenderActive || tick % 20L == 0L) {
             lastSentRenderActive = renderActive;
             sendRenderDataToClient(this);
         }
+        // A newly loaded controller has no validated structure or hatch list until the TT startup scan.
+        if (mStartUpCheck >= 0 || !mMachine || structureTier <= 0) return;
         refreshStargateCoreState();
+        if (!stargateCoreVerified) {
+            runningTickSeen = false;
+            return;
+        }
         boolean activeCore = hasUpgrade(WHISPER_OF_VOID) && hasStargateCoreCrystal();
         if (!activeCore) {
+            if (u26UptimeTicks != 0L || u26DowntimeTicks != 0L || u26BonusPercent != 0) markDirty();
             u26UptimeTicks = 0L;
             u26DowntimeTicks = 0L;
             u26BonusPercent = 0;
@@ -616,6 +748,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             if (u26DowntimeTicks >= U26_DOWNTIME_INTERVAL_TICKS) {
                 u26DowntimeTicks -= U26_DOWNTIME_INTERVAL_TICKS;
                 u26BonusPercent = Math.max(0, u26BonusPercent - U26_LOSS_PERCENT_PER_10_SECONDS);
+                markDirty();
             }
         }
         runningTickSeen = false;
@@ -740,6 +873,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         config.weaveContract = hasUpgrade(WEAVE_CONTRACT);
         config.devourerContract = hasUpgrade(DEVOURER_CONTRACT);
         config.enteredVoid = hasUpgrade(ENTER_THE_VOID);
+        config.earthShaper = hasUpgrade(EARTH_SHAPER);
         config.materialInputMode = isMaterialInputModeEnabled();
         config.alienVisitor = hasUpgrade(OUTER_PLANE_GUEST);
         config.goldenDream = hasUpgrade(GOLDEN_DREAM);
@@ -763,14 +897,16 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     private void refreshStargateCoreState() {
         if (!hasUpgrade(WHISPER_OF_VOID)) {
+            stargateCoreVerified = true;
             stargateCorePresent = false;
             return;
         }
         long now = getVoidWorldTime();
         if (stargateCoreCheckTick != Long.MIN_VALUE && now >= stargateCoreCheckTick
             && now - stargateCoreCheckTick < 20L) return;
-        List<ItemStack> inputs = getStoredInputs();
-        stargateCorePresent = containsStargateCoreCrystal(inputs == null ? Collections.emptyList() : inputs);
+        stargateCoreVerified = true;
+        stargateCorePresent = containsStargateCoreCrystal();
+        if (stargateCorePresent) stargateCoreVerified = true;
         stargateCoreCheckTick = now;
     }
 
@@ -781,16 +917,33 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
                 .getTotalWorldTime();
     }
 
-    private boolean containsStargateCoreCrystal(List<ItemStack> stacks) {
-        if (isStargateCoreCrystal(getControllerSlot())) return true;
-        for (ItemStack stack : stacks) {
-            if (isStargateCoreCrystal(stack)) return true;
-        }
-        for (MTEHatchInputBus inputBus : filterValidMTEs(mInputBusses)) {
-            ItemStack[] inventory = inputBus.getRealInventory();
-            if (inventory == null) continue;
-            for (ItemStack stack : inventory) {
+    private boolean containsStargateCoreCrystal() {
+        for (MTEHatchInputBus bus : filterValidMTEs(mInputBusses)) {
+            if (bus instanceof MTEHatchCraftingInputME) continue;
+            for (ItemStack stack : bus.getRealInventory()) {
                 if (isStargateCoreCrystal(stack)) return true;
+            }
+            if (!(bus instanceof MTEHatchInputBusME me) || me instanceof OTEEssentiaStockingInputBusME) continue;
+            // Outside a GT recipe check getStackInSlot hides ME stock. Simulate just the configured crystal.
+            for (int i = 0; i < MTEHatchInputBusME.SLOT_COUNT; i++) {
+                ItemStack config = me.getSlotConfig(i);
+                if (!isStargateCoreCrystal(config)) continue;
+                if (!me.isAllowedToWork()) {
+                    stargateCoreVerified = false;
+                    break;
+                }
+                try {
+                    IAEItemStack crystal = me.getProxy()
+                        .getStorage()
+                        .getItemInventory()
+                        .extractItems(
+                            AEItemStack.create(copyOne(config)),
+                            Actionable.SIMULATE,
+                            new MachineSource((IActionHost) me.getBaseMetaTileEntity()));
+                    if (crystal != null && crystal.getStackSize() > 0L) return true;
+                } catch (GridAccessException unavailable) {
+                    stargateCoreVerified = false;
+                }
             }
         }
         return false;
@@ -798,7 +951,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     private boolean isStargateCoreCrystal(ItemStack stack) {
         if (stack == null || stack.stackSize <= 0) return false;
-        ItemStack required = GTModHandler.getModItem("SGCraft", "sgCoreCrystal", 1);
+        ItemStack required = RoundItems.STARGATE_CORE;
         return required != null && stack.getItem() == required.getItem()
             && stack.getItemDamage() == required.getItemDamage();
     }
@@ -813,6 +966,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         activeCatalystBlocked = false;
         activeBalanced = false;
         activeStarArray = false;
+        activeIdleMode = false;
     }
 
     private void stopRoundBeforeStart() {
@@ -825,30 +979,24 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     private VoidNexusCalculator.Result createIdleResult() {
         VoidNexusCalculator.Result result = new VoidNexusCalculator.Result();
-        result.power = GTValues.V[15];
+        result.power = GTValues.V[VoltageIndex.MAX];
         result.deviation = 1.0D;
         return result;
     }
 
     // ===================== Fuel and Catalyst Inputs =====================
 
-    private boolean hasBloodForRound(int duration) {
+    private boolean hasBloodForRound(int duration, List<FluidStack> storedFluids) {
         if (!hasUpgrade(BLOOD_RUNE_SAVER)) return false;
         Fluid blood = FluidRegistry.getFluid("lifeessence");
         if (blood == null) return false;
         long amount = (long) BLOOD_PER_TICK * duration;
-        return findLiquidAmount(new FluidStack(blood, 1), getStoredFluids()) >= amount;
+        return findLiquidAmount(new FluidStack(blood, 1), storedFluids) >= amount;
     }
 
-    private void consumeBloodForRound(int duration) {
-        Fluid blood = FluidRegistry.getFluid("lifeessence");
-        if (blood == null) return;
-        consumeFluidAmount(new FluidStack(blood, 1), (long) BLOOD_PER_TICK * duration);
-    }
-
-    private CatalystPlan buildCatalystPlan(long totalEssentia, List<ItemStack> storedInputs) {
+    private CatalystPlan buildCatalystPlan(long totalEssentia, List<ItemStack> storedInputs,
+        List<FluidStack> storedFluids) {
         CatalystPlan plan = new CatalystPlan();
-        List<FluidStack> storedFluids = getStoredFluids();
 
         if (stage.index >= VoidNexusCalculator.Stage.UEV.index) {
             long amount = safeMultiply(144L, totalEssentia / 1_000L);
@@ -891,16 +1039,6 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             if (cells > 0L) plan.blocked = true;
         }
 
-        for (FluidRequirement requirement : plan.fluids) {
-            long available = findLiquidAmount(requirement.fluid, storedFluids);
-            if (available < requirement.amount) {
-                if (requirement.critical) {
-                    plan.blocked = true;
-                } else {
-                    plan.penaltyMultiplier *= requirement.missingPenalty;
-                }
-            }
-        }
         return plan;
     }
 
@@ -912,7 +1050,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     private void addFluidRequirement(CatalystPlan plan, List<FluidStack> storedFluids, FluidStack prototype,
         long amount, boolean critical, double missingPenalty) {
         if (amount <= 0L) return;
-        if (prototype == null || prototype.getFluid() == null) {
+        if (prototype == null || prototype.getFluid() == null || findLiquidAmount(prototype, storedFluids) < amount) {
             if (critical) {
                 plan.blocked = true;
             } else {
@@ -920,35 +1058,16 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             }
             return;
         }
-        plan.fluids.add(new FluidRequirement(prototype, amount, critical, missingPenalty));
-    }
-
-    private void applyCatalystPenalties(VoidNexusCalculator.Result result, CatalystPlan plan) {
-        if (!plan.canRun()) {
-            result.power = 0L;
-            return;
-        }
-        if (plan.penaltyMultiplier < 1.0D) {
-            result.power = (long) Math.floor(result.power * plan.penaltyMultiplier);
-        }
+        plan.fluids.put(prototype.getFluid(), amount);
     }
 
     private long findLiquidAmount(FluidStack target, List<FluidStack> available) {
         if (target == null || available == null) return 0L;
-        long result = 0L;
+        long result = paidInputs.stored(target.getFluid());
         for (FluidStack stack : available) {
             if (stack != null && stack.isFluidEqual(target)) result = saturatingAdd(result, stack.amount);
         }
         return result;
-    }
-
-    private void consumeFluidAmount(FluidStack target, long amount) {
-        long remaining = amount;
-        while (remaining > 0L) {
-            int chunk = (int) Math.min(Integer.MAX_VALUE, remaining);
-            if (!depleteInput(new FluidStack(target.getFluid(), chunk))) return;
-            remaining -= chunk;
-        }
     }
 
     private long consumeItemAmount(ItemStack target, long amount) {
@@ -1000,9 +1119,18 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         return true;
     }
 
+    private static final class RoundItems {
+
+        private static final ItemStack STARGATE_CORE = GTModHandler.getModItem("SGCraft", "sgCoreCrystal", 1);
+        private static final ItemStack STAR_ARRAY = GTModHandler
+            .getModItem("tectech", "item.tm.itemAstralArrayFabricator", 1);
+        private static final ItemStack STABILIZER = OTHItemList.PsionicStabilizer.hasBeenSet()
+            ? OTHItemList.PsionicStabilizer.get(1)
+            : null;
+    }
+
     private boolean isPsionicStabilizer(ItemStack stack) {
-        return stack != null && OTHItemList.PsionicStabilizer.hasBeenSet()
-            && GTUtility.areStacksEqual(copyOne(stack), OTHItemList.PsionicStabilizer.get(1));
+        return stack != null && RoundItems.STABILIZER != null && GTUtility.areStacksEqual(stack, RoundItems.STABILIZER);
     }
 
     private boolean isVoidPotential(ItemStack stack) {
@@ -1010,8 +1138,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     }
 
     private boolean isStarArray(ItemStack stack) {
-        ItemStack starArray = GTModHandler.getModItem("tectech", "item.tm.itemAstralArrayFabricator", 1);
-        return stack != null && starArray != null && GTUtility.areStacksEqual(copyOne(stack), starArray);
+        return stack != null && RoundItems.STAR_ARRAY != null && GTUtility.areStacksEqual(stack, RoundItems.STAR_ARRAY);
     }
 
     // ===================== Upgrades =====================
@@ -1063,6 +1190,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
         purchasedUpgradeMask |= bit;
         base.markDirty();
+        scheduleRecipeCheckImmediate();
         upgradeStatusKey = "ote.vnm.gui.purchase.success";
         connectPsionicModules();
         updateSlots();
@@ -1458,6 +1586,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         structureTier = 0;
         stage = VoidNexusCalculator.Stage.UHV;
         stargateCorePresent = false;
+        stargateCoreVerified = false;
         stargateCoreCheckTick = Long.MIN_VALUE;
     }
 
@@ -2133,7 +2262,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         tag.setLong("vnConsumedEssentia", lastConsumedEssentia);
         tag.setInteger("vnModules", getConnectedPsionicModuleCount());
         tag.setInteger("vnU26Bonus", u26BonusPercent);
-        tag.setBoolean("vnWireless", wirelessMode);
+        tag.setBoolean("vnWireless", activeIdleMode || wirelessMode);
         tag.setBoolean("vnMaterial", isMaterialInputModeEnabled());
     }
 
@@ -2339,6 +2468,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     public void setVoidAnimationEnabled(boolean enabled) {
         voidAnimationEnabled = enabled;
+        markDirty();
     }
 
     public boolean isAutomaticPotentialOutputEnabled() {
@@ -2347,6 +2477,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     public void setAutomaticPotentialOutputEnabled(boolean enabled) {
         automaticPotentialOutput = enabled && hasUpgrade(FIND_ONES_OWN_PATH);
+        markDirty();
     }
 
     public int getHostWandVisPoints() {

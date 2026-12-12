@@ -89,14 +89,14 @@ public final class VoidNexusFuelProfiles {
 
     public static int getLevel(Aspect aspect) {
         if (aspect == null) return 0;
-        String tag = normalize(aspect.getTag());
+        String tag = canonicalTag(aspect);
         Integer known = ASPECT_LEVELS.get(tag);
         if (known != null) return known;
         return Math.max(1, Math.min(9, recursiveLevel(aspect, 1)));
     }
 
     public static double getHeat(Aspect aspect) {
-        String tag = normalize(aspect == null ? null : aspect.getTag());
+        String tag = canonicalTag(aspect);
         if ("gloria".equals(tag) || "terminus".equals(tag)) return SPECIAL_HEAT;
         int level = Math.max(1, Math.min(9, getLevel(aspect)));
         return BASE_HEAT * HEAT_MULTIPLIERS[level - 1];
@@ -150,7 +150,10 @@ public final class VoidNexusFuelProfiles {
 
     private static int recursiveLevel(Aspect aspect, int depth) {
         Aspect[] components = aspect.getComponents();
-        if (components == null || components.length != 2 || depth >= 12) return depth;
+        if (components == null || components.length != 2
+            || components[0] == null
+            || components[1] == null
+            || depth >= 12) return depth;
         int left = recursiveLevel(components[0], depth + 1);
         int right = recursiveLevel(components[1], depth + 1);
         return Math.max(left, right);
@@ -182,8 +185,19 @@ public final class VoidNexusFuelProfiles {
         for (int i = 0; i < vector.length; i++) vector[i] = 1.0D / PRIMAL_COUNT;
     }
 
-    private static String normalize(String value) {
-        return value == null ? "" : value.toLowerCase(Locale.ROOT);
+    /** GT registers these five aspects under stable custom tags, independent of the localized name. */
+    public static String canonicalTag(Aspect aspect) {
+        if (aspect == null || aspect.getTag() == null) return "";
+        String tag = aspect.getTag()
+            .toLowerCase(Locale.ROOT);
+        return switch (tag) {
+            case "custom1" -> "aequalitas";
+            case "custom2" -> "vesania";
+            case "custom3" -> "primordium";
+            case "custom4" -> "astrum";
+            case "custom5" -> "gloria";
+            default -> tag;
+        };
     }
 
     private static void addLevel(Map<String, Integer> levels, int level, String... tags) {

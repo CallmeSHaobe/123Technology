@@ -174,56 +174,13 @@ public final class VoidNexusResearchCompat {
     }
 
     private static String[] getParents(VoidNexusUpgrade upgrade) {
-        switch (upgrade) {
-            case PSIONIC_THEORY:
-                return new String[] { "INFUSION", "ICHOR" };
-            case GAIA_COMMUNICATOR:
-            case ENDLESS_WAND_SYSTEM:
-            case BLOOD_RUNE_SAVER:
-                return new String[] { VoidNexusUpgrade.PSIONIC_THEORY.getResearchKey() };
-            case BEYOND_DIMENSIONS:
-                return new String[] { VoidNexusUpgrade.BLOOD_RUNE_SAVER.getResearchKey(),
-                    VoidNexusUpgrade.GAIA_COMMUNICATOR.getResearchKey(),
-                    VoidNexusUpgrade.ENDLESS_WAND_SYSTEM.getResearchKey() };
-            case VOID_LINK_THEORY:
-                return new String[] { VoidNexusUpgrade.BEYOND_DIMENSIONS.getResearchKey() };
-            case SOUL_MOON_NEST:
-            case HUNGRY_TOOL:
-            case LIFE_WEAVE:
-            case WORLD_DEVOURER:
-            case PSIONIC_HARMONY:
-                return new String[] { VoidNexusUpgrade.VOID_LINK_THEORY.getResearchKey() };
-            case MOON_CONTRACT:
-                return new String[] { VoidNexusUpgrade.SOUL_MOON_NEST.getResearchKey(),
-                    VoidNexusUpgrade.PSIONIC_HARMONY.getResearchKey() };
-            case TOOL_CONTRACT:
-                return new String[] { VoidNexusUpgrade.HUNGRY_TOOL.getResearchKey(),
-                    VoidNexusUpgrade.PSIONIC_HARMONY.getResearchKey() };
-            case WEAVE_CONTRACT:
-                return new String[] { VoidNexusUpgrade.LIFE_WEAVE.getResearchKey(),
-                    VoidNexusUpgrade.PSIONIC_HARMONY.getResearchKey() };
-            case DEVOURER_CONTRACT:
-                return new String[] { VoidNexusUpgrade.WORLD_DEVOURER.getResearchKey(),
-                    VoidNexusUpgrade.PSIONIC_HARMONY.getResearchKey() };
-            case ENTER_THE_VOID:
-                return new String[] { VoidNexusUpgrade.PSIONIC_HARMONY.getResearchKey() };
-            case EARTH_SHAPER:
-            case OUTER_PLANE_GUEST:
-            case GOLDEN_DREAM:
-            case ENDLESS_TIDE:
-            case VAST_MOUNTAIN:
-            case HOLLOW_POINT:
-            case THRONE_OF_EMPTINESS:
-            case DARK_RIVER:
-                return new String[] { VoidNexusUpgrade.ENTER_THE_VOID.getResearchKey() };
-            case REFORGE_THE_VOID:
-                return new String[] { VoidNexusUpgrade.ENTER_THE_VOID.getResearchKey() };
-            case WHISPER_OF_VOID:
-            case END_OF_REINCARNATION:
-            case FIND_ONES_OWN_PATH:
-                return new String[] { VoidNexusUpgrade.REFORGE_THE_VOID.getResearchKey() };
-            default:
-                return new String[0];
+        if (upgrade == VoidNexusUpgrade.PSIONIC_THEORY) return new String[] { "INFUSION", "ICHOR" };
+        int[] prerequisites = upgrade.getPrerequisiteIds();
+        String[] parents = new String[prerequisites.length];
+        for (int i = 0; i < prerequisites.length; i++) {
+            parents[i] = VoidNexusUpgrade.byId(prerequisites[i])
+                .getResearchKey();
         }
+        return parents;
     }
 }

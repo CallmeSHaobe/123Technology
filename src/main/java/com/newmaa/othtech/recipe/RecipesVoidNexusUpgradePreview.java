@@ -109,7 +109,7 @@ public final class RecipesVoidNexusUpgradePreview {
             7,
             "月球泥土×64；盖亚之魂块×16；灵魂之铁×16；魂金奇点×1；灵魂信标×1；法杖核心：时间×1",
             block(GCBlocks.blockMoon, 3, 64),
-            ore(OrePrefixes.block, Materials.GaiaSpirit, 16),
+            block(BlockList.Gaia.block, 0, 16),
             modItem("RandomThings", "ingredient", 16, 4),
             modItem("universalsingularities", "universal.enderIO.singularity", 1, 6),
             modItem("ThaumicHorizons", "soulBeacon", 1, 0),
@@ -305,12 +305,18 @@ public final class RecipesVoidNexusUpgradePreview {
     }
 
     private static void addRequirements(int id, String materialText, UpgradeMaterial... requestedInputs) {
-        int expected = materialText.startsWith("无（") ? 0 : materialText.split("；").length;
-        if (requestedInputs.length != expected || Arrays.stream(requestedInputs)
-            .anyMatch(material -> !material.isValid())) {
-            OTHTechnology.LOG.warn("[VoidNexus] U{} materials could not be fully resolved: {}", id, materialText);
+        String[] labels = materialText.startsWith("无（") ? new String[0] : materialText.split("；");
+        if (requestedInputs.length != labels.length) {
+            OTHTechnology.LOG.warn("[VoidNexus] U{} material count differs from description: {}", id, materialText);
             return;
         }
+        boolean valid = true;
+        for (int i = 0; i < requestedInputs.length; i++) {
+            if (requestedInputs[i].isValid()) continue;
+            OTHTechnology.LOG.warn("[VoidNexus] U{} unresolved material #{}: {}", id, i + 1, labels[i]);
+            valid = false;
+        }
+        if (!valid) return;
         COSTS.put(id, Collections.unmodifiableList(Arrays.asList(requestedInputs)));
 
         ItemStack controller = OTHItemList.VoidNexusMatrix.get(1);

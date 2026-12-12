@@ -20,12 +20,11 @@ import static net.minecraft.util.StatCollector.translateToLocal;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Collections;
+import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
-import java.util.WeakHashMap;
 import java.util.stream.Stream;
 
 import net.minecraft.block.Block;
@@ -78,7 +77,7 @@ import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
-import gregtech.api.recipe.check.SimpleCheckRecipeResult;
+import gregtech.api.recipe.check.SingleRecipeCheck;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.structure.error.StructureErrors;
@@ -90,6 +89,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
+import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
 import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyMulti;
 import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyTunnel;
 import tectech.thing.metaTileEntity.hatch.MTEHatchWirelessMulti;
@@ -165,7 +165,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
 
         @Override
         protected void onContentsChanged(int slot) {
-            if (getBaseMetaTileEntity() != null) getBaseMetaTileEntity().markDirty();
+            invalidateRecipeCosts();
         }
 
         @Override
@@ -205,6 +205,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
     }
 
     private void saveUpgradeData(NBTTagCompound tag) {
+        tag.setBoolean("abstractSanctumScaledLock", true);
         tag.setDouble("manaMultiplier", manaMultiplier);
         tag.setDouble("saltMultiplier", saltMultiplier);
         tag.setDouble("bloodMultiplier", bloodMultiplier);
@@ -219,6 +220,10 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
         manaMultiplier = clampMultiplier(tag.getDouble("manaMultiplier"));
         saltMultiplier = clampMultiplier(tag.getDouble("saltMultiplier"));
         bloodMultiplier = clampMultiplier(tag.getDouble("bloodMultiplier"));
+        if (!tag.getBoolean("abstractSanctumScaledLock") && getSingleRecipeCheck() != null) {
+            // Old saves can contain a resolved output or costs from a different multiplier.
+            setSingleRecipeCheck(null);
+        }
         if (tag.hasKey("abstractSanctumUpgrades")) {
             upgradeInventory.deserializeNBT(tag.getCompoundTag("abstractSanctumUpgrades"));
         }
@@ -288,68 +293,42 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
     protected ProcessingLogic createProcessingLogic() {
         return new OTHProcessingLogic() {
 
-            private final Set<GTRecipe> dynamicWandRecipes = Collections.newSetFromMap(new WeakHashMap<>());
-            private boolean wandFallbackLogged;
             private boolean useOganesson;
-            private String lastWandDiagnostic;
-            private String lastFailureDiagnostic;
-            private int lastProcessedMode = -1;
-            private RecipeMap<?> lastFallbackMap;
-            private String lastFallbackSignature;
-            private List<GTRecipe> lastFallbackMatches = Collections.emptyList();
+            private final Map<GTRecipe, Integer> runtimeCenters = new IdentityHashMap<>();
+            private RecipeMap<?> fallbackMap;
+            private final Map<Integer, List<GTRecipe>> fallbackByCircuit = new HashMap<>();
+
+            @Override
+            public boolean tryCachePossibleRecipesFromPattern(IDualInputInventoryWithPattern inv) {
+                // A shared manual slot and its NBT can change without invalidating the encoded pattern.
+                return true;
+            }
 
             @NotNull
             @Override
-            public gregtech.api.recipe.check.CheckRecipeResult process() {
-                if (lastProcessedMode != machineMode) {
-                    lastProcessedMode = machineMode;
-                    lastRecipe = null;
-                    dynamicWandRecipes.clear();
-                    lastWandDiagnostic = null;
-                    lastFailureDiagnostic = null;
-                    lastFallbackMap = null;
-                    lastFallbackSignature = null;
-                    lastFallbackMatches = Collections.emptyList();
-                    wandFallbackLogged = false;
-                }
-                if (machineMode == 1 || hasAnyUpgradeInstalled() || findInputWand() != null) {
-                    isRecipeLocked = false;
-                }
+            public CheckRecipeResult process() {
+                isRecipeLocked = machineMode == 0 && !hasAnyUpgradeInstalled() && isRecipeLockingEnabled();
                 setSpeedBonus(getSpeedBonus());
                 setEuModifier(getEuModifier());
                 setOverclock(isEnablePerfectOverclock() ? 4 : 2, 4);
-                CheckRecipeResult result = super.process();
-                if (!result.wasSuccessful()) {
-                    String status = result instanceof SimpleCheckRecipeResult simple ? simple.getTranslationKey()
-                        : result.getID();
-                    String itemDescription = describeItemStacks(inputItems);
-                    String fluidDescription = describeFluidStacks(inputFluids);
-                    String signature = machineMode + "|" + status + '|' + itemDescription + '|' + fluidDescription;
-                    if (!signature.equals(lastFailureDiagnostic)) {
-                        lastFailureDiagnostic = signature;
-                        OTHTechnology.LOG.warn(
-                            "AbstractSanctum recipe check failed: mode={}, status={}, items={}, fluids={}",
-                            machineMode,
-                            status,
-                            itemDescription,
-                            fluidDescription);
-                    }
-                } else {
-                    lastFailureDiagnostic = null;
+                try {
+                    return super.process();
+                } finally {
+                    runtimeCenters.clear();
                 }
-                return result;
             }
 
             @NotNull
             @Override
             protected Stream<GTRecipe> findRecipeMatches(RecipeMap<?> map) {
-                if (map == null) return Stream.empty();
-
+                if (map == null || inputItems.length == 0) return Stream.empty();
+                int circuits = circuitMask(inputItems);
+                if (circuits == 0) return Stream.empty();
                 ItemStack[] queryItems = inputItems;
                 FluidStack[] queryFluids = inputFluids;
                 if (isUpgradeInstalled(SALT_UPGRADE_SLOT)) {
-                    queryItems = Arrays.copyOf(queryItems, queryItems.length + 1);
-                    queryItems[queryItems.length - 1] = RecipesAbstractSanctum
+                    queryItems = Arrays.copyOf(inputItems, inputItems.length + 1);
+                    queryItems[inputItems.length] = RecipesAbstractSanctum
                         .getWorldSaltStack(VIRTUAL_UPGRADE_RESOURCE_AMOUNT);
                 }
                 if (isUpgradeInstalled(MANA_UPGRADE_SLOT)) {
@@ -363,562 +342,162 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                         AbstractSanctumContent.getBloodStack(VIRTUAL_UPGRADE_RESOURCE_AMOUNT));
                 }
 
-                final ItemStack[] matchingItems = queryItems;
-                final FluidStack[] matchingFluids = queryFluids;
-                List<GTRecipe> indexedMatches = map.findRecipeQuery()
+                List<GTRecipe> indexed = map.findRecipeQuery()
                     .caching(recipeCaching)
-                    .items(matchingItems)
-                    .fluids(matchingFluids)
+                    .items(queryItems)
+                    .fluids(queryFluids)
                     .specialSlot(specialSlotItem)
                     .cachedRecipe(lastRecipe)
                     .findAll()
-                    // Dynamic recipes use placeholder inputs and must be resolved by the dedicated
-                    // matcher below, once their runtime input and output have been resolved.
-                    .filter(recipe -> !isDedicatedRuntimeRecipe(recipe))
+                    .filter(this::isRegularRecipe)
                     .collect(java.util.stream.Collectors.toList());
-                Stream<GTRecipe> regularMatches = indexedMatches.stream();
-                if (indexedMatches.isEmpty()) {
-                    String fallbackSignature = buildFallbackSignature(matchingItems, matchingFluids);
-                    if (lastFallbackMap != map || !fallbackSignature.equals(lastFallbackSignature)) {
-                        lastFallbackMap = map;
-                        lastFallbackSignature = fallbackSignature;
-                        lastFallbackMatches = map.getAllRecipes()
-                            .stream()
-                            .filter(recipe -> recipe.mEnabled && !recipe.mFakeRecipe)
-                            .filter(recipe -> !isDedicatedRuntimeRecipe(recipe))
-                            .filter(recipe -> recipe.isRecipeInputEqual(false, false, matchingFluids, matchingItems))
-                            .collect(java.util.stream.Collectors.toList());
-                    }
-                    regularMatches = lastFallbackMatches.stream();
-                }
-                Stream<GTRecipe> dynamicMatches = Stream.empty();
-                Stream<GTRecipe> wandAugmentations = Stream.empty();
-                if (machineMode == 0) {
-                    final ItemStack[] dynamicQueryItems = queryItems;
-                    final FluidStack[] dynamicQueryFluids = queryFluids;
-                    dynamicMatches = RecipesAbstractSanctum.getDynamicInfusionRuntimeRecipes()
-                        .stream()
-                        .filter(recipe -> recipe.mEnabled && !recipe.mFakeRecipe)
-                        .filter(recipe -> hasItemRequirements(recipe, dynamicQueryItems))
-                        .filter(recipe -> hasFluidRequirements(recipe, dynamicQueryFluids));
-                    wandAugmentations = findWandAugmentationRecipes(queryItems, queryFluids);
-                }
-                return Stream.concat(Stream.concat(regularMatches, dynamicMatches), wandAugmentations)
-                    .distinct()
-                    .map(this::prepareRuntimeRecipe)
+                Stream<GTRecipe> regular = indexed.isEmpty() ? fallbackMatches(map, circuits, queryItems, queryFluids)
+                    : indexed.stream();
+                if (machineMode == 1) return regular;
+
+                Stream<GTRecipe> runtime = Stream
+                    .of(
+                        RecipesAbstractSanctum.getDynamicInfusionRuntimeRecipes(),
+                        RecipesAbstractSanctum.getWandAugmentationRuntimeRecipes(),
+                        RecipesAbstractSanctum.getEnchantmentRuntimeRecipes(),
+                        RecipesAbstractSanctum.getAlternativeRuntimeRecipes())
+                    .flatMap(Collection::stream)
+                    .filter(
+                        recipe -> recipe.mEnabled && !recipe.mFakeRecipe
+                            && (circuits & circuitMask(recipe.mInputs)) != 0)
+                    .map(this::resolveRuntimeRecipe)
                     .filter(Objects::nonNull);
+                return Stream.concat(regular, runtime);
             }
 
-            private String buildFallbackSignature(ItemStack[] items, FluidStack[] fluids) {
-                StringBuilder signature = new StringBuilder();
-                if (items != null) {
-                    for (ItemStack item : items) {
-                        if (item == null) continue;
-                        signature.append(System.identityHashCode(item.getItem()))
-                            .append('#')
-                            .append(item.getItemDamage())
-                            .append('x')
-                            .append(item.stackSize)
-                            .append('@')
-                            .append(
-                                item.hasTagCompound() ? item.getTagCompound()
-                                    .hashCode() : 0)
-                            .append(';');
+            private boolean isRegularRecipe(GTRecipe recipe) {
+                if (isRuntimeRecipe(recipe)) return false;
+                if (machineMode == 1 && hasIntegratedCircuit(recipe, 24)) {
+                    // The sole salt in this recipe is a physical seed, never the waived machine fee.
+                    for (ItemStack stack : inputItems) {
+                        if (stack != null && stack.stackSize > 0 && RecipesAbstractSanctum.isWorldSalt(stack))
+                            return true;
                     }
-                }
-                signature.append('|');
-                if (fluids != null) {
-                    for (FluidStack fluid : fluids) {
-                        if (fluid == null) continue;
-                        signature.append(System.identityHashCode(fluid.getFluid()))
-                            .append('x')
-                            .append(fluid.amount)
-                            .append(';');
-                    }
-                }
-                return signature.toString();
-            }
-
-            private boolean isDedicatedRuntimeRecipe(GTRecipe recipe) {
-                return recipe.getMetadata(RecipesAbstractSanctum.DYNAMIC_INFUSION_OUTPUT) != null
-                    || recipe.getMetadataOrDefault(RecipesAbstractSanctum.WAND_AUGMENTATION_RECIPE, false);
-            }
-
-            private Stream<GTRecipe> findWandAugmentationRecipes(ItemStack[] queryItems, FluidStack[] queryFluids) {
-                ItemStack wand = null;
-                for (ItemStack input : inputItems) {
-                    if (input != null && input.getItem() instanceof ItemWandCasting) {
-                        wand = input;
-                        break;
-                    }
-                }
-                if (wand == null) return Stream.empty();
-
-                final ItemStack actualWand = wand;
-                List<GTRecipe> wandRecipes = RecipesAbstractSanctum.getWandAugmentationRuntimeRecipes();
-                List<GTRecipe> matches = new ArrayList<>();
-                for (GTRecipe recipe : wandRecipes) {
-                    if (!recipe.mEnabled || recipe.mFakeRecipe) continue;
-                    boolean itemsMatch = hasItemRequirements(recipe, queryItems);
-                    boolean fluidsMatch = hasFluidRequirements(recipe, queryFluids);
-                    boolean wandMatches = matchesWandAugmentation(recipe, actualWand);
-                    if (itemsMatch && fluidsMatch && wandMatches) {
-                        matches.add(recipe);
-                    }
-                }
-                if (matches.isEmpty()) {
-                    String itemDescription = describeItemStacks(queryItems);
-                    String signature = itemDescription + '|' + describeFluidStacks(queryFluids);
-                    if (!signature.equals(lastWandDiagnostic)) {
-                        lastWandDiagnostic = signature;
-                        StringBuilder rejected = new StringBuilder();
-                        for (GTRecipe recipe : wandRecipes) {
-                            if (!recipe.mEnabled || recipe.mFakeRecipe || rejected.length() >= 1200) continue;
-                            rejected.append("\n  ")
-                                .append(getAugmentationOutputIds(recipe))
-                                .append(" items=")
-                                .append(hasItemRequirements(recipe, queryItems))
-                                .append(" fluids=")
-                                .append(hasFluidRequirements(recipe, queryFluids))
-                                .append(" wand=")
-                                .append(matchesWandAugmentation(recipe, actualWand))
-                                .append(" missing=")
-                                .append(describeMissingItemRequirements(recipe, queryItems));
-                        }
-                        OTHTechnology.LOG.warn(
-                            "Wand augmentation found no match. wand={}, augments={}, items={}, candidates={}{}",
-                            actualWand,
-                            getAugmentationList(actualWand),
-                            itemDescription,
-                            wandRecipes.size(),
-                            rejected);
-                    }
-                }
-                return matches.stream();
-            }
-
-            private String getAugmentationOutputIds(GTRecipe recipe) {
-                if (recipe.mOutputs == null || recipe.mOutputs.length == 0
-                    || recipe.mOutputs[0] == null
-                    || !recipe.mOutputs[0].hasTagCompound()) {
-                    return "unknown";
-                }
-                return recipe.mOutputs[0].getTagCompound()
-                    .getTagList("Augmentations", 8)
-                    .toString();
-            }
-
-            private boolean hasItemRequirements(GTRecipe recipe, ItemStack[] availableItems) {
-                return hasItemRequirements(recipe, availableItems, false);
-            }
-
-            private boolean hasItemRequirements(GTRecipe recipe, ItemStack[] availableItems, boolean exactWand) {
-                if (recipe.mInputs == null) return true;
-                List<ItemStack> availablePool = new ArrayList<>();
-                for (ItemStack availableItem : availableItems) {
-                    if (availableItem != null
-                        && (availableItem.stackSize > 0 || GTUtility.isAnyIntegratedCircuit(availableItem))) {
-                        availablePool.add(availableItem.copy());
-                    }
-                }
-                for (ItemStack required : recipe.mInputs) {
-                    if (required == null) continue;
-                    int requiredAmount = required.stackSize;
-                    if (requiredAmount <= 0) {
-                        if (RecipesAbstractSanctum.isNonConsumedInfusionCatalyst(required)) {
-                            if (!hasAvailableItemType(availablePool, required)) return false;
-                            continue;
-                        }
-                        if (GTUtility.isAnyIntegratedCircuit(required)) requiredAmount = 1;
-                    }
-                    if (requiredAmount <= 0) continue;
-                    if (consumeAvailableItem(availablePool, required, requiredAmount, exactWand) < requiredAmount)
-                        return false;
-                }
-                return true;
-            }
-
-            private String describeMissingItemRequirements(GTRecipe recipe, ItemStack[] availableItems) {
-                if (recipe == null || recipe.mInputs == null) return "[]";
-                List<String> missing = new ArrayList<>();
-                List<ItemStack> availablePool = new ArrayList<>();
-                for (ItemStack availableItem : availableItems) {
-                    if (availableItem != null
-                        && (availableItem.stackSize > 0 || GTUtility.isAnyIntegratedCircuit(availableItem))) {
-                        availablePool.add(availableItem.copy());
-                    }
-                }
-                for (ItemStack required : recipe.mInputs) {
-                    if (required == null) continue;
-                    int requiredAmount = required.stackSize;
-                    if (requiredAmount <= 0) {
-                        if (RecipesAbstractSanctum.isNonConsumedInfusionCatalyst(required)) {
-                            if (!hasAvailableItemType(availablePool, required)) {
-                                missing.add(required + " x1 (non-consumed catalyst)");
-                            }
-                            continue;
-                        }
-                        if (GTUtility.isAnyIntegratedCircuit(required)) requiredAmount = 1;
-                    }
-                    if (requiredAmount <= 0) continue;
-                    int consumed = consumeAvailableItem(availablePool, required, requiredAmount, false);
-                    if (consumed < requiredAmount) {
-                        missing.add(required + " x" + requiredAmount + " (short " + (requiredAmount - consumed) + ')');
-                    }
-                }
-                return missing.toString();
-            }
-
-            private boolean hasAvailableItemType(List<ItemStack> availablePool, ItemStack required) {
-                for (ItemStack available : availablePool) {
-                    if (matchesRequiredItem(available, required, false)) return true;
-                }
-                return false;
-            }
-
-            private int consumeAvailableItem(List<ItemStack> availablePool, ItemStack required, int amount,
-                boolean exactWand) {
-                int remaining = amount;
-                for (ItemStack available : availablePool) {
-                    if (remaining <= 0) break;
-                    if (!matchesRequiredItem(available, required, exactWand)) continue;
-                    if (available.stackSize <= 0 && GTUtility.isAnyIntegratedCircuit(available)) {
-                        remaining -= Math.min(remaining, 1);
-                        continue;
-                    }
-                    if (available.stackSize <= 0) continue;
-                    int consumed = Math.min(remaining, available.stackSize);
-                    available.stackSize -= consumed;
-                    remaining -= consumed;
-                }
-                return amount - remaining;
-            }
-
-            private String describeItemStacks(ItemStack[] stacks) {
-                StringBuilder result = new StringBuilder("[");
-                if (stacks != null) {
-                    boolean first = true;
-                    for (ItemStack stack : stacks) {
-                        if (stack == null) continue;
-                        if (!first) result.append(", ");
-                        first = false;
-                        result.append(stack.stackSize)
-                            .append('x')
-                            .append(
-                                stack.getItem() == null ? "null"
-                                    : stack.getItem()
-                                        .getUnlocalizedName())
-                            .append('@')
-                            .append(stack.getItemDamage());
-                        if (stack.hasTagCompound()) result.append("+nbt");
-                    }
-                }
-                return result.append(']')
-                    .toString();
-            }
-
-            private String describeFluidStacks(FluidStack[] stacks) {
-                StringBuilder result = new StringBuilder("[");
-                if (stacks != null) {
-                    boolean first = true;
-                    for (FluidStack stack : stacks) {
-                        if (stack == null) continue;
-                        if (!first) result.append(", ");
-                        first = false;
-                        result.append(
-                            stack.getFluid() == null ? "null"
-                                : stack.getFluid()
-                                    .getName())
-                            .append(" x")
-                            .append(stack.amount);
-                    }
-                }
-                return result.append(']')
-                    .toString();
-            }
-
-            private boolean hasFluidRequirements(GTRecipe recipe, FluidStack[] availableFluids) {
-                if (recipe.mFluidInputs == null) return true;
-                for (FluidStack required : recipe.mFluidInputs) {
-                    if (required == null || required.amount <= 0) continue;
-                    long available = 0;
-                    for (FluidStack availableFluid : availableFluids) {
-                        if (availableFluid != null && availableFluid.isFluidEqual(required)) {
-                            available += availableFluid.amount;
-                        }
-                    }
-                    if (available < required.amount) return false;
-                }
-                return true;
-            }
-
-            private boolean matchesWandAugmentation(GTRecipe recipe, ItemStack wand) {
-                if (recipe.mInputs == null || recipe.mInputs.length == 0
-                    || recipe.mOutputs == null
-                    || recipe.mOutputs.length == 0
-                    || recipe.mOutputs[0] == null
-                    || !recipe.mOutputs[0].hasTagCompound()) {
                     return false;
                 }
-
-                NBTTagList required = getAugmentationList(recipe.mInputs[0]);
-                NBTTagList result = recipe.mOutputs[0].getTagCompound()
-                    .getTagList("Augmentations", 8);
-                if (!hasAugmentations(wand, required)) return false;
-                boolean hasNewAugmentation = false;
-                for (int i = 0; i < result.tagCount(); i++) {
-                    String id = result.getStringTagAt(i);
-                    if (containsAugmentation(required, id)) continue;
-                    if (hasAugmentation(wand, id)) return false;
-                    hasNewAugmentation = true;
-                }
-                return hasNewAugmentation;
-            }
-
-            private NBTTagList getAugmentationList(ItemStack stack) {
-                if (stack == null || !stack.hasTagCompound()) return new NBTTagList();
-                return stack.getTagCompound()
-                    .getTagList("Augmentations", 8);
-            }
-
-            private boolean hasAugmentations(ItemStack wand, NBTTagList augmentations) {
-                for (int i = 0; i < augmentations.tagCount(); i++) {
-                    if (!hasAugmentation(wand, augmentations.getStringTagAt(i))) return false;
-                }
                 return true;
             }
 
-            private boolean hasAugmentation(ItemStack wand, String id) {
-                NBTTagList augmentations = getAugmentationList(wand);
-                for (int i = 0; i < augmentations.tagCount(); i++) {
-                    if (id.equals(augmentations.getStringTagAt(i))) return true;
+            private Stream<GTRecipe> fallbackMatches(RecipeMap<?> map, int circuits, ItemStack[] items,
+                FluidStack[] fluids) {
+                if (fallbackMap != map) {
+                    fallbackMap = map;
+                    fallbackByCircuit.clear();
+                    for (GTRecipe recipe : map.getAllRecipes()) {
+                        if (isRuntimeRecipe(recipe)) continue;
+                        int mask = circuitMask(recipe.mInputs);
+                        fallbackByCircuit.computeIfAbsent(mask, ignored -> new ArrayList<>())
+                            .add(recipe);
+                    }
                 }
-                return false;
+                // Cache only candidates. Counts, NBT, and upgrade exemptions are resolved against live inputs.
+                return fallbackByCircuit.entrySet()
+                    .stream()
+                    .filter(entry -> (circuits & entry.getKey()) != 0)
+                    .flatMap(
+                        entry -> entry.getValue()
+                            .stream())
+                    .filter(recipe -> recipe.mEnabled && !recipe.mFakeRecipe && isRegularRecipe(recipe))
+                    .filter(recipe -> recipe.isRecipeInputEqual(false, false, fluids, items));
             }
 
-            private GTRecipe prepareRuntimeRecipe(GTRecipe recipe) {
-                Integer enchantmentId = recipe
-                    .getMetadataOrDefault(RecipesAbstractSanctum.INFUSION_ENCHANTMENT_EFFECT, -1);
-                GTRecipe prepared;
-                if (enchantmentId >= 0) {
-                    prepared = prepareEnchantmentOutput(recipe, enchantmentId);
-                } else {
-                    boolean wandAugmentation = recipe
-                        .getMetadataOrDefault(RecipesAbstractSanctum.WAND_AUGMENTATION_RECIPE, false);
-                    if (wandAugmentation) {
-                        GTRecipe wandRecipe = unifyRuntimeOutputs(prepareWandAugmentationOutput(recipe));
-                        if (wandRecipe != null) dynamicWandRecipes.add(wandRecipe);
-                        return wandRecipe;
+            private GTRecipe resolveRuntimeRecipe(GTRecipe source) {
+                if (source.mInputs == null || source.mInputs.length == 0 || source.mInputs[0] == null) return null;
+                if (RecipesAbstractSanctum.isAlternativeRuntimeRecipe(source)) {
+                    GTRecipe resolved = scaleRecipeCosts(source);
+                    if (reserveInputs(resolved, inputItems, inputFluids, -1, 1) == null) return null;
+                    runtimeCenters.put(resolved, -1);
+                    return resolved;
+                }
+
+                int enchantment = source.getMetadataOrDefault(RecipesAbstractSanctum.INFUSION_ENCHANTMENT_EFFECT, -1);
+                var wand = RecipesAbstractSanctum.getWandAugmentation(source);
+                var infusion = source.getMetadata(RecipesAbstractSanctum.DYNAMIC_INFUSION_OUTPUT);
+                ItemStack template = source.mInputs[0];
+                for (int slot = 0; slot < inputItems.length; slot++) {
+                    ItemStack actual = inputItems[slot];
+                    if (actual == null || actual.stackSize < Math.max(1, template.stackSize)) continue;
+                    if (enchantment >= 0) {
+                        if (!matchesEnchantmentTool(source, actual)) continue;
+                    } else if (wand != null) {
+                        if (!(actual.getItem() instanceof ItemWandCasting) || actual.getItem() != template.getItem())
+                            continue;
+                    } else if (infusion == null || !GTUtility.areStacksEqual(template, actual, true)) continue;
+
+                    // Bind the actual slot and only the amount needed for one operation. Never pass an ME
+                    // network's entire simulated stock to a recipe that copies the center stack to its result.
+                    ItemStack center = actual.copy();
+                    center.stackSize = Math.max(1, template.stackSize);
+                    GTRecipe bound = source.copyShallow();
+                    bound.mInputs = source.mInputs.clone();
+                    bound.mInputs[0] = center;
+                    if (bound instanceof GTRecipe.GTRecipe_WithAlt alt && alt.mOreDictAlt != null
+                        && alt.mOreDictAlt.length > 0) {
+                        alt.mOreDictAlt = alt.mOreDictAlt.clone();
+                        alt.mOreDictAlt[0] = new ItemStack[] { center };
+                    }
+                    GTRecipe resolved = scaleRecipeCosts(bound);
+                    if (reserveInputs(resolved, inputItems, inputFluids, slot, 1) == null) continue;
+                    ItemStack output;
+                    if (enchantment >= 0) {
+                        output = enchant(center, enchantment);
+                    } else if (wand != null) {
+                        output = augmentWand(center, wand);
                     } else {
-                        RecipesAbstractSanctum.DynamicInfusionOutput dynamicOutput = recipe
-                            .getMetadata(RecipesAbstractSanctum.DYNAMIC_INFUSION_OUTPUT);
-                        prepared = dynamicOutput != null ? prepareDynamicInfusionOutput(recipe, dynamicOutput) : recipe;
+                        output = infusion.resolve(center.copy());
                     }
-                }
-                return unifyRuntimeOutputs(prepared);
-            }
-
-            private GTRecipe unifyRuntimeOutputs(GTRecipe recipe) {
-                if (recipe == null || recipe.mOutputs == null) return recipe;
-                GTRecipe result = recipe.copy();
-                for (int i = 0; i < result.mOutputs.length; i++) {
-                    ItemStack output = RecipesAbstractSanctum.unifyRecipeOutput(result.mOutputs[i]);
-                    if (output != null) result.mOutputs[i] = output;
-                }
-                return result;
-            }
-
-            private GTRecipe prepareEnchantmentOutput(GTRecipe recipe, int enchantmentId) {
-                if (enchantmentId >= Enchantment.enchantmentsList.length) return null;
-                Enchantment enchantment = Enchantment.enchantmentsList[enchantmentId];
-                if (enchantment == null) return null;
-
-                ItemStack target = findEnchantmentTarget(recipe, enchantment);
-                if (target == null) return null;
-                int currentLevel = EnchantmentHelper.getEnchantmentLevel(enchantmentId, target);
-                if (currentLevel >= enchantment.getMaxLevel()) return null;
-
-                ItemStack output = target.copy();
-                Map<Integer, Integer> enchantments = EnchantmentHelper.getEnchantments(output);
-                enchantments.put(enchantmentId, currentLevel + 1);
-                EnchantmentHelper.setEnchantments(enchantments, output);
-
-                GTRecipe result = recipe.copy();
-                result.mOutputs = new ItemStack[] { output };
-                return result;
-            }
-
-            private GTRecipe prepareWandAugmentationOutput(GTRecipe recipe) {
-                ItemStack wand = null;
-                for (ItemStack input : inputItems) {
-                    if (input != null && input.getItem() instanceof ItemWandCasting) {
-                        wand = input;
-                        break;
-                    }
-                }
-                if (wand == null || recipe.mOutputs == null
-                    || recipe.mOutputs.length == 0
-                    || recipe.mOutputs[0] == null
-                    || !recipe.mOutputs[0].hasTagCompound()) {
-                    return null;
-                }
-
-                NBTTagCompound sourceTag = recipe.mOutputs[0].getTagCompound();
-                if (!sourceTag.hasKey("Augmentations", 9)) return null;
-
-                ItemStack output = wand.copy();
-                output.stackSize = 1;
-                NBTTagCompound outputTag = output.getTagCompound();
-                if (outputTag == null) {
-                    outputTag = new NBTTagCompound();
-                    output.setTagCompound(outputTag);
-                }
-                NBTTagList augmentations = outputTag.getTagList("Augmentations", 8);
-                NBTTagList additions = sourceTag.getTagList("Augmentations", 8);
-                for (int i = 0; i < additions.tagCount(); i++) {
-                    String augmentation = additions.getStringTagAt(i);
-                    if (!containsAugmentation(augmentations, augmentation)) {
-                        augmentations.appendTag(new NBTTagString(augmentation));
-                    }
-                }
-                outputTag.setTag("Augmentations", augmentations);
-
-                GTRecipe result = recipe.copy();
-                // The output and the wand input are both resolved from the live input bus.
-                // Do not let GT cache this recipe together with the previous wand's NBT.
-                result.mCanBeBuffered = false;
-                if (result.mInputs != null) {
-                    for (int i = 0; i < result.mInputs.length; i++) {
-                        if (result.mInputs[i] != null && result.mInputs[i].getItem() instanceof ItemWandCasting) {
-                            ItemStack selectedWand = wand.copy();
-                            selectedWand.stackSize = result.mInputs[i].stackSize;
-                            result.mInputs[i] = selectedWand;
-                            if (result instanceof GTRecipe.GTRecipe_WithAlt withAlt) {
-                                if (withAlt.mOreDictAlt != null && i < withAlt.mOreDictAlt.length) {
-                                    withAlt.mOreDictAlt[i] = new ItemStack[] { selectedWand.copy() };
-                                }
-                                if (withAlt.mOreDictIds != null && i < withAlt.mOreDictIds.length) {
-                                    withAlt.mOreDictIds[i] = -1;
-                                }
-                            }
-                            break;
-                        }
-                    }
-                }
-                result.mOutputs = new ItemStack[] { output };
-                return result;
-            }
-
-            private GTRecipe prepareDynamicInfusionOutput(GTRecipe recipe,
-                RecipesAbstractSanctum.DynamicInfusionOutput dynamicOutput) {
-                if (recipe.mInputs == null || recipe.mInputs.length == 0) return null;
-                ItemStack placeholder = recipe.mInputs[0];
-                if (placeholder == null) return null;
-                ItemStack actualCenter = null;
-                for (ItemStack input : inputItems) {
-                    if (input != null && input.getItem() == placeholder.getItem()) {
-                        actualCenter = input;
-                        break;
-                    }
-                }
-                if (actualCenter == null) return null;
-
-                ItemStack output = dynamicOutput.resolve(actualCenter);
-                if (output == null) return null;
-
-                GTRecipe result = recipe.copy();
-                result.mCanBeBuffered = false;
-                result.mInputs[0] = actualCenter.copy();
-                if (result instanceof GTRecipe.GTRecipe_WithAlt withAlt && withAlt.mOreDictAlt != null
-                    && withAlt.mOreDictAlt.length > 0) {
-                    withAlt.mOreDictAlt[0] = new ItemStack[] { actualCenter.copy() };
-                    withAlt.mOreDictIds[0] = -1;
-                }
-                result.mOutputs = new ItemStack[] { output };
-                if (dynamicOutput.isRevolverRecipe()) {
-                    OTHTechnology.LOG.info(
-                        "Revolver infusion output resolved from actual input: input={}, output={}",
-                        actualCenter,
-                        output);
-                }
-                return result;
-            }
-
-            private ItemStack findEnchantmentTarget(GTRecipe recipe, Enchantment enchantment) {
-                List<ItemStack> pool = new ArrayList<>();
-                for (ItemStack input : inputItems) {
-                    if (input != null) pool.add(input.copy());
-                }
-
-                if (recipe.mInputs != null) {
-                    for (int i = 1; i < recipe.mInputs.length; i++) {
-                        removeMatchingInput(pool, recipe.mInputs[i]);
-                    }
-                }
-
-                for (ItemStack candidate : pool) {
-                    try {
-                        if (candidate.getItem()
-                            .isItemTool(candidate) && enchantment.canApply(candidate)
-                            && EnchantmentHelper.getEnchantmentLevel(enchantment.effectId, candidate)
-                                < enchantment.getMaxLevel()) {
-                            return candidate;
-                        }
-                    } catch (RuntimeException ignored) {
-                        // Modded items can throw on invalid metadata; try the next remaining input.
-                    }
+                    if (output == null || output.stackSize <= 0) continue;
+                    resolved.mCanBeBuffered = false;
+                    resolved.isNBTSensitive = true;
+                    resolved.mOutputs = new ItemStack[] { output };
+                    runtimeCenters.put(resolved, slot);
+                    return resolved;
                 }
                 return null;
-            }
-
-            private void removeMatchingInput(List<ItemStack> pool, ItemStack expected) {
-                if (expected == null) return;
-                int remaining = expected.stackSize;
-                for (int i = 0; i < pool.size() && remaining > 0; i++) {
-                    ItemStack candidate = pool.get(i);
-                    if (!GTUtility.areStacksEqual(candidate, expected, true)) continue;
-                    int removed = Math.min(remaining, candidate.stackSize);
-                    candidate.stackSize -= removed;
-                    remaining -= removed;
-                    if (candidate.stackSize <= 0) {
-                        pool.remove(i);
-                        i--;
-                    }
-                }
             }
 
             @NotNull
             @Override
             protected ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
-                boolean dynamicWand = dynamicWandRecipes.remove(recipe);
-                GTRecipe effectiveRecipe = scaleRecipeCosts(recipe);
-                if (machineMode == 1) {
-                    effectiveRecipe = hideDuplicateCatalysts(effectiveRecipe);
-                }
-                useOganesson = !dynamicWand && oganessonThisCheck != null
+                Integer center = runtimeCenters.get(recipe);
+                boolean single = center != null && center >= 0;
+                GTRecipe effectiveRecipe = center == null ? scaleRecipeCosts(recipe) : recipe;
+                if (machineMode == 1) effectiveRecipe = hideDuplicateCatalysts(effectiveRecipe);
+                useOganesson = !single && oganessonThisCheck != null
                     && !usesOganesson(effectiveRecipe, oganessonThisCheck);
                 int overclocks = calculateRecipeOverclocks(effectiveRecipe);
                 ParallelHelper helper = super.createParallelHelper(effectiveRecipe)
-                    .setMaxParallel(getMaxParallelForOverclocks(overclocks, useOganesson))
+                    .setMaxParallel(single ? 1 : getMaxParallelForOverclocks(overclocks, useOganesson))
                     .setConsumption(true);
-                if (dynamicWand) {
-                    double vanillaParallel = effectiveRecipe.maxParallelCalculatedByInputs(1, inputFluids, inputItems);
-                    if (vanillaParallel <= 0 && !wandFallbackLogged) {
-                        wandFallbackLogged = true;
-                        OTHTechnology.LOG.warn(
-                            "Wand augmentation inputs matched, but GT calculated 0 parallel; using the validated single-run path. inputs={}",
-                            Arrays.toString(effectiveRecipe.mInputs));
-                    }
-                    helper.setMaxParallel(1)
-                        .enableBatchMode(1)
-                        .setRecipeLocked(null, false)
-                        .setMaxParallelCalculator(
-                            (effective, maxParallel, fluids,
-                                items) -> maxParallel > 0 && hasItemRequirements(effective, items, true)
-                                    && hasFluidRequirements(effective, fluids) ? 1 : 0)
-                        .setInputConsumer(OTEAbstractSanctum::consumeWandAugmentationInputs);
+                if (center != null) {
+                    if (single) helper.enableBatchMode(1);
+                    RuntimeConsumption plan = new RuntimeConsumption(center);
+                    helper.setRecipeLocked(null, false)
+                        .setMaxParallelCalculator(plan::calculate)
+                        .setInputConsumer(plan::consume);
+                } else if (isRecipeLocked && getSingleRecipeCheck() == null) {
+                    // Keep the registry recipe for GT's save/load identity, but measure actual scaled costs.
+                    helper.setRecipeLocked(null, false)
+                        .setInputConsumer((effective, count, fluids, items) -> {
+                            if (count <= 0) return;
+                            if (getSingleRecipeCheck() == null) {
+                                var builder = SingleRecipeCheck.builder(getRecipeMap())
+                                    .setRecipe(recipe)
+                                    .setBefore(items, fluids);
+                                effective.consumeInput(1, fluids, items);
+                                setSingleRecipeCheck(
+                                    builder.setAfter(items, fluids)
+                                        .build());
+                                count--;
+                            }
+                            if (count > 0) effective.consumeInput(count, fluids, items);
+                        });
                 }
-                if (machineMode == 1) helper.setRecipeLocked(null, false);
                 return helper;
             }
 
@@ -1251,7 +830,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                 ItemStack scaled = input.copy();
                 if (RecipesAbstractSanctum.isNonConsumedInfusionCatalyst(input)) {
                     scaled.stackSize = 0;
-                } else if (i == resourceSaltIndex) {
+                } else if (machineMode == 0 && i == resourceSaltIndex) {
                     scaled.stackSize = Math.max(1, (int) Math.floor(input.stackSize * saltMultiplier));
                 }
                 items.add(scaled);
@@ -1290,6 +869,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
             return free;
         }
 
+        if (machineMode == 1) return input.copy();
         double multiplier = 1.0D;
         if (mana) multiplier = manaMultiplier;
         else if (AbstractSanctumContent.BLOOD_FLUID.equalsIgnoreCase(name)) multiplier = bloodMultiplier;
@@ -1378,62 +958,199 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
         return result;
     }
 
-    private static void consumeWandAugmentationInputs(GTRecipe recipe, int multiplier, FluidStack[] inputFluids,
-        ItemStack[] inputItems) {
-        if (multiplier <= 0) return;
-        if (recipe.mInputs != null) {
-            for (ItemStack required : recipe.mInputs) {
-                if (required == null || required.stackSize <= 0
-                    || RecipesAbstractSanctum.isNonConsumedInfusionCatalyst(required)) {
+    private static boolean isRuntimeRecipe(GTRecipe recipe) {
+        return recipe.getMetadata(RecipesAbstractSanctum.DYNAMIC_INFUSION_OUTPUT) != null
+            || recipe.getMetadataOrDefault(RecipesAbstractSanctum.WAND_AUGMENTATION_RECIPE, false)
+            || recipe.getMetadataOrDefault(RecipesAbstractSanctum.INFUSION_ENCHANTMENT_EFFECT, -1) >= 0
+            || RecipesAbstractSanctum.isAlternativeRuntimeRecipe(recipe);
+    }
+
+    private static int circuitMask(ItemStack[] items) {
+        int mask = 0;
+        for (ItemStack item : items) {
+            if (GTUtility.isAnyIntegratedCircuit(item)) mask |= 1 << item.getItemDamage();
+        }
+        return mask;
+    }
+
+    private static ItemStack enchant(ItemStack center, int id) {
+        if (id < 0 || id >= Enchantment.enchantmentsList.length) return null;
+        Enchantment effect = Enchantment.enchantmentsList[id];
+        if (effect == null) return null;
+        try {
+            if (!center.getItem()
+                .isItemTool(center) || !effect.canApply(center)) return null;
+            int level = EnchantmentHelper.getEnchantmentLevel(id, center);
+            if (level >= effect.getMaxLevel()) return null;
+            Map<Integer, Integer> existing = EnchantmentHelper.getEnchantments(center);
+            for (int otherId : existing.keySet()) {
+                if (id == otherId) continue;
+                if (otherId < 0 || otherId >= Enchantment.enchantmentsList.length) return null;
+                Enchantment other = Enchantment.enchantmentsList[otherId];
+                if (other == null || !effect.canApplyTogether(other) || !other.canApplyTogether(effect)) return null;
+            }
+            ItemStack output = center.copy();
+            output.stackSize = 1;
+            existing.put(id, level + 1);
+            EnchantmentHelper.setEnchantments(existing, output);
+            return output;
+        } catch (RuntimeException ignored) {
+            // Some modded tools reject invalid metadata.
+            return null;
+        }
+    }
+
+    private static ItemStack augmentWand(ItemStack center, RecipesAbstractSanctum.WandAugmentationSpec spec) {
+        ItemStack output = center.copy();
+        output.stackSize = 1;
+        if (!output.hasTagCompound()) output.setTagCompound(new NBTTagCompound());
+        NBTTagCompound tag = output.getTagCompound();
+        NBTTagList current = tag.getTagList("Augmentations", 8);
+        if (containsAugmentation(current, spec.id)) return null;
+        for (String required : spec.prerequisites) {
+            if (!containsAugmentation(current, required)) return null;
+        }
+        current.appendTag(new NBTTagString(spec.id));
+        tag.setTag("Augmentations", current);
+        return output;
+    }
+
+    private static boolean matchesEnchantmentTool(GTRecipe recipe, ItemStack actual) {
+        // For ordinary tools the damage field is durability, not a subtype discriminator.
+        if (!actual.isItemStackDamageable() || actual.getItem()
+            .getHasSubtypes()) return matchesOption(recipe, 0, actual);
+        if (recipe.mInputs[0].getItem() == actual.getItem()) return true;
+        if (recipe instanceof GTRecipe.GTRecipe_WithAlt alt && alt.mOreDictAlt != null
+            && alt.mOreDictAlt.length > 0
+            && alt.mOreDictAlt[0] != null) {
+            for (ItemStack tool : alt.mOreDictAlt[0]) {
+                if (tool != null && tool.getItem() == actual.getItem()) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean matchesOption(GTRecipe recipe, int index, ItemStack actual) {
+        if (recipe instanceof GTRecipe.GTRecipe_WithAlt alt) {
+            if (alt.mOreDictIds != null && index < alt.mOreDictIds.length && alt.mOreDictIds[index] >= 0) {
+                for (int id : OreDictionary.getOreIDs(actual)) {
+                    if (id == alt.mOreDictIds[index]) return true;
+                }
+            }
+            if (alt.mOreDictAlt != null && index < alt.mOreDictAlt.length && alt.mOreDictAlt[index] != null) {
+                for (ItemStack choice : alt.mOreDictAlt[index]) {
+                    if (GTUtility.areStacksEqual(choice, actual, !recipe.isNBTSensitive)) return true;
+                }
+            }
+        }
+        ItemStack required = recipe.mInputs[index];
+        return GTUtility.areStacksEqual(required, actual, !required.hasTagCompound());
+    }
+
+    // These recipes have deterministic costs. Simulation reserves each stack only once. The consumer
+    // applies the exact per-slot deltas accepted by the parallel calculator, including partial ME stacks.
+    private static final class Reservation {
+
+        private final int[] items;
+        private final int[] fluids;
+
+        private Reservation(int[] items, int[] fluids) {
+            this.items = items;
+            this.fluids = fluids;
+        }
+    }
+
+    private static Reservation reserveInputs(GTRecipe recipe, ItemStack[] items, FluidStack[] fluids, int center,
+        int runs) {
+        int[] taken = new int[items.length];
+        // Reserve exact inputs first so a flexible slot cannot take the only exact ingredient.
+        int slots = recipe.mInputs.length;
+        for (int pos = 0; pos < slots * 2; pos++) {
+            int i = pos % slots;
+            ItemStack required = recipe.mInputs[i];
+            if (required == null) continue;
+            boolean flexible = !(i == 0 && center >= 0) && (required.getItemDamage() == OreDictionary.WILDCARD_VALUE
+                || recipe instanceof GTRecipe.GTRecipe_WithAlt alt && alt.mOreDictAlt != null
+                    && alt.mOreDictAlt.length > i
+                    && alt.mOreDictAlt[i] != null
+                    && alt.mOreDictAlt[i].length > 1);
+            if (flexible != (pos >= slots)) continue;
+            if (i == 0 && center >= 0) {
+                ItemStack selected = items[center];
+                if (selected == null || selected.getItem() != required.getItem()
+                    || selected.getItemDamage() != required.getItemDamage()
+                    || !ItemStack.areItemStackTagsEqual(selected, required)
+                    || selected.stackSize < Math.max(1, required.stackSize)) return null;
+                taken[center] = required.stackSize;
+                continue;
+            }
+            long needed = (long) Math.max(1, required.stackSize) * (required.stackSize > 0 ? runs : 1);
+            for (int j = 0; j < items.length && needed > 0; j++) {
+                ItemStack available = items[j];
+                if (available == null || !matchesOption(recipe, i, available)) continue;
+                if (required.stackSize == 0) {
+                    if (GTUtility.isAnyIntegratedCircuit(available) || available.stackSize > taken[j]) needed = 0;
                     continue;
                 }
-                int remaining = required.stackSize * multiplier;
-                for (ItemStack available : inputItems) {
-                    if (remaining <= 0) break;
-                    if (available == null || available.stackSize <= 0
-                        || !matchesRequiredItem(available, required, true)) {
-                        continue;
-                    }
-                    int consumed = Math.min(remaining, available.stackSize);
-                    available.stackSize -= consumed;
-                    remaining -= consumed;
-                }
+                int amount = (int) Math.min(needed, Math.max(0, available.stackSize - taken[j]));
+                taken[j] += amount;
+                needed -= amount;
             }
+            if (needed > 0) return null;
         }
-        if (recipe.mFluidInputs != null) {
-            for (FluidStack required : recipe.mFluidInputs) {
-                if (required == null || required.amount <= 0) continue;
-                long remaining = (long) required.amount * multiplier;
-                for (FluidStack available : inputFluids) {
-                    if (remaining <= 0) break;
-                    if (available == null || available.amount <= 0 || !available.isFluidEqual(required)) continue;
-                    int consumed = (int) Math.min(remaining, available.amount);
-                    available.amount -= consumed;
-                    remaining -= consumed;
-                }
+
+        int[] drained = new int[fluids.length];
+        for (FluidStack required : recipe.mFluidInputs) {
+            if (required == null || required.amount <= 0) continue;
+            long needed = (long) required.amount * runs;
+            for (int i = 0; i < fluids.length && needed > 0; i++) {
+                FluidStack available = fluids[i];
+                if (available == null || !available.isFluidEqual(required)) continue;
+                int amount = (int) Math.min(needed, Math.max(0, available.amount - drained[i]));
+                drained[i] += amount;
+                needed -= amount;
             }
+            if (needed > 0) return null;
         }
+        return new Reservation(taken, drained);
     }
 
-    private static boolean matchesRequiredItem(ItemStack available, ItemStack required, boolean exactWand) {
-        if (available == null || required == null) return false;
-        if (available.getItem() instanceof ItemWandCasting && required.getItem() instanceof ItemWandCasting) {
-            return !exactWand
-                || available.getItem() == required.getItem() && available.getItemDamage() == required.getItemDamage()
-                    && ItemStack.areItemStackTagsEqual(available, required);
-        }
-        if (required.getItemDamage() == OreDictionary.WILDCARD_VALUE && available.getItem() == required.getItem()) {
-            return true;
-        }
-        return GTUtility.areStacksEqual(available, required);
-    }
+    private static final class RuntimeConsumption {
 
-    private ItemStack findInputWand() {
-        if (processingLogic == null) return null;
-        for (ItemStack stack : getStoredInputs()) {
-            if (stack != null && stack.getItem() instanceof ItemWandCasting) return stack;
+        private final int center;
+        private Reservation accepted;
+
+        private RuntimeConsumption(int center) {
+            this.center = center;
         }
-        return null;
+
+        private double calculate(GTRecipe recipe, int maxParallel, FluidStack[] fluids, ItemStack[] items) {
+            int low = 0;
+            int high = center >= 0 ? Math.min(1, maxParallel) : maxParallel;
+            accepted = null;
+            while (low < high) {
+                int runs = low + (int) (((long) high - low + 1) / 2);
+                Reservation candidate = reserveInputs(recipe, items, fluids, center, runs);
+                if (candidate == null) {
+                    high = runs - 1;
+                } else {
+                    accepted = candidate;
+                    low = runs;
+                }
+            }
+            return low;
+        }
+
+        private void consume(GTRecipe recipe, int count, FluidStack[] fluids, ItemStack[] items) {
+            if (count <= 0) return;
+            for (int i = 0; i < items.length; i++) {
+                if (accepted.items[i] > 0) items[i].stackSize -= accepted.items[i];
+            }
+            for (int i = 0; i < fluids.length; i++) {
+                if (accepted.fluids[i] > 0) fluids[i].amount -= accepted.fluids[i];
+            }
+            accepted = null;
+        }
     }
 
     private static boolean containsAugmentation(NBTTagList augmentations, String augmentation) {
@@ -1498,15 +1215,32 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
     }
 
     public void setManaMultiplier(double value) {
-        manaMultiplier = clampMultiplier(value);
+        double next = clampMultiplier(value);
+        if (manaMultiplier == next) return;
+        manaMultiplier = next;
+        invalidateRecipeCosts();
     }
 
     public void setSaltMultiplier(double value) {
-        saltMultiplier = clampMultiplier(value);
+        double next = clampMultiplier(value);
+        if (saltMultiplier == next) return;
+        saltMultiplier = next;
+        invalidateRecipeCosts();
     }
 
     public void setBloodMultiplier(double value) {
-        bloodMultiplier = clampMultiplier(value);
+        double next = clampMultiplier(value);
+        if (bloodMultiplier == next) return;
+        bloodMultiplier = next;
+        invalidateRecipeCosts();
+    }
+
+    private void invalidateRecipeCosts() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide()) return;
+        setSingleRecipeCheck(null);
+        scheduleRecipeCheckImmediate();
+        base.markDirty();
     }
 
     private boolean isUpgradeInstalled(int slot) {

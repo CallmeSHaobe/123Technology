@@ -1,7 +1,6 @@
 package com.newmaa.othtech.machine.machineclass.voidnexus;
 
 import java.util.Collection;
-import java.util.Locale;
 
 import com.newmaa.othtech.common.compat.thaumcraft.VoidNexusFuelProfiles;
 
@@ -91,6 +90,7 @@ public final class VoidNexusCalculator {
         public boolean weaveContract;
         public boolean devourerContract;
         public boolean enteredVoid;
+        public boolean earthShaper;
         public boolean materialInputMode;
         public boolean alienVisitor;
         public boolean goldenDream;
@@ -140,11 +140,12 @@ public final class VoidNexusCalculator {
         for (Fuel input : inputs) {
             if (input == null || input.aspect == null || input.amount <= 0L) continue;
             double amount = input.amount;
-            double heat = adjustedHeat(input.aspect, input.heat, safeConfig);
+            String tag = VoidNexusFuelProfiles.canonicalTag(input.aspect);
+            double heat = adjustedHeat(tag, input.heat, safeConfig);
             double thermal = amount * heat;
             rawThermal += thermal;
             totalEssentia = saturatingAdd(totalEssentia, input.amount);
-            if ("gloria".equalsIgnoreCase(input.aspect.getTag())) gloriaThermal += thermal;
+            if ("gloria".equals(tag)) gloriaThermal += thermal;
             for (int i = 0; i < phaseEnergy.length; i++) phaseEnergy[i] += thermal * input.phase[i];
         }
 
@@ -235,9 +236,7 @@ public final class VoidNexusCalculator {
         }
     }
 
-    private static double adjustedHeat(Aspect aspect, double heat, Config config) {
-        String tag = aspect.getTag()
-            .toLowerCase(Locale.ROOT);
+    private static double adjustedHeat(String tag, double heat, Config config) {
         double result = heat;
         if (config.moonNest && isOneOf(tag, "tempus", "spiritus", "astrum")) result *= 2.0D;
         if (config.hungryTool && isOneOf(tag, "instrumentum", "fabrico", "machina")) result *= 2.0D;
@@ -293,7 +292,7 @@ public final class VoidNexusCalculator {
         if (config.toolContract) bonus += 0.15D;
         if (config.weaveContract) bonus += 0.15D;
         if (config.devourerContract) bonus += 0.15D;
-        if (config.enteredVoid) bonus += 0.20D;
+        if (config.earthShaper) bonus += 0.20D;
         if (config.alienVisitor) bonus += 0.20D;
         if (config.goldenDream) bonus += 0.20D;
         if (config.endlessTide) bonus += 0.20D;

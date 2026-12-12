@@ -87,9 +87,14 @@ public abstract class OTHTTMultiMachineBaseEM extends TTMultiblockBase implement
 
     @Override
     public void onRemoval() {
-
-        if (ePowerPass && getEUVar() > V[3] || eDismantleBoom && mMaxProgresstime > 0 && areChunksAroundLoaded_EM()) {
-            explodeMultiblockOTH();
+        try {
+            if (ePowerPass && getEUVar() > V[3]
+                || eDismantleBoom && mMaxProgresstime > 0 && areChunksAroundLoaded_EM()) {
+                explodeMultiblockOTH();
+            }
+        } finally {
+            // TT's final explodeMultiblock is empty. The parent still detaches hatch watchers and icons.
+            super.onRemoval();
         }
     }
 

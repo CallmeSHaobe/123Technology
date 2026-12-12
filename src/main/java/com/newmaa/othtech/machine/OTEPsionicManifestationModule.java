@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import net.minecraft.item.ItemStack;
@@ -42,6 +43,7 @@ import appeng.me.GridAccessException;
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.NaniteTier;
+import gregtech.api.enums.VoltageIndex;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -85,10 +87,7 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
     private static IStructureDefinition<OTEPsionicManifestationModule> STRUCTURE_DEFINITION;
 
     private OTEVoidNexusMatrix host;
-    private FluidStack pendingOverclockFluid;
-    private int pendingOverclockAmountPerStep;
-    private int pendingOverclockRounds;
-    private int pendingOverclockDivisor = 2;
+    private OverclockPlan pendingOverclock = OverclockPlan.EMPTY;
     private OverclockCalculator lastOverclockCalculator;
     private int lastOverclockSteps;
     private int lastOverclockDivisor = 2;
@@ -116,7 +115,9 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
     }
 
     public void connect(OTEVoidNexusMatrix host) {
+        if (this.host == host) return;
         this.host = host;
+        scheduleRecipeCheckImmediate();
     }
 
     public void disconnect() {
@@ -137,7 +138,9 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
         IGregTechTileEntity base = getBaseMetaTileEntity();
         if (base == null || maximumIncrease <= 0L) return 0L;
         long increased = Math.min(maxEUStore() - base.getStoredEU(), maximumIncrease);
-        return increased > 0L && base.increaseStoredEnergyUnits(increased, false) ? increased : 0L;
+        if (increased <= 0L || !base.increaseStoredEnergyUnits(increased, false)) return 0L;
+        if (mMaxProgresstime == 0 && pendingOutputs.isEmpty()) scheduleRecipeCheckImmediate();
+        return increased;
     }
 
     @Override
@@ -202,6 +205,9 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
 
     @Override
     public boolean onRunningTick(ItemStack stack) {
+        // TT restores paid progress and outputs from NBT before the matrix has scanned its structure.
+        // Returning false pauses the in-flight recipe without charging EU or clearing those outputs.
+        if (!isConnected()) return false;
         long usage = Math.max(0L, -lEUt);
         if (usage <= 0L) return true;
         return drainEnergyInput(usage, 1L);
@@ -210,11 +216,13 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
     @Override
     public void onPostTick(IGregTechTileEntity base, long tick) {
         if (!base.isServerSide()) return;
-        if (!isConnected() && (mMachine || mMaxProgresstime > 0)) {
-            stopMachine(gregtech.api.util.shutdown.ShutDownReasonRegistry.POWER_LOSS);
-        }
         super.onPostTick(base, tick);
-        if (tick % 20L == 0L && !pendingOutputs.isEmpty() && pendingOutputs.flush(mOutputBusses)) markDirty();
+        if (tick % 20L == 0L && mMachine) {
+            if (!pendingOutputs.isEmpty() && pendingOutputs.flush(mOutputBusses)) {
+                markDirty();
+                if (pendingOutputs.isEmpty()) scheduleRecipeCheckImmediate();
+            }
+        }
         if (tick % 200L == 0L) fixAllIssues();
     }
 
@@ -321,11 +329,8 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
             @Override
             protected @NotNull OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
                 OverclockCalculator calculator = super.createOverclockCalculator(recipe).setUnlimitedTierSkips();
-                OverclockPlan plan = planOverclock();
-                pendingOverclockFluid = plan.fluid;
-                pendingOverclockAmountPerStep = plan.amountPerStep;
-                pendingOverclockRounds = plan.steps;
-                pendingOverclockDivisor = plan.durationDivisor;
+                if (recipePreflight) pendingOverclock = planOverclock();
+                OverclockPlan plan = pendingOverclock;
                 lastOverclockCalculator = calculator.setMaxOverclocks(plan.steps)
                     .setEUtIncreasePerOC(4.0D)
                     .setDurationDecreasePerOC(plan.durationDivisor)
@@ -344,19 +349,21 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
 
             @Override
             protected @NotNull ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
-                return super.createParallelHelper(recipe).setConsumption(!mRunningOnLoad && !recipePreflight);
+                return super.createParallelHelper(recipe).setConsumption(!recipePreflight);
             }
         }.setMaxParallelSupplier(this::getParallelLimit);
     }
 
     public int getParallelLimit() {
         if (!isConnected() || !host.isUpgradeActive(VoidNexusUpgrade.TOOL_CONTRACT)) return 1;
-        long parallel = host.getGeneratedPower() / GTUtility.mulSafe(GTValues.V[15], 100L);
-        return (int) Math.min(Integer.MAX_VALUE, Math.max(1L, parallel) + 4L);
+        long parallel = host.getGeneratedPower() / GTUtility.mulSafe(GTValues.V[VoltageIndex.MAX], 100L);
+        return (int) Math.min(Integer.MAX_VALUE, Math.max(0L, parallel) + 4L);
     }
 
     @Override
     public @NotNull CheckRecipeResult checkProcessing_EM() {
+        if (!pendingOutputs.isEmpty()) return CheckRecipeResultRegistry.ITEM_OUTPUT_FULL;
+        if (!isConnected()) return MODULE_NOT_CONNECTED;
         clearPendingOverclock();
         CheckRecipeResult result = postCheckRecipe(runRecipeCheck(true), processingLogic);
         if (!result.wasSuccessful()) {
@@ -365,15 +372,30 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
             return result;
         }
 
-        result = runRecipeCheck(false);
+        // Both recipes use separate overclock fluids. Reserve the exact preflight cost on the same
+        // live GT input stacks (including ME transaction stacks) and release it if the commit fails.
+        int steps = performedOverclockCount();
+        Map<FluidStack, Integer> reserved = new IdentityHashMap<>();
+        if (!reserveOverclockFluids(steps, reserved)) {
+            clearPendingOverclock();
+            return CheckRecipeResultRegistry.NO_FUEL_FOUND;
+        }
+        reserved.forEach((stack, amount) -> stack.amount -= amount);
+        boolean committed = false;
+        try {
+            result = runRecipeCheck(false);
+            committed = result.wasSuccessful();
+        } finally {
+            if (!committed) reserved.forEach((stack, amount) -> stack.amount += amount);
+        }
         if (!result.wasSuccessful()) {
             clearPendingOverclock();
             updateSlots();
             return result;
         }
         lastOverclockSteps = performedOverclockCount();
-        lastOverclockDivisor = pendingOverclockDivisor;
-        if (!mRunningOnLoad) consumeOverclockFluids(lastOverclockSteps);
+        lastOverclockDivisor = pendingOverclock.durationDivisor;
+        clearPendingOverclock();
         mEfficiency = 10_000;
         mEfficiencyIncrease = 10_000;
         mMaxProgresstime = processingLogic.getDuration();
@@ -453,26 +475,28 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
     }
 
     private int performedOverclockCount() {
-        if (lastOverclockCalculator == null || pendingOverclockRounds <= 0) return 0;
+        if (lastOverclockCalculator == null || pendingOverclock.steps <= 0) return 0;
         try {
-            return Math.min(pendingOverclockRounds, lastOverclockCalculator.getPerformedOverclocks());
+            return Math.min(pendingOverclock.steps, lastOverclockCalculator.getPerformedOverclocks());
         } catch (IllegalStateException ignored) {
             return 0;
         }
     }
 
-    private void consumeOverclockFluids(int performedRounds) {
-        if (pendingOverclockFluid == null || performedRounds <= 0 || pendingOverclockAmountPerStep <= 0) {
-            clearPendingOverclock();
-            return;
+    private boolean reserveOverclockFluids(int steps, Map<FluidStack, Integer> reserved) {
+        if (steps == 0) return true;
+        if (pendingOverclock.fluid == null || pendingOverclock.amountPerStep <= 0) return false;
+        long remaining = (long) steps * pendingOverclock.amountPerStep;
+        for (FluidStack stack : getStoredFluids()) {
+            if (stack == null || stack.amount <= 0
+                || reserved.containsKey(stack)
+                || !stack.isFluidEqual(pendingOverclock.fluid)) continue;
+            int amount = (int) Math.min(remaining, stack.amount);
+            reserved.put(stack, amount);
+            remaining -= amount;
+            if (remaining == 0) return true;
         }
-        long consumed = Math.min(
-            (long) pendingOverclockRounds * pendingOverclockAmountPerStep,
-            (long) performedRounds * pendingOverclockAmountPerStep);
-        FluidStack cost = pendingOverclockFluid.copy();
-        cost.amount = (int) Math.min(Integer.MAX_VALUE, consumed);
-        depleteInput(cost);
-        clearPendingOverclock();
+        return false;
     }
 
     @Override
@@ -484,10 +508,7 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
     }
 
     private void clearPendingOverclock() {
-        pendingOverclockFluid = null;
-        pendingOverclockAmountPerStep = 0;
-        pendingOverclockRounds = 0;
-        pendingOverclockDivisor = 2;
+        pendingOverclock = OverclockPlan.EMPTY;
         lastOverclockCalculator = null;
     }
 
