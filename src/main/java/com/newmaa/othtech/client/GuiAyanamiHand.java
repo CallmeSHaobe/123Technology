@@ -20,6 +20,8 @@ public final class GuiAyanamiHand extends GuiContainer {
     private static final int CHAT = 0;
     private final EntityAyanami npc;
     private GuiButton chat;
+    private GuiButton nextPose;
+    private GuiButton stopPose;
 
     public GuiAyanamiHand(EntityPlayer player, EntityAyanami npc) {
         super(new ContainerAyanamiHand(player, npc));
@@ -38,17 +40,39 @@ public final class GuiAyanamiHand extends GuiContainer {
             63,
             20,
             StatCollector.translateToLocal("gui.oth.ayanami.hand.chat"));
-        chat.enabled = mayRequestChat();
+        nextPose = new GuiButton(
+            ContainerAyanamiHand.NEXT_POSE,
+            guiLeft + 7,
+            guiTop + 22,
+            36,
+            20,
+            StatCollector.translateToLocal("gui.oth.ayanami.hand.next_pose"));
+        stopPose = new GuiButton(
+            ContainerAyanamiHand.STOP_POSE,
+            guiLeft + 45,
+            guiTop + 22,
+            30,
+            20,
+            StatCollector.translateToLocal("gui.oth.ayanami.hand.stop_pose"));
+        updateButtons();
         buttonList.add(chat);
+        buttonList.add(nextPose);
+        buttonList.add(stopPose);
     }
 
     @Override
     public void updateScreen() {
         super.updateScreen();
-        chat.enabled = mayRequestChat();
+        updateButtons();
     }
 
-    private boolean mayRequestChat() {
+    private void updateButtons() {
+        chat.enabled = nextPose.enabled = mayRequest();
+        stopPose.enabled = chat.enabled && npc.getAction()
+            .isQuiet();
+    }
+
+    private boolean mayRequest() {
         EntityPlayer player = mc.thePlayer;
         return player != null && player.isEntityAlive()
             && npc.isEntityAlive()
@@ -58,9 +82,12 @@ public final class GuiAyanamiHand extends GuiContainer {
 
     @Override
     protected void actionPerformed(GuiButton button) {
-        if (button.id == CHAT && button.enabled && mayRequestChat()) {
+        if (!button.enabled || !mayRequest()) return;
+        if (button.id == CHAT) {
             // Keep the hand window open until the server authorizes the same-target chat transition.
             AyanamiDialogueNetwork.requestOpen(npc.getEntityId());
+        } else if (button == nextPose || button == stopPose) {
+            mc.playerController.sendEnchantPacket(inventorySlots.windowId, button.id);
         }
     }
 
@@ -82,6 +109,13 @@ public final class GuiAyanamiHand extends GuiContainer {
     @Override
     protected void drawGuiContainerForegroundLayer(int mouseX, int mouseY) {
         fontRendererObj.drawString(StatCollector.translateToLocal("gui.oth.ayanami.hand.title"), 8, 8, 0xE6ECF1);
+        String pose = StatCollector.translateToLocal(
+            "oth.ayanami.action." + npc.getAction()
+                .getId());
+        if (npc.getAction()
+            .isQuiet()) {
+            fontRendererObj.drawString(pose, xSize - 8 - fontRendererObj.getStringWidth(pose), 52, 0xBBE7F2);
+        }
         fontRendererObj.drawString(StatCollector.translateToLocal("container.inventory"), 8, 62, 0xD4DFE6);
     }
 }

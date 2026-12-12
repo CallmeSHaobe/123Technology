@@ -3,6 +3,7 @@ package com.newmaa.othtech.common.render.eva;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.Reader;
+import java.nio.FloatBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.HashSet;
 import java.util.Set;
@@ -11,6 +12,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.client.model.AdvancedModelLoader;
 import net.minecraftforge.client.model.IModelCustom;
+import net.minecraftforge.client.model.obj.Face;
 import net.minecraftforge.client.model.obj.GroupObject;
 import net.minecraftforge.client.model.obj.Vertex;
 import net.minecraftforge.client.model.obj.WavefrontObject;
@@ -31,13 +33,11 @@ public final class RenderAyanamiModel {
     private static final ResourceLocation MODEL = new ResourceLocation("123technology", "models/Ayanami.obj");
     private static final ResourceLocation RIG = new ResourceLocation("123technology", "models/Ayanami.rig.json");
     private static final ResourceLocation BLINK = new ResourceLocation("123technology", "models/AyanamiBlink.obj");
-    private static final float LID_HINGE_Y = 1.2652144F;
-    private static final float LID_HINGE_Z = -0.1970207F;
-    private static final float FACE_TILT = -6;
 
-    private final IModelCustom model = AdvancedModelLoader.loadModel(MODEL);
+    private final IModelCustom model = loadFlatModel(MODEL);
     private final RenderAyanamiRig rig = loadRig(model);
-    private final float[] backFallLift = sampleBackFallLift(model);
+    private final AyanamiSkirt skirt = new AyanamiSkirt();
+    private final float[][] corners = new float[3][3];
     private final float[] rotation = new float[3];
     private final float[] translation = new float[3];
     private final float[] pupilOffset = new float[3];
@@ -51,54 +51,198 @@ public final class RenderAyanamiModel {
 
     private static final class BlinkAssets {
 
-        private static final IModelCustom MODEL = AdvancedModelLoader.loadModel(BLINK);
+        private static final IModelCustom MODEL = loadFlatModel(BLINK);
+        private static final float[] HINGE = findBlinkHinge(MODEL);
+    }
+
+    /** Both closed lids share a plane and a horizontal upper edge in the head's rest space. */
+    private static float[] findBlinkHinge(IModelCustom model) {
+        if (model instanceof WavefrontObject obj) {
+            for (GroupObject group : obj.groupObjects) {
+                if (!"blink_lids".equals(group.name) || group.faces.isEmpty()) continue;
+                Face lid = group.faces.get(0);
+                Vertex top = lid.vertices[0];
+                Vertex bottom = top;
+                for (Vertex vertex : lid.vertices) {
+                    if (vertex.y > top.y) top = vertex;
+                    if (vertex.y < bottom.y) bottom = vertex;
+                }
+                if (top.y > bottom.y) {
+                    float tilt = (float) Math.toDegrees(Math.atan2(top.z - bottom.z, top.y - bottom.y));
+                    return new float[] { top.y, top.z, tilt };
+                }
+            }
+        }
+        LogManager.getLogger("123technology")
+            .warn("Missing blink lid plane; disabling Ayanami blink overlay");
+        return null;
+    }
+
+    private static IModelCustom loadFlatModel(ResourceLocation location) {
+        IModelCustom loaded = AdvancedModelLoader.loadModel(location);
+        if (loaded instanceof WavefrontObject obj) {
+            for (GroupObject group : obj.groupObjects) {
+                for (Face face : group.faces) {
+                    // Forge's Vec3.normalize can replace tiny face cross products with zero. Our flat OBJ
+                    // stores a unit normal per face, shared by every corner, irrespective of face size.
+                    Vertex[] normals = face.vertexNormals;
+                    if (normals == null || normals.length == 0) continue;
+                    Vertex normal = normals[0];
+                    if (normal == null) continue;
+                    float length = normal.x * normal.x + normal.y * normal.y + normal.z * normal.z;
+                    if (!(length >= 0.999F && length <= 1.001F)) continue;
+                    boolean flat = true;
+                    for (Vertex corner : normals) {
+                        if (corner == null || corner.x != normal.x || corner.y != normal.y || corner.z != normal.z) {
+                            flat = false;
+                            break;
+                        }
+                    }
+                    if (flat) face.faceNormal = normal;
+                }
+            }
+        }
+        return loaded;
+    }
+
+    /** Statues and their inventory icons historically displayed the unscaled author model, unlike the NPC. */
+    public static void applyStatueDisplayScale() {
+        final float scale = 1F / 1.15F;
+        GL11.glScalef(scale, scale, scale);
     }
 
     public static void renderStanding() {
-        Assets.INSTANCE.model.renderAll();
+        IModelCustom model = Assets.INSTANCE.model;
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT);
+        try {
+            GL11.glEnable(GL11.GL_NORMALIZE);
+            // Forge's renderAll uses the last OBJ group's primitive mode for the entire mesh.
+            if (model instanceof WavefrontObject obj) {
+                for (GroupObject group : obj.groupObjects) group.render();
+            } else {
+                model.renderAll();
+            }
+        } finally {
+            GL11.glPopAttrib();
+        }
     }
 
-    static void render(AyanamiAction action, long elapsed, float partialTick, float stride, float aimYaw,
-        float aimPitch, RenderAyanamiRig.Gaze gaze) {
-        render(action, elapsed, partialTick, stride, aimYaw, aimPitch, gaze, 0);
+    static void renderStatue(AyanamiAction action, long elapsed, float partialTick) {
+        render(action, elapsed, partialTick, 0, 0, 0, 0, null, 0, 0, null);
     }
 
-    static void render(AyanamiAction action, long elapsed, float partialTick, float stride, float aimYaw,
-        float aimPitch, RenderAyanamiRig.Gaze gaze, float eyeClosure) {
-        render(action, elapsed, partialTick, stride, aimYaw, aimPitch, gaze, eyeClosure, null);
-    }
-
-    static void render(AyanamiAction action, long elapsed, float partialTick, float stride, float aimYaw,
-        float aimPitch, RenderAyanamiRig.Gaze gaze, float eyeClosure, Runnable heldItem) {
-        render(action, elapsed, partialTick, stride, aimYaw, aimPitch, gaze, eyeClosure, 0, heldItem);
-    }
-
-    static void render(AyanamiAction action, long elapsed, float partialTick, float stride, float aimYaw,
+    static void render(AyanamiAction action, long elapsed, float partialTick, float phase, float weight, float aimYaw,
         float aimPitch, RenderAyanamiRig.Gaze gaze, float eyeClosure, float unfocused, Runnable heldItem) {
         RenderAyanamiModel renderer = Assets.INSTANCE;
-        if (renderer.rig == null || (action == AyanamiAction.STANDING && stride == 0
-            && aimYaw == 0
-            && aimPitch == 0
-            && gaze == null
-            && eyeClosure == 0
-            && unfocused == 0
-            && heldItem == null)) {
+        if (renderer.rig == null) {
             renderStanding();
             return;
         }
         RenderAyanamiRig.Clip clip = renderer.rig.clip(action);
         float tick = action.isOneShot() ? clip.oneShotTime(elapsed, partialTick) : clip.loopTime(elapsed, partialTick);
-        renderer.renderBone(
-            renderer.rig.root(),
-            clip,
-            tick,
-            stride,
-            aimYaw,
-            aimPitch,
-            gaze,
-            eyeClosure,
-            unfocused,
-            heldItem);
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT);
+        try {
+            // Applies to entity scaling, widened pupils, and the non-uniform blink animation.
+            GL11.glEnable(GL11.GL_NORMALIZE);
+            if (action.isQuiet()) {
+                if (QuietAssets.INSTANCE == null) renderStanding();
+                else QuietAssets.INSTANCE.render(renderer.model, action, tick, eyeClosure);
+                return;
+            }
+            renderer.renderBone(
+                renderer.rig.root(),
+                clip,
+                tick,
+                phase,
+                weight,
+                aimYaw,
+                aimPitch,
+                gaze,
+                eyeClosure,
+                unfocused,
+                heldItem);
+        } finally {
+            GL11.glPopAttrib();
+        }
+    }
+
+    /** Lazy: existing characters and inventory icons need not decompress the four studies. */
+    private static final class QuietAssets {
+
+        private static final QuietAssets INSTANCE = load();
+        private final AyanamiQuiet data;
+        private final float[] body, head;
+        private final FloatBuffer transform = org.lwjgl.BufferUtils.createFloatBuffer(16);
+
+        private QuietAssets(AyanamiQuiet data) {
+            this.data = data;
+            body = data.newBody();
+            head = data.newHead();
+        }
+
+        private static QuietAssets load() {
+            ResourceLocation file = new ResourceLocation("123technology", AyanamiQuiet.RESOURCE);
+            try (java.io.InputStream input = Minecraft.getMinecraft()
+                .getResourceManager()
+                .getResource(file)
+                .getInputStream()) {
+                return new QuietAssets(AyanamiQuiet.read(input));
+            } catch (IOException | RuntimeException e) {
+                LogManager.getLogger("123technology")
+                    .warn("Invalid Ayanami Quiet animation; using standing mesh", e);
+                return null;
+            }
+        }
+
+        private void render(IModelCustom model, AyanamiAction action, float tick, float eyeClosure) {
+            data.sample(action, tick, body, head);
+            GL11.glBegin(GL11.GL_TRIANGLES);
+            try {
+                for (int i = 0; i < data.corners.length; i += 3) {
+                    int a = data.corners[i], b = data.corners[i + 1], c = data.corners[i + 2];
+                    float x = body[b] - body[a], y = body[b + 1] - body[a + 1], z = body[b + 2] - body[a + 2];
+                    float u = body[c] - body[a], v = body[c + 1] - body[a + 1], w = body[c + 2] - body[a + 2];
+                    // Flat normals must follow compressed cloth, not the unposed OBJ normals.
+                    GL11.glNormal3f(y * w - z * v, z * u - x * w, x * v - y * u);
+                    for (int j = i; j < i + 3; j++) {
+                        int vertex = data.corners[j];
+                        GL11.glTexCoord2f(data.uv[2 * j], data.uv[2 * j + 1]);
+                        GL11.glVertex3f(body[vertex], body[vertex + 1], body[vertex + 2]);
+                    }
+                }
+            } finally {
+                GL11.glEnd();
+            }
+            // The authored head matrix already includes the torso. Keep the original face shading and blink.
+            transform.clear();
+            for (int column = 0; column < 4; column++) {
+                transform.put(head[column])
+                    .put(head[4 + column])
+                    .put(head[8 + column])
+                    .put(column == 3 ? 1F : 0F);
+            }
+            transform.flip();
+            GL11.glPushMatrix();
+            try {
+                GL11.glMultMatrix(transform);
+                model.renderPart("head");
+                model.renderPart("upper_eyelids");
+                model.renderPart("right_lashes");
+                model.renderPart("left_lashes");
+                for (int i = 12; i <= 15; i += 3) {
+                    GL11.glPushMatrix();
+                    try {
+                        GL11.glTranslatef(head[i], head[i + 1], head[i + 2]);
+                        model.renderPart(i == 12 ? "right_eye" : "left_eye");
+                    } finally {
+                        GL11.glPopMatrix();
+                    }
+                }
+                if (eyeClosure > 0) renderBlink(eyeClosure);
+            } finally {
+                GL11.glPopMatrix();
+            }
+        }
     }
 
     private static RenderAyanamiRig loadRig(IModelCustom model) {
@@ -124,12 +268,12 @@ public final class RenderAyanamiModel {
         }
     }
 
-    private void renderBone(RenderAyanamiRig.Bone bone, RenderAyanamiRig.Clip clip, float tick, float stride,
-        float aimYaw, float aimPitch, RenderAyanamiRig.Gaze gaze, float eyeClosure, float unfocused,
+    private void renderBone(RenderAyanamiRig.Bone bone, RenderAyanamiRig.Clip clip, float tick, float phase,
+        float weight, float aimYaw, float aimPitch, RenderAyanamiRig.Gaze gaze, float eyeClosure, float unfocused,
         Runnable heldItem) {
-        clip.samplePose(bone.name, tick, stride, aimYaw, aimPitch, rotation);
-        clip.sampleTranslation(bone.name, tick, translation);
-        if (unfocused > 0) {
+        clip.samplePose(bone.name, tick, phase, weight, aimYaw, aimPitch, rotation, translation);
+        float recovery = clip.recoveryTime(tick);
+        if (unfocused > 0 && recovery < 0) {
             rotation[0] *= 1 - unfocused;
             rotation[1] *= 1 - unfocused;
             rotation[2] *= 1 - unfocused;
@@ -159,22 +303,39 @@ public final class RenderAyanamiModel {
                 GL11.glTranslatef(-pivot[0], -pivot[1], -pivot[2]);
             }
             if (dilated) {
-                // The two eye meshes are pupil-only quads. Scale in their tilted plane about their rig pivots,
-                // keeping their 0.0025-block face clearance and the separate lids unchanged.
+                // The revised pupils already fill the eye white vertically. Widen them without covering the lashes.
                 float[] pivot = bone.pivot;
                 GL11.glTranslatef(pivot[0], pivot[1], pivot[2]);
-                GL11.glRotatef(FACE_TILT, 1, 0, 0);
-                GL11.glScalef(1 + 0.28F * unfocused, 1 + 0.25F * unfocused, 1);
-                GL11.glRotatef(-FACE_TILT, 1, 0, 0);
+                float eyeYaw = (float) -Math.toDegrees(Math.atan(bone.pupilHorizontalSlope()));
+                GL11.glRotatef(eyeYaw, 0, 1, 0);
+                GL11.glScalef(1 + 0.28F * unfocused, 1, 1);
+                GL11.glRotatef(-eyeYaw, 0, 1, 0);
                 GL11.glTranslatef(-pivot[0], -pivot[1], -pivot[2]);
             }
-            for (String mesh : bone.meshes) model.renderPart(mesh);
+            for (String mesh : bone.meshes) {
+                if ((recovery >= 0 || clip.crouches()) && "skirt".equals(mesh)) {
+                    skirt.prepare(clip, tick);
+                    if (renderFoldedSkirt()) continue;
+                }
+                model.renderPart(mesh);
+            }
             if (!bone.children.isEmpty()) {
                 RenderAyanamiRig.Gaze childGaze = localGaze != null && rotated
                     ? localGaze.inBoneSpace(bone.pivot, rotation)
                     : localGaze;
                 for (RenderAyanamiRig.Bone child : bone.children) {
-                    renderBone(child, clip, tick, stride, aimYaw, aimPitch, childGaze, eyeClosure, unfocused, heldItem);
+                    renderBone(
+                        child,
+                        clip,
+                        tick,
+                        phase,
+                        weight,
+                        aimYaw,
+                        aimPitch,
+                        childGaze,
+                        eyeClosure,
+                        unfocused,
+                        heldItem);
                 }
             }
             if (heldItem != null && RenderAyanamiRig.HELD_ITEM_SOCKET.equals(bone.name)) {
@@ -192,34 +353,49 @@ public final class RenderAyanamiModel {
         }
     }
 
-    static float backFallLift(float angle) {
-        float[] samples = Assets.INSTANCE.backFallLift;
-        int lower = (int) angle;
-        if (lower >= 90) return samples[90];
-        return samples[lower] + (samples[lower + 1] - samples[lower]) * (angle - lower);
-    }
-
-    private static float[] sampleBackFallLift(IModelCustom model) {
-        float[] samples = new float[91];
-        if (!(model instanceof WavefrontObject obj)) return samples;
-        // Cache the mesh's ground clearance over the 0..90-degree fall, not a guessed hip pivot.
-        for (int angle = 1; angle <= 90; angle++) {
-            double a = Math.toRadians(angle);
-            float sin = (float) Math.sin(a);
-            float cos = (float) Math.cos(a);
-            for (Vertex v : obj.vertices) samples[angle] = Math.max(samples[angle], v.z * sin - v.y * cos);
+    /** Draw the original textured triangles without mutating Forge's shared OBJ vertices. */
+    private boolean renderFoldedSkirt() {
+        if (!(model instanceof WavefrontObject obj)) return false;
+        for (GroupObject group : obj.groupObjects) {
+            if (!"skirt".equals(group.name)) continue;
+            for (Face face : group.faces) {
+                if (face.vertices.length != 3 || face.textureCoordinates == null || face.textureCoordinates.length != 3)
+                    return false;
+            }
+            GL11.glBegin(GL11.GL_TRIANGLES);
+            try {
+                for (Face face : group.faces) {
+                    for (int i = 0; i < 3; i++) {
+                        Vertex v = face.vertices[i];
+                        skirt.deform(v.x, v.y, v.z, corners[i]);
+                    }
+                    float[] a = corners[0], b = corners[1], c = corners[2];
+                    float x = b[0] - a[0], y = b[1] - a[1], z = b[2] - a[2];
+                    float u = c[0] - a[0], v = c[1] - a[1], w = c[2] - a[2];
+                    GL11.glNormal3f(y * w - z * v, z * u - x * w, x * v - y * u);
+                    for (int i = 0; i < 3; i++) {
+                        GL11.glTexCoord2f(face.textureCoordinates[i].u, face.textureCoordinates[i].v);
+                        GL11.glVertex3f(corners[i][0], corners[i][1], corners[i][2]);
+                    }
+                }
+            } finally {
+                GL11.glEnd();
+            }
+            return true;
         }
-        return samples;
+        return false;
     }
 
     private static void renderBlink(float closure) {
+        float[] hinge = BlinkAssets.HINGE;
+        if (hinge == null) return;
         GL11.glPushMatrix();
         try {
-            GL11.glTranslatef(0, LID_HINGE_Y, LID_HINGE_Z);
-            GL11.glRotatef(FACE_TILT, 1, 0, 0);
+            GL11.glTranslatef(0, hinge[0], hinge[1]);
+            GL11.glRotatef(hinge[2], 1, 0, 0);
             GL11.glScalef(1, closure, 1);
-            GL11.glRotatef(-FACE_TILT, 1, 0, 0);
-            GL11.glTranslatef(0, -LID_HINGE_Y, -LID_HINGE_Z);
+            GL11.glRotatef(-hinge[2], 1, 0, 0);
+            GL11.glTranslatef(0, -hinge[0], -hinge[1]);
             BlinkAssets.MODEL.renderAll();
         } finally {
             GL11.glPopMatrix();

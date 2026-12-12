@@ -18,6 +18,7 @@ import static gregtech.api.util.GTUtility.validMTEList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Stream;
 
 import javax.annotation.Nonnull;
@@ -27,6 +28,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
+import net.minecraftforge.fluids.FluidStack;
 
 import org.jetbrains.annotations.NotNull;
 
@@ -37,6 +39,7 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.OTHSteamMultiBase;
+import com.newmaa.othtech.utils.ModsEnum;
 import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.api.GregTechAPI;
@@ -57,6 +60,8 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
+import gregtech.api.util.OverclockCalculator;
+import gregtech.api.util.ParallelHelper;
 import gregtech.common.blocks.BlockCasings1;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.tileentities.machines.IDualInputInventoryWithPattern;
@@ -276,6 +281,26 @@ public class OTEMiniSteamNineInOne extends OTHSteamMultiBase<OTEMiniSteamNineInO
                 if (availableVoltage < recipe.mEUt) {
                     return CheckRecipeResultRegistry.insufficientPower(recipe.mEUt);
                 }
+                if (hasGtnlSteamInput()) {
+                    // Preview the actual parallel load before GT consumes inputs, even for ME patterns.
+                    OverclockCalculator calculator = createOverclockCalculator(recipe);
+                    ParallelHelper preview = createParallelHelper(recipe).setCalculator(calculator)
+                        .setItemInputs(inputItems == null ? null : Arrays.stream(inputItems)
+                            .filter(Objects::nonNull).toArray(ItemStack[]::new))
+                        .setFluidInputs(inputFluids == null ? null : Arrays.stream(inputFluids)
+                            .filter(Objects::nonNull).toArray(FluidStack[]::new))
+                        .setRecipeLocked(null, false)
+                        .setConsumption(false)
+                        .setOutputCalculation(false)
+                        .build();
+                    if (!preview.getResult().wasSuccessful()) return preview.getResult();
+                    if (calculator.getConsumption() == Long.MAX_VALUE) return CheckRecipeResultRegistry.POWER_OVERFLOW;
+                    if (calculator.getDuration() == Integer.MAX_VALUE) return CheckRecipeResultRegistry.DURATION_OVERFLOW;
+                    int efficiency = 10000 - (getIdealStatus() - getRepairStatus()) * 1000;
+                    if (!drainGtnlSteam(steamUsage(calculator.getConsumption(), efficiency), false)) {
+                        return CheckRecipeResultRegistry.NO_FUEL_FOUND;
+                    }
+                }
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
@@ -288,7 +313,7 @@ public class OTEMiniSteamNineInOne extends OTHSteamMultiBase<OTEMiniSteamNineInO
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
         if (!checkPiece(STRUCTURE_PIECE_MAIN, horizontalOffSet, verticalOffSet, depthOffSet, errors)) return;
-        if (checkHatches()) updateHatchTexture();
+        if (hasSteamInput()) updateHatchTexture();
         checkHasSteamInput(errors);
         checkHasAnyInput(errors);
         checkHasAnyOutput(errors);
@@ -388,8 +413,9 @@ public class OTEMiniSteamNineInOne extends OTHSteamMultiBase<OTEMiniSteamNineInO
                 .addInfo(OTHLocalization.text("ote.tm.s9in1.10"))
                 .addInfo(OTHLocalization.text("ote.tm.s9in1.11"))
                 .addInfo(OTHLocalization.text("ote.tm.s9in1.12"))
-                .addInfo(OTHLocalization.text("ote.tm.s9in1.13"))
-                .addPollutionAmount(233)
+                .addInfo(OTHLocalization.text("ote.tm.s9in1.13"));
+            if (ModsEnum.GTNL.isModLoaded()) tt.addInfo(OTHLocalization.text("ote.tm.s9in1.14"));
+            tt.addPollutionAmount(233)
                 .addSeparator()
                 .addInfo("§a123Technology - For The Machines of the Past")
                 .addController(OTHLocalization.text("ote.tn.s9in1"))
@@ -521,11 +547,6 @@ public class OTEMiniSteamNineInOne extends OTHSteamMultiBase<OTEMiniSteamNineInO
 
     private int getCasingTextureID() {
         return ((BlockCasings1) GregTechAPI.sBlockCasings1).getTextureIndex(10);
-    }
-
-    private boolean checkHatches() {
-        return !mSteamInputFluids.isEmpty();
-
     }
 
      @Override

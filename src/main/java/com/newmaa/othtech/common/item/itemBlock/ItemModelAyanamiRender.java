@@ -42,6 +42,7 @@ public class ItemModelAyanamiRender implements IItemRenderer {
             GL11.glTranslatef(-0.2f, 0.3f, -0.4f);
             GL11.glRotated(45, 0, 1, 0);
             Minecraft.getMinecraft().renderEngine.bindTexture(RenderAyanamiModel.TEXTURE);
+            RenderAyanamiModel.applyStatueDisplayScale();
             RenderAyanamiModel.renderStanding();
         } finally {
             GL11.glPopMatrix();

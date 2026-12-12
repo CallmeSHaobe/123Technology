@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -38,10 +39,10 @@ final class AyanamiDialogueText {
     private static final String PERSONA_PATH = "/assets/123technology/dialogue/ayanami-persona.b64";
     private static final int MAX_PERSONA_BYTES = 24 * 1024;
     private static final String OUTPUT_RULES = "Use the player's language. Stay reserved, but answer fully: short for greetings; a few specific sentences for substantive questions. Expand when asked; avoid filler. "
-        + "Output only spoken dialogue, not narration, stage directions, thoughts or the player's lines. "
-        + "Never output commands, tool calls, formatting codes or claim to change the world. "
-        + "If a simple gesture fits, put exactly one of [[action:nod]], [[action:look_around]], [[action:wave]] "
-        + "on its own first line and put the spoken reply below it. To glance at a block in the server observations, "
+        + "Output one optional game tag alone on line 1, followed by a nonempty spoken reply on the next line. "
+        + "Without a tag, start directly with speech. In speech, no narration, stage directions, thoughts, "
+        + "player lines, commands, tool calls, formatting codes or claims to change the world. "
+        + "To glance at a block in the server observations, "
         + "instead use [[look:pointed]] or [[look:nearby:N]] with the listed number. "
         + "To stop and inspect a visible GT machine or tile entity from these observations, instead use "
         + "[[inspect:pointed]] or [[inspect:nearby:N]]. Inspection only animates you; it does not operate the block. "
@@ -110,7 +111,62 @@ final class AyanamiDialogueText {
     }
 
     static String systemPrompt(int limit) {
-        return personaPrompt() + "\n\n" + OUTPUT_RULES + " Keep the spoken reply within " + limit + " characters.";
+        return systemPrompt(limit, EnumSet.allOf(AyanamiAction.class));
+    }
+
+    static String systemPrompt(int limit, EnumSet<AyanamiAction> allowed) {
+        StringBuilder prompt = new StringBuilder(personaPrompt()).append("\n\n")
+            .append(OUTPUT_RULES);
+        AyanamiAction example = null;
+        for (AyanamiAction action : allowed) {
+            if (action.dialogueTicks() <= 0) continue;
+            if (example == null) {
+                example = action;
+                prompt.append("\n本轮可执行的姿势（标签不显示给玩家）：");
+            }
+            prompt.append("\n[[action:")
+                .append(action.getId())
+                .append("]] ");
+            switch (action) {
+                case NOD:
+                    prompt.append("点头，认同或答应 (nod)");
+                    break;
+                case LOOK_AROUND:
+                    prompt.append("环顾四周，寻找或好奇 (look around)");
+                    break;
+                case WAVE:
+                    prompt.append("挥手，招呼或告别 (wave)");
+                    break;
+                case HUG_KNEES:
+                    prompt.append("抱膝坐下，休息或独处 (sit hugging knees)");
+                    break;
+                case HANDS_BEHIND_BACK:
+                    prompt.append("双手背在身后，握腕静候或倾听 (hands behind back)");
+                    break;
+                case LOOK_AT_PALM:
+                    prompt.append("抬手端详掌心，思考触感或自身 (look at palm)");
+                    break;
+                case TURN_TO_SOUND:
+                    prompt.append("闻声回望，转头看向身后 (turn to sound)");
+                    break;
+                default:
+                    break;
+            }
+        }
+        if (example == null) {
+            prompt.append("\nNo pose tags available now. Do not claim to perform an unavailable pose.");
+        } else {
+            prompt.append("\n先理解玩家的实际意图。若明确请你做上列可用姿势（含同义说法），必须用对应标签执行，不要只口头答应，也不要改用点头代替。")
+                .append("否定、引用或仅讨论动作不算要求。平常根据对话、情绪和语气自主选择最自然的一个动作，也可以只说话；不要机械重复。")
+                .append("只可原样复制本轮可用的一个标签，独占首行，无引号、空格或代码块。下一行必须有台词。不要复述标签。")
+                .append("\n格式示例（仅示例，按实际意图选择）：\n[[action:")
+                .append(example.getId())
+                .append("]]\n嗯。\n");
+        }
+        return prompt.append(" Keep the spoken reply within ")
+            .append(limit)
+            .append(" characters.")
+            .toString();
     }
 
     static String personaPrompt() {
@@ -154,6 +210,10 @@ final class AyanamiDialogueText {
     }
 
     static Reply parse(String raw, int limit) {
+        return parse(raw, limit, EnumSet.allOf(AyanamiAction.class));
+    }
+
+    static Reply parse(String raw, int limit, EnumSet<AyanamiAction> allowed) {
         if (!validReplyLimit(limit)) throw new IllegalArgumentException("Invalid reply length limit.");
         // Parse raw lines before sanitizing them: stripped controls or surrounding spaces cannot create a valid tag.
         String text = raw.replace("\r\n", "\n");
@@ -172,18 +232,11 @@ final class AyanamiDialogueText {
                 lookTarget = targetAlias(firstLine, INSPECT_PREFIX);
                 inspect = lookTarget >= 0;
             } else if (firstLine.startsWith("[[action:")) {
-                switch (firstLine) {
-                    case "[[action:nod]]":
-                        action = AyanamiAction.NOD;
+                for (AyanamiAction candidate : allowed) {
+                    if (candidate.dialogueTicks() > 0 && firstLine.equals("[[action:" + candidate.getId() + "]]")) {
+                        action = candidate;
                         break;
-                    case "[[action:look_around]]":
-                        action = AyanamiAction.LOOK_AROUND;
-                        break;
-                    case "[[action:wave]]":
-                        action = AyanamiAction.WAVE;
-                        break;
-                    default:
-                        break;
+                    }
                 }
             } else if (firstLine.startsWith("[[item:")) {
                 Matcher tag = ITEM_TAG.matcher(firstLine);

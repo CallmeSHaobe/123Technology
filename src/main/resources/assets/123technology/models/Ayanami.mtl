@@ -1,4 +1,3 @@
-# Made in Blockbench 4.12.0
-newmtl m_3d0533b1-e365-b7e4-44ea-768832981219
-map_Kd texture.png
-newmtl none
+# Generated alongside Ayanami.obj
+newmtl ayanami
+map_Kd ayanamiTexture.png

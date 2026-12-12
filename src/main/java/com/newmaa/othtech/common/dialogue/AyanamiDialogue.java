@@ -182,7 +182,7 @@ public final class AyanamiDialogue {
         gestureChance = cfg.getInt(
             "gestureChancePercent",
             CATEGORY,
-            40,
+            100,
             0,
             100,
             "Chance to play an allowed preset suggested by the model. Set to 0 to disable dialogue gestures.");
@@ -713,7 +713,8 @@ public final class AyanamiDialogue {
             List<Message> request = new ArrayList<>(AyanamiDialogueText.MAX_HISTORY_MESSAGES + 2);
             int replyLimit = maxReplyChars;
             // submit is dispatched by the server-side panel tick. Never query game data from the HTTP worker.
-            String system = AyanamiDialogueText.systemPrompt(replyLimit);
+            var gestures = npc.dialogueGestures(this, player, !searching && gestureChance > 0);
+            String system = AyanamiDialogueText.systemPrompt(replyLimit, gestures);
             int contextBudget = SYSTEM_MESSAGE_BUDGET - system.length()
                 - (searching ? AyanamiSearchContext.SYSTEM_RESERVE : AyanamiSearchContext.NO_SEARCH.length());
             // Preserve the Message limit and resolve action aliases only against data sent in this request.
@@ -776,7 +777,7 @@ public final class AyanamiDialogue {
                                         + (evidence == null ? AyanamiSearchContext.NO_SEARCH : evidence.evidence)));
                             Completion completion = AyanamiChatApi.completeWithUsage(settings, request);
                             answer = searching ? AyanamiSearchContext.speechOnly(completion.text, replyLimit)
-                                : AyanamiDialogueText.parse(completion.text, replyLimit);
+                                : AyanamiDialogueText.parse(completion.text, replyLimit, gestures);
                             usage = completion.usage.snapshot();
                             if (evidence != null) searchSources = evidence.sources;
                         }
@@ -882,17 +883,29 @@ public final class AyanamiDialogue {
             history.topicAt = System.nanoTime();
             // Retrieved content or replies derived from it must not flow into a later action-capable request.
             if (query.isEmpty()) AyanamiDialogueText.appendExchange(history.modelMessages, input, reply.text);
-            if (viewOpen && reply.itemAction == null
-                && gestureChance > 0
-                && (reply.lookTarget >= 0 || reply.action != null)
-                && npc.getRNG()
-                    .nextInt(100) < gestureChance) {
+            if (query.isEmpty() && reply.itemAction == null) {
                 if (reply.lookTarget >= 0) {
-                    if (observations != null) {
+                    if (viewOpen && observations != null
+                        && gestureChance > 0
+                        && npc.getRNG()
+                            .nextInt(100) < gestureChance) {
                         if (reply.inspect) observations.inspect(npc, player, this, reply.lookTarget);
                         else observations.lookAt(npc, reply.lookTarget);
                     }
-                } else npc.playDialogueGesture(reply.action);
+                } else {
+                    // Log only a fixed result and a validated preset ID, never model output or player data.
+                    String result;
+                    if (reply.action == null) result = "no-selection";
+                    else if (!viewOpen || !isAvailable()) result = "panel-closed";
+                    else if (gestureChance <= 0 || npc.getRNG()
+                        .nextInt(100) >= gestureChance) result = "chance-filtered";
+                    else if (!npc.hasDialogueItemLease(this, player)) result = "lease-expired";
+                    else result = npc.playDialogueGesture(this, player, reply.action) ? "started" : "state-changed";
+                    OTHTechnology.LOG.info(
+                        "[Ayanami gesture] " + result
+                            + " id="
+                            + (reply.action == null ? "none" : reply.action.getId()));
+                }
             }
             AyanamiDialogueNetwork.sendReply(npc, reply.text);
             callback.accept(new Result("", false));

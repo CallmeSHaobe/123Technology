@@ -82,9 +82,42 @@ public final class AyanamiChatApiCheck {
                 && stacked.lookTarget == -1
                 && "看。".equals(stacked.text),
             "Inspection needs an exact alias, spoken text and no stacked directives");
+        String unavailable = AyanamiDialogueText.systemPrompt(64, java.util.EnumSet.noneOf(AyanamiAction.class));
+        check(
+            !unavailable.contains("[[action:") && unavailable.contains("No pose tags available"),
+            "Do not advertise a gesture or example when none is available");
+        AyanamiAction preset = AyanamiAction.WAVE;
+        for (String id : new String[] { "hug_knees", "hands_behind_back", "look_at_palm", "turn_to_sound" }) {
+            preset = preset.next();
+            String tag = "[[action:" + id + "]]";
+            String only = AyanamiDialogueText.systemPrompt(64, java.util.EnumSet.of(preset));
+            check(
+                only.contains("必须用对应标签执行") && only.contains("\n" + tag + "\n嗯。") && !only.contains("[[action:nod]]"),
+                "Examples must use only the offered gesture: " + id);
+            AyanamiDialogueText.Reply quiet = AyanamiDialogueText.parse(tag + "\r\n听见了。");
+            java.util.EnumSet<AyanamiAction> held = java.util.EnumSet.of(AyanamiAction.NOD, AyanamiAction.LOOK_AROUND);
+            check(
+                preset.isQuiet() && !preset.isOneShot()
+                    && id.equals(preset.getId())
+                    && AyanamiAction.fromId(id) == preset
+                    && preset.dialogueTicks() == 100
+                    && quiet.action == preset
+                    && "听见了。".equals(quiet.text)
+                    && AyanamiDialogueText.systemPrompt(64)
+                        .contains(tag),
+                "Quiet single dialogue cycle: " + id);
+            check(
+                !AyanamiDialogueText.systemPrompt(64, held)
+                    .contains(tag) && AyanamiDialogueText.parse(tag + "\n听见了。", 64, held).action == null
+                    && AyanamiDialogueText.parse(tag).action == null
+                    && AyanamiDialogueText.parse(" " + tag + "\n看。").action == null
+                    && AyanamiDialogueText.parse(tag + "\n[[item:drop:hand]]\n看。").action == null
+                    && AyanamiSearchContext.speechOnly(tag + "\n看。", 64).action == null,
+                "Unavailable, stacked, malformed or web gestures are speech only: " + id);
+        }
+        check(preset.next() == AyanamiAction.STANDING && AyanamiAction.QUIET_TICKS == 100, "Quiet cycle and period");
         check(
             AyanamiDialogueText.parse("[[action:awakening]]\n看。").action == null
-                && AyanamiAction.WAVE.next() == AyanamiAction.STANDING
                 && AyanamiAction.fromId("awakening") == AyanamiAction.STANDING
                 && AyanamiDialogueText.parse("[[action:strike]]\n看。").action == null
                 && AyanamiAction.fromId("strike") == AyanamiAction.STANDING
@@ -118,6 +151,12 @@ public final class AyanamiChatApiCheck {
         AtomicReference<String> method = new AtomicReference<>();
         AtomicReference<String> query = new AtomicReference<>();
         AtomicInteger redirectsFollowed = new AtomicInteger();
+        server.createContext(
+            "/quiet/chat/completions",
+            exchange -> reply(
+                exchange,
+                200,
+                "{\"choices\":[{\"message\":{\"content\":\"[[action:turn_to_sound]]\\n听到了。\"}}]}"));
         server.createContext("/mock/v1/chat/completions", exchange -> {
             method.set(exchange.getRequestMethod());
             query.set(
@@ -314,6 +353,18 @@ public final class AyanamiChatApiCheck {
                     && persona.contains("[[action:wave]]")
                     && persona.contains("64 characters"),
                 "Send decoded UTF-8 persona with runtime output rules");
+            check(
+                persona.contains("[[action:turn_to_sound]]") && persona.contains("[[action:hug_knees]]")
+                    && persona.contains("[[action:look_at_palm]]")
+                    && persona.contains("[[action:hands_behind_back]]"),
+                "All four Quiet gestures reach the model");
+            String response = AyanamiChatApi.complete(
+                local(base + "/quiet/chat/completions", 1500),
+                Arrays.asList(new Message("system", persona), new Message("user", "后面好像有声音。")));
+            AyanamiDialogueText.Reply chosen = AyanamiDialogueText.parse(response, 64);
+            check(
+                chosen.action == AyanamiAction.TURN_TO_SOUND && "听到了。".equals(chosen.text),
+                "Keep the model gesture out of spoken text");
             checkEventLine(settings, request);
             AyanamiChatApi.complete(
                 new Settings(base + "/mock/v1/chat/completions", "gpt-4.1-mini", true, 1500, 1500, 96, true)

@@ -52,6 +52,11 @@
 | 升级与出料 | 服务端验证条件、扣料，再写节点；区分「已解锁」和「当前生效」。按照实际写入量结算，仓满或部分写入时保留剩余量和 NBT；重试只写余量，有积压时限制继续生产。测满仓、部分出料和存档恢复。 |
 | 电力与呈现 | 分清 EU、EU/t、容量和补电周期；依赖主机持续供电的模块按实际间隔和持续功率测。公式检查边界、溢出、取整点和上限。GUI、WAILA 与 NEI 读真实运行数据；Tooltip 保留建造及操作信息。改贴图或特效时检查前面和侧面、开关机、远近视角。 |
 
+### 超大流体产出
+
+- 用 [`LongFluidAmounts`](../src/main/java/com/newmaa/othtech/utils/LongFluidAmounts.java) 把 `FluidStack` 或计算后的 mB 累加到 `Map<FluidId, Long>`。同种流体且 NBT 相同才合并；不用 `FluidId.createWithAmount` 作键。用 `scaled` 做并行/批次缩放，用 `writeToNBT` / `readFromNBT` 存取，不把总量拆成 `FluidStack[]`。
+- 用 [`LongFluidEjection`](../src/main/java/com/newmaa/othtech/utils/LongFluidEjection.java) 的 `fits` 预检有效输出仓，配方完成后用 `transfer` 出料。控制器负责存档、满仓重试和是否允许丢弃余量；开启防虚空时不能把未写入量当作已产出。GUI 和 Waila 每种流体同步一份身份和一个 `long`，不回填 GT 的 `mOutputFluids`。可参考 [T4 太空钻机](../src/main/java/com/newmaa/othtech/machine/OTETileEntityModulePumpT4.java)。
+
 ## 机器案例索引
 
 以下是排查入口，不是写死的规格。档位、成本、节点和视觉效果以当前需求及源码为准。

@@ -15,6 +15,15 @@
     "category": "player",
     "sounds": ["weapons/longinus/pickup"]
   },
+  "machines.speaking_stone.strange_music": {
+    "category": "record",
+    "sounds": [
+      {
+        "name": "dongnan_kuxingshan",
+        "stream": true
+      }
+    ]
+  },
   "machines.abstract_sanctum": {
     "category": "block",
     "sounds": [

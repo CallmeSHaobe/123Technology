@@ -1,6 +1,7 @@
 package com.newmaa.othtech.machine.machineclass;
 
 import static gregtech.api.enums.GTValues.V;
+import static gregtech.api.enums.MetaTileEntityIDs.Hatch_Input_Steam;
 import static gregtech.api.metatileentity.BaseTileEntity.TOOLTIP_DELAY;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTUtility.validMTEList;
@@ -24,7 +25,9 @@ import com.gtnewhorizons.modularui.api.screen.ModularWindow;
 import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
 import com.gtnewhorizons.modularui.common.widget.DrawableWidget;
 import com.gtnewhorizons.modularui.common.widget.FakeSyncWidget;
+import com.newmaa.othtech.common.compat.gtnl.GtnlSteamCompat;
 import com.newmaa.othtech.machine.gui.OTHMultiMachineGui;
+import com.newmaa.othtech.utils.ModsEnum;
 
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.Textures;
@@ -38,6 +41,7 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.interfaces.tileentity.IOverclockDescriptionProvider;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.metatileentity.implementations.MTEBasicMachine;
+import gregtech.api.metatileentity.implementations.MTEHatch;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
 import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
 import gregtech.api.objects.overclockdescriber.OverclockDescriber;
@@ -69,6 +73,7 @@ public abstract class OTHSteamMultiBase<T extends OTHSteamMultiBase<T>> extends 
     public ArrayList<MTEHatchSteamBusInput> mSteamInputs = new ArrayList<>();
     public ArrayList<MTEHatchSteamBusOutput> mSteamOutputs = new ArrayList<>();
     public ArrayList<MTEHatchCustomFluidBase> mSteamInputFluids = new ArrayList<>();
+    private final ArrayList<MTEHatch> gtnlSteamInputs = new ArrayList<>(1);
 
     public OTHSteamMultiBase(String aName) {
         super(aName);
@@ -131,6 +136,10 @@ public abstract class OTHSteamMultiBase<T extends OTHSteamMultiBase<T>> extends 
     }
 
     public int getTotalSteamStored() {
+        if (hasGtnlSteamInput()) {
+            FluidStack steam = getGtnlSteamInput().getFluid();
+            return steam == null ? 0 : steam.amount;
+        }
         int aSteam = 0;
         for (FluidStack aFluid : getAllSteamStacks()) {
             aSteam += aFluid.amount;
@@ -139,6 +148,7 @@ public abstract class OTHSteamMultiBase<T extends OTHSteamMultiBase<T>> extends 
     }
 
     public int getTotalSteamCapacity() {
+        if (hasGtnlSteamInput()) return getGtnlSteamInput().getCapacity();
         int aSteam = 0;
         for (MTEHatchCustomFluidBase tHatch : validMTEList(mSteamInputFluids)) {
             aSteam += tHatch.getRealCapacity();
@@ -146,7 +156,39 @@ public abstract class OTHSteamMultiBase<T extends OTHSteamMultiBase<T>> extends 
         return aSteam;
     }
 
+    protected boolean hasGtnlSteamInput() {
+        return !gtnlSteamInputs.isEmpty() && gtnlSteamInputs.get(0)
+            .isValid();
+    }
+
+    private MTEHatch getGtnlSteamInput() {
+        return gtnlSteamInputs.get(0);
+    }
+
+    protected static long steamUsage(long eut, int efficiency) {
+        return eut * 10000 / Math.max(1000, efficiency);
+    }
+
+    protected boolean drainGtnlSteam(long steamEquivalent, boolean commit) {
+        if (steamEquivalent <= 0) return true;
+        if (!hasGtnlSteamInput() || !ModsEnum.GTNL.isModLoaded()) return false;
+        MTEHatch hatch = getGtnlSteamInput();
+        FluidStack stored = hatch.getFluid();
+        if (stored == null || stored.amount <= 0) return false;
+        int factor = GtnlSteamCompat.steamEfficiency(stored);
+        if (factor <= 0) return false;
+        // GTNL uses whole litres, rounded down with a minimum of one litre per powered tick.
+        long litres = Math.max(1, steamEquivalent / factor);
+        if (litres > stored.amount) return false;
+        FluidStack simulated = hatch.drain((int) litres, false);
+        if (simulated == null || !simulated.isFluidEqual(stored) || simulated.amount != litres) return false;
+        if (!commit) return true;
+        FluidStack drained = hatch.drain((int) litres, true);
+        return drained != null && drained.amount == litres;
+    }
+
     public boolean tryConsumeSteam(int aAmount) {
+        if (hasGtnlSteamInput()) return drainGtnlSteam(aAmount, true);
         if (getTotalSteamStored() <= 0) {
             return false;
         } else {
@@ -167,6 +209,7 @@ public abstract class OTHSteamMultiBase<T extends OTHSteamMultiBase<T>> extends 
                 this.mSteamOutputs.clear();
                 this.mInputHatches.clear();
                 this.mSteamInputFluids.clear();
+                gtnlSteamInputs.clear();
                 this.mOutputHatches.clear();
             }
         }
@@ -176,9 +219,10 @@ public abstract class OTHSteamMultiBase<T extends OTHSteamMultiBase<T>> extends 
     @Override
     public boolean onRunningTick(ItemStack aStack) {
         if (lEUt < 0) {
-            long aSteamVal = ((-lEUt * 10000) / Math.max(1000, mEfficiency));
-            // Logger.INFO("Trying to drain "+aSteamVal+" steam per tick.");
-            if (!tryConsumeSteam((int) aSteamVal)) {
+            long steamPerTick = steamUsage(-lEUt, mEfficiency);
+            boolean supplied = hasGtnlSteamInput() ? drainGtnlSteam(steamPerTick, true)
+                : steamPerTick <= Integer.MAX_VALUE && tryConsumeSteam((int) steamPerTick);
+            if (!supplied) {
                 stopMachine(ShutDownReasonRegistry.POWER_LOSS);
                 return false;
             }
@@ -199,14 +243,15 @@ public abstract class OTHSteamMultiBase<T extends OTHSteamMultiBase<T>> extends 
 
     /** 锁定蒸汽的流体仓(含GTPP蒸汽仓与本模组大型蒸汽仓)进蒸汽输入列表，只允许一个。 */
     public boolean addSteamInputFluidHatch(final IGregTechTileEntity aTileEntity, final int aBaseCasingIndex) {
-        if (aTileEntity == null) return false;
-        final IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
-        if (!(aMetaTileEntity instanceof MTEHatchCustomFluidBase fluidHatch)) return false;
-        if (fluidHatch.mLockedFluid == null || !fluidHatch.mLockedFluid.equals(Materials.Steam.mGas)) return false;
-        if (!mSteamInputFluids.isEmpty()) return false;
-
-        addIfSmartInput(fluidHatch);
-        return addToMachineListInternal(mSteamInputFluids, fluidHatch, aBaseCasingIndex);
+        if (aTileEntity == null || hasSteamInput()) return false;
+        if (aTileEntity.getMetaTileEntity() instanceof MTEHatchCustomFluidBase fluidHatch
+            && Materials.Steam.mGas.equals(fluidHatch.mLockedFluid)) {
+            addIfSmartInput(fluidHatch);
+            return addToMachineListInternal(mSteamInputFluids, fluidHatch, aBaseCasingIndex);
+        }
+        if (!ModsEnum.GTNL.isModLoaded()) return false;
+        MTEHatch hatch = GtnlSteamCompat.getSteamInputHatch(aTileEntity);
+        return hatch != null && addToMachineListInternal(gtnlSteamInputs, hatch, aBaseCasingIndex);
     }
 
     public boolean addSteamBusInput(final IGregTechTileEntity aTileEntity, final int aBaseCasingIndex) {
@@ -335,6 +380,7 @@ public abstract class OTHSteamMultiBase<T extends OTHSteamMultiBase<T>> extends 
         super.clearHatches();
         mInputHatches.clear();
         mSteamInputFluids.clear();
+        gtnlSteamInputs.clear();
         mSteamInputs.clear();
         mSteamOutputs.clear();
         mOutputHatches.clear();
@@ -509,9 +555,11 @@ public abstract class OTHSteamMultiBase<T extends OTHSteamMultiBase<T>> extends 
     }
 
     protected static <T extends OTHSteamMultiBase<T>> HatchElementBuilder<T> buildSteamInput(Class<T> typeToken) {
+        int[] hatchIds = { Hatch_Input_Steam.ID };
+        if (ModsEnum.GTNL.isModLoaded()) hatchIds = ArrayUtils.addAll(hatchIds, GtnlSteamCompat.steamInputHatchIds());
         return buildHatchAdder(typeToken).adder(OTHSteamMultiBase::addSteamInputFluidHatch)
-            .hatchIds(31040)
-            .shouldReject(t -> !t.mSteamInputFluids.isEmpty());
+            .hatchIds(hatchIds)
+            .shouldReject(OTHSteamMultiBase::hasSteamInput);
     }
 
     @Override
@@ -528,8 +576,12 @@ public abstract class OTHSteamMultiBase<T extends OTHSteamMultiBase<T>> extends 
         }
     }
 
+    protected final boolean hasSteamInput() {
+        return !mSteamInputFluids.isEmpty() || !gtnlSteamInputs.isEmpty();
+    }
+
     protected final void checkHasSteamInput(List<StructureError> errors) {
-        if (mSteamInputFluids.isEmpty()) {
+        if (!hasSteamInput()) {
             errors.add(StructureErrors.of("GT5U.gui.text.structure_error.missing_steam_input"));
         }
     }
