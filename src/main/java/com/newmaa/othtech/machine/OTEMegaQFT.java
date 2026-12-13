@@ -33,6 +33,7 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
@@ -53,6 +54,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.block.BlockQuantumGlass;
 
 // spotless:off
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEMegaQFT extends OTHMultiMachineBase<OTEMegaQFT> {
 
     private int stabilisationFieldMetadata = 0;
@@ -76,9 +78,6 @@ public class OTEMegaQFT extends OTHMultiMachineBase<OTEMegaQFT> {
     private final int depthOffSet = 1;
 
     private static IStructureDefinition<OTEMegaQFT> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] { EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":",
-        translateToLocal("ote.cm.mqft.0")   };
 
     //Structured by LyeeR-Version-1, 商陆-Version-2
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader.loadCompressed("/assets/123technology/structures/ote/OTEMegaQFT_shapeMain.shape.gz");
@@ -310,7 +309,8 @@ public class OTEMegaQFT extends OTHMultiMachineBase<OTEMegaQFT> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.mqft.0")   };
     }
 
     @Override
@@ -438,27 +438,27 @@ public class OTEMegaQFT extends OTHMultiMachineBase<OTEMegaQFT> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.mqft.0"))
-            .addInfo(translateToLocal("ote.tm.mqft.1"))
-            .addInfo(translateToLocal("ote.tm.mqft.2"))
-            .addInfo(translateToLocal("ote.tm.mqft.3"))
-            .addInfo(translateToLocal("ote.tm.mqft.4"))
-            .addInfo(translateToLocal("ote.tm.mqft.5"))
-            .addInfo(translateToLocal("ote.tm.mqft.6"))
-            .addInfo(translateToLocal("ote.tm.mqft.7"))
-            .addInfo(translateToLocal("ote.tm.mqft.8"))
-            .addInfo(translateToLocal("ote.tm.mqft.9"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.mqft.0"))
+            .addInfo(OTHLocalization.text("ote.tm.mqft.1"))
+            .addInfo(OTHLocalization.text("ote.tm.mqft.2"))
+            .addInfo(OTHLocalization.text("ote.tm.mqft.3"))
+            .addInfo(OTHLocalization.text("ote.tm.mqft.4"))
+            .addInfo(OTHLocalization.text("ote.tm.mqft.5"))
+            .addInfo(OTHLocalization.text("ote.tm.mqft.6"))
+            .addInfo(OTHLocalization.text("ote.tm.mqft.7"))
+            .addInfo(OTHLocalization.text("ote.tm.mqft.8"))
+            .addInfo(OTHLocalization.text("ote.tm.mqft.9"))
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§b123Technology - Make QFT great again!")
-            .addController(translateToLocal("ote.tn.mqft"))
+            .addController(OTHLocalization.text("ote.tn.mqft"))
             .beginStructureBlock(35, 46, 35, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
-            .addMufflerHatch(translateToLocal("oth.hint.any_muffler_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
+            .addMufflerHatch(OTHLocalization.text("oth.hint.any_muffler_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

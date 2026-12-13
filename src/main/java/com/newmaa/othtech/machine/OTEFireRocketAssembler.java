@@ -39,6 +39,7 @@ import com.newmaa.othtech.common.blocks.te.OTERocketRender;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.machine.hatch.OTERocketSchematicHatch;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.SoundResource;
@@ -61,6 +62,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEFireRocketAssembler extends OTHMultiMachineBase<OTEFireRocketAssembler>
     implements ISurvivalConstructable, IConstructable {
 
@@ -118,9 +120,6 @@ public class OTEFireRocketAssembler extends OTHMultiMachineBase<OTEFireRocketAss
     private final int depthOffSet = 3;
 
     private static IStructureDefinition<OTEFireRocketAssembler> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("otht.cm.nasa.0") };
 
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
         .loadCompressed("/assets/123technology/structures/ote/OTEFireRocketAssembler_shapeMain.shape.gz");
@@ -261,7 +260,8 @@ public class OTEFireRocketAssembler extends OTHMultiMachineBase<OTEFireRocketAss
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("otht.cm.nasa.0") };
     }
 
     @Override
@@ -324,25 +324,25 @@ public class OTEFireRocketAssembler extends OTHMultiMachineBase<OTEFireRocketAss
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(EnumChatFormatting.BLUE + translateToLocal("ote.tm.nasa.0"))
-            .addInfo(EnumChatFormatting.ITALIC + translateToLocal("ote.tm.nasa.1"))
-            .addInfo(EnumChatFormatting.ITALIC + translateToLocal("ote.tm.nasa.2"))
-            .addInfo(EnumChatFormatting.ITALIC + translateToLocal("ote.tm.nasa.3"))
-            .addInfo(EnumChatFormatting.ITALIC + translateToLocal("ote.tm.nasa.4"))
-            .addInfo(EnumChatFormatting.DARK_RED + translateToLocal("ote.tm.nasa.5"))
+        tt.addMachineType(EnumChatFormatting.BLUE + OTHLocalization.text("ote.tm.nasa.0"))
+            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.nasa.1"))
+            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.nasa.2"))
+            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.nasa.3"))
+            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.nasa.4"))
+            .addInfo(EnumChatFormatting.DARK_RED + OTHLocalization.text("ote.tm.nasa.5"))
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - FIRE-RocketAssembler")
-            .addController(translateToLocal("ote.tn.nasa"))
+            .addController(OTHLocalization.text("ote.tn.nasa"))
             .beginStructureBlock(37, 17, 13, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .addOtherStructurePart(
-                translateToLocal(OTERocketSchematicHatch.NAME_KEY),
-                translateToLocal("ote.nasa.schematic_hatch_hint"),
+                OTHLocalization.text(OTERocketSchematicHatch.NAME_KEY),
+                OTHLocalization.text("ote.nasa.schematic_hatch_hint"),
                 1)
             .toolTipFinisher();
         return tt;

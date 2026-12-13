@@ -230,13 +230,8 @@ public class MachineLoader {
                 IDs + 74,
                 "OTHLargeEssentiaGenerator",
                 translateToLocal("ote.tn.essentia_generator")));
-        OTHItemList.SpeakingStone.set(
-            new OTESpeakingStone(
-                IDs + 75,
-                "OTESpeakingStone",
-                translateToLocal("ote.tn.speaking_stone"),
-                new String[] { translateToLocal("ote.speaking_stone.tooltip"),
-                    EnumChatFormatting.YELLOW + "123Technology" }));
+        OTHItemList.SpeakingStone
+            .set(new OTESpeakingStone(IDs + 75, "OTESpeakingStone", translateToLocal("ote.tn.speaking_stone")));
         OTHItemList.DeepSeiko.set(new OTEDeepSeiko(IDs + 9, "DeepSeiko", translateToLocal("ote.tn.ds")));
         OTHItemList.BBPlasmaForgeModule.set(
             new OTEBBPlasmaForgeModule(

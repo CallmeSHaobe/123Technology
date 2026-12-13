@@ -1,7 +1,6 @@
 package com.newmaa.othtech.machine;
 
 import static gregtech.api.enums.GTValues.emptyFluidStackArray;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -24,6 +23,7 @@ import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.common.world.EntanglementPointData;
 import com.newmaa.othtech.machine.gui.OTEEntanglementModuleGui;
 import com.newmaa.othtech.machine.machineclass.EntanglementModuleInputs;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -51,6 +51,7 @@ import tectech.thing.metaTileEntity.multi.base.parameter.IntegerParameter;
 import tectech.thing.metaTileEntity.multi.base.parameter.Parameter;
 import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTexture;
 
+@IMetaTileEntity.SkipGenerateDescription
 public final class OTEExoticEntanglementResolverModule extends TileEntityModuleBase implements IParametrized {
 
     // ===================== Tuning Constants =====================
@@ -393,19 +394,19 @@ public final class OTEExoticEntanglementResolverModule extends TileEntityModuleB
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return new MultiblockTooltipBuilder().addMachineType(translateToLocal("ote.entanglement.machine_type"))
-            .addInfo(translateToLocal("ote.tm.so.0"))
-            .addInfo(translateToLocal("ote.tm.so.7"))
-            .addInfo(translateToLocal("ote.tm.so.3"))
-            .addInfo(translateToLocal("ote.tm.so.5"))
-            .addInfo(translateToLocal("ote.tm.so.6"))
-            .addInfo(translateToLocal("ote.tm.so.2"))
-            .addInfo(translateToLocal("gt.blockmachines.multimachine.project.ig.motorT4"))
+        return new MultiblockTooltipBuilder().addMachineType(OTHLocalization.text("ote.entanglement.machine_type"))
+            .addInfo(OTHLocalization.text("ote.tm.so.0"))
+            .addInfo(OTHLocalization.text("ote.tm.so.7"))
+            .addInfo(OTHLocalization.text("ote.tm.so.3"))
+            .addInfo(OTHLocalization.text("ote.tm.so.5"))
+            .addInfo(OTHLocalization.text("ote.tm.so.6"))
+            .addInfo(OTHLocalization.text("ote.tm.so.2"))
+            .addInfo(OTHLocalization.text("gt.blockmachines.multimachine.project.ig.motorT4"))
             .addSeparator()
             .addInfo(EnumChatFormatting.LIGHT_PURPLE + "§o§l123Technology - ProjectExotic : Resolver")
             .beginStructureBlock(1, 5, 2, false)
-            .addController(translateToLocal("ote.entanglement.structure"))
-            .addCasingInfoRange(translateToLocal("ote.tm.pump.9"), 0, 9, false)
+            .addController(OTHLocalization.text("ote.entanglement.structure"))
+            .addCasingInfoRange(OTHLocalization.text("ote.tm.pump.9"), 0, 9, false)
             .toolTipFinisher();
     }
 }

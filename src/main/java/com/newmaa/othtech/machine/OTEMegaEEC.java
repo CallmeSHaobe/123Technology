@@ -8,7 +8,6 @@ import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_ON;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FUSION1_GLOW;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
-import static net.minecraft.util.StatCollector.translateToLocal;
 import static tectech.thing.casing.TTCasingsContainer.sBlockCasingsTT;
 
 import java.nio.charset.StandardCharsets;
@@ -47,6 +46,7 @@ import com.mojang.authlib.GameProfile;
 import com.newmaa.othtech.machine.machineclass.OTHMobHandlerLoader;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import bartworks.API.BorosilicateGlass;
@@ -75,6 +75,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import tectech.thing.block.BlockQuantumGlass;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
 
     private static final Logger LOG_PREVIEW = LogManager.getLogger("123Technology/MegaEECPreview");
@@ -101,9 +102,6 @@ public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
     private final int depthOffSet = 26;
 
     private static IStructureDefinition<OTEMegaEEC> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.eec.0") };
 
     private static final String[][] shapeMain = ShapeLoader
         .loadCompressed("/assets/123technology/structures/ote/OTEMegaEEC_main.shape.gz");
@@ -417,7 +415,8 @@ public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.eec.0") };
     }
 
     @Override
@@ -479,21 +478,21 @@ public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.eec.0"))
-            .addInfo(translateToLocal("ote.tm.eec.1"))
-            .addInfo(translateToLocal("ote.tm.eec.2"))
-            .addInfo(translateToLocal("ote.tm.eec.3"))
-            .addInfo(translateToLocal("ote.tm.eec.4"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.eec.0"))
+            .addInfo(OTHLocalization.text("ote.tm.eec.1"))
+            .addInfo(OTHLocalization.text("ote.tm.eec.2"))
+            .addInfo(OTHLocalization.text("ote.tm.eec.3"))
+            .addInfo(OTHLocalization.text("ote.tm.eec.4"))
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - §4EEC")
-            .addController(translateToLocal("ote.tn.eec"))
+            .addController(OTHLocalization.text("ote.tn.eec"))
             .beginStructureBlock(50, 143, 56, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

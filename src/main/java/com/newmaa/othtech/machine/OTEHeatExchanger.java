@@ -8,7 +8,6 @@ import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.enums.Textures.BlockIcons.*;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_GLOW;
 import static gregtech.api.util.GTStructureUtility.*;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
 
@@ -26,6 +25,7 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
 import com.newmaa.othtech.machine.machineclass.OTHTTMultiMachineBaseEM;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Textures;
@@ -48,6 +48,7 @@ import tectech.thing.metaTileEntity.multi.base.IStatusFunction;
 import tectech.thing.metaTileEntity.multi.base.LedStatus;
 import tectech.thing.metaTileEntity.multi.base.Parameters;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEHeatExchanger extends OTHTTMultiMachineBaseEM implements ISurvivalConstructable, IConstructable {
 
     Parameters.Group.ParameterIn time;
@@ -66,9 +67,6 @@ public class OTEHeatExchanger extends OTHTTMultiMachineBaseEM implements ISurviv
     private final int depthOffSet = 0;
 
     private static IStructureDefinition<OTEHeatExchanger> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.exc.0") };
 
     // Structured by NewMaa
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
@@ -182,7 +180,8 @@ public class OTEHeatExchanger extends OTHTTMultiMachineBaseEM implements ISurviv
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.exc.0") };
     }
 
     @Override
@@ -214,21 +213,21 @@ public class OTEHeatExchanger extends OTHTTMultiMachineBaseEM implements ISurviv
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(EnumChatFormatting.BLUE + translateToLocal("ote.tm.exc.0"))
-            .addInfo(EnumChatFormatting.RED + translateToLocal("ote.tm.exc.1"))
-            .addInfo(EnumChatFormatting.RED + translateToLocal("ote.tm.exc.2"))
-            .addInfo(EnumChatFormatting.RED + translateToLocal("ote.tm.exc.3"))
-            .addInfo(EnumChatFormatting.YELLOW + translateToLocal("ote.tm.exc.4"))
+        tt.addMachineType(EnumChatFormatting.BLUE + OTHLocalization.text("ote.tm.exc.0"))
+            .addInfo(EnumChatFormatting.RED + OTHLocalization.text("ote.tm.exc.1"))
+            .addInfo(EnumChatFormatting.RED + OTHLocalization.text("ote.tm.exc.2"))
+            .addInfo(EnumChatFormatting.RED + OTHLocalization.text("ote.tm.exc.3"))
+            .addInfo(EnumChatFormatting.YELLOW + OTHLocalization.text("ote.tm.exc.4"))
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - FrostyHeatExchanger")
-            .addController(translateToLocal("ote.tn.exc"))
+            .addController(OTHLocalization.text("ote.tn.exc"))
             .beginStructureBlock(13, 8, 11, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

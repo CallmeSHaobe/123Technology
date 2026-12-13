@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Collections;
 import java.util.Deque;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -26,21 +27,25 @@ final class AyanamiDialogueText {
     static final int MAX_HISTORY_MESSAGES = 6;
     static final int MAX_NEARBY_LOOK_TARGETS = 6;
     static final int PERSONAL_SLOT_COUNT = 8;
-    private static final String NEARBY_LOOK_PREFIX = "[[look:nearby:";
+    private static final String LOOK_PREFIX = "[[look:";
+    private static final String INSPECT_PREFIX = "[[inspect:";
     private static final Pattern ITEM_TAG = Pattern
         .compile("\\[\\[item:(hold|use|eat|drop|left_click|right_click|hold_right):(hand|[1-8])\\]\\]");
     private static final int MAX_ITEM_LABEL = 64;
     private static final int MAX_ITEM_LABEL_SCAN = 256;
-    private static final Pattern CONTROL_TAG = Pattern.compile("\\[\\[(?:action|look|item):[^\\[\\]\\r\\n]*\\]\\]");
+    private static final Pattern CONTROL_TAG = Pattern
+        .compile("\\[\\[(?:action|look|inspect|item):[^\\[\\]\\r\\n]*\\]\\]");
     private static final int MAX_HISTORY_WIRE = (MAX_INPUT + MAX_REPLY) * 12 + 16;
     private static final String PERSONA_PATH = "/assets/123technology/dialogue/ayanami-persona.b64";
     private static final int MAX_PERSONA_BYTES = 24 * 1024;
     private static final String OUTPUT_RULES = "Use the player's language. Stay reserved, but answer fully: short for greetings; a few specific sentences for substantive questions. Expand when asked; avoid filler. "
-        + "Output only spoken dialogue, not narration, stage directions, thoughts or the player's lines. "
-        + "Never output commands, tool calls, formatting codes or claim to change the world. "
-        + "If a simple gesture fits, put exactly one of [[action:nod]], [[action:look_around]], [[action:wave]] "
-        + "on its own first line and put the spoken reply below it. To glance at a block in the server observations, "
+        + "Output one optional game tag alone on line 1, followed by a nonempty spoken reply on the next line. "
+        + "Without a tag, start directly with speech. In speech, no narration, stage directions, thoughts, "
+        + "player lines, commands, tool calls, formatting codes or claims to change the world. "
+        + "To glance at a block in the server observations, "
         + "instead use [[look:pointed]] or [[look:nearby:N]] with the listed number. "
+        + "To stop and inspect a visible GT machine or tile entity from these observations, instead use "
+        + "[[inspect:pointed]] or [[inspect:nearby:N]]. Inspection only animates you; it does not operate the block. "
         + "In this conversation you may act once on your own npc_inventory, never on player_held or player_inventory. "
         + "To take your item out of pocket N (1–8), put [[item:hold:N]] on the first line; this swaps it with your hand. "
         + "Use [[item:eat:hand]] for food, [[item:use:hand]] for milk or a supported drinkable potion, "
@@ -53,6 +58,8 @@ final class AyanamiDialogueText {
         + "are reported metadata, not proof a click will work; missing means unknown. "
         + "Only use a listed occupied slot when it fits this exchange. Don't discard items casually or claim success in advance. "
         + "Use at most one tag total, then spoken dialogue. Otherwise begin directly with the reply. "
+        + "For 'this machine', favor pointed; otherwise only infer a nearby target when clear, or ask which one. "
+        + "Machine labels identify types, not running state or contents. "
         + "arrival_origin describes origin, not a just-awoke event. Pointed describes terrain, not item ownership.";
 
     private AyanamiDialogueText() {}
@@ -104,7 +111,62 @@ final class AyanamiDialogueText {
     }
 
     static String systemPrompt(int limit) {
-        return personaPrompt() + "\n\n" + OUTPUT_RULES + " Keep the spoken reply within " + limit + " characters.";
+        return systemPrompt(limit, EnumSet.allOf(AyanamiAction.class));
+    }
+
+    static String systemPrompt(int limit, EnumSet<AyanamiAction> allowed) {
+        StringBuilder prompt = new StringBuilder(personaPrompt()).append("\n\n")
+            .append(OUTPUT_RULES);
+        AyanamiAction example = null;
+        for (AyanamiAction action : allowed) {
+            if (action.dialogueTicks() <= 0) continue;
+            if (example == null) {
+                example = action;
+                prompt.append("\n本轮可执行的姿势（标签不显示给玩家）：");
+            }
+            prompt.append("\n[[action:")
+                .append(action.getId())
+                .append("]] ");
+            switch (action) {
+                case NOD:
+                    prompt.append("点头，认同或答应 (nod)");
+                    break;
+                case LOOK_AROUND:
+                    prompt.append("环顾四周，寻找或好奇 (look around)");
+                    break;
+                case WAVE:
+                    prompt.append("挥手，招呼或告别 (wave)");
+                    break;
+                case HUG_KNEES:
+                    prompt.append("抱膝坐下，休息或独处 (sit hugging knees)");
+                    break;
+                case HANDS_BEHIND_BACK:
+                    prompt.append("双手背在身后，握腕静候或倾听 (hands behind back)");
+                    break;
+                case LOOK_AT_PALM:
+                    prompt.append("抬手端详掌心，思考触感或自身 (look at palm)");
+                    break;
+                case TURN_TO_SOUND:
+                    prompt.append("闻声回望，转头看向身后 (turn to sound)");
+                    break;
+                default:
+                    break;
+            }
+        }
+        if (example == null) {
+            prompt.append("\nNo pose tags available now. Do not claim to perform an unavailable pose.");
+        } else {
+            prompt.append("\n先理解玩家的实际意图。若明确请你做上列可用姿势（含同义说法），必须用对应标签执行，不要只口头答应，也不要改用点头代替。")
+                .append("否定、引用或仅讨论动作不算要求。平常根据对话、情绪和语气自主选择最自然的一个动作，也可以只说话；不要机械重复。")
+                .append("只可原样复制本轮可用的一个标签，独占首行，无引号、空格或代码块。下一行必须有台词。不要复述标签。")
+                .append("\n格式示例（仅示例，按实际意图选择）：\n[[action:")
+                .append(example.getId())
+                .append("]]\n嗯。\n");
+        }
+        return prompt.append(" Keep the spoken reply within ")
+            .append(limit)
+            .append(" characters.")
+            .toString();
     }
 
     static String personaPrompt() {
@@ -148,6 +210,10 @@ final class AyanamiDialogueText {
     }
 
     static Reply parse(String raw, int limit) {
+        return parse(raw, limit, EnumSet.allOf(AyanamiAction.class));
+    }
+
+    static Reply parse(String raw, int limit, EnumSet<AyanamiAction> allowed) {
         if (!validReplyLimit(limit)) throw new IllegalArgumentException("Invalid reply length limit.");
         // Parse raw lines before sanitizing them: stripped controls or surrounding spaces cannot create a valid tag.
         String text = raw.replace("\r\n", "\n");
@@ -157,29 +223,20 @@ final class AyanamiDialogueText {
         boolean stacked = hasControlTag(clean(body, body.length()));
         AyanamiAction action = null;
         int lookTarget = -1;
+        boolean inspect = false;
         ItemAction itemAction = null;
         if (!stacked) {
-            if (firstLine.startsWith("[[look:")) {
-                if ("[[look:pointed]]".equals(firstLine)) lookTarget = 0;
-                else if (firstLine.length() == NEARBY_LOOK_PREFIX.length() + 3
-                    && firstLine.startsWith(NEARBY_LOOK_PREFIX)
-                    && firstLine.endsWith("]]")) {
-                        int alias = firstLine.charAt(NEARBY_LOOK_PREFIX.length()) - '0';
-                        if (alias >= 1 && alias <= MAX_NEARBY_LOOK_TARGETS) lookTarget = alias;
-                    }
+            if (firstLine.startsWith(LOOK_PREFIX)) {
+                lookTarget = targetAlias(firstLine, LOOK_PREFIX);
+            } else if (firstLine.startsWith(INSPECT_PREFIX)) {
+                lookTarget = targetAlias(firstLine, INSPECT_PREFIX);
+                inspect = lookTarget >= 0;
             } else if (firstLine.startsWith("[[action:")) {
-                switch (firstLine) {
-                    case "[[action:nod]]":
-                        action = AyanamiAction.NOD;
+                for (AyanamiAction candidate : allowed) {
+                    if (candidate.dialogueTicks() > 0 && firstLine.equals("[[action:" + candidate.getId() + "]]")) {
+                        action = candidate;
                         break;
-                    case "[[action:look_around]]":
-                        action = AyanamiAction.LOOK_AROUND;
-                        break;
-                    case "[[action:wave]]":
-                        action = AyanamiAction.WAVE;
-                        break;
-                    default:
-                        break;
+                    }
                 }
             } else if (firstLine.startsWith("[[item:")) {
                 Matcher tag = ITEM_TAG.matcher(firstLine);
@@ -196,8 +253,18 @@ final class AyanamiDialogueText {
             }
         }
         String spoken = clean(stripControlTags(clean(text, text.length())), limit);
-        if (spoken.isEmpty()) return new Reply(spoken, null, -1, null);
-        return new Reply(spoken, action, lookTarget, itemAction);
+        if (spoken.isEmpty()) return new Reply(spoken, null, -1, false, null);
+        return new Reply(spoken, action, lookTarget, inspect, itemAction);
+    }
+
+    private static int targetAlias(String line, String prefix) {
+        if (line.equals(prefix + "pointed]]")) return 0;
+        String nearby = prefix + "nearby:";
+        if (line.length() == nearby.length() + 3 && line.startsWith(nearby) && line.endsWith("]]")) {
+            int alias = line.charAt(nearby.length()) - '0';
+            if (alias >= 1 && alias <= MAX_NEARBY_LOOK_TARGETS) return alias;
+        }
+        return -1;
     }
 
     private static boolean hasControlTag(String text) {
@@ -223,7 +290,9 @@ final class AyanamiDialogueText {
     }
 
     private static boolean startsControlTag(String line) {
-        return line.startsWith("[[item:") || line.startsWith("[[look:") || line.startsWith("[[action:");
+        return line.startsWith("[[item:") || line.startsWith(LOOK_PREFIX)
+            || line.startsWith(INSPECT_PREFIX)
+            || line.startsWith("[[action:");
     }
 
     static void appendExchange(Deque<Message> history, String input, String reply) {
@@ -289,12 +358,14 @@ final class AyanamiDialogueText {
         final String text;
         final AyanamiAction action;
         final int lookTarget;
+        final boolean inspect;
         final ItemAction itemAction;
 
-        Reply(String text, AyanamiAction action, int lookTarget, ItemAction itemAction) {
+        Reply(String text, AyanamiAction action, int lookTarget, boolean inspect, ItemAction itemAction) {
             this.text = text;
             this.action = action;
             this.lookTarget = lookTarget;
+            this.inspect = inspect;
             this.itemAction = itemAction;
         }
     }

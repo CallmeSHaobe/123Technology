@@ -10,15 +10,13 @@ import java.util.Set;
 
 import com.google.gson.Gson;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiAction;
+import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiBounds;
 
 /** Rigid, hierarchical bones in the standing OBJ's coordinate system. */
 public final class RenderAyanamiRig {
 
     public static final String HELD_ITEM_SOCKET = "right_hand";
     public static final float LONGINUS_GRIP_PITCH = -75F;
-    private static final float WALK_ARM_SWAY_DEGREES = 5;
-    private static final float WALK_LEG_SWING_DEGREES = 17;
-    private static final double WALK_CYCLE_BLOCKS = 0.70;
 
     private List<Bone> bones;
     private Map<String, Clip> clips;
@@ -63,9 +61,13 @@ public final class RenderAyanamiRig {
                     "Invalid pupil travel for " + bone.name);
                 for (float value : travel) require(Float.isFinite(value), "Non-finite pupil travel for " + bone.name);
             }
+            require(
+                Float.isFinite(bone.pupilHorizontalSlope)
+                    && (bone.pupilTravel != null || bone.pupilHorizontalSlope == 0),
+                "Invalid horizontal pupil slope for " + bone.name);
             if (bone.pupilUpTravel != null) {
                 require(
-                    bone.pupilTravel != null && Float.isFinite(bone.pupilUpTravel) && bone.pupilUpTravel > 0,
+                    bone.pupilTravel != null && Float.isFinite(bone.pupilUpTravel) && bone.pupilUpTravel >= 0,
                     "Invalid upward pupil travel for " + bone.name);
             }
             require(bone.meshes != null, "Missing mesh list for " + bone.name);
@@ -84,18 +86,41 @@ public final class RenderAyanamiRig {
         }
         require(root != null && !meshNames.isEmpty(), "No root or mesh binding");
         Bone socket = byName.get(HELD_ITEM_SOCKET);
+        Bone socketParent = socket == null ? null : byName.get(socket.parent);
         require(
-            socket != null && "right_arm".equals(socket.parent) && socket.meshes.length == 0,
-            "Missing held item socket under the right arm");
+            socketParent != null && socket.meshes.length == 0
+                && ("right_arm".equals(socketParent.name)
+                    || ("right_elbow".equals(socketParent.name) && "right_arm".equals(socketParent.parent))),
+            "Missing held item socket under the right arm or elbow");
         require(clips != null, "Missing clips");
         for (AyanamiAction action : AyanamiAction.values()) {
+            if (action.isQuiet() || action.isRecovery()) {
+                // These clips share the tick clock, not the OBJ tracks: Quiet has a deformed mesh cache,
+                // and recovery is solved from physical contacts.
+                Clip timed = new Clip();
+                timed.duration = action.isQuiet() ? AyanamiAction.QUIET_TICKS
+                    : action == AyanamiAction.RISE ? AyanamiBounds.RISE_TICKS : AyanamiBounds.RISE_START_TICK;
+                timed.tracks = new HashMap<>();
+                clips.put(action.getId(), timed);
+            }
             Clip clip = clip(action);
             require(clip != null && clip.duration > 0 && clip.tracks != null, "Invalid clip " + action.getId());
-            if (action == AyanamiAction.STANDING) require(clip.tracks.isEmpty(), "Standing must preserve the OBJ");
-            for (Map.Entry<String, float[][]> track : clip.tracks.entrySet()) {
-                require(byName.containsKey(track.getKey()), "Unknown animated bone " + track.getKey());
-                validateFrames(track.getValue(), clip.duration);
+            clip.action = action;
+            if (action == AyanamiAction.STANDING) {
+                require(clip.translations == null || clip.translations.isEmpty(), "Idle cannot move the root");
+                for (String bone : clip.tracks.keySet()) {
+                    require(bone.endsWith("_arm") || bone.endsWith("_elbow"), "Idle must leave gaze and gait free");
+                }
             }
+            validateTracks(clip.tracks, byName, clip.duration);
+            if (clip.translations != null) validateTracks(clip.translations, byName, clip.duration);
+        }
+    }
+
+    private static void validateTracks(Map<String, float[][]> tracks, Map<String, Bone> byName, int duration) {
+        for (Map.Entry<String, float[][]> track : tracks.entrySet()) {
+            require(byName.containsKey(track.getKey()), "Unknown animated bone " + track.getKey());
+            validateFrames(track.getValue(), duration);
         }
     }
 
@@ -114,14 +139,8 @@ public final class RenderAyanamiRig {
         float[] last = frames[frames.length - 1];
         require(first[0] == 0 && last[0] == duration, "Track must span the whole clip");
         for (int axis = 1; axis <= 3; axis++) {
-            require(first[axis] == last[axis], "Track must end at its starting rotation");
+            require(first[axis] == last[axis], "Track must end at its starting transform");
         }
-    }
-
-    public static float walkingStride(float limbSwing, float limbSwingAmount) {
-        // Vanilla integrates about four swing units per block. One cycle comprises two steps.
-        double phase = limbSwing * (2 * Math.PI / (4 * WALK_CYCLE_BLOCKS));
-        return (float) Math.cos(phase) * Math.max(0, Math.min(1, limbSwingAmount * 2.5F));
     }
 
     private static void require(boolean condition, String message) {
@@ -136,6 +155,7 @@ public final class RenderAyanamiRig {
         String[] meshes;
         // [maximum local X, maximum downward Y, dZ/dY] for rigid planar pupils.
         float[] pupilTravel;
+        float pupilHorizontalSlope;
         Float pupilUpTravel;
         public final transient List<Bone> children = new ArrayList<>();
 
@@ -157,6 +177,10 @@ public final class RenderAyanamiRig {
 
         public float[] pupilTravel() {
             return pupilTravel == null ? null : pupilTravel.clone();
+        }
+
+        public float pupilHorizontalSlope() {
+            return pupilHorizontalSlope;
         }
 
         public List<Bone> children() {
@@ -185,6 +209,11 @@ public final class RenderAyanamiRig {
             double angle = Math.toRadians(modelYaw);
             double cosine = Math.cos(angle), sine = Math.sin(angle);
             return new Gaze(cosine * x - sine * z, y, sine * x + cosine * z);
+        }
+
+        /** Undo authored translation before undoing the pivot rotation. */
+        public Gaze withoutTranslation(float[] translation) {
+            return new Gaze(x - translation[0], y - translation[1], z - translation[2]);
         }
 
         public Gaze inBoneSpace(float[] pivot, float[] rotation) {
@@ -217,26 +246,42 @@ public final class RenderAyanamiRig {
         public boolean pupilOffset(Bone eye, float[] result) {
             double dx = x - eye.pivot[0], dy = y - eye.pivot[1], dz = z - eye.pivot[2];
             float[] travel = eye.pupilTravel;
-            double slope = travel[2];
-            double planeScale = Math.sqrt(1 + slope * slope);
-            double forward = (slope * dy - dz) / planeScale;
-            if (forward <= 0.025) return false; // Behind the face or too close to resolve a look direction.
-            double up = (dy + slope * dz) / planeScale;
-            double horizontal = dx / (forward * 0.55);
+            double slope = travel[2], across = eye.pupilHorizontalSlope;
+            double upScale = Math.sqrt(1 + slope * slope);
+            double normalScale = Math.sqrt(1 + slope * slope + across * across);
+            double forward = (across * dx + slope * dy - dz) / normalScale;
+            if (forward <= 0.02875) return false; // Behind the face or too close to resolve a look direction.
+            double up = (dy + slope * dz) / upScale;
+            // The horizontal tangent is perpendicular to both the normal and the vertical tangent.
+            double right = ((1 + slope * slope) * dx - across * slope * dy + across * dz) / (upScale * normalScale);
+            double horizontal = right / (forward * 0.55);
             double vertical = up / (forward * 0.40);
             double limit = Math.max(1, Math.hypot(horizontal, vertical));
             result[0] = (float) (travel[0] * horizontal / limit);
             float verticalTravel = vertical < 0 ? travel[1] : eye.maxPupilUpTravel();
             result[1] = (float) (verticalTravel * vertical / limit);
-            result[2] = travel[2] * result[1];
+            result[2] = travel[2] * result[1] + eye.pupilHorizontalSlope * result[0];
             return result[0] != 0 || result[1] != 0;
         }
     }
 
     public static final class Clip {
 
+        private transient AyanamiAction action;
         private int duration;
+
+        boolean crouches() {
+            return action == AyanamiAction.INSPECT_MACHINE;
+        }
+
+        float recoveryTime(float tick) {
+            if (action == AyanamiAction.RISE) return AyanamiBounds.RISE_START_TICK + tick;
+            return action == AyanamiAction.DOWNED ? tick : -1;
+        }
+
+        private boolean linear;
         private Map<String, float[][]> tracks;
+        private Map<String, float[][]> translations;
 
         public float loopTime(long elapsedTicks, float partialTick) {
             if (elapsedTicks < 0) return 0;
@@ -247,36 +292,60 @@ public final class RenderAyanamiRig {
             return elapsedTicks < 0 ? 0 : Math.min(duration, elapsedTicks + partialTick);
         }
 
-        /** Explicit keyframes take priority; unanimated bones can still track gaze and locomotion. */
-        public void samplePose(String bone, float tick, float stride, float aimYaw, float aimPitch, float[] rotation) {
-            sample(bone, tick, rotation);
-            if (tracks.containsKey(bone)) return;
-            switch (bone) {
-                case "right_leg":
-                    rotation[0] = stride * WALK_LEG_SWING_DEGREES;
-                    break;
-                case "left_leg":
-                    rotation[0] = -stride * WALK_LEG_SWING_DEGREES;
-                    break;
-                case "right_arm":
-                    rotation[0] = -stride * WALK_ARM_SWAY_DEGREES;
-                    break;
-                case "left_arm":
-                    rotation[0] = stride * WALK_ARM_SWAY_DEGREES;
-                    break;
-                case "head":
-                    rotation[0] = aimPitch;
-                    rotation[1] = aimYaw;
-                    break;
-                default:
-                    break;
+        /** Authored poses own the bone and its distal hinge. Walking fills only unkeyed channels. */
+        public void samplePose(String bone, float tick, float phase, float weight, float aimYaw, float aimPitch,
+            float[] rotation, float[] translation) {
+            if (action.isRecovery()) {
+                AyanamiRecovery.sample(bone, recoveryTime(tick), rotation, translation);
+                return;
+            }
+            if (animated(bone) || parentPosed(bone)) {
+                sample(bone, tick, rotation);
+                sampleTranslation(bone, tick, translation);
+                // Keep passive arm motion at rest, fading to the existing gait at full stride.
+                if (weight > 0 && (bone.endsWith("_arm") || bone.endsWith("_elbow"))
+                    && (action == AyanamiAction.STANDING || action == AyanamiAction.NOD
+                        || action == AyanamiAction.LOOK_AROUND
+                        || (action == AyanamiAction.WAVE && bone.startsWith("left_")))) {
+                    float rest = 1 - Math.min(1, weight);
+                    float x = rotation[0] * rest, y = rotation[1] * rest, z = rotation[2] * rest;
+                    AyanamiWalk.sample(bone, phase, weight, rotation, translation);
+                    rotation[0] += x;
+                    rotation[1] += y;
+                    rotation[2] += z;
+                }
+                return;
+            }
+            AyanamiWalk.sample(bone, phase, weight, rotation, translation);
+            if ("head".equals(bone)) {
+                rotation[0] += aimPitch;
+                rotation[1] += aimYaw;
             }
         }
 
+        private boolean animated(String bone) {
+            return tracks.containsKey(bone) || (translations != null && translations.containsKey(bone));
+        }
+
+        private boolean parentPosed(String bone) {
+            return ("right_shin".equals(bone) && animated("right_leg"))
+                || ("left_shin".equals(bone) && animated("left_leg"))
+                || ("right_elbow".equals(bone) && animated("right_arm"))
+                || ("left_elbow".equals(bone) && animated("left_arm"));
+        }
+
         public void sample(String bone, float tick, float[] rotation) {
-            float[][] frames = tracks.get(bone);
+            sampleTrack(tracks.get(bone), tick, rotation);
+        }
+
+        /** Sample the bone's offset in blocks, in its parent's coordinate system. */
+        public void sampleTranslation(String bone, float tick, float[] translation) {
+            sampleTrack(translations == null ? null : translations.get(bone), tick, translation);
+        }
+
+        private void sampleTrack(float[][] frames, float tick, float[] result) {
             if (frames == null) {
-                rotation[0] = rotation[1] = rotation[2] = 0;
+                result[0] = result[1] = result[2] = 0;
                 return;
             }
             int i = 1;
@@ -284,9 +353,10 @@ public final class RenderAyanamiRig {
             float[] from = frames[i - 1];
             float[] to = frames[i];
             float t = Math.max(0, Math.min(1, (tick - from[0]) / (to[0] - from[0])));
-            t = t * t * (3 - 2 * t); // Smoothstep between authored rotations.
+            // The original Bezier clips use level handles a third of the way along each interval.
+            if (!linear) t = t * t * (3 - 2 * t);
             for (int axis = 0; axis < 3; axis++) {
-                rotation[axis] = from[axis + 1] + (to[axis + 1] - from[axis + 1]) * t;
+                result[axis] = from[axis + 1] + (to[axis + 1] - from[axis + 1]) * t;
             }
         }
     }

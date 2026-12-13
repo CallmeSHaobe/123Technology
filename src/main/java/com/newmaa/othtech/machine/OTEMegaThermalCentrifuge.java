@@ -3,7 +3,6 @@ package com.newmaa.othtech.machine;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
 
@@ -19,6 +18,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -38,6 +38,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEMegaThermalCentrifuge extends OTHMultiMachineBase<OTEMegaThermalCentrifuge> {
 
     // ===================== Tuning Constants =====================
@@ -158,12 +159,11 @@ public class OTEMegaThermalCentrifuge extends OTHMultiMachineBase<OTEMegaThermal
     private final int depthOffSet = 0;
 
     private static IStructureDefinition<OTEMegaThermalCentrifuge> STRUCTURE_DEFINITION = null;
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.mtc.0") };
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.mtc.0") };
     }
 
     @Override
@@ -201,25 +201,25 @@ public class OTEMegaThermalCentrifuge extends OTHMultiMachineBase<OTEMegaThermal
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.mtc.0"))
-            .addInfo(translateToLocal("ote.tm.mtc.1"))
-            .addInfo(translateToLocal("ote.tm.mtc.2"))
-            .addInfo(translateToLocal("ote.tm.mtc.3"))
-            .addInfo(translateToLocal("ote.tm.mtc.4"))
-            .addInfo(translateToLocal("ote.tm.mtc.5"))
-            .addInfo(translateToLocal("oth.tm.pollution"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.mtc.0"))
+            .addInfo(OTHLocalization.text("ote.tm.mtc.1"))
+            .addInfo(OTHLocalization.text("ote.tm.mtc.2"))
+            .addInfo(OTHLocalization.text("ote.tm.mtc.3"))
+            .addInfo(OTHLocalization.text("ote.tm.mtc.4"))
+            .addInfo(OTHLocalization.text("ote.tm.mtc.5"))
+            .addInfo(OTHLocalization.text("oth.tm.pollution"))
             .addPollutionAmount(POLLUTION_PER_SECOND)
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - §4MegaThermalCentrifuge")
-            .addController(translateToLocal("ote.tn.mtc"))
+            .addController(OTHLocalization.text("ote.tn.mtc"))
             .beginStructureBlock(15, 15, 15, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
-            .addMufflerHatch(translateToLocal("oth.hint.any_muffler_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
+            .addMufflerHatch(OTHLocalization.text("oth.hint.any_muffler_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

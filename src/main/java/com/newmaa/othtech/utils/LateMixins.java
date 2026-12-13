@@ -48,6 +48,14 @@ public class LateMixins implements ILateMixinLoader {
             mixins.add("PoweredElytraTextureMixin");
         }
         if (loadedMods.contains(CROPSNH_MODID)) mixins.add(CROP_LOADER_MIXIN);
+        if (loadedMods.contains("IC2") && FMLCommonHandler.instance()
+            .getSide() == Side.CLIENT) {
+            mixins.add("IC2ChaosLocaleMixin");
+        }
+        if (loadedMods.contains("Thaumcraft") && FMLCommonHandler.instance()
+            .getSide() == Side.CLIENT) {
+            mixins.add("VoidNexusResearchPaginationMixin");
+        }
         if (loadedMods.contains(BLOCK_RENDERER_MODID) && FMLCommonHandler.instance()
             .getSide() == Side.CLIENT) {
             mixins.add("VoidNexusStructureScanMixin");

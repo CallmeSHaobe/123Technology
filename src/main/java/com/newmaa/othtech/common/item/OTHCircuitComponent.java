@@ -10,6 +10,7 @@ import goodgenerator.items.GGMaterial;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitCalibration;
 import gregtech.common.tileentities.machines.multi.nanochip.util.CircuitComponent;
@@ -44,7 +45,9 @@ public enum OTHCircuitComponent {
     ASTRAL_TITANIUM_BOLT("OTHAstralTitaniumBolt", 23561, "oth.nac.exotic.astral_titanium_bolt",
         () -> MaterialsElements.STANDALONE.ASTRAL_TITANIUM.getBolt(1)),
     PROCESSED_EXOTIC_BOARD("OTHProcessedExoticBoard", 23562, "oth.nac.exotic.processed_board", EXOTIC_BOARD),
-    EXOTIC_MAINFRAME_CASING("OTHExoticMainframeCasing", 23567, "oth.nac.exotic.mainframe_casing", null, true);
+    EXOTIC_MAINFRAME_CASING("OTHExoticMainframeCasing", 23567, "oth.nac.exotic.mainframe_casing", null, true),
+    SILICON_NEURON("OTHSiliconNeuron", 23568, "oth.nac.silicon_neuron",
+        () -> GTModHandler.getModItem("TwistSpaceTechnology", "MetaItem01", 1, 26));
 
     public static final int EXOTIC_BOARD_FLUID_MODE = 6;
 

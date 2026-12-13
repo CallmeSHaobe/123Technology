@@ -7,7 +7,6 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofSpecifi
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,6 +34,7 @@ import com.newmaa.othtech.machine.gui.OTELargeEssentiaGeneratorGui;
 import com.newmaa.othtech.machine.hatch.OTEEssentiaInputHatch;
 import com.newmaa.othtech.machine.hatch.OTEEssentiaStockingInputBusME;
 import com.newmaa.othtech.machine.machineclass.EssentiaGeneratorFuel;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import goodgenerator.loader.Loaders;
@@ -58,6 +58,7 @@ import thaumcraft.api.aspects.Aspect;
 import thaumcraft.api.aspects.AspectList;
 import thaumcraft.common.config.ConfigBlocks;
 
+@IMetaTileEntity.SkipGenerateDescription
 public final class OTELargeEssentiaGenerator extends TTMultiblockBase implements ISurvivalConstructable {
 
     // ===================== Tuning Constants =====================
@@ -407,20 +408,20 @@ public final class OTELargeEssentiaGenerator extends TTMultiblockBase implements
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return new MultiblockTooltipBuilder().addMachineType(translateToLocal("ote.tn.essentia_generator"))
-            .addInfo(translateToLocal("oth.essentia.structure"))
-            .addInfo(translateToLocal("oth.essentia.output"))
-            .addInfo(translateToLocal("oth.essentia.me_tier"))
-            .addInfo(translateToLocal("oth.essentia.upgrades"))
+        return new MultiblockTooltipBuilder().addMachineType(OTHLocalization.text("ote.tn.essentia_generator"))
+            .addInfo(OTHLocalization.text("oth.essentia.structure"))
+            .addInfo(OTHLocalization.text("oth.essentia.output"))
+            .addInfo(OTHLocalization.text("oth.essentia.me_tier"))
+            .addInfo(OTHLocalization.text("oth.essentia.upgrades"))
             .addSeparator()
             .addInfo("§a123Technology - LargeEssentialGenerato")
-            .addController(translateToLocal("ote.tn.essentia_generator"))
+            .addController(OTHLocalization.text("ote.tn.essentia_generator"))
             .beginStructureBlock(9, 3, 9, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .toolTipFinisher();
     }
 

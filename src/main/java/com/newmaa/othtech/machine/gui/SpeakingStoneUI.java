@@ -40,6 +40,7 @@ public final class SpeakingStoneUI {
         BooleanSyncValue enabled = new BooleanSyncValue(stone::isBroadcastEnabled, stone::setBroadcastEnabled)
             .allowC2S();
         BooleanSyncValue broadcasting = new BooleanSyncValue(stone::isBroadcasting);
+        BooleanSyncValue strangeMusic = new BooleanSyncValue(stone::isStrangeMusic, stone::setStrangeMusic).allowC2S();
         StringSyncValue radius = new StringSyncValue(
             () -> Integer.toString(stone.getBroadcastRadius()),
             value -> {
@@ -49,10 +50,11 @@ public final class SpeakingStoneUI {
         syncManager.syncValue("speakingStoneEnabled", enabled);
         syncManager.syncValue("speakingStoneBroadcasting", broadcasting);
         syncManager.syncValue("speakingStoneRadius", radius);
+        syncManager.syncValue("speakingStoneStrangeMusic", strangeMusic);
 
-        ModularPanel main = ModularPanel.defaultPanel("speaking_stone", WIDTH, 139);
+        ModularPanel main = ModularPanel.defaultPanel("speaking_stone", WIDTH, 160);
         // The picker has no independent server state. Its selection uses the main panel's existing URL sync.
-        IPanelHandler presets = IPanelHandler.simple(main, (parent, player) -> buildPresets(url), true);
+        IPanelHandler presets = IPanelHandler.simple(main, (parent, player) -> buildPresets(url, strangeMusic), true);
         return main.child(text(IKey.lang("ote.tn.speaking_stone"), 10, 6, CONTENT_WIDTH).alignment(Alignment.Center))
             .child(text(IKey.lang(PREFIX + "stream_url"), 10, 22, CONTENT_WIDTH))
             .child(
@@ -102,10 +104,21 @@ public final class SpeakingStoneUI {
                     .maxWidth(CONTENT_WIDTH)
                     .left(10)
                     .top(113)
-                    .size(CONTENT_WIDTH, 22));
+                    .size(CONTENT_WIDTH, 22))
+            .child(
+                button(
+                    IKey.lang(() -> PREFIX + (strangeMusic.getBoolValue() ? "resume_radio" : "play_strange_music")),
+                    10,
+                    135,
+                    CONTENT_WIDTH,
+                    () -> {
+                        boolean local = !strangeMusic.getBoolValue();
+                        strangeMusic.setBoolValue(local);
+                        if (local) enabled.setBoolValue(true);
+                    }));
     }
 
-    private static ModularPanel buildPresets(StringSyncValue url) {
+    private static ModularPanel buildPresets(StringSyncValue url, BooleanSyncValue strangeMusic) {
         SpeakingStonePreset[] stations = SpeakingStonePreset.values();
         int row = 19;
         int backY = 50 + row * stations.length;
@@ -131,6 +144,7 @@ public final class SpeakingStoneUI {
                 });
                 panel.child(button(label, 10, y, CONTENT_WIDTH, () -> {
                     url.setStringValue(station.getUrl());
+                    strangeMusic.setBoolValue(false);
                     panel.closeIfOpen();
                 }));
                 y += row;

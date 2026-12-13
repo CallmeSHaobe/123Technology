@@ -53,8 +53,8 @@ public final class OTHWirelessModeButton {
         UITexture off, UITexture on, BiConsumer<RichTooltip, Boolean> tooltip) {
         BooleanSyncValue state = sync.findSyncHandler(key, BooleanSyncValue.class);
         BooleanSyncValue request = sync.findSyncHandler(key + "Request", BooleanSyncValue.class);
+        // ModularUI2 skips drawing disabled widgets. Keep the icon and requirement tooltip visible.
         return new ButtonWidget<>().overlay(new DynamicDrawable(() -> state.getBoolValue() ? on : off))
-            .setEnabledIf(button -> canClick.getAsBoolean())
             .onMousePressed(button -> {
                 if (button != 0 || !canClick.getAsBoolean()) return false;
                 request.setBoolValue(!state.getBoolValue(), false, true);

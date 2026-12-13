@@ -33,7 +33,7 @@ public final class RenderAyanamiEntity extends Render {
     private static final float BODY_SCALE = EntityAyanami.BODY_SCALE;
 
     public RenderAyanamiEntity() {
-        shadowSize = 0.35F * BODY_SCALE;
+        shadowSize = 0.4025F * BODY_SCALE; // World-space radius of the full-size character.
     }
 
     @Override
@@ -47,30 +47,34 @@ public final class RenderAyanamiEntity extends Render {
         float aimYaw = -MathHelper.clamp_float(MathHelper.wrapAngleTo180_float(headYaw - bodyYaw), -45, 45);
         float aimPitch = -MathHelper.clamp_float(lerp(npc.prevRotationPitch, npc.rotationPitch, partialTick), -25, 25);
         float swingAmount = lerp(npc.prevLimbSwingAmount, npc.limbSwingAmount, partialTick);
-        float swingPhase = npc.limbSwing - npc.limbSwingAmount * (1 - partialTick);
         ItemStack heldItem = npc.getHeldItem();
         AyanamiAction action = npc.getAction();
-        if ((talking && action == AyanamiAction.LOOK_AROUND) || (heldItem != null && action == AyanamiAction.WAVE)) {
+        if (heldItem != null && action == AyanamiAction.WAVE) {
             action = AyanamiAction.STANDING;
         }
-        // Use vanilla's interpolated horizontal-motion swing; onGround is not authoritative on the tracking client.
-        float stride = talking || action == AyanamiAction.AWAKENING
-            || action == AyanamiAction.STRIKE
-            || action == AyanamiAction.THRUST ? 0 : RenderAyanamiRig.walkingStride(swingPhase, swingAmount);
         long elapsed = npc.worldObj.getTotalWorldTime() - npc.getActionStartTick();
         float modelYaw = 180 - bodyYaw;
         int downedTicks = npc.getDownedTicksElapsed();
+        // Do not gate horizontal interpolation on onGround: the tracking client may not have a reliable value.
+        float phase = npc.getWalkPhase(partialTick);
+        float weight = talking || action.isOneShot() || action.isQuiet() || downedTicks >= 0 || npc.deathTime > 0 ? 0
+            : AyanamiWalk.weight(swingAmount);
+        if (action.isQuiet()) {
+            // Keep the authored head and pupil tracks while the server owns this stationary loop.
+            aimYaw = aimPitch = 0;
+            elapsed = Math.max(0L, elapsed) % AyanamiAction.QUIET_TICKS;
+        }
         // Watcher changes are sent even between movement updates. Interpolate within the reported tick.
         float downTime = downedTicks < 0 ? -1
             : Math.min(EntityAyanami.DOWNED_TICKS, downedTicks + MathHelper.clamp_float(partialTick, 0, 1));
-        float riseStart = EntityAyanami.DOWNED_TICKS - EntityAyanami.RISE_TICKS;
-        float tilt = downTime < 0 ? 0
-            : smooth(downTime / EntityAyanami.FALL_TICKS)
-                * (1 - smooth((downTime - riseStart) / EntityAyanami.RISE_TICKS));
+        if (action.isRecovery()) {
+            // The synchronized knockdown clock also survives saves and a blocked rise under a low ceiling.
+            elapsed = downedTicks - (action == AyanamiAction.RISE ? EntityAyanami.RISE_START_TICK : 0);
+        }
         // Lose focus early in the fall, and recover it near the end of getting up.
         float unfocused = downTime < 0 ? 0
             : smooth(downTime / 4F) * (1 - smooth((downTime - (EntityAyanami.DOWNED_TICKS - 6)) / 6F));
-        RenderAyanamiRig.Gaze gaze = unfocused == 1 ? null : gazeTarget(npc, modelYaw, partialTick);
+        RenderAyanamiRig.Gaze gaze = unfocused == 1 || action.isQuiet() ? null : gazeTarget(npc, modelYaw, partialTick);
         float eyeClosure = unfocused == 1 ? 0 : npc.getEyeClosure(partialTick) * (1 - unfocused);
 
         bindEntityTexture(npc);
@@ -80,14 +84,7 @@ public final class RenderAyanamiEntity extends Render {
             // The OBJ's face is toward -Z; Minecraft yaw zero faces +Z.
             GL11.glRotatef(modelYaw, 0, 1, 0);
             GL11.glScalef(BODY_SCALE, BODY_SCALE, BODY_SCALE);
-            if (downedTicks >= 0) {
-                if (tilt > 0) {
-                    float angle = 90F * tilt;
-                    GL11.glTranslatef(0, RenderAyanamiModel.backFallLift(angle), 0);
-                    // Facing -Z, positive pitch lays the back down along +Z.
-                    GL11.glRotatef(angle, 1, 0, 0);
-                }
-            } else if (npc.deathTime > 0) {
+            if (downedTicks < 0 && npc.deathTime > 0) {
                 float fall = MathHelper.sqrt_float(Math.max(0, (npc.deathTime + partialTick - 1) / 20F * 1.6F));
                 GL11.glRotatef(Math.min(1, fall) * 90, 0, 0, 1);
             }
@@ -95,13 +92,15 @@ public final class RenderAyanamiEntity extends Render {
                 action,
                 elapsed,
                 partialTick,
-                stride,
+                phase,
+                weight,
                 aimYaw,
                 aimPitch,
                 gaze,
                 eyeClosure,
                 unfocused,
-                heldItem == null ? null : () -> renderHeldItem(npc, heldItem));
+                heldItem == null || action.isRecovery() || action.isQuiet() ? null
+                    : () -> renderHeldItem(npc, heldItem));
         } finally {
             GL11.glPopMatrix();
         }
@@ -118,7 +117,7 @@ public final class RenderAyanamiEntity extends Render {
                 | GL11.GL_DEPTH_BUFFER_BIT
                 | GL11.GL_TRANSFORM_BIT);
         try {
-            // Keep items at their own size; the already-positioned hand socket still follows the larger body.
+            // Keep items at their own size after positioning the socket in model space.
             GL11.glScalef(1F / BODY_SCALE, 1F / BODY_SCALE, 1F / BODY_SCALE);
             GL11.glEnable(GL11.GL_TEXTURE_2D);
             GL11.glEnable(GL11.GL_NORMALIZE);

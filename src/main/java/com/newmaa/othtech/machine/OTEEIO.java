@@ -6,7 +6,6 @@ import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.enums.Textures.BlockIcons.*;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_FRONT_ASSEMBLY_LINE_GLOW;
 import static gregtech.api.util.GTStructureUtility.*;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
 
@@ -27,6 +26,7 @@ import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.EIOSpawnerBinding;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import crazypants.enderio.EnderIO;
 import gregtech.api.GregTechAPI;
@@ -44,6 +44,7 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings2;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEEIO extends OTHMultiMachineBase<OTEEIO> {
 
     public boolean mode = false;
@@ -57,9 +58,6 @@ public class OTEEIO extends OTHMultiMachineBase<OTEEIO> {
     private final int depthOffSet = 0;
 
     private static IStructureDefinition<OTEEIO> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.eio.0") };
 
     // Structured by LyeeR
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
@@ -219,7 +217,8 @@ public class OTEEIO extends OTHMultiMachineBase<OTEEIO> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.eio.0") };
     }
 
     @Override
@@ -253,23 +252,23 @@ public class OTEEIO extends OTHMultiMachineBase<OTEEIO> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(EnumChatFormatting.WHITE + translateToLocal("ote.tm.eio.0"))
-            .addInfo(EnumChatFormatting.ITALIC + translateToLocal("ote.tm.eio.1"))
-            .addInfo(EnumChatFormatting.ITALIC + translateToLocal("ote.tm.eio.2"))
-            .addInfo(EnumChatFormatting.LIGHT_PURPLE + translateToLocal("ote.tm.eio.3"))
-            .addInfo(EnumChatFormatting.LIGHT_PURPLE + translateToLocal("ote.tm.eio.4"))
-            .addInfo(EnumChatFormatting.LIGHT_PURPLE + translateToLocal("ote.tm.eio.5"))
-            .addInfo(translateToLocal("ote.tm.eio.6"))
+        tt.addMachineType(EnumChatFormatting.WHITE + OTHLocalization.text("ote.tm.eio.0"))
+            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.eio.1"))
+            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.eio.2"))
+            .addInfo(EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.tm.eio.3"))
+            .addInfo(EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.tm.eio.4"))
+            .addInfo(EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.tm.eio.5"))
+            .addInfo(OTHLocalization.text("ote.tm.eio.6"))
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - EnderIO")
-            .addController(translateToLocal("ote.tn.eio"))
+            .addController(OTHLocalization.text("ote.tn.eio"))
             .beginStructureBlock(7, 4, 5, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

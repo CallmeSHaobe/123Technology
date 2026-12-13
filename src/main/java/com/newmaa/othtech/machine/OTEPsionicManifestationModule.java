@@ -8,7 +8,6 @@ import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputBus;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTUtility.filterValidMTEs;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,6 +35,7 @@ import com.newmaa.othtech.machine.machineclass.OTHTTMultiMachineBaseEM;
 import com.newmaa.othtech.machine.machineclass.voidnexus.PsionicOutputQueue;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusCalculator;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusControllerTextures;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import appeng.api.networking.IGrid;
 import appeng.me.GridAccessException;
@@ -61,6 +61,7 @@ import gregtech.api.util.ParallelHelper;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.tileentities.machines.MTEHatchInputBusME;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
     implements IConstructable, ISurvivalConstructable {
 
@@ -281,7 +282,7 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { translateToLocal("ote.pmm.struct.description") };
+        return new String[] { OTHLocalization.text("ote.pmm.struct.description") };
     }
 
     @Override
@@ -630,19 +631,19 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tooltip = new MultiblockTooltipBuilder();
-        tooltip.addMachineType(translateToLocal("ote.tm.pmm.machine_type"))
-            .addInfo(translateToLocal("ote.tm.pmm.1"))
-            .addInfo(EnumChatFormatting.LIGHT_PURPLE + translateToLocal("ote.tm.pmm.2"))
-            .addInfo(translateToLocal("ote.tm.pmm.3"))
-            .addInfo(translateToLocal("ote.tm.pmm.4"))
-            .addInfo(translateToLocal("ote.tm.pmm.5"))
+        tooltip.addMachineType(OTHLocalization.text("ote.tm.pmm.machine_type"))
+            .addInfo(OTHLocalization.text("ote.tm.pmm.1"))
+            .addInfo(EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.tm.pmm.2"))
+            .addInfo(OTHLocalization.text("ote.tm.pmm.3"))
+            .addInfo(OTHLocalization.text("ote.tm.pmm.4"))
+            .addInfo(OTHLocalization.text("ote.tm.pmm.5"))
             .addSeparator()
             .addInfo("§b123Technology - PsionicManifestationModule")
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
             .beginStructureBlock(5, 2, 5, false)
-            .addController(translateToLocal("ote.tm.pmm.controller"))
+            .addController(OTHLocalization.text("ote.tm.pmm.controller"))
             .toolTipFinisher();
         return tooltip;
     }

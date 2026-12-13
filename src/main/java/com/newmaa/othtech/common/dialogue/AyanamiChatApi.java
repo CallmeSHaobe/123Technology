@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.io.StringReader;
+import java.math.BigDecimal;
 import java.net.HttpURLConnection;
 import java.net.MalformedURLException;
 import java.net.Proxy;
@@ -15,18 +16,26 @@ import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.charset.CodingErrorAction;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonPrimitive;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.JsonToken;
+import com.newmaa.othtech.common.dialogue.AyanamiDeepSeekSearch.SearchState;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Effort;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Mode;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Protocol;
+import com.newmaa.othtech.common.dialogue.AyanamiWebSearch.Source;
 
-/** Synchronous Chat Completions transport; invoke it from a bounded worker, never a game tick thread. */
+/** Synchronous provider transport; invoke it from a bounded worker, never a game tick thread. */
 public final class AyanamiChatApi {
 
     private static final int MAX_MESSAGES = 32;
@@ -34,14 +43,46 @@ public final class AyanamiChatApi {
     private static final int MAX_CONVERSATION_CHARS = 32768;
     private static final int MAX_REQUEST_BYTES = 128 * 1024;
     private static final int MAX_RESPONSE_BYTES = 256 * 1024;
-    private static final int MAX_REPLY_CHARS = 8192;
+    static final int MAX_REPLY_CHARS = 8192;
+    private static final String OPENAI_RESPONSES_URL = "https://api.openai.com/v1/responses";
+    private static final String DEEPSEEK_CHAT_URL = "https://api.deepseek.com/v1/chat/completions";
+    private static final int MAX_NATIVE_SOURCES = 4;
+    private static final int MAX_SOURCES_SNAPSHOT_CHARS = 3072;
     public static final int MAX_KEY_CHARS = 512;
 
     private AyanamiChatApi() {}
 
+    public enum Format {
+
+        CHAT_COMPLETIONS("/chat/completions"),
+        RESPONSES("/responses");
+
+        private final String suffix;
+
+        Format(String suffix) {
+            this.suffix = suffix;
+        }
+
+        public static Format parse(String text) {
+            if (text == null) throw new IllegalArgumentException("Missing chat API format.");
+            String name = text.trim()
+                .replace('-', '_')
+                .toUpperCase(Locale.ROOT);
+            return "CHAT".equals(name) ? CHAT_COMPLETIONS : Format.valueOf(name);
+        }
+    }
+
+    private enum Operation {
+        CHAT,
+        RESPONSES,
+        OPENAI_SEARCH,
+        DEEPSEEK_SEARCH
+    }
+
     public static final class Settings {
 
         private final URL endpoint;
+        private final Format format;
         private final String model;
         private final String apiKey;
         private final int connectTimeoutMillis;
@@ -76,7 +117,26 @@ public final class AyanamiChatApi {
         Settings(String endpoint, String model, boolean allowLoopbackHttp, int connectTimeoutMillis,
             int readTimeoutMillis, int maxOutputTokens, boolean useMaxCompletionTokens, Protocol protocol, Mode mode,
             Effort effort) {
-            this.endpoint = validateEndpoint(endpoint, allowLoopbackHttp);
+            this(
+                endpoint,
+                model,
+                allowLoopbackHttp,
+                connectTimeoutMillis,
+                readTimeoutMillis,
+                maxOutputTokens,
+                useMaxCompletionTokens,
+                protocol,
+                mode,
+                effort,
+                Format.CHAT_COMPLETIONS);
+        }
+
+        Settings(String endpoint, String model, boolean allowLoopbackHttp, int connectTimeoutMillis,
+            int readTimeoutMillis, int maxOutputTokens, boolean useMaxCompletionTokens, Protocol protocol, Mode mode,
+            Effort effort, Format format) {
+            if (format == null) throw new IllegalArgumentException("Missing chat API format.");
+            this.format = format;
+            this.endpoint = validateEndpoint(endpoint, allowLoopbackHttp, format);
             if (model == null || model.trim()
                 .isEmpty() || model.length() > 256 || hasControl(model)) {
                 throw new IllegalArgumentException("Invalid chat API model name.");
@@ -108,6 +168,7 @@ public final class AyanamiChatApi {
 
         private Settings(Settings source, String apiKey) {
             this.endpoint = source.endpoint;
+            this.format = source.format;
             this.model = source.model;
             this.connectTimeoutMillis = source.connectTimeoutMillis;
             this.readTimeoutMillis = source.readTimeoutMillis;
@@ -126,6 +187,25 @@ public final class AyanamiChatApi {
 
         boolean hasUsableKey() {
             return apiKey != null;
+        }
+
+        Format format() {
+            return format;
+        }
+
+        boolean canUseOpenAiHostedSearch() {
+            return isOfficialEndpoint(endpoint, "api.openai.com")
+                && ("/v1/chat/completions".equals(endpoint.getPath()) || "/v1/responses".equals(endpoint.getPath()));
+        }
+
+        boolean canUseConfiguredResponsesSearch() {
+            return format == Format.RESPONSES && "https".equals(endpoint.getProtocol());
+        }
+
+        boolean canUseDeepSeekHostedSearch() {
+            return format == Format.CHAT_COMPLETIONS && isOfficialEndpoint(endpoint, "api.deepseek.com")
+                && ("/chat/completions".equals(endpoint.getPath()) || "/v1/chat/completions".equals(endpoint.getPath()))
+                && "deepseek-flash".equals(model);
         }
 
         String credentialBinding() {
@@ -166,12 +246,42 @@ public final class AyanamiChatApi {
 
     static Completion completeWithUsage(Settings settings, List<Message> messages) throws IOException {
         if (settings == null) throw failure("Chat API settings are missing.");
+        Operation operation = settings.format == Format.RESPONSES ? Operation.RESPONSES : Operation.CHAT;
+        return execute(settings, settings.endpoint, messages, operation);
+    }
+
+    static Completion completeWithNativeSearch(Settings settings, List<Message> messages) throws IOException {
+        if (settings != null && settings.canUseOpenAiHostedSearch())
+            return execute(settings, new URL(OPENAI_RESPONSES_URL), messages, Operation.OPENAI_SEARCH);
+        if (settings != null && settings.canUseDeepSeekHostedSearch())
+            return execute(settings, new URL(DEEPSEEK_CHAT_URL), messages, Operation.DEEPSEEK_SEARCH);
+        throw failure("Hosted web search requires a supported official endpoint.");
+    }
+
+    /** Explicit server opt-in only: use the exact existing chat endpoint and its bound key. */
+    static Completion completeWithConfiguredResponsesSearch(Settings settings, List<Message> messages)
+        throws IOException {
+        if (settings == null || !settings.canUseConfiguredResponsesSearch())
+            throw failure("Configured web search requires Responses over HTTPS.");
+        return execute(settings, settings.endpoint, messages, Operation.OPENAI_SEARCH);
+    }
+
+    private static boolean isOfficialEndpoint(URL endpoint, String host) {
+        return "https".equals(endpoint.getProtocol()) && host.equalsIgnoreCase(endpoint.getHost())
+            && (endpoint.getPort() == -1 || endpoint.getPort() == 443)
+            && endpoint.getQuery() == null
+            && endpoint.getUserInfo() == null
+            && endpoint.getRef() == null;
+    }
+
+    private static Completion execute(Settings settings, URL endpoint, List<Message> messages, Operation operation)
+        throws IOException {
         String apiKey = settings.apiKey;
         if (apiKey == null) throw failure("Chat API key is missing.");
-        byte[] payload = requestBody(settings, messages);
+        byte[] payload = requestBody(settings, messages, operation);
         HttpURLConnection connection = null;
         try {
-            connection = (HttpURLConnection) settings.endpoint.openConnection(Proxy.NO_PROXY);
+            connection = (HttpURLConnection) endpoint.openConnection(Proxy.NO_PROXY);
             connection.setInstanceFollowRedirects(false);
             connection.setConnectTimeout(settings.connectTimeoutMillis);
             connection.setReadTimeout(settings.readTimeoutMillis);
@@ -201,8 +311,21 @@ public final class AyanamiChatApi {
                 throw failure("Chat API response exceeds the size limit.");
             }
             try (InputStream input = connection.getInputStream()) {
-                Completion reply = parseReply(readBody(input, responseDeadline));
-                return new Completion(reply.text.replace(apiKey, "[redacted]"), reply.usage);
+                String body = readBody(input, responseDeadline);
+                Completion reply;
+                if (operation == Operation.RESPONSES || operation == Operation.OPENAI_SEARCH) {
+                    reply = AyanamiResponses.parse(body, operation == Operation.OPENAI_SEARCH);
+                    reply = new Completion(reply.text, reply.usage, safeSources(reply.sources, apiKey), reply.searched);
+                } else if (operation == Operation.DEEPSEEK_SEARCH) {
+                    reply = parseDeepSeekSearch(body, apiKey);
+                } else {
+                    reply = parseReply(body);
+                }
+                return new Completion(
+                    reply.text.replace(apiKey, "[redacted]"),
+                    reply.usage,
+                    reply.sources,
+                    reply.searched);
             }
         } catch (ApiFailure | OutputBudgetException | RequestRejectedException e) {
             throw e;
@@ -216,7 +339,7 @@ public final class AyanamiChatApi {
         }
     }
 
-    private static URL validateEndpoint(String endpoint, boolean allowLoopbackHttp) {
+    private static URL validateEndpoint(String endpoint, boolean allowLoopbackHttp, Format format) {
         String error = "Chat API endpoint requires HTTPS or explicitly enabled loopback HTTP.";
         if (endpoint == null || endpoint.length() > 2048 || hasControl(endpoint)) {
             throw new IllegalArgumentException(error);
@@ -227,9 +350,9 @@ public final class AyanamiChatApi {
             String path = uri.getRawPath();
             if (path == null) throw new IllegalArgumentException(error);
             while (path.endsWith("/")) path = path.substring(0, path.length() - 1);
-            if (path.endsWith("/v1")) path += "/chat/completions";
-            if (!path.endsWith("/chat/completions")) {
-                throw new IllegalArgumentException("Chat API endpoint must end in /v1 or /chat/completions.");
+            if (path.endsWith("/v1")) path += format.suffix;
+            if (!path.endsWith(format.suffix)) {
+                throw new IllegalArgumentException("Chat API endpoint must end in /v1 or " + format.suffix + ".");
             }
             if (host == null || uri.getRawUserInfo() != null
                 || uri.getRawFragment() != null
@@ -278,7 +401,20 @@ public final class AyanamiChatApi {
         return true;
     }
 
-    private static byte[] requestBody(Settings settings, List<Message> messages) throws IOException {
+    static byte[] requestBody(Settings settings, List<Message> messages, boolean nativeSearch) throws IOException {
+        Operation operation;
+        if (nativeSearch) {
+            if (settings.canUseOpenAiHostedSearch()) operation = Operation.OPENAI_SEARCH;
+            else if (settings.canUseDeepSeekHostedSearch()) operation = Operation.DEEPSEEK_SEARCH;
+            else throw failure("Hosted web search requires a supported official endpoint.");
+        } else {
+            operation = settings.format == Format.RESPONSES ? Operation.RESPONSES : Operation.CHAT;
+        }
+        return requestBody(settings, messages, operation);
+    }
+
+    private static byte[] requestBody(Settings settings, List<Message> messages, Operation operation)
+        throws IOException {
         if (messages == null || messages.isEmpty() || messages.size() > MAX_MESSAGES) {
             throw failure("Invalid chat API message count.");
         }
@@ -297,17 +433,29 @@ public final class AyanamiChatApi {
         }
         JsonObject request = new JsonObject();
         request.addProperty("model", settings.model);
-        request.add("messages", items);
         request.addProperty("stream", false);
-        request.addProperty(
-            settings.useMaxCompletionTokens ? "max_completion_tokens" : "max_tokens",
-            settings.maxOutputTokens);
-        AyanamiReasoning.write(
-            request,
-            settings.reasoningProtocol,
-            settings.model,
-            settings.thinkingMode,
-            settings.reasoningEffort);
+        if (operation == Operation.RESPONSES || operation == Operation.OPENAI_SEARCH) {
+            AyanamiResponses.write(
+                request,
+                items,
+                settings.maxOutputTokens,
+                settings.reasoningProtocol,
+                settings.thinkingMode,
+                settings.reasoningEffort,
+                operation == Operation.OPENAI_SEARCH);
+        } else {
+            request.add("messages", items);
+            request.addProperty(
+                settings.useMaxCompletionTokens ? "max_completion_tokens" : "max_tokens",
+                settings.maxOutputTokens);
+            AyanamiReasoning.write(
+                request,
+                settings.reasoningProtocol,
+                settings.model,
+                settings.thinkingMode,
+                settings.reasoningEffort);
+            if (operation == Operation.DEEPSEEK_SEARCH) AyanamiDeepSeekSearch.addTool(request);
+        }
         byte[] body = request.toString()
             .getBytes(StandardCharsets.UTF_8);
         if (body.length > MAX_REQUEST_BYTES) throw failure("Chat API request exceeds the size limit.");
@@ -333,6 +481,74 @@ public final class AyanamiChatApi {
                 .toString();
         } catch (IOException e) {
             throw failure("Chat API returned invalid UTF-8.");
+        }
+    }
+
+    private static List<Source> safeSources(List<Source> sources, String apiKey) {
+        List<Source> safe = new ArrayList<>(MAX_NATIVE_SOURCES);
+        int chars = 0;
+        for (Source source : sources) {
+            if (safe.size() >= MAX_NATIVE_SOURCES) break;
+            if (source.url.contains(apiKey)) continue;
+            String title = source.title.replace(apiKey, "[redacted]");
+            int row = title.length() + source.url.length() + 8; // [n] title — URL, plus newline.
+            if (chars + row > MAX_SOURCES_SNAPSHOT_CHARS) continue;
+            safe.add(new Source(title, source.snippet.replace(apiKey, "[redacted]"), source.url));
+            chars += row;
+        }
+        return Collections.unmodifiableList(safe);
+    }
+
+    private static Completion parseDeepSeekSearch(String body, String apiKey) throws IOException {
+        JsonObject response;
+        try (JsonReader json = new JsonReader(new StringReader(body))) {
+            response = readSearchTree(json, 0).getAsJsonObject();
+            if (json.peek() != JsonToken.END_DOCUMENT) throw new IOException();
+        } catch (IOException | RuntimeException ignored) {
+            throw failure("Chat API returned invalid search JSON.");
+        }
+        SearchState state = AyanamiDeepSeekSearch.state(response);
+        if (state == SearchState.FAILED) throw failure("Hosted web search failed.");
+        if (state == SearchState.NOT_RUN || state == SearchState.NO_RESULTS)
+            return new Completion("", Usage.UNKNOWN, Collections.emptyList(), state == SearchState.NO_RESULTS);
+        Completion base = parseReply(body);
+        List<Source> sources = safeSources(AyanamiDeepSeekSearch.sources(response), apiKey);
+        String speech = AyanamiDeepSeekSearch.speech(response, sources);
+        if (speech.length() > MAX_REPLY_CHARS) speech = base.text;
+        return new Completion(speech, base.usage, sources, true);
+    }
+
+    /** The hosted-search adapter uses a shallow JSON tree; bound nested input before allocating it. */
+    private static JsonElement readSearchTree(JsonReader json, int depth) throws IOException {
+        if (depth > 24) throw new IOException();
+        switch (json.peek()) {
+            case BEGIN_OBJECT:
+                JsonObject object = new JsonObject();
+                json.beginObject();
+                while (json.hasNext()) {
+                    String key = json.nextName();
+                    if (object.has(key)) throw new IOException();
+                    object.add(key, readSearchTree(json, depth + 1));
+                }
+                json.endObject();
+                return object;
+            case BEGIN_ARRAY:
+                JsonArray array = new JsonArray();
+                json.beginArray();
+                while (json.hasNext()) array.add(readSearchTree(json, depth + 1));
+                json.endArray();
+                return array;
+            case STRING:
+                return new JsonPrimitive(json.nextString());
+            case NUMBER:
+                return new JsonPrimitive(new BigDecimal(json.nextString()));
+            case BOOLEAN:
+                return new JsonPrimitive(json.nextBoolean());
+            case NULL:
+                json.nextNull();
+                return JsonNull.INSTANCE;
+            default:
+                throw new IOException();
         }
     }
 
@@ -396,7 +612,7 @@ public final class AyanamiChatApi {
         return new Usage(input, output, total);
     }
 
-    private static long readTokenCount(JsonReader json) throws IOException {
+    static long readTokenCount(JsonReader json) throws IOException {
         if (json.peek() != JsonToken.NUMBER) {
             json.skipValue();
             return -1;
@@ -413,10 +629,18 @@ public final class AyanamiChatApi {
 
         final String text;
         final Usage usage;
+        final List<Source> sources;
+        final boolean searched;
 
         private Completion(String text, Usage usage) {
+            this(text, usage, Collections.emptyList(), false);
+        }
+
+        Completion(String text, Usage usage, List<Source> sources, boolean searched) {
             this.text = text;
             this.usage = usage;
+            this.sources = sources;
+            this.searched = searched;
         }
     }
 
@@ -427,7 +651,7 @@ public final class AyanamiChatApi {
         final long output;
         final long total;
 
-        private Usage(long input, long output, long total) {
+        Usage(long input, long output, long total) {
             this.input = input;
             this.output = output;
             this.total = total;
@@ -479,7 +703,7 @@ public final class AyanamiChatApi {
 
         private static final long serialVersionUID = 1L;
 
-        private OutputBudgetException() {
+        OutputBudgetException() {
             super("Chat API used its output budget before returning assistant text.");
         }
     }
