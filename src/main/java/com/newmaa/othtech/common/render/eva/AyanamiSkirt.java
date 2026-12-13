@@ -3,7 +3,7 @@ package com.newmaa.othtech.common.render.eva;
 /** Bend only the free hem; the pleated waistband remains welded to the torso. Coordinates are torso-local. */
 public final class AyanamiSkirt {
 
-    private static final double HIP = .9327693125;
+    private static final double HIP = AyanamiRecovery.HIP;
     private final float[] rotation = new float[3];
     private final float[] translation = new float[3];
     private double left, right, sin, cos, rootY;

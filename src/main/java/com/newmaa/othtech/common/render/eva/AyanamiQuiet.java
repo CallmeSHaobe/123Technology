@@ -11,14 +11,35 @@ import java.util.zip.GZIPInputStream;
 
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiAction;
 
-/** Blender-evaluated body poses. One shared topology, four loops; no Blender dependency at runtime. */
+/** Blender-evaluated body poses. One shared topology, three loops; no Blender dependency at runtime. */
 public final class AyanamiQuiet {
 
     public static final String RESOURCE = "models/AyanamiQuiet.bin.gz";
     private static final int TICKS = AyanamiAction.QUIET_TICKS;
     private static final int POSE_SIZE = 18; // 3x4 head transform, right and left eye offsets
     private final Map<AyanamiAction, Frames> clips = new EnumMap<>(AyanamiAction.class);
+    // AQ01 stores absolute vertex indices as unsigned shorts. Bound the total even for malformed packs.
+    private static final int MAX_VERTICES = 1 << 16;
+    private static final int MAX_CORNERS = 3 * 2 * MAX_VERTICES;
+    private static final java.util.Set<String> BODY = new java.util.HashSet<>(
+        java.util.Arrays.asList(
+            "torso",
+            "neck",
+            "skirt",
+            "bow",
+            "hair_back",
+            "right_arm",
+            "right_forearm",
+            "left_arm",
+            "left_forearm",
+            "right_upper_leg",
+            "right_calf",
+            "right_shoe",
+            "left_upper_leg",
+            "left_calf",
+            "left_shoe"));
     private final Map<String, Integer> starts = new HashMap<>();
+    private final Map<String, Integer> ends = new HashMap<>();
     private final int coordinates;
     final int[] corners;
     final float[] uv;
@@ -32,15 +53,18 @@ public final class AyanamiQuiet {
     private AyanamiQuiet(DataInputStream in) throws IOException {
         require(in.readInt() == 0x41513031, "Unsupported Quiet format"); // AQ01
         int parts = in.readUnsignedByte(), count = in.readUnsignedByte();
-        require(parts == 14 && count == 4, "Wrong Quiet part or clip count");
-        int[] indices = new int[3 * 8192];
+        require(parts == BODY.size() && count == 3, "Wrong Quiet part or clip count");
+        int[] indices = new int[MAX_CORNERS];
         float[] texture = new float[2 * indices.length];
         int vertices = 0, size = 0;
         for (int i = 0; i < parts; i++) {
             String name = in.readUTF();
-            require(starts.put(name, vertices * 3) == null, "Duplicate Quiet mesh");
+            require(BODY.contains(name) && starts.put(name, vertices * 3) == null, "Unknown or duplicate Quiet mesh");
             int end = vertices + in.readUnsignedShort(), length = in.readUnsignedShort() * 3;
-            require(end > vertices && end <= 4096 && length > 0 && size + length <= indices.length, "Bad mesh size");
+            require(
+                end > vertices && end <= MAX_VERTICES && length > 0 && size + length <= indices.length,
+                "Bad mesh size");
+            ends.put(name, end * 3);
             for (int j = 0; j < length; j++, size++) {
                 int index = in.readUnsignedShort();
                 require(index >= vertices && index < end, "Triangle outside its mesh");
@@ -91,6 +115,10 @@ public final class AyanamiQuiet {
 
     public int start(String mesh) {
         return starts.get(mesh);
+    }
+
+    public int end(String mesh) {
+        return ends.get(mesh);
     }
 
     public float[] newBody() {

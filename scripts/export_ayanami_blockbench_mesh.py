@@ -425,6 +425,9 @@ def main():
     parser.add_argument('--output-dir', type=Path, default=DEST, help='Destination for the game meshes, material, atlas and rig')
     parser.add_argument('--check', action='store_true', help='Verify outputs match without writing')
     args = parser.parse_args()
+    if args.output_dir.resolve() == DEST.resolve():
+        parser.error('The game now uses PX meshes. Run scripts/export_ayanami_px.py in Blender 5.3 '
+                     'or use --output-dir <archive directory> for the legacy Blockbench model.')
     try:
         model = json.loads(args.source.read_bytes(), object_pairs_hook=unique_object)
         outputs, stats = convert(model)

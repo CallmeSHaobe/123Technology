@@ -131,7 +131,8 @@ final class AyanamiSearchRouter {
         return safe("GTNH " + registeredName.replaceAll("[_.-]+", " ") + " machine guide recipe");
     }
 
-    private static String normalize(String text) {
+    /** Normalize one raw typed turn. Never run a command gate on sanitized or concatenated context. */
+    static String normalize(String text) {
         if (text == null || text.length() > MAX_INPUT) return "";
         // Reject mixed paragraphs, invisible text and terminal escapes instead of stripping potentially private input.
         if (text.codePoints()

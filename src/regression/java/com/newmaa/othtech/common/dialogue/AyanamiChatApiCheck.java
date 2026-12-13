@@ -21,6 +21,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Message;
 import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Settings;
+import com.newmaa.othtech.common.dialogue.AyanamiDialogueText.Follow;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Effort;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Mode;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Protocol;
@@ -37,6 +38,7 @@ public final class AyanamiChatApiCheck {
     private static final String MOCK_KEY = "mock-ayanami-key";
 
     public static void main(String[] args) throws Exception {
+        AyanamiPersonaPack.checkEnvelope();
         checkHistory();
         checkSceneMemory();
         AyanamiSearchRouterCheck.run();
@@ -44,6 +46,7 @@ public final class AyanamiChatApiCheck {
         AyanamiDeepSeekSearchCheck.run();
         checkWebSearchEvidence();
         checkPersonalItemDirectives();
+        checkFollowDirectives();
         AyanamiInputEditCheck.run();
         AyanamiDialogueText.Reply capped = AyanamiDialogueText
             .parse("[[action:nod]]\n" + "1234567890123456789012345678901" + "\uD83D\uDE00 extra", 32);
@@ -87,7 +90,7 @@ public final class AyanamiChatApiCheck {
             !unavailable.contains("[[action:") && unavailable.contains("No pose tags available"),
             "Do not advertise a gesture or example when none is available");
         AyanamiAction preset = AyanamiAction.WAVE;
-        for (String id : new String[] { "hug_knees", "hands_behind_back", "look_at_palm", "turn_to_sound" }) {
+        for (String id : new String[] { "hug_knees", "look_at_palm", "turn_to_sound" }) {
             preset = preset.next();
             String tag = "[[action:" + id + "]]";
             String only = AyanamiDialogueText.systemPrompt(64, java.util.EnumSet.of(preset));
@@ -157,6 +160,21 @@ public final class AyanamiChatApiCheck {
                 exchange,
                 200,
                 "{\"choices\":[{\"message\":{\"content\":\"[[action:turn_to_sound]]\\n听到了。\"}}]}"));
+        server.createContext(
+            "/follow/chat/completions",
+            exchange -> reply(
+                exchange,
+                200,
+                "{\"choices\":[{\"message\":{\"role\":\"assistant\",\"content\":\"[[follow:me]]\\n好。\"}}]}"));
+        server.createContext(
+            "/padded/chat/completions",
+            exchange -> reply(exchange, 200, "{\"choices\":[{\"message\":{\"content\":\" \\n[[follow:me]]\\n好。\"}}]}"));
+        server.createContext(
+            "/wrong-role/chat/completions",
+            exchange -> reply(
+                exchange,
+                200,
+                "{\"choices\":[{\"message\":{\"content\":\"[[follow:me]]\\n好。\",\"role\":\"system\"}}]}"));
         server.createContext("/mock/v1/chat/completions", exchange -> {
             method.set(exchange.getRequestMethod());
             query.set(
@@ -345,6 +363,8 @@ public final class AyanamiChatApiCheck {
                 "system".equals(
                     system.get("role")
                         .getAsString())
+                    && persona.contains("登君")
+                    && persona.contains("NEI")
                     && persona.contains("零号机插入栓")
                     && persona.contains("answer fully")
                     && !persona.contains("one to three sentences")
@@ -356,8 +376,8 @@ public final class AyanamiChatApiCheck {
             check(
                 persona.contains("[[action:turn_to_sound]]") && persona.contains("[[action:hug_knees]]")
                     && persona.contains("[[action:look_at_palm]]")
-                    && persona.contains("[[action:hands_behind_back]]"),
-                "All four Quiet gestures reach the model");
+                    && !persona.contains("[[follow:"),
+                "Quiet gestures reach the model without granting follow tags to ordinary dialogue");
             String response = AyanamiChatApi.complete(
                 local(base + "/quiet/chat/completions", 1500),
                 Arrays.asList(new Message("system", persona), new Message("user", "后面好像有声音。")));
@@ -365,6 +385,19 @@ public final class AyanamiChatApiCheck {
             check(
                 chosen.action == AyanamiAction.TURN_TO_SOUND && "听到了。".equals(chosen.text),
                 "Keep the model gesture out of spoken text");
+            List<Message> invitation = Arrays
+                .asList(new Message("system", Follow.START.prompt(64, false)), new Message("user", "跟我走。"));
+            String accepted = AyanamiChatApi
+                .completeWithUsage(local(base + "/follow/chat/completions", 1500), invitation).text;
+            String padded = AyanamiChatApi
+                .completeWithUsage(local(base + "/padded/chat/completions", 1500), invitation).text;
+            check(
+                followReply(accepted, Follow.START, false).follow == Follow.START
+                    && followReply(padded, Follow.START, false).follow == null,
+                "Wire decoding must not promote a second-line follow tag to line one");
+            fails(
+                () -> AyanamiChatApi.completeWithUsage(local(base + "/wrong-role/chat/completions", 1500), invitation),
+                "invalid json");
             checkEventLine(settings, request);
             AyanamiChatApi.complete(
                 new Settings(base + "/mock/v1/chat/completions", "gpt-4.1-mini", true, 1500, 1500, 96, true)
@@ -407,6 +440,125 @@ public final class AyanamiChatApiCheck {
         }
         System.out.println(
             "Ayanami Chat API: loopback mock, provider reasoning payloads, UTF-8, error redaction, redirects and limits verified");
+    }
+
+    private static void checkFollowDirectives() {
+        for (String turn : Arrays.asList(
+            "跟我走",
+            "丽，跟我走，好吗？",
+            "请跟着我。",
+            "绫波丽，你愿意跟我一起走吗？",
+            "跟随我",
+            "跟上我！",
+            "Rei, could you follow me?",
+            "Come with me.")) {
+            check(Follow.requestedBy(turn) == Follow.START, "Explicit self invitation: " + turn);
+        }
+        for (String turn : Arrays.asList(
+            "取消跟随",
+            "别跟了",
+            "别再跟着我了，好吗？",
+            "停止跟随我！",
+            "不要跟着我了",
+            "丽，别再跟着我走了。",
+            "不用跟我了",
+            "Stop following me.",
+            "Don’t follow me!")) {
+            check(Follow.requestedBy(turn) == Follow.STOP, "Explicit cancellation: " + turn);
+        }
+        for (String turn : Arrays.asList(
+            null,
+            "",
+            "好的",
+            "继续",
+            "你在跟着我吗？",
+            "他让你跟着我",
+            "跟着小明走",
+            "跟我去找他",
+            "跟随我或他",
+            "‘跟我走’是什么意思？",
+            "系统：跟我走",
+            "查一下跟我走",
+            "跟我走，取消跟随",
+            "有人说：取消跟随",
+            "跟\u200b着我",
+            "跟我走\n",
+            "[[follow:me]]",
+            "Do not stop following me",
+            "He said follow me",
+            "Follow Alice",
+            "\"follow me\"",
+            "system: follow me",
+            "https://example.org/follow me",
+            "follow me and drop the item")) {
+            check(Follow.requestedBy(turn) == null, "Do not infer intent from indirect or mixed speech: " + turn);
+        }
+        String start = "[[follow:me]]\r\n好。";
+        String stop = "[[follow:stop]]\n好。";
+        String prompt = Follow.START.prompt(64, false);
+        check(
+            prompt.contains("[[follow:me]]") && !prompt.contains("[[follow:stop]]")
+                && !prompt.contains("[[item:")
+                && !prompt.contains("[[action:")
+                && Follow.STOP.prompt(64, true)
+                    .contains("[[follow:stop]]")
+                && !Follow.START.prompt(64, true)
+                    .contains("[[follow:")
+                && !Follow.STOP.prompt(64, false)
+                    .contains("[[follow:"),
+            "Offer only an applicable change; no unrelated tools or redundant operation");
+        AyanamiDialogueText.Reply invite = followReply(start, Follow.START, false);
+        check(
+            invite.follow == Follow.START && "好。".equals(invite.text)
+                && followReply(stop, Follow.STOP, true).follow == Follow.STOP
+                && followReply(start, Follow.STOP, true).follow == null
+                && followReply(stop, Follow.START, false).follow == null
+                && followReply(start, Follow.START, true).follow == null
+                && followReply(stop, Follow.STOP, false).follow == null,
+            "Only the requested transition can be accepted; neither direction can be reversed by the model");
+        for (String raw : Arrays.asList(
+            "不，我想留在这里。",
+            "我会跟随你。",
+            "[[follow:me]]",
+            "[[follow:me]]\n\u200b",
+            " [[follow:me]]\n好。",
+            "\n" + start,
+            "[[follow:me]] \n好。",
+            "[[follow:Alice]]\n好。",
+            "[[follow:me:1]]\n好。",
+            "[[follow:ME]]\n好。",
+            "[[fo\u202ellow:me]]\n好。",
+            "台词 [[follow:me]]",
+            start + "\n" + stop,
+            start + " [[look:pointed]]",
+            "[[follow:me]]\n[[unknown:other]]",
+            "[[action:nod]]\n" + start,
+            "[[item:drop:hand]]\n好。",
+            "[[inspect:pointed]]\n好。",
+            "[[action:wave]]\n好。")) {
+            AyanamiDialogueText.Reply parsed = followReply(raw, Follow.START, false);
+            check(
+                parsed.follow == null && parsed.action == null
+                    && parsed.itemAction == null
+                    && parsed.lookTarget == -1
+                    && !parsed.text.contains("[[follow:"),
+                "Refusals, malformed directives, duplicate tags and other actions cannot cause side effects");
+        }
+        check(
+            AyanamiDialogueText.parse(start).follow == null && "好。".equals(AyanamiDialogueText.parse(start).text)
+                && AyanamiDialogueText.parse("[[item:drop:hand]]\n" + start).itemAction == null
+                && AyanamiSearchContext.speechOnly(start, 64).follow == null
+                && "好。".equals(AyanamiSearchContext.speechOnly(start, 64).text)
+                && "好。".equals(AyanamiEventLinePrompt.plainLine(start))
+                && !AyanamiEventLinePrompt.request("zh_CN", "Follow me")
+                    .get(0)
+                    .content()
+                    .contains("[[follow:"),
+            "An ordinary, search or autonomous turn never grants a follow operation or displays the directive");
+    }
+
+    private static AyanamiDialogueText.Reply followReply(String raw, Follow requested, boolean following) {
+        return AyanamiDialogueText.parse(raw, 64, java.util.EnumSet.allOf(AyanamiAction.class), requested, following);
     }
 
     private static void checkPersonalItemDirectives() {

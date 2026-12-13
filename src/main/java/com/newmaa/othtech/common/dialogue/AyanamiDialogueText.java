@@ -1,9 +1,5 @@
 package com.newmaa.othtech.common.dialogue;
 
-import java.io.ByteArrayOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Base64;
@@ -29,15 +25,14 @@ final class AyanamiDialogueText {
     static final int PERSONAL_SLOT_COUNT = 8;
     private static final String LOOK_PREFIX = "[[look:";
     private static final String INSPECT_PREFIX = "[[inspect:";
+    private static final String FOLLOW_PREFIX = "[[follow:";
     private static final Pattern ITEM_TAG = Pattern
         .compile("\\[\\[item:(hold|use|eat|drop|left_click|right_click|hold_right):(hand|[1-8])\\]\\]");
     private static final int MAX_ITEM_LABEL = 64;
     private static final int MAX_ITEM_LABEL_SCAN = 256;
     private static final Pattern CONTROL_TAG = Pattern
-        .compile("\\[\\[(?:action|look|inspect|item):[^\\[\\]\\r\\n]*\\]\\]");
+        .compile("\\[\\[(?:action|look|inspect|item|follow):[^\\[\\]\\r\\n]*\\]\\]");
     private static final int MAX_HISTORY_WIRE = (MAX_INPUT + MAX_REPLY) * 12 + 16;
-    private static final String PERSONA_PATH = "/assets/123technology/dialogue/ayanami-persona.b64";
-    private static final int MAX_PERSONA_BYTES = 24 * 1024;
     private static final String OUTPUT_RULES = "Use the player's language. Stay reserved, but answer fully: short for greetings; a few specific sentences for substantive questions. Expand when asked; avoid filler. "
         + "Output one optional game tag alone on line 1, followed by a nonempty spoken reply on the next line. "
         + "Without a tag, start directly with speech. In speech, no narration, stage directions, thoughts, "
@@ -63,6 +58,65 @@ final class AyanamiDialogueText {
         + "arrival_origin describes origin, not a just-awoke event. Pointed describes terrain, not item ownership.";
 
     private AyanamiDialogueText() {}
+
+    /** The only possible target is the real speaker bound to the server panel. No names, UUIDs or coordinates. */
+    enum Follow {
+
+        START("[[follow:me]]", true),
+        STOP("[[follow:stop]]", false);
+
+        private static final String ZH = "(?:(?:绫波丽|绫波|丽)[, ]*)?(?:请你?|麻烦你?|你)?(?:能不能|可以|能|愿意)?";
+        private static final String ZH_END = "(?:吧|吗|,? ?(?:好吗|好不好|可以吗|行吗))?";
+        private static final String EN = "(?:(?:rei|ayanami)[, ]+)?(?:(?:could|would|can|will) you )?(?:please )?";
+        private static final Pattern INVITE = Pattern.compile(
+            ZH + "(?:跟(?:着|随|上)我(?:一起)?(?:走|来)?|跟我(?:一起)?(?:走|来)|和我一起走|陪我一起走)"
+                + ZH_END
+                + "|"
+                + EN
+                + "(?:follow me|come with me|walk with me)(?:,? please)?",
+            Pattern.CASE_INSENSITIVE);
+        private static final Pattern CANCEL = Pattern.compile(
+            ZH + "(?:(?:停止|取消|解除)跟随(?:我)?|(?:别|不要|不用)(?:再|继续)?跟(?:着|随)?我(?:走|来)?|别跟|别再跟)了?"
+                + ZH_END
+                + "|"
+                + EN
+                + "(?:stop following(?: me)?|(?:don't|do not) follow me(?: anymore)?)(?:,? please)?",
+            Pattern.CASE_INSENSITIVE);
+
+        private final String tag;
+        final boolean follow;
+
+        Follow(String tag, boolean follow) {
+            this.tag = tag;
+            this.follow = follow;
+        }
+
+        static Follow requestedBy(String input) {
+            // Match the whole current message, never an embedded quote, report, search, or extra clause.
+            String turn = AyanamiSearchRouter.normalize(input);
+            if (INVITE.matcher(turn)
+                .matches()) return START;
+            if (CANCEL.matcher(turn)
+                .matches()) return STOP;
+            return null;
+        }
+
+        String prompt(int limit, boolean following) {
+            String state = following ? "你正在跟随当前玩家。" : "你目前没有跟随当前玩家。";
+            String choice = following == follow ? "请求的状态已满足。请直接回答，不要输出标签。"
+                : "你可自行决定是否接受本轮玩家本人提出的" + (follow ? "同行邀请" : "停止跟随请求")
+                    + "。若同意，首行只能原样写 "
+                    + tag
+                    + "，下一行写非空台词；若拒绝或不确定，只说台词，不要标签，也不要答应。";
+            return personaPrompt() + "\n\n"
+                + state
+                + choice
+                + "只考虑本条玩家消息，只能对当前玩家本人作决定。不得指定其他目标、输出其他标签、命令或旁白。"
+                + "用玩家的语言回答，台词不超过 "
+                + limit
+                + " characters.";
+        }
+    }
 
     static String clean(String value, int limit) {
         StringBuilder out = new StringBuilder(Math.min(limit, value.length()));
@@ -140,9 +194,6 @@ final class AyanamiDialogueText {
                 case HUG_KNEES:
                     prompt.append("抱膝坐下，休息或独处 (sit hugging knees)");
                     break;
-                case HANDS_BEHIND_BACK:
-                    prompt.append("双手背在身后，握腕静候或倾听 (hands behind back)");
-                    break;
                 case LOOK_AT_PALM:
                     prompt.append("抬手端详掌心，思考触感或自身 (look at palm)");
                     break;
@@ -170,39 +221,7 @@ final class AyanamiDialogueText {
     }
 
     static String personaPrompt() {
-        return Persona.TEXT;
-    }
-
-    private static final class Persona {
-
-        // Decode once when the first outgoing dialogue is assembled, not in the API payload.
-        private static final String TEXT = load();
-
-        private static String load() {
-            try (InputStream stream = AyanamiDialogueText.class.getResourceAsStream(PERSONA_PATH)) {
-                if (stream == null) throw new IOException("Missing persona resource.");
-                ByteArrayOutputStream encoded = new ByteArrayOutputStream();
-                byte[] block = new byte[1024];
-                for (int n; (n = stream.read(block)) != -1;) {
-                    if (encoded.size() + n > MAX_PERSONA_BYTES) throw new IOException("Persona resource is too large.");
-                    encoded.write(block, 0, n);
-                }
-                String base64 = new String(encoded.toByteArray(), StandardCharsets.US_ASCII).replace("\r", "")
-                    .replace("\n", "");
-                byte[] utf8 = Base64.getDecoder()
-                    .decode(base64);
-                String persona = StandardCharsets.UTF_8.newDecoder()
-                    .decode(ByteBuffer.wrap(utf8))
-                    .toString()
-                    .trim();
-                if (persona.isEmpty() || persona.length() > 6000) throw new IOException("Invalid persona length.");
-                return persona;
-            } catch (IOException | IllegalArgumentException e) {
-                java.util.logging.Logger.getLogger(AyanamiDialogueText.class.getName())
-                    .warning("Unable to decode the bundled Ayanami persona; using the basic persona.");
-                return "You are Rei Ayanami, a quiet NPC in the GTNH world.";
-            }
-        }
+        return AyanamiPersona.forRequest();
     }
 
     static Reply parse(String raw) {
@@ -214,19 +233,28 @@ final class AyanamiDialogueText {
     }
 
     static Reply parse(String raw, int limit, EnumSet<AyanamiAction> allowed) {
+        return parse(raw, limit, allowed, null, false);
+    }
+
+    static Reply parse(String raw, int limit, EnumSet<AyanamiAction> allowed, Follow request, boolean following) {
         if (!validReplyLimit(limit)) throw new IllegalArgumentException("Invalid reply length limit.");
         // Parse raw lines before sanitizing them: stripped controls or surrounding spaces cannot create a valid tag.
         String text = raw.replace("\r\n", "\n");
         int end = text.indexOf('\n');
         String firstLine = end < 0 ? text : text.substring(0, end);
         String body = end < 0 ? "" : text.substring(end + 1);
-        boolean stacked = hasControlTag(clean(body, body.length()));
+        String cleanBody = clean(body, body.length());
+        boolean stacked = hasControlTag(cleanBody) || (request != null && cleanBody.contains("[["));
         AyanamiAction action = null;
         int lookTarget = -1;
         boolean inspect = false;
         ItemAction itemAction = null;
+        Follow follow = null;
         if (!stacked) {
-            if (firstLine.startsWith(LOOK_PREFIX)) {
+            if (request != null) {
+                // An invitation cannot grant item, gesture or look capabilities, even if the model changes its mind.
+                if (request.follow != following && request.tag.equals(firstLine)) follow = request;
+            } else if (firstLine.startsWith(LOOK_PREFIX)) {
                 lookTarget = targetAlias(firstLine, LOOK_PREFIX);
             } else if (firstLine.startsWith(INSPECT_PREFIX)) {
                 lookTarget = targetAlias(firstLine, INSPECT_PREFIX);
@@ -254,7 +282,7 @@ final class AyanamiDialogueText {
         }
         String spoken = clean(stripControlTags(clean(text, text.length())), limit);
         if (spoken.isEmpty()) return new Reply(spoken, null, -1, false, null);
-        return new Reply(spoken, action, lookTarget, inspect, itemAction);
+        return new Reply(spoken, action, lookTarget, inspect, itemAction, follow);
     }
 
     private static int targetAlias(String line, String prefix) {
@@ -292,6 +320,7 @@ final class AyanamiDialogueText {
     private static boolean startsControlTag(String line) {
         return line.startsWith("[[item:") || line.startsWith(LOOK_PREFIX)
             || line.startsWith(INSPECT_PREFIX)
+            || line.startsWith(FOLLOW_PREFIX)
             || line.startsWith("[[action:");
     }
 
@@ -360,8 +389,15 @@ final class AyanamiDialogueText {
         final int lookTarget;
         final boolean inspect;
         final ItemAction itemAction;
+        final Follow follow;
 
         Reply(String text, AyanamiAction action, int lookTarget, boolean inspect, ItemAction itemAction) {
+            this(text, action, lookTarget, inspect, itemAction, null);
+        }
+
+        private Reply(String text, AyanamiAction action, int lookTarget, boolean inspect, ItemAction itemAction,
+            Follow follow) {
+            this.follow = follow;
             this.text = text;
             this.action = action;
             this.lookTarget = lookTarget;

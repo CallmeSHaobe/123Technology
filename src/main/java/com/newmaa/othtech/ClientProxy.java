@@ -12,6 +12,7 @@ import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.client.model.IModelCustom;
 import net.minecraftforge.common.MinecraftForge;
 
+import com.newmaa.othtech.client.AngelicaStartupReload;
 import com.newmaa.othtech.client.AyanamiDialogueClient;
 import com.newmaa.othtech.client.OTEEntangledFluidRenderer;
 import com.newmaa.othtech.client.OTEMaterialRenderEffects;
@@ -43,6 +44,7 @@ import com.newmaa.othtech.common.item.itemMisc.ItemSuicideDrone;
 import com.newmaa.othtech.common.item.itemWeapons.RenderPositronCannon;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.render.eva.RenderAyanamiEntity;
+import com.newmaa.othtech.common.render.eva.RenderAyanamiModel;
 import com.newmaa.othtech.common.render.eva.RenderEva00EntryPlug;
 import com.newmaa.othtech.common.render.eva.RenderEva00EntryPlugTile;
 import com.newmaa.othtech.common.render.eva.RenderLonginus;
@@ -113,6 +115,9 @@ public class ClientProxy extends CommonProxy {
         OTEVoidNexusClientEffects.install();
         SpeakingStoneClient.install();
         AyanamiDialogueClient.install();
+        if (Loader.isModLoaded("angelica") && !Boolean.getBoolean("oth.disableAngelicaStartupReload")) {
+            register_event(new AngelicaStartupReload());
+        }
         if (Loader.isModLoaded("etfuturum")) {
             MinecraftForge.EVENT_BUS.register(new PoweredElytraSpeedHud());
             FMLCommonHandler.instance()
@@ -138,6 +143,11 @@ public class ClientProxy extends CommonProxy {
         RenderingRegistry.registerEntityRenderingHandler(EntityPositronShot.class, new RenderPositronShot());
         RenderingRegistry.registerEntityRenderingHandler(EntitySuicideDrone.class, new RenderSuicideDrone());
 
+    }
+
+    @SubscribeEvent
+    public void releaseAyanamiBuffers(TextureStitchEvent.Pre event) {
+        if (event.map.getTextureType() == 0) RenderAyanamiModel.releaseVertexBuffers();
     }
 
     @SubscribeEvent
