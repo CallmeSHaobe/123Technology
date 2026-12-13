@@ -1802,3 +1802,6 @@ ote.cm.pattern.0=1 - Energy hatch, input and output buses, and input and output 
 ote.tm.bbpf.1=Nothing here but a log.
 ote.tm.gd.9= §lMaster BB -- HuimaoX
 ote.tm.imba.12= §4§l§mDuke of Burgundy, the mad heiress§4§l---§c§lSafariXiu☆
+
+oth.recipe.void_nexus_upgrades.any_uxv=Any UXV circuits x4 (different types may be mixed)
+oth.recipe.void_nexus_upgrades.unbound_keystone=The planar keystone must be unbound

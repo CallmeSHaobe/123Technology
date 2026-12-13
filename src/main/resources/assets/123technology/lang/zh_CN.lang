@@ -1792,3 +1792,6 @@ ote.cm.pattern.0=1 - 能源仓, 输入输出总线和输入输出仓可替换机
 ote.tm.bbpf.1=这里除了滚木什么也没有.
 ote.tm.gd.9= §l憋憋大师--HuimaoX
 ote.tm.imba.12= §4§l§m勃艮第大公,疯狂的富婆§4§l---§c§lSafariXiu☆
+
+oth.recipe.void_nexus_upgrades.any_uxv=任意UXV电路×4（可混合不同种类）
+oth.recipe.void_nexus_upgrades.unbound_keystone=异界要石必须未绑定维度
