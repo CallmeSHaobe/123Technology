@@ -7,9 +7,9 @@ public final class AyanamiWalk {
     private static final float CYCLE_BLOCKS = 0.74F;
     private static final float[] TIME = { 0, .125F, .25F, .375F, .5F, .575F, .70F, .80F, .90F, 1 };
     // Keep the thigh inside the innermost pleat. At contact, 6.4 degrees of heel pitch and
-    // 21.65 degrees of trailing toe pitch put both soles at the same height.
+    // 22.145 degrees of trailing toe pitch put both soles at the same height.
     private static final float[] THIGH = { 9.4F, 8.6F, 2, -3.8F, -9.4F, -6, 6, 9.9F, 9.8F, 9.4F };
-    private static final float[] SHIN = { -3, -8, -4, -3, -12.25F, -24, -43, -42, -12, -3 };
+    private static final float[] SHIN = { -3, -8, -4, -3, -12.745F, -24, -43, -42, -12, -3 };
     private static final float[] ARM = { -6, -5.2F, -1, 3.4F, 5.8F, 5.7F, 3, -.9F, -4, -6 };
     private static final float[] ELBOW = { 2.4F, 1.5F, 2.4F, 4.3F, 6, 6.5F, 5.9F, 4.5F, 3.3F, 2.4F };
 
@@ -90,11 +90,8 @@ public final class AyanamiWalk {
     // The rigid shoe shares its shin. Measure the lowest of its toe and heel after both X rotations.
     // Relative to the standing sole, so blending to rest introduces no translation discontinuity.
     private static float sole(float p, float w) {
-        double thigh = Math.toRadians(curve(THIGH, p) * w);
-        double shin = thigh + Math.toRadians(curve(SHIN, p) * w);
-        double edge = shin > 0 ? .05595325 : -.10319309;
-        return (float) (.4387436875 * (1 - Math.cos(thigh)) + .494922625 * (1 - Math.cos(shin))
-            - edge * Math.sin(shin));
+        double thigh = curve(THIGH, p) * w;
+        return (float) -AyanamiRecovery.lift(thigh, thigh + curve(SHIN, p) * w);
     }
 
     private static float wrap(float p) {

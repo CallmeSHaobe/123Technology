@@ -44,6 +44,7 @@ import com.newmaa.othtech.common.dialogue.AyanamiEventSpeech;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiAction;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiBlink;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiBounds;
+import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiFollow;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiHostileTargeting;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiIdlePose;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiItemClick;
@@ -93,7 +94,7 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
     private final AyanamiWalk.Clock walkClock = new AyanamiWalk.Clock();
     private final AyanamiEventSpeech eventSpeech = new AyanamiEventSpeech(this);
     private final AyanamiIdlePose idlePose = new AyanamiIdlePose();
-    // One-cycle idle poses share the interrupt, expiry and save handling of dialogue gestures.
+    private final AyanamiFollow following = new AyanamiFollow();
     private long dialogueGestureUntil;
     private long examineItemRevision;
     private long awakeningUntil;
@@ -143,7 +144,8 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
 
             @Override
             public boolean shouldExecute() {
-                return activeDialoguePlayer() == null && awakeningUntil == 0
+                return following.target() == null && activeDialoguePlayer() == null
+                    && awakeningUntil == 0
                     && getAction() != AyanamiAction.EXAMINE_ITEM
                     && !retaliating()
                     && super.shouldExecute();
@@ -151,7 +153,8 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
 
             @Override
             public boolean continueExecuting() {
-                return activeDialoguePlayer() == null && awakeningUntil == 0
+                return following.target() == null && activeDialoguePlayer() == null
+                    && awakeningUntil == 0
                     && getAction() != AyanamiAction.EXAMINE_ITEM
                     && !retaliating()
                     && super.continueExecuting();
@@ -241,6 +244,9 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
             || !onGround
             || isRiding()
             || isInWater()
+            || hurtTime > 0
+            || isBurning()
+            || (dialogueGestureUntil == 0 && ticksExisted % 20 == 0 && !hasDrySeat())
             || getDistanceSq(prevPosX, prevPosY, prevPosZ) > 1.0E-6D)) {
             setAction(AyanamiAction.STANDING, now);
         }
@@ -277,12 +283,78 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
         }
         if (activeDialoguePlayer() != null || awakeningUntil != 0 || retaliating()) eventSpeech.cancelAmbient();
         eventSpeech.tick(now);
-        updateWanderEvents(now);
-        updateIdlePose(now);
+        boolean approaching = updateFollowing(now);
+        if (following.target() == null) updateWanderEvents(now);
+        updateIdlePose(now, approaching);
     }
 
-    private void updateIdlePose(long now) {
-        boolean busy = getAction() != AyanamiAction.STANDING || dialogueGestureUntil != 0
+    public boolean isFollowingPlayer(EntityPlayerMP player) {
+        return player != null && player.getUniqueID()
+            .equals(following.target());
+    }
+
+    /** Only a live, nearby conversation can bind its own speaker. Never accept an ID from model output. */
+    public boolean setDialogueFollowing(Object session, EntityPlayerMP player, boolean follow) {
+        if (!hasDialogueItemLease(session, player) || player instanceof FakePlayer
+            || !nearby(player)
+            || worldObj.getEntityByID(player.getEntityId()) != player
+            || !following.request(player.getUniqueID(), follow)) return false;
+        getNavigator().clearPathEntity();
+        idlePose.reset();
+        return true;
+    }
+
+    // A seated NPC skips normal movement AI. Check the target here too so walking away wakes her.
+    private boolean updateFollowing(long now) {
+        if (following.target() == null) return false;
+        if (activeDialoguePlayer() != null || retaliating()
+            || strikeUntil != 0
+            || awakeningUntil != 0
+            || dialogueGestureUntil != 0
+            || pendingItemHold != null
+            || isRiding()
+            || hurtTime > 0) {
+            following.pause();
+            return false;
+        }
+        EntityPlayer target = worldObj.func_152378_a(following.target());
+        boolean available = target instanceof EntityPlayerMP && !(target instanceof FakePlayer)
+            && target.worldObj == worldObj
+            && target.isEntityAlive()
+            && worldObj.getEntityByID(target.getEntityId()) == target;
+        if (!following.approach(available ? getDistanceSqToEntity(target) : Double.POSITIVE_INFINITY)) {
+            if (!getNavigator().noPath()) getNavigator().clearPathEntity();
+            return false;
+        }
+        if (getAction() == AyanamiAction.HUG_KNEES && !standPending) setAction(AyanamiAction.STANDING, now);
+        if (getAction() == AyanamiAction.STANDING && following.pathDue(now) && !pathToPlayer(target)) {
+            getNavigator().clearPathEntity();
+        }
+        return true;
+    }
+
+    private boolean pathToPlayer(EntityPlayer target) {
+        // 1.7.10 builds a ChunkCache around the walker before searching. Do not load terrain to follow.
+        double range = getNavigator().getPathSearchRange();
+        int radius = (int) range + 16;
+        int x = MathHelper.floor_double(posX), z = MathHelper.floor_double(posZ);
+        if (!worldObj.checkChunksExist(x - radius, 0, z - radius, x + radius, 0, z + radius)) return false;
+        // Vanilla rejects even the first step if the goal is beyond its search range. Aim part-way
+        // there instead of changing the entity's shared followRange attribute or teleporting it.
+        double distance = getDistanceToEntity(target);
+        if (distance <= range - 2) return getNavigator().tryMoveToEntityLiving(target, 1.12D);
+        if (range <= 2) return false;
+        double step = (range - 2) / distance;
+        return getNavigator().tryMoveToXYZ(
+            posX + (target.posX - posX) * step,
+            posY + (target.posY - posY) * step,
+            posZ + (target.posZ - posZ) * step,
+            1.12D);
+    }
+
+    private void updateIdlePose(long now, boolean approaching) {
+        boolean busy = approaching || getAction() != AyanamiAction.STANDING
+            || dialogueGestureUntil != 0
             || activeDialoguePlayer() != null
             || getHeldItem() != null
             || pendingItemHold != null
@@ -301,21 +373,23 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
         boolean still = !busy && onGround
             && getNavigator().noPath()
             && getDistanceSq(prevPosX, prevPosY, prevPosZ) <= 1.0E-6D;
-        if (!idlePose.ready(now, rand, busy, still)) return;
+        if (!idlePose.ready(busy, still) || !hasDrySeat() || !hasRecoverySpace()) return;
+        // No gesture deadline: loop the breathing/blink animation until an interaction wakes her.
+        getNavigator().clearPathEntity();
+        eventSpeech.cancelAmbient();
+        setAction(AyanamiAction.HUG_KNEES, now);
+    }
 
-        // Only perform environment queries once the next gesture is due.
-        boolean company = worldObj.getClosestPlayerToEntity(this, 8D) != null;
+    private boolean hasDrySeat() {
         boolean exposed = worldObj.isRaining() && worldObj.canBlockSeeTheSky(
             MathHelper.floor_double(posX),
             MathHelper.floor_double(posY),
             MathHelper.floor_double(posZ));
-        boolean canSit = !exposed && hasRecoverySpace()
-            && worldObj.isSideSolid(
-                MathHelper.floor_double(posX),
-                MathHelper.floor_double(boundingBox.minY - .01D),
-                MathHelper.floor_double(posZ),
-                net.minecraftforge.common.util.ForgeDirection.UP);
-        startGesture(idlePose.choose(rand, company, !worldObj.isDaytime(), canSit), now);
+        return !exposed && worldObj.isSideSolid(
+            MathHelper.floor_double(posX),
+            MathHelper.floor_double(boundingBox.minY - .01D),
+            MathHelper.floor_double(posZ),
+            net.minecraftforge.common.util.ForgeDirection.UP);
     }
 
     public float getWalkPhase(float partialTick) {
@@ -386,41 +460,6 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
 
     public boolean canOpenHandMenu(EntityPlayer player) {
         return !(player instanceof FakePlayer) && isEntityAlive() && getHealth() > 0F && nearby(player);
-    }
-
-    /** Hand-menu controls are server-authoritative; no arbitrary action IDs come from the client. */
-    public boolean selectQuietPose(EntityPlayerMP player, boolean stop) {
-        if (worldObj.isRemote || !canOpenHandMenu(player) || player.inventory.getItemStack() != null) return false;
-        AyanamiAction current = getAction();
-        if (stop && !current.isQuiet()) return false;
-        if (!stop && ((current != AyanamiAction.STANDING && !current.isQuiet()) || getHeldItem() != null
-            || activeDialoguePlayer() != null
-            || retaliating()
-            || pendingItemHold != null
-            || applyingPersonalAction
-            || !onGround
-            || isInWater()
-            || isRiding())) {
-            tell(player, "pose_busy");
-            return false;
-        }
-        AyanamiAction next = stop ? AyanamiAction.STANDING
-            : current.isQuiet() ? current.next() : AyanamiAction.HUG_KNEES;
-        setAction(next, worldObj.getTotalWorldTime());
-        if (standPending) {
-            tell(player, "pose_ceiling");
-            return false;
-        }
-        // A manual selection replaces a finishing dialogue pose with an untimed loop.
-        dialogueGestureUntil = 0;
-        getNavigator().clearPathEntity();
-        if (onGround) motionX = motionZ = 0D;
-        eventSpeech.cancelAmbient();
-        player.addChatMessage(
-            new ChatComponentTranslation(
-                "oth.ayanami.action.selected",
-                new ChatComponentTranslation("oth.ayanami.action." + next.getId())));
-        return true;
     }
 
     private boolean canEditHand(EntityPlayerMP player) {
@@ -950,7 +989,6 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
         if (getHeldItem() != null) return allowed;
         allowed.add(AyanamiAction.WAVE);
         if (onGround && !isInWater() && !isRiding()) {
-            allowed.add(AyanamiAction.HANDS_BEHIND_BACK);
             allowed.add(AyanamiAction.LOOK_AT_PALM);
             allowed.add(AyanamiAction.TURN_TO_SOUND);
             if (hasRecoverySpace()) allowed.add(AyanamiAction.HUG_KNEES);
@@ -1192,6 +1230,11 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
         nbt.setString(ACTION_TAG, (temporary && !resumeSeated ? AyanamiAction.STANDING : getAction()).getId());
         nbt.setLong(ACTION_START_TICK_TAG, temporary && !resumeSeated ? 0 : getActionStartTick());
         if (resumeSeated || (standPending && !temporary)) nbt.setBoolean(STAND_PENDING_TAG, true);
+        UUID followId = following.target();
+        if (followId != null) {
+            nbt.setLong("AyanamiFollowMost", followId.getMostSignificantBits());
+            nbt.setLong("AyanamiFollowLeast", followId.getLeastSignificantBits());
+        }
         nbt.setByte("AyanamiArrivalOrigin", arrivalOrigin);
         nbt.setBoolean("AyanamiLonginusAwakened", longinusAwakened);
         if (itemCustodian != null && getHeldItem() != null) {
@@ -1221,6 +1264,11 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
     public void readEntityFromNBT(NBTTagCompound nbt) {
         super.readEntityFromNBT(nbt);
         deathTime = 0;
+        following.restore(
+            nbt.hasKey("AyanamiFollowMost", 4) && nbt.hasKey("AyanamiFollowLeast", 4)
+                ? new UUID(nbt.getLong("AyanamiFollowMost"), nbt.getLong("AyanamiFollowLeast"))
+                : null);
+        idlePose.reset();
         int downed = nbt.hasKey(DOWNED_TAG) ? nbt.getInteger(DOWNED_TAG) : -1;
         dataWatcher.updateObject(DOWNED_WATCHER, Math.max(-1, Math.min(DOWNED_TICKS - 1, downed)));
         if (downed >= 0) setHealth(0F);
@@ -1249,10 +1297,10 @@ public class EntityAyanami extends EntityCreature implements IGuiHolder<EntityGu
         }
         personalInventoryRevision++;
         func_110163_bv(); // Also persist when loaded from command NBT without a PersistenceRequired tag.
-        AyanamiAction savedAction = AyanamiAction.fromId(nbt.getString(ACTION_TAG));
-        if (downed >= 0 || (savedAction.isQuiet() && getHeldItem() != null && savedAction != AyanamiAction.HUG_KNEES)) {
-            savedAction = AyanamiAction.STANDING;
-        }
+        // Old hand-panel loops have no stop button any more. Only sitting can persist on the NPC.
+        AyanamiAction savedAction = downed < 0
+            && AyanamiAction.fromId(nbt.getString(ACTION_TAG)) == AyanamiAction.HUG_KNEES ? AyanamiAction.HUG_KNEES
+                : AyanamiAction.STANDING;
         setAction(savedAction, Math.max(0L, nbt.getLong(ACTION_START_TICK_TAG)));
         standPending = savedAction == AyanamiAction.HUG_KNEES
             && (nbt.getBoolean(STAND_PENDING_TAG) || getHeldItem() != null);

@@ -27,10 +27,9 @@ public class RenderRiceBowl extends TileEntitySpecialRenderer {
     private static final ResourceLocation BOWL_TEX = new ResourceLocation("123technology", "textures/model/bowl.png");
 
     private static final int BOWL_SEG = 96;
-    /** 米饭同心环的分段（GPU 会做顶点插值，24 足够；预览用 144 只是为了软渲染不糊） */
-    private static final int RICE_SEG = 48;
-    /** 米饭纵向层数 */
-    private static final int RICE_LAYER = 40;
+    // 一张小贴图表现整碗熟米；曲面只负责轮廓和大块明暗，不逐粒建模。
+    private static final int RICE_SEG = 32;
+    private static final int RICE_LAYER = 10;
 
     private static final float BOWL_FOOT = 0.52F; // 圈足半径
     private static final float BOWL_TOP_R = 1.18F; // 碗口外半径
@@ -40,13 +39,12 @@ public class RenderRiceBowl extends TileEntitySpecialRenderer {
     private static final float BOWL_IN_Y = 0.16F; // 内底高度
     private static final float INNER_BOT = 0.46F; // 内底半径（必须比圈足小，否则会从碗底下穿出来）
 
-    private static final float RICE_R0 = 1.04F; // 米饭在碗口处的半径（= 内壁半径，贴壁不留缝）
     private static final float FULL_TOP = 1.62F; // 满的时候米堆最高点（高出碗口 0.38，露一圈碗沿）
     private static final float EMPTY_TOP = 0.28F; // 吃空时剩的一层薄底
     /** 米饭开始鼓出碗口的高度 */
     private static final float RICE_RIM = BOWL_RIM_Y + 0.06F;
-    /** 一张贴图在世界里占多少格：决定"米粒有多大"，1.10 格 ≈ 单颗米 7cm、碗口宽 32 颗 */
-    private static final float TEX_BLOCK = 2.20F;
+    // 模型局部单位，碗口横向约 2.5 张 64×64 的无缝贴图。
+    private static final float TEX_BLOCK = 0.84F;
     /** 打包的满亮度 lightmap 坐标（u=240, v=240）：逐顶点写死，防止 Tessellator 复用上一批的亮度 */
     private static final int FULL_BRIGHT = 0xF000F0;
 
@@ -70,7 +68,6 @@ public class RenderRiceBowl extends TileEntitySpecialRenderer {
     private static final int KIND_PLAIN = 0; // 纯色瓷面（圈足/碗沿/内底以外的实心件）
     private static final int KIND_BOWL_TEX = 1; // 外壁：贴 bowl.png
     private static final int KIND_INNER = 2; // 内壁：上亮下暗
-    private static final int KIND_RICE = 3; // 米饭：贴 rice.png + 深度压暗
 
     // 剖面法线朝向
     private static final int MODE_OUT = 0;
@@ -171,7 +168,7 @@ public class RenderRiceBowl extends TileEntitySpecialRenderer {
         // ---- 5) 米饭（只画上表面）
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         bindTexture(RICE_TEX);
-        drawRice(tes, timer, fill, fade, ox, oy, oz, camX, camY, camZ);
+        drawRice(tes, timer, fill, fade, ox, oy, oz);
 
         // ---- 6) 还原（lightmap 单元必须还原，否则后续别的 TESR 会丢光照变蓝紫）
         GL13.glActiveTexture(OpenGlHelper.lightmapTexUnit);
@@ -357,85 +354,116 @@ public class RenderRiceBowl extends TileEntitySpecialRenderer {
             camZ);
     }
 
-    private void drawRice(Tessellator tes, float time, float fill, float fade, float ox, float oy, float oz, float camX,
-        float camY, float camZ) {
-        // 米饭必须纯白：关雾 + 强制白色，防止水下/远处雾色把饭染蓝
+    // ===================== 熟米饭 =====================
+
+    /** 预存单位饭堆。起伏固定在碗上，添饭只升降，不让米粒各自蠕动。 */
+    private static final RicePoint[] RICE = ricePoints();
+
+    private static final class RicePoint {
+
+        final float x, z, height, light;
+
+        RicePoint(float r, double angle) {
+            x = r * (float) Math.cos(angle);
+            z = r * (float) Math.sin(angle);
+            float r2 = r * r;
+            float clump = (float) (Math.sin(11 * x + 4 * z) * Math.sin(10 * z - 3 * x)
+                + 0.55 * Math.sin(18 * x - 9 * z));
+            // 边缘收回内壁，同一环的共用顶点用同一亮度，避免出现同心条纹。
+            height = (1F - r2) * (1F + 0.58F * r2 + 0.055F * clump);
+            light = 0.085F * (LX * x + LZ * z) - 0.10F * r2 * r2 + 0.018F * clump;
+        }
+
+        void put(Tessellator tes, float radius, float base, float rise, float brightness) {
+            float shade = clamp(brightness + light, 0F, 1F);
+            tes.setColorOpaque_F(shade, shade, shade);
+            float px = x * radius, pz = z * radius;
+            tes.addVertexWithUV(px, base + rise * height, pz, px / TEX_BLOCK, pz / TEX_BLOCK);
+        }
+    }
+
+    private static RicePoint[] ricePoints() {
+        RicePoint[] points = new RicePoint[(RICE_LAYER + 1) * RICE_SEG];
+        for (int i = 0; i <= RICE_LAYER; i++) {
+            for (int j = 0; j < RICE_SEG; j++) {
+                points[i * RICE_SEG + j] = new RicePoint(i / (float) RICE_LAYER, 2 * Math.PI * j / RICE_SEG);
+            }
+        }
+        return points;
+    }
+
+    private static void drawRice(Tessellator tes, float time, float fill, float fade, float ox, float oy, float oz) {
+        float top = EMPTY_TOP + (FULL_TOP - EMPTY_TOP) * Math.min(fill, 1.08F);
+        float base = Math.min(RICE_RIM, top - 0.045F);
+        float radius = innerR(base) * 0.99F;
+        float rise = top - base;
+        float brightness = 0.85F + 0.15F * smooth((top - EMPTY_TOP) / (BOWL_RIM_Y - EMPTY_TOP));
         boolean fog = GL11.glIsEnabled(GL11.GL_FOG);
         if (fog) GL11.glDisable(GL11.GL_FOG);
-        GL11.glColor4f(1F, 1F, 1F, 1F);
-        float yTop = EMPTY_TOP + (FULL_TOP - EMPTY_TOP) * Math.min(fill, 1.08F);
-        if (yTop <= BOWL_IN_Y + 0.01F) {
-            if (fog) GL11.glEnable(GL11.GL_FOG);
-            return;
-        }
-
-        // ---- 剖面：[(r, y), ...]，由外圈向中心收
-        float[] pr = new float[RICE_LAYER + 3];
-        float[] py = new float[RICE_LAYER + 3];
-        int n = 0;
-        if (yTop <= RICE_RIM) {
-            // 还没鼓出碗口：一整片平盘，半径跟着饭量走
-            float r0 = innerR(yTop) * 0.99F;
-            pr[n] = r0;
-            py[n++] = yTop;
-            pr[n] = r0 * 0.35F;
-            py[n++] = yTop;
-            pr[n] = 0.0005F;
-            py[n++] = yTop;
-        } else {
-            // 鼓出碗口：碗口处贴着内壁，再往上收成球冠
-            for (int i = 0; i <= RICE_LAYER; i++) {
-                float y = RICE_RIM + (yTop - RICE_RIM) * (i / (float) RICE_LAYER);
-                pr[n] = Math.max(riceR(y, yTop), 0.0005F);
-                py[n] = y;
-                n++;
-            }
-        }
-
         tes.startDrawingQuads();
         tes.setBrightness(FULL_BRIGHT);
-        for (int i = 0; i < n - 1; i++) {
-            float r0 = pr[i], y0 = py[i];
-            float r1 = pr[i + 1], y1 = py[i + 1];
-
-            // 顶点法线：剖面切线转 90°，并保证朝上（米饭表面永远是朝上的面）
-            float dr = r1 - r0, dy = y1 - y0;
-            float l = (float) Math.sqrt(dr * dr + dy * dy);
-            float nr = 0F, ny = 1F;
-            if (l > 1e-6F) {
-                nr = dy / l;
-                ny = -dr / l;
-                if (ny < 0F) {
-                    nr = -nr;
-                    ny = -ny;
-                }
-            }
-
+        for (int i = 0; i < RICE_LAYER; i++) {
             for (int j = 0; j < RICE_SEG; j++) {
-                double a0 = 2 * Math.PI * j / RICE_SEG;
-                double a1 = 2 * Math.PI * (j + 1) / RICE_SEG;
-                float c0 = (float) Math.cos(a0), s0 = (float) Math.sin(a0);
-                float c1 = (float) Math.cos(a1), s1 = (float) Math.sin(a1);
-
-                // 四个角：外左 → 外右 → 内右 → 内左
-                putRiceVertex(tes, r0, y0, c0, s0, nr, ny, time, fade, ox, oy, oz, camX, camY, camZ);
-                putRiceVertex(tes, r0, y0, c1, s1, nr, ny, time, fade, ox, oy, oz, camX, camY, camZ);
-                putRiceVertex(tes, r1, y1, c1, s1, nr, ny, time, fade, ox, oy, oz, camX, camY, camZ);
-                putRiceVertex(tes, r1, y1, c0, s0, nr, ny, time, fade, ox, oy, oz, camX, camY, camZ);
+                int a = i * RICE_SEG + j;
+                int b = i * RICE_SEG + (j + 1) % RICE_SEG;
+                RICE[a + RICE_SEG].put(tes, radius, base, rise, brightness);
+                RICE[b + RICE_SEG].put(tes, radius, base, rise, brightness);
+                RICE[b].put(tes, radius, base, rise, brightness);
+                RICE[a].put(tes, radius, base, rise, brightness);
             }
         }
         tes.draw();
         if (fog) GL11.glEnable(GL11.GL_FOG);
+        drawSteam(tes, time, top, fade, ox, oy + 2F * top - 0.35F, oz);
     }
 
-    /** 米饭顶点：逐顶点上色（切向法线做 Gouraud）+ 世界坐标平面投影 UV */
-    private void putRiceVertex(Tessellator tes, float r, float y, float ca, float sa, float nr, float ny, float time,
-        float fade, float ox, float oy, float oz, float camX, float camY, float camZ) {
-        float lx = r * ca, lz = r * sa;
-        // 3D 法线 = (nr*cos, ny, nr*sin)，已归一化（nr,ny 本身是单位向量）
-        // 米饭直接给纯白顶点色：之前无论怎么调 shade 都偏灰，先排除"逐顶点乘暗"这条路径
-        tes.setColorOpaque_F(1.0F, 0.98F, 0.93F);
-        tes.addVertexWithUV(lx, y, lz, lx / TEX_BLOCK, lz / TEX_BLOCK);
+    // 三缕热气合为一次提交，不创建粒子或额外纹理。远处和低于碗口时省略。
+    private static void drawSteam(Tessellator tes, float time, float top, float fade, float ox, float oy, float oz) {
+        float horizontalSq = ox * ox + oz * oz;
+        float distanceSq = horizontalSq + oy * oy;
+        if (top <= BOWL_RIM_Y || horizontalSq < 0.01F || distanceSq >= 24F * 24F) return;
+        float distance = (float) Math.sqrt(distanceSq);
+        float horizontal = (float) Math.sqrt(horizontalSq);
+        float alpha = 0.21F * fade * smooth((top - BOWL_RIM_Y) / 0.34F) * smooth((24F - distance) / 8F);
+        float dx = oz / horizontal, dz = -ox / horizontal;
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_COLOR_BUFFER_BIT);
+        try {
+            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            GL11.glDisable(GL11.GL_ALPHA_TEST);
+            GL11.glEnable(GL11.GL_BLEND);
+            GL11.glDepthMask(false);
+            tes.startDrawingQuads();
+            tes.setBrightness(FULL_BRIGHT);
+            for (int strand = -1; strand <= 1; strand++) {
+                float phase = time * (float) (Math.PI * 4 / LOOP) + strand * 2F;
+                float height = strand == 0 ? 0.39F : 0.30F;
+                float x = strand * 0.31F - 0.045F * (float) Math.sin(phase);
+                float y = top, opacity = 0F, width = 0.028F;
+                for (int i = 1; i <= 6; i++) {
+                    float t = i / 6F;
+                    float nextX = strand * 0.31F + 0.045F * (float) Math.sin(7F * t - phase);
+                    float nextY = top + t * height;
+                    float nextOpacity = alpha * 4F * t * (1F - t);
+                    float nextWidth = 0.028F + 0.038F * t;
+                    for (int side = -1; side <= 1; side += 2) {
+                        tes.setColorRGBA_F(1, 1, 1, 0);
+                        tes.addVertex(dx * (x + side * width), y, dz * (x + side * width));
+                        tes.addVertex(dx * (nextX + side * nextWidth), nextY, dz * (nextX + side * nextWidth));
+                        tes.setColorRGBA_F(1, 1, 1, nextOpacity);
+                        tes.addVertex(dx * nextX, nextY, dz * nextX);
+                        tes.setColorRGBA_F(1, 1, 1, opacity);
+                        tes.addVertex(dx * x, y, dz * x);
+                    }
+                    x = nextX;
+                    y = nextY;
+                    opacity = nextOpacity;
+                    width = nextWidth;
+                }
+            }
+            tes.draw();
+        } finally {
+            GL11.glPopAttrib();
+        }
     }
 
     // ============================================================
@@ -684,18 +712,6 @@ public class RenderRiceBowl extends TileEntitySpecialRenderer {
 
         float r, g, b, a;
         switch (kind) {
-            case KIND_RICE: {
-                // 越靠碗口越亮；越在碗里越暗，但要保证"只剩碗底"时看着仍然是白米饭
-                float sh = (0.98F + 0.12F * lam)
-                    * clamp(0.86F + 0.14F * (ly - BOWL_RIM_Y + 0.10F) / 0.40F, 0.90F, 1.00F);
-                float dk = clamp((ly - (BOWL_RIM_Y - 0.78F)) / 0.92F, 0F, 1F);
-                sh *= 0.74F + 0.26F * (float) Math.pow(dk, 0.8F);
-                r = sh;
-                g = sh;
-                b = Math.min(1F, sh * 1.06F); // 极轻的一点冷调，和纯白碗区分
-                a = fade;
-                break;
-            }
             case KIND_BOWL_TEX: {
                 // 贴图负责底色和鲸鱼，明暗/边缘光/扫描线逐顶点算（只改亮度，不改不透明度）
                 float sh = clamp(0.62F + 0.40F * lam + 0.24F * fres, 0F, 1F) * (0.94F + 0.10F * scan);
@@ -738,13 +754,6 @@ public class RenderRiceBowl extends TileEntitySpecialRenderer {
     private static float innerR(float y) {
         float t = clamp((y - BOWL_IN_Y) / (BOWL_RIM_Y + 0.08F - BOWL_IN_Y), 0F, 1F);
         return INNER_BOT + (INNER_RIM - INNER_BOT) * (float) Math.pow(Math.sin(t * Math.PI * 0.5F), 0.7F);
-    }
-
-    /** 米饭表面在高度 y 处的半径：碗口以下贴内壁，碗口以上走球冠 sqrt(1-u²) */
-    private static float riceR(float y, float yTop) {
-        if (y <= RICE_RIM) return innerR(y) * 0.985F;
-        float u = clamp((y - RICE_RIM) / Math.max(1e-4F, yTop - RICE_RIM), 0F, 1F);
-        return RICE_R0 * (float) Math.sqrt(Math.max(0F, 1F - u * u));
     }
 
     private static float clamp(float v, float a, float b) {

@@ -91,9 +91,10 @@ final class AyanamiResponses {
         if ("incomplete".equals(status) && "max_output_tokens".equals(incompleteReason))
             throw new OutputBudgetException();
         if (status != null && !"completed".equals(status)) throw new IOException("Responses API did not complete.");
-        String speech = parsed.text.toString()
-            .trim();
-        if (speech.isEmpty() && !search) throw new IOException("Responses API returned no assistant text.");
+        // Preserve line one for the exact, pre-sanitization control-tag check.
+        String speech = parsed.text.toString();
+        if (speech.trim()
+            .isEmpty() && !search) throw new IOException("Responses API returned no assistant text.");
         return new Completion(speech, usage, Collections.unmodifiableList(parsed.sources), parsed.searched);
     }
 

@@ -147,6 +147,23 @@ public final class RenderAyanamiRig {
         if (!condition) throw new IllegalArgumentException(message);
     }
 
+    static boolean blendsJoint(String mesh) {
+        return mesh.endsWith("_arm") || mesh.endsWith("_upper_leg") || mesh.endsWith("_calf");
+    }
+
+    /** Smooth the duplicated seam into its child surface. All distances are metres in the bind OBJ. */
+    public static float jointWeight(String mesh, float x, float y) {
+        float t;
+        if ("hair_back".equals(mesh)) t = (y - 1.45F) / .23F;
+        else if (mesh.endsWith("_arm")) {
+            t = Math.max((1.356F - y) / .09F, (Math.abs(x) - .186F) / .04F);
+        } else if (mesh.endsWith("_upper_leg")) t = (.936F - y) / .075F;
+        else if (mesh.endsWith("_calf")) t = (.602F - y) / .054F;
+        else return 1;
+        t = Math.max(0, Math.min(t, 1));
+        return t * t * (3 - 2 * t);
+    }
+
     public static final class Bone {
 
         String name;
@@ -341,6 +358,17 @@ public final class RenderAyanamiRig {
         /** Sample the bone's offset in blocks, in its parent's coordinate system. */
         public void sampleTranslation(String bone, float tick, float[] translation) {
             sampleTrack(translations == null ? null : translations.get(bone), tick, translation);
+            if (crouches() && "torso".equals(bone)) {
+                // Rotation keys are still authored, but the old foot-lock translations assume a lower knee.
+                // Reconstruct the new root in the same pitch-only plane as the two symmetric leg chains.
+                sample("torso", tick, translation);
+                float lean = translation[0];
+                sample("left_leg", tick, translation);
+                float leg = translation[0];
+                sample("left_shin", tick, translation);
+                AyanamiRecovery.plantFeet(lean, leg, translation[0], translation);
+                translation[0] = 0;
+            }
         }
 
         private void sampleTrack(float[][] frames, float tick, float[] result) {

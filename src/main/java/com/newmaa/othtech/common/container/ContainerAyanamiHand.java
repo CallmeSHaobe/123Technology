@@ -9,18 +9,19 @@ import net.minecraft.item.ItemStack;
 
 import com.newmaa.othtech.common.entity.EntityAyanami;
 
-/** The only NPC slot is Rei's actual equipped hand. Her private pockets are not exposed. */
+/**
+ * The only NPC slot is Rei's actual equipped hand. Her private pockets are not exposed.
+ * Leave window button IDs 1 and 2 retired: the inherited handler ignores old clients' packets.
+ */
 public final class ContainerAyanamiHand extends Container {
 
-    public static final int NEXT_POSE = 1;
-    public static final int STOP_POSE = 2;
     private final EntityPlayer viewer;
     private final EntityAyanami npc;
 
     public ContainerAyanamiHand(EntityPlayer player, EntityAyanami npc) {
         this.viewer = player;
         this.npc = npc;
-        addSlotToContainer(new Slot(new InventoryBasic("ayanami_hand", false, 1), 0, 80, 24) {
+        addSlotToContainer(new Slot(new InventoryBasic("ayanami_hand", false, 1), 0, 43, 24) {
 
             @Override
             public ItemStack getStack() {
@@ -58,15 +59,6 @@ public final class ContainerAyanamiHand extends Container {
     @Override
     public boolean canInteractWith(EntityPlayer player) {
         return player == viewer && npc.canOpenHandMenu(player);
-    }
-
-    @Override
-    public boolean enchantItem(EntityPlayer player, int button) {
-        // Vanilla's window-button packet includes the open container ID; never trust a client-supplied entity ID.
-        return (button == NEXT_POSE || button == STOP_POSE) && player instanceof EntityPlayerMP server
-            && server.openContainer == this
-            && canInteractWith(server)
-            && npc.selectQuietPose(server, button == STOP_POSE);
     }
 
     @Override

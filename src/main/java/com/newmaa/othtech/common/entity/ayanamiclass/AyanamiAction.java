@@ -15,14 +15,13 @@ public enum AyanamiAction {
     DOWNED("downed"),
     RISE("rise"),
     HUG_KNEES("hug_knees"),
-    HANDS_BEHIND_BACK("hands_behind_back"),
     LOOK_AT_PALM("look_at_palm"),
     TURN_TO_SOUND("turn_to_sound");
 
     public static final int QUIET_TICKS = 100;
 
     public boolean isQuiet() {
-        return this == HUG_KNEES || this == HANDS_BEHIND_BACK || this == LOOK_AT_PALM || this == TURN_TO_SOUND;
+        return this == HUG_KNEES || this == LOOK_AT_PALM || this == TURN_TO_SOUND;
     }
 
     /** Explicit model allowlist. Saved presets and one-shot story events are not commands. */
@@ -35,7 +34,6 @@ public enum AyanamiAction {
             case WAVE:
                 return 62;
             case HUG_KNEES:
-            case HANDS_BEHIND_BACK:
             case LOOK_AT_PALM:
             case TURN_TO_SOUND:
                 return QUIET_TICKS;
@@ -48,8 +46,8 @@ public enum AyanamiAction {
         return this == DOWNED || this == RISE;
     }
 
-    private static final AyanamiAction[] PRESETS = { STANDING, NOD, LOOK_AROUND, WAVE, HUG_KNEES, HANDS_BEHIND_BACK,
-        LOOK_AT_PALM, TURN_TO_SOUND };
+    private static final AyanamiAction[] PRESETS = { STANDING, NOD, LOOK_AROUND, WAVE, HUG_KNEES, LOOK_AT_PALM,
+        TURN_TO_SOUND };
     private final String id;
 
     AyanamiAction(String id) {

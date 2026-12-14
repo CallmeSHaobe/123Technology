@@ -64,12 +64,17 @@ dependencies {
     add(regressionSources.implementationConfigurationName, "com.paulscode:soundsystem:20120107")
 }
 val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTaskName) {
+    source("src/main/java/com/newmaa/othtech/client/StartupShaderReload.java")
+    source("src/main/java/com/newmaa/othtech/common/dimensions/antimonia/farlands/AntimoniaFarLands.java")
+    source("src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossTerrain.java")
     source("src/main/java/com/newmaa/othtech/common/entity/droneclass/FlightDynamics.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiAction.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBlink.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiIdlePose.java")
+    source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiFollow.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiChatApi.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiDialogueText.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiPersona.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiEventLinePrompt.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiInputEdit.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiKeyVault.java")
@@ -82,6 +87,8 @@ val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTa
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiWebSearch.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/RenderAyanamiRig.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiQuiet.java")
+    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiPortrait.java")
+    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiExpression.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiWalk.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiRecovery.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiSkirt.java")
@@ -122,12 +129,52 @@ val radioDecoderCheck = tasks.register<JavaExec>("radioDecoderCheck") {
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.client.radio.RadioDecoderCheck")
 }
+val angelicaStartupCheck = tasks.register<JavaExec>("angelicaStartupCheck") {
+    group = "verification"
+    description = "Check the once-per-client shader reload against a simulated Iris lifecycle."
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.client.StartupShaderReloadCheck")
+}
 val ayanamiRigCheck = tasks.register<JavaExec>("ayanamiRigCheck") {
     group = "verification"
     description = "Verify Ayanami OBJ bindings and animation keyframe sampling offline."
     dependsOn(compileRegression)
     classpath = regressionSources.runtimeClasspath + files("src/main/resources")
     mainClass.set("com.newmaa.othtech.common.render.AyanamiRigCheck")
+}
+// This desktop-only main() is not a JUnit test. Keep it out of test discovery and headless builds.
+val vboSources = sourceSets.create("vboCheck") {
+    val main = sourceSets.main.get()
+    // GTNH's runtime may substitute LWJGL 3; Pbuffer belongs to the LWJGL 2 compile API.
+    compileClasspath = main.output + main.compileClasspath.filter {
+        it.name.startsWith("lwjgl-") || it.name.startsWith("log4j-")
+    }
+    runtimeClasspath = output + compileClasspath
+}
+tasks.named<JavaCompile>(vboSources.compileJavaTaskName) {
+    options.release.set(8)
+}
+tasks.register<JavaExec>("ayanamiVboCheck") {
+    group = "verification"
+    description = "Compare Ayanami resident and client-array draws in an offscreen LWJGL 2 context."
+    val natives = tasks.named("extractNatives2")
+    dependsOn(natives, vboSources.classesTaskName)
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(8)) })
+    classpath = vboSources.runtimeClasspath
+    systemProperty("java.library.path", natives.get().outputs.files.singleFile.absolutePath)
+    mainClass.set("com.newmaa.othtech.common.render.eva.AyanamiVboCheck")
+}
+tasks.register<JavaExec>("ayanamiPortraitGlCheck") {
+    group = "verification"
+    description = "Render PX40 from the shipped client streams and verify iris and lip visibility."
+    val natives = tasks.named("extractNatives2")
+    dependsOn(natives, vboSources.classesTaskName)
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(8)) })
+    classpath = vboSources.runtimeClasspath
+    systemProperty("java.library.path", natives.get().outputs.files.singleFile.absolutePath)
+    mainClass.set("com.newmaa.othtech.common.render.eva.AyanamiPortraitGlCheck")
+    args(layout.buildDirectory.file("reports/ayanami/PX40-game.png").get().asFile.absolutePath)
 }
 val ayanamiDialogueCheck = tasks.register<JavaExec>("ayanamiDialogueCheck") {
     group = "verification"
@@ -150,9 +197,23 @@ val assemblyItemAllocationCheck = tasks.register<JavaExec>("assemblyItemAllocati
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.common.recipemap.AssemblyItemAllocationCheck")
 }
+val antimoniaFarLandsCheck = tasks.register<JavaExec>("antimoniaFarLandsCheck") {
+    group = "verification"
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.dimensions.antimonia.farlands.AntimoniaFarLandsCheck")
+    args(layout.buildDirectory.file("reports/antimonia/sections.png").get().asFile.absolutePath)
+}
+val rossTerrainCheck = tasks.register<JavaExec>("rossTerrainCheck") {
+    group = "verification"
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.dimensions.structure.ross123b.RossTerrainCheck")
+    args(layout.buildDirectory.file("reports/ross123b/terrain.png").get().asFile.absolutePath)
+}
 tasks.named("check") {
-    dependsOn(flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
-        ayanamiKeyVaultCheck, assemblyItemAllocationCheck)
+    dependsOn(rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
+        ayanamiKeyVaultCheck, assemblyItemAllocationCheck, angelicaStartupCheck)
 }
 
 // Isolate only the Java 8 AAC decoder; do not install JAAD's global Java Sound providers.

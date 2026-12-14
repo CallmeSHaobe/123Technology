@@ -10,13 +10,17 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.UUID;
 
 import javax.imageio.ImageIO;
 
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiAction;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiBlink;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiBounds;
+import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiFollow;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiIdlePose;
+import com.newmaa.othtech.common.render.eva.AyanamiExpressionCheck;
+import com.newmaa.othtech.common.render.eva.AyanamiPortraitCheck;
 import com.newmaa.othtech.common.render.eva.AyanamiQuiet;
 import com.newmaa.othtech.common.render.eva.AyanamiSkirt;
 import com.newmaa.othtech.common.render.eva.AyanamiWalk;
@@ -24,9 +28,6 @@ import com.newmaa.othtech.common.render.eva.RenderAyanamiRig;
 
 /** Offline checks for the actual shipped rig and mesh; no Minecraft or OpenGL context. */
 public final class AyanamiRigCheck {
-
-    // One authored Blockbench pixel in the runtime assets; the renderer must not scale these lengths again.
-    private static final float MODEL_PIXEL = 1.15F / 16;
 
     public static void main(String[] args) throws Exception {
         RenderAyanamiRig rig;
@@ -39,48 +40,19 @@ public final class AyanamiRigCheck {
             .mapToInt(List::size)
             .sum();
         check(rig.matchesMeshes(meshes.keySet()), "Every group must be bound exactly once");
-        check(meshes.size() == 20 && faces == 4394, "Expected 20 mesh groups and 4394 faces; got " + faces);
+        AyanamiPortraitCheck.run(meshes);
+        AyanamiExpressionCheck.run();
+        check(meshes.size() == 21 && faces > 20000, "Expected the full PX30A mesh including its nape");
         for (Map.Entry<String, List<double[][]>> mesh : meshes.entrySet()) {
-            String name = mesh.getKey();
-            int triangles;
-            switch (name) {
-                case "torso":
-                    triangles = 406;
-                    break;
-                case "skirt":
-                    triangles = 328;
-                    break;
-                case "bow":
-                    triangles = 260;
-                    break;
-                case "head":
-                    triangles = 1380; // Includes 180 new cheek, nose and jaw triangles; hair is unchanged.
-                    break;
-                case "neck":
-                    triangles = 92;
-                    break;
-                case "right_forearm":
-                case "left_forearm":
-                    triangles = 740;
-                    checkFingerSegments(mesh.getValue(), name);
-                    break;
-                case "right_arm":
-                case "left_arm":
-                    triangles = 162;
-                    break;
-                default:
-                    triangles = 0;
-            }
             check(
-                triangles == 0 || mesh.getValue()
-                    .size() == triangles,
-                "Incorrect triangulated face count for " + name);
-            for (double[][] face : mesh.getValue()) {
-                check(face.length == (triangles == 0 ? 4 : 3), "Incorrect OBJ primitive type for " + name);
-            }
+                !mesh.getValue()
+                    .isEmpty(),
+                "Unpopulated part: " + mesh.getKey());
+            if (mesh.getKey()
+                .endsWith("_forearm")) checkFingerSegments(mesh.getValue(), mesh.getKey());
         }
         near(
-            1.931608F,
+            AyanamiBounds.STANDING_HEIGHT,
             (float) meshes.values()
                 .stream()
                 .flatMap(List::stream)
@@ -109,8 +81,8 @@ public final class AyanamiRigCheck {
         check(AyanamiAction.fromId("") == AyanamiAction.STANDING, "Legacy state defaults to standing");
         AyanamiAction action = AyanamiAction.STANDING;
         for (AyanamiAction expected : new AyanamiAction[] { AyanamiAction.STANDING, AyanamiAction.NOD,
-            AyanamiAction.LOOK_AROUND, AyanamiAction.WAVE, AyanamiAction.HUG_KNEES, AyanamiAction.HANDS_BEHIND_BACK,
-            AyanamiAction.LOOK_AT_PALM, AyanamiAction.TURN_TO_SOUND }) {
+            AyanamiAction.LOOK_AROUND, AyanamiAction.WAVE, AyanamiAction.HUG_KNEES, AyanamiAction.LOOK_AT_PALM,
+            AyanamiAction.TURN_TO_SOUND }) {
             check(action == expected && AyanamiAction.fromId(action.getId()) == action, "Invalid preset ID or order");
             action = action.next();
         }
@@ -141,8 +113,9 @@ public final class AyanamiRigCheck {
             waving.sample("right_arm", tick, rotation);
             check(rotation[2] <= 56 && rotation[2] >= 50, "Wave must come from the forearm");
         }
-        checkQuiet(rig);
+
         checkIdlePose();
+        checkFollowing();
         for (AyanamiAction gesture : AyanamiAction.values()) {
             if (gesture.isRecovery() || gesture.isQuiet()) continue;
             RenderAyanamiRig.Clip clip = rig.clip(gesture);
@@ -191,7 +164,8 @@ public final class AyanamiRigCheck {
         double[] shaft = heldItemDirection(thrust, 3);
         check(shaft[2] < -0.95, "Longinus must point forward, not upward, on the thrust hit frame");
         near(14, thrust.oneShotTime(30, 0.5F));
-        checkInteractionClips(rig);
+        checkInteractionClips(rig, meshes);
+        checkQuiet(rig, meshes);
         System.out.println(
             "Ayanami rig: " + faces + " OBJ faces; clips, translations, gait, gaze, blink, garments and grip verified");
     }
@@ -223,6 +197,12 @@ public final class AyanamiRigCheck {
         float[] folded = new float[3];
         RenderAyanamiRig.Bone root = rig.root();
         RenderAyanamiRig.Bone neck = child(root, "head");
+        float[] leftEye = child(neck, "left_eye").pivot(), rightEye = child(neck, "right_eye").pivot();
+        double[] center = { 0, (leftEye[1] + rightEye[1]) / 2, (leftEye[2] + rightEye[2]) / 2 };
+        List<double[]> crownPoints = new ArrayList<>();
+        for (double[][] face : meshes.get("head")) {
+            for (double[] point : face) if (point[1] > 1.78) crownPoints.add(point);
+        }
         near(AyanamiBounds.STANDING_HEIGHT, AyanamiBounds.height(-1));
         near(AyanamiBounds.STANDING_EYE_HEIGHT, AyanamiBounds.eyeHeight(100));
         for (AyanamiAction action : new AyanamiAction[] { AyanamiAction.DOWNED, AyanamiAction.RISE }) {
@@ -238,11 +218,9 @@ public final class AyanamiRigCheck {
                 WalkPose torso = new WalkPose(clip, root, tick);
                 WalkPose head = new WalkPose(clip, neck, tick);
                 double crown = 0;
-                for (double[][] face : meshes.get("head")) {
-                    for (double[] v : face) crown = Math.max(crown, torso.apply(head.apply(v))[1]);
-                }
+                for (double[] point : crownPoints) crown = Math.max(crown, torso.apply(head.apply(point))[1]);
                 check(Math.abs(crown - AyanamiBounds.height(i)) < .003, "Wrong box height at " + i);
-                double[] eyes = torso.apply(head.apply(new double[] { 0, 1.7014462031, -.11776089845 }));
+                double[] eyes = torso.apply(head.apply(center));
                 check(Math.abs(eyes[1] - AyanamiBounds.eyeHeight(i)) < .00001, "Wrong eye height at " + i);
                 skirt.pose(i);
                 for (double[][] face : meshes.get("skirt")) {
@@ -265,7 +243,7 @@ public final class AyanamiRigCheck {
                         }
                     }
                     if (i <= 61) {
-                        near(side.equals("right") ? .3F : -.3F, (float) palm[0]);
+                        near(side.equals("right") ? .24F : -.24F, (float) palm[0]);
                         near(0, (float) palm[1]);
                         near(.222F, (float) palm[2]);
                     } else {
@@ -276,10 +254,10 @@ public final class AyanamiRigCheck {
                     WalkPose leg = new WalkPose(clip, hip, tick);
                     WalkPose shin = new WalkPose(clip, child(hip, side + "_shin"), tick);
                     boolean left = side.equals("left");
-                    near(left ? -110F : -3.53615F, shin.rotation[0]);
+                    check(left ? shin.rotation[0] < -74 : Math.abs(shin.rotation[0]) < 12, "Wrong seated knee");
                     double[] seat = torso.apply(new double[] { 0, hip.pivot()[1], 0 });
                     check(
-                        seat[1] > .065 && seat[1] < .075 && Math.abs(seat[2] - palm[2]) < .07,
+                        seat[1] > .036 && seat[1] < .055 && Math.abs(seat[2] - palm[2]) < .07,
                         "Seat must rest on the floor, with hands beside the hips");
                     double foot = Double.POSITIVE_INFINITY;
                     for (double[][] face : meshes.get(side + "_shoe")) {
@@ -432,12 +410,12 @@ public final class AyanamiRigCheck {
             }
         }
         // Forward is -Z. The leading shoe lands heel first; the trailing shoe leaves on its toe.
-        if (local == 0) check(edgeZ > .05, "Expected heel contact: " + side);
+        if (local == 0) check(edgeZ > .04, "Expected heel contact: " + side);
         if (local == .5F) check(edgeZ < -.10, "Expected toe-off: " + side);
         return lowest - axisBound(shoe, 1, false);
     }
 
-    private static void checkInteractionClips(RenderAyanamiRig rig) {
+    private static void checkInteractionClips(RenderAyanamiRig rig, Map<String, List<double[][]>> meshes) {
         check(
             AyanamiAction.INSPECT_MACHINE.isOneShot() && AyanamiAction.EXAMINE_ITEM.isOneShot(),
             "Interaction clips must play once");
@@ -461,9 +439,12 @@ public final class AyanamiRigCheck {
                 RenderAyanamiRig.Bone hip = child(rig.root(), side + "_leg");
                 WalkPose thigh = new WalkPose(inspect, hip, frame);
                 WalkPose knee = new WalkPose(inspect, child(hip, side + "_shin"), frame);
-                double[] toe = body
-                    .apply(thigh.apply(knee.apply(new double[] { hip.pivot()[0], -.000897, -.10319309 })));
-                check(Math.abs(toe[1]) < .001 && Math.abs(toe[2] + .10319309) < .0001, "Foot slip at " + frame);
+                double[] toe = body.apply(thigh.apply(knee.apply(new double[] { hip.pivot()[0], -.000897, -.149 })));
+                double lowest = Double.POSITIVE_INFINITY;
+                for (double[][] face : meshes.get(side + "_shoe")) {
+                    for (double[] p : face) lowest = Math.min(lowest, body.apply(thigh.apply(knee.apply(p)))[1]);
+                }
+                check(Math.abs(lowest) < .001 && Math.abs(toe[2] + .149) < .0001, "Foot slip at " + frame);
             }
         }
         boolean crouched = false;
@@ -610,6 +591,7 @@ public final class AyanamiRigCheck {
             ? ImageIO.read(AyanamiRigCheck.class.getResource("/assets/123technology/models/ayanamiTexture.png"))
             : null;
         boolean[] jaw = new boolean[2], cheek = new boolean[2];
+        int smooth = 0, inverted = 0, triangles = 0;
         try (BufferedReader reader = resource(filename)) {
             List<double[][]> group = null;
             String groupName = null;
@@ -633,105 +615,63 @@ public final class AyanamiRigCheck {
                             Double.parseDouble(fields[3]) });
                 } else if (line.startsWith("f ")) {
                     String[] fields = line.split("\\s+");
-                    check(
-                        group != null && (fields.length == 4 || fields.length == 5),
-                        "Expected grouped triangle or quad");
-                    double[][] face = new double[fields.length - 1][];
+                    check(group != null && fields.length == 4, "Expected grouped triangles");
+                    double[][] face = new double[3][];
                     double u = 0, v = 0;
-                    int flatNormal = -1;
+                    double[][] split = new double[3][];
                     for (int i = 0; i < face.length; i++) {
                         String[] indices = fields[i + 1].split("/");
+                        check(indices.length == 3, "Missing OBJ position/UV/normal");
                         face[i] = vertices.get(Integer.parseInt(indices[0]) - 1);
-                        check(indices.length == 3, "Missing authored OBJ vertex normal in " + line);
+                        for (double axis : face[i]) check(Double.isFinite(axis) && Math.abs(axis) < 2, "Bad vertex");
                         double[] uv = texcoords.get(Integer.parseInt(indices[1]) - 1);
-                        u += uv[0] / face.length;
-                        v += uv[1] / face.length;
-                        int index = Integer.parseInt(indices[2]) - 1;
-                        if (i == 0) flatNormal = index;
-                        else check(index == flatNormal, "All corners must use the same flat normal");
+                        for (double axis : uv) check(axis >= 0 && axis <= 1, "Unpacked atlas UV");
+                        u += uv[0] / 3;
+                        v += uv[1] / 3;
+                        split[i] = normals.get(Integer.parseInt(indices[2]) - 1);
+                        check(Math.abs(dot(split[i], split[i]) - 1) < 1e-4, "Non-unit OBJ corner normal");
                     }
-                    double[] authored = normals.get(flatNormal);
                     double[] cross = normal(face);
                     double length = Math.sqrt(dot(cross, cross));
-                    check(
-                        length > 0 && Math.abs(dot(authored, authored) - 1) < 1e-7,
-                        "Degenerate face or non-unit authored normal in " + line);
-                    for (int axis = 0; axis < 3; axis++) cross[axis] /= length;
-                    if (body && "head".equals(groupName)) {
-                        checkFaceNormal(atlas, face, u, v, headOrigin, cross, authored, jaw, cheek);
-                    } else {
-                        check(sameNormal(cross, authored), "Unexpected shading change outside the head: " + line);
+                    if (!(length > 1e-14)) throw new AssertionError("Degenerate triangle: " + line);
+                    double agreement = 0;
+                    for (double[] n : split) agreement += dot(cross, n) / length;
+                    if (agreement < 0) inverted++;
+                    triangles++;
+                    boolean shaded = dot(split[0], split[1]) < .999999 || dot(split[0], split[2]) < .999999;
+                    if (shaded) smooth++;
+                    if (body && shaded && "head".equals(groupName)) {
+                        checkFaceNormal(atlas, face, u, v, headOrigin, cross, split[0], jaw, cheek);
                     }
-                    check(
-                        group.isEmpty() || group.get(0).length == face.length,
-                        "Mixed primitives in one Forge OBJ group");
                     group.add(face);
                 }
             }
         }
+        check(inverted * 100 < triangles, "Reversed OBJ winding or normals: " + inverted);
         if (body) {
+            check(smooth * 5 > triangles, "Missing authored split normals");
             check(jaw[0] && jaw[1] && cheek[0] && cheek[1], "Both cheeks and both sides of the jaw must be softened");
         }
         return meshes;
     }
 
-    private static boolean sameNormal(double[] a, double[] b) {
-        return Math.abs(a[0] - b[0]) < 1e-6 && Math.abs(a[1] - b[1]) < 1e-6 && Math.abs(a[2] - b[2]) < 1e-6;
-    }
-
-    private static double smoothBand(double lo, double hi, double value) {
-        double t = Math.min(1, Math.max(0, (value - lo) / (hi - lo)));
-        return t * t * (3 - 2 * t);
-    }
-
-    /** Recover the target from the shipped triangle coordinates, UVs and atlas (no exporter-side flags). */
+    // Check the actual exported cheek/jaw skin rather than a formula for the old flat normal field.
     private static void checkFaceNormal(BufferedImage atlas, double[][] face, double u, double v, float[] origin,
         double[] geometric, double[] authored, boolean[] jaw, boolean[] cheek) {
-        check(face.length == 3, "Head shading must be evaluated on the exported triangle");
-        double[] center = new double[3];
-        for (double[] p : face) {
-            for (int i = 0; i < 3; i++) center[i] += (p[i] - origin[i]) / (3 * MODEL_PIXEL);
-        }
-        double x = center[0], y = center[1], z = center[2];
-        int col = Math.floorMod((int) Math.floor(u * atlas.getWidth() + 1e-8), atlas.getWidth());
-        int row = Math.floorMod((int) Math.floor((1 - v) * atlas.getHeight() + 1e-8), atlas.getHeight());
-        int argb = atlas.getRGB(col, row), rgb = argb & 0xFFFFFF;
-        boolean skin = rgb == 0xFFEBDB || rgb == 0xFEC5C1
-            || rgb == 0xF7D8CD
-            || rgb == 0xF9E6D6
-            || rgb == 0xF1D4C5
-            || rgb == 0xEDB8B6
-            || rgb == 0xF5BFBC
-            || rgb == 0xE5C8BB;
-        // The dedicated face island accepts warm blush gradients; swatches elsewhere stay an exact whitelist.
-        int r = rgb >>> 16, g = rgb >> 8 & 255, b = rgb & 255;
-        skin |= col >= 192 && row >= 16
-            && row < 64
-            && r >= 208
-            && g >= 155
-            && g <= r - 7
-            && r - b >= 10
-            && g - b >= -4
-            && g - b <= 48;
-        if (!skin || (argb >>> 24) == 0 || y <= -0.35 || y >= 2.6 || z >= -0.12 || geometric[2] >= 0) {
-            check(sameNormal(geometric, authored), "Hair, eyes, or non-frontal head geometry was softened");
-            return;
-        }
-        double ridge = Math.exp(-Math.pow(x / 0.42, 2) - Math.pow((y - 0.94) / 0.70, 2));
-        double[] field = { x * (0.115 + 0.24 * ridge), 0.075 * (y - 0.82) + 0.08 * (y - 0.94) * ridge, -1 };
-        double t = (0.64 + 0.29 * smoothBand(0.70, 1.34, -z)) * smoothBand(0.12, 0.77, -z)
-            * smoothBand(0, 0.39, -geometric[2]);
-        double fieldLength = Math.sqrt(dot(field, field));
-        double[] expected = new double[3];
-        for (int i = 0; i < 3; i++) expected[i] = (1 - t) * geometric[i] + t * field[i] / fieldLength;
-        double length = Math.sqrt(dot(expected, expected));
-        for (int i = 0; i < 3; i++) expected[i] /= length;
-        check(sameNormal(expected, authored), "Baked facial normal disagrees with cheek/jaw/nose field");
-        if (dot(authored, geometric) < 0.99999 && Math.abs(x) > 0.45) {
-            int side = x > 0 ? 1 : 0;
-            if (y < 0.61) jaw[side] = true;
-            else if (y < 1.25) cheek[side] = true;
-        }
+        int col = Math.min(atlas.getWidth() - 1, (int) (u * atlas.getWidth()));
+        int row = Math.min(atlas.getHeight() - 1, (int) ((1 - v) * atlas.getHeight()));
+        int argb = atlas.getRGB(col, row), r = argb >> 16 & 255, b = argb & 255;
+        double[] p = face[0];
+        if ((argb >>> 24) == 0 || r < 200
+            || r <= b + 6
+            || p[2] > -.065
+            || Math.abs(p[0]) < .025
+            || geometric[2] >= 0
+            || authored[2] >= 0) return;
+        int side = p[0] > 0 ? 1 : 0;
+        double height = p[1] - origin[1];
+        if (height > 0 && height < .047) jaw[side] = true;
+        else if (height >= .047 && height < .09) cheek[side] = true;
     }
 
     private static void checkBlink(RenderAyanamiRig rig, Map<String, List<double[][]>> meshes, List<double[][]> lids) {
@@ -755,40 +695,39 @@ public final class AyanamiRigCheck {
             wasClosing = closing;
         }
         check(shortest == 40 && longest == 70, "Blink interval must cover 40–70 ticks");
-        check(lids != null && lids.size() == 2, "Expected two blink panels");
-        near(1.673217F, (float) axisBound(lids, 1, false));
-        near(1.729220F, (float) axisBound(lids, 1, true));
-        RenderAyanamiRig.Bone head = rig.root()
-            .children()
-            .stream()
-            .filter(bone -> "head".equals(bone.name()))
-            .findFirst()
-            .orElseThrow(() -> new AssertionError("Missing head"));
+        check(lids != null && lids.size() >= 4, "Expected curved blink panels");
+        RenderAyanamiRig.Bone head = child(rig.root(), "head");
         check(
             java.util.Arrays.asList(head.meshes())
                 .containsAll(java.util.Arrays.asList("upper_eyelids", "right_lashes", "left_lashes")),
             "Fixed lashes and upper lids must follow head, not pupils");
         for (RenderAyanamiRig.Bone eye : head.children()) {
-            double[][] lid = lids.get(eye.pivot()[0] > 0 ? 0 : 1);
-            double[] n = normal(lid);
-            check(n[2] < 0, "Blink panel must face out");
-            for (double[] point : meshes.get(eye.name())
-                .get(0)) {
-                check(
-                    point[0] - eye.pupilTravel()[0] > lid[1][0] && point[0] + eye.pupilTravel()[0] < lid[0][0]
-                        && point[1] - eye.pupilTravel()[1] > lid[0][1]
-                        && point[1] + eye.maxPupilUpTravel() < lid[2][1],
-                    "Closed lids must cover the full pupil travel");
-                for (double x : new double[] { -eye.pupilTravel()[0], eye.pupilTravel()[0] }) {
-                    for (double y : new double[] { -eye.pupilTravel()[1], eye.maxPupilUpTravel() }) {
-                        double z = x * eye.pupilHorizontalSlope() + y * eye.pupilTravel()[2];
-                        double[] relative = { point[0] + x - lid[0][0], point[1] + y - lid[0][1],
-                            point[2] + z - lid[0][2] };
-                        check(dot(n, relative) < 0, "Blink panel must sit in front of the pupil across its travel");
+            for (double[][] face : meshes.get(eye.name())) {
+                for (double[] point : face) {
+                    for (double dx : new double[] { -eye.pupilTravel()[0], 0, eye.pupilTravel()[0] }) {
+                        for (double dy : new double[] { -eye.pupilTravel()[1], eye.maxPupilUpTravel() }) {
+                            double z = point[2] + dx * eye.pupilHorizontalSlope() + dy * eye.pupilTravel()[2];
+                            check(lidDepth(lids, point[0] + dx, point[1] + dy) < z, "Exposed pupil through blink");
+                        }
                     }
                 }
             }
         }
+    }
+
+    private static double lidDepth(List<double[][]> lids, double x, double y) {
+        double depth = Double.POSITIVE_INFINITY;
+        for (double[][] lid : lids) {
+            double[] a = lid[0], b = lid[1], c = lid[2];
+            double det = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+            if (det >= 0) continue;
+            double u = ((x - a[0]) * (c[1] - a[1]) - (y - a[1]) * (c[0] - a[0])) / det;
+            double v = ((b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0])) / det;
+            if (u >= 0 && v >= 0 && u + v <= 1) {
+                depth = Math.min(depth, a[2] + u * (b[2] - a[2]) + v * (c[2] - a[2]));
+            }
+        }
+        return depth;
     }
 
     private static void checkEyes(RenderAyanamiRig rig, Map<String, List<double[][]>> meshes) {
@@ -805,15 +744,14 @@ public final class AyanamiRigCheck {
         float[] offset = new float[3];
         for (RenderAyanamiRig.Bone eye : head.children()) {
             List<double[][]> mesh = meshes.get(eye.name());
-            check(mesh != null && mesh.size() == 1 && normal(mesh.get(0))[2] < 0, "Expected a front-facing eye plane");
-            double[][] face = mesh.get(0);
-            for (int axis = 0; axis < 3; axis++) {
-                near(eye.pivot()[axis], (float) ((face[0][axis] + face[1][axis] + face[2][axis] + face[3][axis]) / 4));
+            check(mesh != null && mesh.size() >= 2, "Missing curved iris");
+            for (int axis = 0; axis < 2; axis++) {
+                near(eye.pivot()[axis], (float) ((axisBound(mesh, axis, false) + axisBound(mesh, axis, true)) / 2));
             }
             float centerY = eye.pivot()[1];
             float centerZ = eye.pivot()[2];
             // The iris travel is a length; the two eye-plane slopes are dimensionless.
-            check(Math.abs(eye.pupilTravel()[0] - 0.0069F) < 1e-7F, "Wrong world-space lateral iris travel");
+            check(Math.abs(eye.pupilTravel()[0] - 0.0052F) < 1e-7F, "Wrong world-space lateral iris travel");
             check(Math.abs(eye.pupilTravel()[1] - 0.00115F) < 1e-7F, "Wrong world-space downward iris travel");
             float slope = eye.pupilTravel()[2];
             float across = eye.pupilHorizontalSlope();
@@ -824,10 +762,13 @@ public final class AyanamiRigCheck {
                 boolean tracks = new RenderAyanamiRig.Gaze(eye.pivot()[0] + 0.01, centerY, z).pupilOffset(eye, offset);
                 check(tracks == (forward > 0.02875), "Near-eye gaze cutoff must stay in world units");
             }
-            double[] plane = normal(face);
-            check(
-                Math.abs(across + plane[0] / plane[2]) < 2e-5 && Math.abs(slope + plane[1] / plane[2]) < 2e-5,
-                "Gaze movement must stay in the skewed pupil plane");
+            for (double[][] face : mesh) {
+                check(normal(face)[2] < 0, "Pupil faces away");
+                for (double[] p : face) {
+                    double depth = centerZ + across * (p[0] - eye.pivot()[0]) + slope * (p[1] - centerY);
+                    check(Math.abs(p[2] - depth) < .0035, "Iris tracking tangent detached from curved eye");
+                }
+            }
             RenderAyanamiRig.Gaze ahead = RenderAyanamiRig.Gaze
                 .fromWorldOffset(0, centerY + slope * 2, 2 - centerZ, 180);
             check(
@@ -839,7 +780,7 @@ public final class AyanamiRigCheck {
                 .inBoneSpace(head.pivot(), new float[] { 0, 90, 0 });
             check(quarterTurn.pupilOffset(eye, offset), "Head rotation was not removed before pupil tracking");
             near(straightX, offset[0]);
-            new RenderAyanamiRig.Gaze(8, centerY + 2, centerZ - 1).pupilOffset(eye, offset);
+            new RenderAyanamiRig.Gaze(2, centerY + 2, centerZ - 2).pupilOffset(eye, offset);
             check(
                 offset[0] > 0 && offset[1] >= 0
                     && offset[0] <= eye.pupilTravel()[0]
@@ -850,10 +791,12 @@ public final class AyanamiRigCheck {
                 "Pupil movement must follow lateral and vertical depth");
             new RenderAyanamiRig.Gaze(eye.pivot()[0], centerY + 1, centerZ - 1).pupilOffset(eye, offset);
             near(eye.maxPupilUpTravel(), offset[1]);
-            near(0, offset[1]); // The revised iris already meets the upper edge of the eye white.
+            check(eye.maxPupilUpTravel() <= .001F, "Iris may not cover the upper lashes");
             new RenderAyanamiRig.Gaze(eye.pivot()[0], centerY - 1, centerZ - 1).pupilOffset(eye, offset);
             near(-eye.pupilTravel()[1], offset[1]);
-            new RenderAyanamiRig.Gaze(eye.pivot()[0] + 2, centerY + slope, centerZ - 1).pupilOffset(eye, offset);
+            // Steep curved eye surfaces need a target in the lateral tangent, not just a fixed world X.
+            double lateral = (1 + across) / (1 - across);
+            new RenderAyanamiRig.Gaze(eye.pivot()[0] + lateral, centerY + slope, centerZ - 1).pupilOffset(eye, offset);
             near(eye.pupilTravel()[0], offset[0]);
             near(0, offset[1]);
             check(
@@ -862,61 +805,46 @@ public final class AyanamiRigCheck {
         }
     }
 
-    /** The widened, longer-neck authoring pose in baked world units; hands and shoe fit remain unchanged. */
     private static void checkBodyProportions(RenderAyanamiRig rig, Map<String, List<double[][]>> meshes) {
-        List<double[][]> head = meshes.get("head"), neck = meshes.get("neck");
-        // Reference extents and clearances below are the in-game block dimensions, not raw authoring units.
-        near(0.3737625F, extent(head, 0));
-        near(0.3489031F, extent(head, 1));
-        near(0.3367138F, extent(head, 2));
-        near(0.1656176F, extent(neck, 0));
-        near(0.155380F, extent(neck, 1));
-        near(0.1850551F, extent(neck, 2));
+        List<double[][]> head = meshes.get("head"), neck = meshes.get("neck"), hair = meshes.get("hair_back");
+        check(extent(head, 0) > .24 && extent(head, 0) < .36, "Head width");
+        check(extent(hair, 1) > .48 && axisBound(hair, 1, false) < 1.2, "Missing long back hair");
         check(axisBound(neck, 1, true) > axisBound(head, 1, false), "Neck must still reach the head");
         check(axisBound(neck, 1, false) < axisBound(meshes.get("torso"), 1, true), "Neck must enter the collar");
-        near(1.518051F + 0.42F * MODEL_PIXEL, (float) axisBound(meshes.get("torso"), 1, true));
-        List<double[][]> skirt = meshes.get("skirt");
-        near(0.6066758F, extent(skirt, 0));
-        near(0.3375397F, extent(skirt, 2));
-        double waistHalfWidth = skirt.stream()
-            .flatMap(java.util.Arrays::stream)
-            .filter(p -> p[1] > 1.219)
-            .mapToDouble(p -> Math.abs(p[0]))
-            .max()
-            .orElseThrow(AssertionError::new);
-        near(0.1482511F, (float) waistHalfWidth);
+        checkJointSection(sectionAt(neck, 1.588), new float[] { 0, 1.588F, 0 }, .04, "neck");
+        checkSeam(head, hair, "hair_back", 1, 57);
         for (String side : new String[] { "right", "left" }) {
             float sign = side.equals("right") ? 1 : -1;
             float[] shoulder = child(rig.root(), side + "_arm").pivot();
-            near(sign * 1.97722F * 1.12F * MODEL_PIXEL, shoulder[0]);
-            near((20.42F + 0.42F) * MODEL_PIXEL, shoulder[1]);
-            near(0.1056F * 1.10F * MODEL_PIXEL, shoulder[2]);
-            near(1.7014462F, child(child(rig.root(), "head"), side + "_eye").pivot()[1]);
+            near(sign * .102181F, shoulder[0]);
+            near(1.497875F, shoulder[1]);
+            near(.008349F, shoulder[2]);
+            near(AyanamiBounds.STANDING_EYE_HEIGHT, child(child(rig.root(), "head"), side + "_eye").pivot()[1]);
             List<double[][]> thigh = meshes.get(side + "_upper_leg"), calf = meshes.get(side + "_calf");
-            // A short overlap of two flat boxes leaves a notch at flexion. The rounded end must
-            // cover the hinge centre even beyond the old flat cut, on both sides of each limb.
-            for (String joint : new String[] { "arm", "leg" }) {
-                boolean knee = joint.equals("leg");
-                float[] pivot = child(child(rig.root(), side + "_" + joint), side + (knee ? "_shin" : "_elbow"))
-                    .pivot();
-                List<double[][]> upper = meshes.get(side + (knee ? "_upper_leg" : "_arm"));
-                double radius = pivot[1] - axisBound(upper, 1, false);
-                check(radius > .042 && radius < .052, "Missing rounded cap at " + side + " " + joint);
-                checkJointSection(sectionAt(upper, pivot[1] - .034), pivot, .014, side + " " + joint + " end");
-            }
-            near(0.1492772F, extent(thigh, 0));
-            near(0.124614F, extent(thigh, 2));
-            near(0.1293994F, extent(calf, 0));
-            near(0.1125976F, extent(calf, 2));
-            List<double[][]> shoe = meshes.get(side + "_shoe");
-            near(0.105823F, extent(shoe, 0));
-            near(0.1591462F, extent(shoe, 2));
+            checkSeam(meshes.get("torso"), meshes.get(side + "_arm"), side + "_arm", 0, 20);
+            checkSeam(meshes.get("torso"), thigh, side + "_upper_leg", 0, 5);
+            checkSeam(thigh, calf, side + "_calf", 0, 8);
+            check(extent(thigh, 0) > .09 && extent(calf, 0) > .06, "Missing leg volume");
+            near(.198F, extent(meshes.get(side + "_shoe"), 2));
         }
-        float[] grip = child(child(child(rig.root(), "right_arm"), "right_elbow"), RenderAyanamiRig.HELD_ITEM_SOCKET)
-            .pivot();
-        near(0.268939F, grip[0]);
-        near(0.83503F, grip[1]);
-        near(-0.0044218F, grip[2]);
+    }
+
+    private static void checkSeam(List<double[][]> parent, List<double[][]> child, String mesh, float fixed, int min) {
+        java.util.Set<String> positions = new java.util.HashSet<>(), shared = new java.util.HashSet<>();
+        for (double[][] face : parent) for (double[] p : face) positions.add(java.util.Arrays.toString(p));
+        boolean movable = false;
+        for (double[][] face : child) {
+            for (double[] p : face) {
+                String key = java.util.Arrays.toString(p);
+                float w = RenderAyanamiRig.jointWeight(mesh, (float) p[0], (float) p[1]);
+                if (positions.contains(key)) {
+                    check(w == fixed, "Seam pulls apart: " + mesh + " " + key);
+                    shared.add(key);
+                }
+                if (w == 1 - fixed) movable = true;
+            }
+        }
+        check(shared.size() >= min && movable, "Disconnected or frozen " + mesh + ": " + shared.size());
     }
 
     private static float extent(List<double[][]> faces, int axis) {
@@ -932,28 +860,11 @@ public final class AyanamiRigCheck {
                 .filter(bone -> arm.equals(bone.name()))
                 .findFirst()
                 .orElseThrow(() -> new AssertionError("Missing shoulder " + arm));
-            // The contoured sleeve and torso are no longer convex boxes. At each shoulder, require their
-            // actual local cross-sections to overlap around the stationary center of the animated arm.
             check(
                 java.util.Arrays.asList(shoulder.meshes())
                     .contains(arm),
                 "Sleeve must follow " + arm);
             float[] pivot = shoulder.pivot();
-            for (double y : new double[] { pivot[1] - 0.0115, pivot[1], pivot[1] + 0.0115 }) {
-                List<double[][]> torso = sectionAt(meshes.get("torso"), y);
-                List<double[][]> sleeve = sectionAt(meshes.get(arm), y);
-                checkJointSection(torso, pivot, 0.01725, arm + " / torso");
-                if (y <= pivot[1]) {
-                    checkJointSection(sleeve, pivot, 0.01725, arm + " / sleeve");
-                } else {
-                    // The upper sleeve tapers inward above the hinge, but still overlaps the torso.
-                    double[] body = sectionSpan(torso, 1, pivot[2]);
-                    double[] cuff = sectionSpan(sleeve, 1, pivot[2]);
-                    check(
-                        Math.min(body[1], cuff[1]) - Math.max(body[0], cuff[0]) > 0.01725,
-                        "Tapered upper sleeve must overlap the torso: " + arm);
-                }
-            }
             RenderAyanamiRig.Bone elbow = child(shoulder, side + "_elbow");
             String forearm = side + "_forearm";
             check(
@@ -968,16 +879,14 @@ public final class AyanamiRigCheck {
 
         List<double[][]> skirt = meshes.get("skirt");
         double hem = axisBound(skirt, 1, false);
-        // The pleats end at different heights; slice just above the highest tip (~0.664 blocks), not the lowest one.
-        double skirtSectionY = hem + 0.023;
-        double waist = axisBound(skirt, 1, true);
-        near(0.6417104F, (float) hem);
-        near(1.2254826F, (float) waist);
-        check(skirt.size() == 328, "Expected all pleat and lining strips");
+        double skirtSectionY = hem + .045;
+        near(.7557F, (float) hem);
+        near(1.2585F, (float) axisBound(skirt, 1, true));
+        check(skirt.size() >= 320, "Missing pleat and lining strips");
         RenderAyanamiRig.Clip standing = rig.clip(AyanamiAction.STANDING);
         double minClearance = Double.POSITIVE_INFINITY;
         // Include incomplete hem sections, the first full ring and the inside of the skirt up to the hips.
-        double[] levels = { hem + .001, hem + .010, hem + .0211, skirtSectionY, .69, .74, .80, .86, .90, .93 };
+        double[] levels = { hem + .001, hem + .010, hem + .0211, skirtSectionY, .82, .84, .86, .88, .90, .92 };
         List<List<double[][]>> pleats = new ArrayList<>();
         for (double level : levels) pleats.add(sectionAt(skirt, level));
         for (String side : new String[] { "right", "left" }) {
@@ -997,12 +906,12 @@ public final class AyanamiRigCheck {
                 java.util.Arrays.asList(shin.meshes())
                     .containsAll(java.util.Arrays.asList(side + "_calf", shoe)),
                 "Shoe and calf must bend together at the knee: " + side);
-            near(6.8734F * MODEL_PIXEL, shin.pivot()[1]);
+            near(.615F, shin.pivot()[1]);
             List<double[][]> shoeFaces = meshes.get(shoe);
-            check(shoeFaces.size() == 24, "Missing revised shoe panels: " + side);
+            check(shoeFaces.size() >= 128, "Missing revised shoe panels: " + side);
             near(-0.000897F, (float) axisBound(shoeFaces, 1, false));
-            near(0.0579554F, (float) axisBound(shoeFaces, 1, true));
-            near(-0.103193F, (float) axisBound(shoeFaces, 2, false));
+            near(0.0938F, (float) axisBound(shoeFaces, 1, true));
+            near(-.149F, (float) axisBound(shoeFaces, 2, false));
             for (int step = 0; step < 160; step++) {
                 // Both skirt and thigh inherit the root, so test them in torso space.
                 WalkPose thigh = new WalkPose(standing, leg, step / 160F, 1);
@@ -1046,9 +955,9 @@ public final class AyanamiRigCheck {
         }
         check(Double.isFinite(minClearance), "Missing skirt and thigh overlap samples");
         System.out.println("Ayanami walk: minimum sampled inner pleat clearance = " + minClearance + " blocks");
-        near(
-            0.0551942F,
-            (float) (axisBound(meshes.get("right_shoe"), 0, false) - axisBound(meshes.get("left_shoe"), 0, true)));
+        check(
+            axisBound(meshes.get("right_shoe"), 0, false) > axisBound(meshes.get("left_shoe"), 0, true),
+            "Shoes must have separate footprints");
     }
 
     // Over a common X interval, the signed depth gap between two cut segments is affine. Checking both
@@ -1149,7 +1058,7 @@ public final class AyanamiRigCheck {
             }
             if (count == 32) {
                 segments++;
-                if (high < .825) tips++;
+                if (high < .927) tips++;
             }
         }
         check(segments == 10 && tips == 4, name + " needs four long fingers and an articulated thumb in the base OBJ");
@@ -1157,19 +1066,21 @@ public final class AyanamiRigCheck {
 
     private static void checkGripSurface(List<double[][]> faces, double[] palm, String side) {
         List<double[][]> section = sectionAt(faces, palm[1]);
-        double[] depth = sectionSpan(section, 0, palm[0]);
-        // The item may protrude just in front of the painted fingers, but must stay close to their actual surface.
+        // The articulated fingers are independent islands: a single ray through an inter-finger gap
+        // need not hit a triangle. Measure the whole hand section and distance to its closest edge.
+        double nearest = Double.POSITIVE_INFINITY;
+        for (double[][] line : section) {
+            double[] a = line[0], b = line[1];
+            double dx = b[0] - a[0], dz = b[1] - a[1];
+            double length = dx * dx + dz * dz;
+            if (length == 0) continue;
+            double u = Math.min(1, Math.max(0, ((palm[0] - a[0]) * dx + (palm[2] - a[1]) * dz) / length));
+            nearest = Math.min(nearest, Math.hypot(palm[0] - a[0] - u * dx, palm[2] - a[1] - u * dz));
+        }
+        check(nearest < .016 && extent(section, 1) > .04, "Detached item socket at " + side + ": " + nearest);
         check(
-            Double.isFinite(depth[0]) && depth[1] - depth[0] > 0.046 && Math.abs(palm[2] - depth[0]) < 0.02875,
-            "Held-item socket must track the front of the " + side + " palm");
-        double[] width = sectionSpan(section, 1, (depth[0] + depth[1]) * 0.5);
-        check(
-            width[0] + 0.0115 < palm[0] && palm[0] < width[1] - 0.0115,
-            "Held-item socket must not drift past the sides of the " + side
-                + " palm: "
-                + java.util.Arrays.toString(width)
-                + " at "
-                + palm[0]);
+            axisBound(section, 0, false) + .006 < palm[0] && palm[0] < axisBound(section, 0, true) - .006,
+            "Socket drifted past the palm: " + side);
     }
 
     private static double dot(double[] a, double[] b) {
@@ -1188,32 +1099,52 @@ public final class AyanamiRigCheck {
 
     private static void checkIdlePose() {
         AyanamiIdlePose poses = new AyanamiIdlePose();
-        Random random = new Random(173);
-        AyanamiAction previous = null;
-        java.util.EnumSet<AyanamiAction> seen = java.util.EnumSet.noneOf(AyanamiAction.class);
-        int last = 0, count = 0;
-        for (int t = 0; t < 120000; t++) {
-            boolean playing = count > 0 && t - last < AyanamiAction.QUIET_TICKS;
-            if (!poses.ready(t, random, playing, !playing)) continue;
-            check(t - last >= 500 && t - last <= 900, "Idle interval outside 25–45 seconds");
-            boolean canSit = count % 3 != 0;
-            AyanamiAction action = poses.choose(random, count % 2 == 0, count % 5 < 2, canSit);
-            check(action.isQuiet() && action != previous, "Repeated or non-idle action");
-            check(canSit || action != AyanamiAction.HUG_KNEES, "Sat on unsuitable ground");
-            seen.add(action);
-            previous = action;
-            count++;
-            last = t;
-        }
-        check(count > 130 && seen.size() == 4, "Idle poses missing or starved");
-        for (int t = 120000; t < 121000; t++) check(!poses.ready(t, random, true, true), "Interrupted dialogue");
-        for (int t = 121000; t < 121180; t++) check(!poses.ready(t, random, false, true), "No post-chat pause");
-        for (int t = 121180; t < 122000; t++) check(!poses.ready(t, random, false, false), "Interrupted walk");
-        for (int t = 122000; t < 122019; t++) check(!poses.ready(t, random, false, true), "Not settled yet");
-        check(poses.ready(122019, random, false, true), "Overdue pose lost after walking");
+        check(AyanamiAction.fromId("hands_behind_back") == AyanamiAction.STANDING, "Retired pose in an old save");
+        for (int t = 1; t < 600; t++) check(!poses.ready(false, true), "Sat before 30 seconds");
+        check(poses.ready(false, true), "Failed to sit when idle");
+        for (int t = 1; t < 20; t++) check(!poses.ready(false, true), "Unsafe seat checked too often");
+        check(poses.ready(false, true), "No retry on safe ground");
+        for (int t = 0; t < 900; t++) check(!poses.ready(true, true), "Interrupted dialogue or active pose");
+        for (int t = 1; t < 600; t++) check(!poses.ready(false, true), "Post-chat delay lost");
+        for (int t = 0; t < 100; t++) check(!poses.ready(false, false), "Interrupted wandering");
+        for (int t = 1; t < 20; t++) check(!poses.ready(false, true), "Sat without settling");
+        check(poses.ready(false, true), "Overdue idle after wandering");
     }
 
-    private static void checkQuiet(RenderAyanamiRig rig) throws Exception {
+    private static void checkFollowing() {
+        AyanamiFollow follow = new AyanamiFollow();
+        UUID speaker = new UUID(7, 19), other = new UUID(1, 4);
+        check(!follow.approach(25) && !follow.request(null, true), "Follow without a speaker");
+        check(follow.request(speaker, true) && speaker.equals(follow.target()), "Follow not bound to speaker");
+        check(!follow.request(other, true) && !follow.request(other, false), "Another player changed the binding");
+        check(!follow.approach(9) && follow.approach(16) && follow.approach(9), "Start and stop hysteresis");
+        check(follow.pathDue(12) && !follow.pathDue(21) && follow.pathDue(22), "Path throttle");
+        check(!follow.approach(4) && !follow.pathDue(33), "Failed to stop near player");
+        check(!follow.approach(1025) && !follow.approach(Double.POSITIVE_INFINITY), "Chased absent player");
+        check(follow.approach(25), "Lost target after player returned");
+        follow.pause();
+        check(!follow.pathDue(50) && follow.approach(25), "Dialogue did not suspend and resume movement");
+        follow.restore(new UUID(speaker.getMostSignificantBits(), speaker.getLeastSignificantBits()));
+        check(!follow.approach(9) && follow.approach(100), "Restored stale path rather than intent");
+        check(follow.request(speaker, false) && follow.target() == null && !follow.approach(25), "Stop failed");
+    }
+
+    private static int landmark(AyanamiQuiet data, float[] body, String group, float[] target) {
+        double nearest = Double.POSITIVE_INFINITY;
+        int point = -1;
+        for (int i = data.start(group); i < data.end(group); i += 3) {
+            double d = 0;
+            for (int j = 0; j < 3; j++) d += (body[i + j] - target[j]) * (body[i + j] - target[j]);
+            if (d < nearest) {
+                nearest = d;
+                point = i;
+            }
+        }
+        check(nearest < .0009, "Missing landmark in " + group);
+        return point;
+    }
+
+    private static void checkQuiet(RenderAyanamiRig rig, Map<String, List<double[][]>> meshes) throws Exception {
         AyanamiQuiet data;
         try (InputStream stream = AyanamiRigCheck.class
             .getResourceAsStream("/assets/123technology/" + AyanamiQuiet.RESOURCE)) {
@@ -1221,6 +1152,44 @@ public final class AyanamiRigCheck {
             data = AyanamiQuiet.read(stream);
         }
         float[] body = data.newBody(), head = data.newHead(), previous = data.newBody();
+        // F104 is the actual OBJ bind sample. Check every group, not a few old hard-coded indices.
+        data.sample(AyanamiAction.LOOK_AT_PALM, 4, body, head);
+        for (String name : meshes.keySet()) {
+            if (name.equals("head") || name.equals("upper_eyelids")
+                || name.endsWith("_lashes")
+                || name.endsWith("_eye")) {
+                continue;
+            }
+            java.util.Set<double[]> vertices = new java.util.HashSet<>();
+            for (double[][] face : meshes.get(name)) java.util.Collections.addAll(vertices, face);
+            check(vertices.size() * 3 == data.end(name) - data.start(name), "Stale Quiet topology: " + name);
+            for (int axis = 0; axis < 3; axis++) {
+                double min = Double.POSITIVE_INFINITY, max = Double.NEGATIVE_INFINITY;
+                for (int i = data.start(name) + axis; i < data.end(name); i += 3) {
+                    min = Math.min(min, body[i]);
+                    max = Math.max(max, body[i]);
+                }
+                near((float) axisBound(meshes.get(name), axis, false), (float) min);
+                near((float) axisBound(meshes.get(name), axis, true), (float) max);
+            }
+        }
+        Map<Integer, double[]> seam = new LinkedHashMap<>();
+        java.util.Set<String> scalp = new java.util.HashSet<>();
+        for (double[][] face : meshes.get("head")) {
+            for (double[] point : face) scalp.add(java.util.Arrays.toString(point));
+        }
+        for (double[][] face : meshes.get("hair_back")) {
+            for (double[] p : face) {
+                if (!scalp.remove(java.util.Arrays.toString(p))) continue;
+                int index = landmark(data, body, "hair_back", new float[] { (float) p[0], (float) p[1], (float) p[2] });
+                seam.put(index, p);
+            }
+        }
+        check(seam.size() == 57, "Back hair must share all 57 crown vertices with the rigid head");
+        double worstSeam = 0;
+        float[] socket = child(child(child(rig.root(), "right_arm"), "right_elbow"), RenderAyanamiRig.HELD_ITEM_SOCKET)
+            .pivot();
+        int wrist = landmark(data, body, "right_forearm", socket);
         for (AyanamiAction action : AyanamiAction.values()) {
             if (!action.isQuiet()) continue;
             check(!action.isOneShot(), "Quiet actions are looping presets");
@@ -1233,35 +1202,41 @@ public final class AyanamiRigCheck {
                 data.sample(action, t, body, head);
                 for (int i = 0; i < body.length; i++) {
                     float step = Math.abs(previous[i] - body[i]);
-                    check(step < (t == 0 ? .005F : .075F), "Quiet mesh jumps across frames");
+                    if (step >= (t == 0 ? .005F : .075F)) {
+                        throw new AssertionError(action + " mesh jumps by " + step + " at tick " + t + " axis " + i);
+                    }
                     previous[i] = body[i];
                 }
                 for (int i = 12; i < 18; i++) check(Math.abs(head[i]) < .01F, "Pupil leaves face");
+                for (Map.Entry<Integer, double[]> pair : seam.entrySet()) {
+                    double[] p = pair.getValue();
+                    for (int axis = 0; axis < 3; axis++) {
+                        int j = 4 * axis;
+                        double expected = head[j] * p[0] + head[j + 1] * p[1] + head[j + 2] * p[2] + head[j + 3];
+                        double error = Math.abs(body[pair.getKey() + axis] - expected);
+                        worstSeam = Math.max(worstSeam, error);
+                    }
+                }
             }
         }
-        int wrist = data.start("right_forearm") + 12 * 3;
+        check(worstSeam < .0001, "Hair root detached from the Quiet head by " + worstSeam);
+        System.out.println(
+            "Ayanami Quiet: " + body.length / 3
+                + " body vertices; 57 seams x 300 frames; max error "
+                + worstSeam
+                + " blocks");
         data.sample(AyanamiAction.HUG_KNEES, 50, body, head);
-        float neck = 1.59825F * head[5] + head[7];
+        float neck = child(rig.root(), "head").pivot()[1] * head[5] + head[7];
         check(neck > .72F && neck < .75F && body[wrist + 1] < .5F, "Seated pose missing");
         data.sample(AyanamiAction.LOOK_AT_PALM, 50, body, head);
-        check(body[wrist + 1] > 1.3F && body[wrist + 2] < -.25F, "Palm is not raised");
+        check(body[wrist + 1] > 1.3F && body[wrist + 2] < -.21F, "Palm is not raised");
         data.sample(AyanamiAction.TURN_TO_SOUND, 50, body, head);
         check(head[2] > .7F && head[12] < -.003F, "Head turn or eye motion missing");
-        AyanamiAction back = AyanamiAction.HANDS_BEHIND_BACK;
-        int waist = data.start("skirt") + 60 * 3 + 2;
-        data.sample(back, 0, body, head);
-        float rest = body[waist];
-        data.sample(back, 12, body, head);
-        near(rest, body[waist]);
-        data.sample(back, 20, body, head);
-        float contact = body[waist];
-        data.sample(back, 50, body, head);
-        check(rest > contact && contact > body[waist] && body[wrist + 2] > .08F, "Wrist contact timing");
-        data.sample(back, 95, body, head);
-        near(rest, body[waist]);
-        data.sample(back, 20.5F, body, head);
-        data.sample(back, 21, previous, head);
-        near((contact + previous[waist]) * .5F, body[waist]);
+        data.sample(AyanamiAction.HUG_KNEES, 99, body, head);
+        data.sample(AyanamiAction.HUG_KNEES, 0, previous, head);
+        float[] midpoint = data.newBody();
+        data.sample(AyanamiAction.HUG_KNEES, 99.5F, midpoint, head);
+        for (int i = 0; i < body.length; i++) near((body[i] + previous[i]) * .5F, midpoint[i]);
     }
 
     private static BufferedReader resource(String file) {

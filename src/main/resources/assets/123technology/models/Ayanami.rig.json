@@ -1,18 +1,18 @@
 {
   "bones": [
-    {"name": "torso", "pivot": [0.0, 0.0, 0.0], "meshes": ["torso", "skirt", "bow", "neck"]},
-    {"name": "head", "parent": "torso", "pivot": [0.0, 1.5982505937, 0.0], "meshes": ["head", "upper_eyelids", "right_lashes", "left_lashes"]},
-    {"name": "right_eye", "parent": "head", "pivot": [0.0719368125, 1.7014462031, -0.117783], "pupilTravel": [0.0069, 0.00115, -0.05608902], "pupilHorizontalSlope": 0.01876101, "pupilUpTravel": 0, "meshes": ["right_eye"]},
-    {"name": "left_eye", "parent": "head", "pivot": [-0.074281375, 1.7014462031, -0.1177387969], "pupilTravel": [0.0069, 0.00115, -0.05608902], "pupilHorizontalSlope": -0.01871339, "pupilUpTravel": 0, "meshes": ["left_eye"]},
-    {"name": "right_arm", "parent": "torso", "pivot": [0.1591664687, 1.497875, 0.008349], "meshes": ["right_arm"]},
-    {"name": "right_elbow", "parent": "right_arm", "pivot": [0.2042033437, 1.1887945313, 0.0178724375], "meshes": ["right_forearm"]},
-    {"name": "right_hand", "parent": "right_elbow", "pivot": [0.2689386406, 0.8350295547, -0.0044219297], "meshes": []},
-    {"name": "left_arm", "parent": "torso", "pivot": [-0.1591664687, 1.497875, 0.008349], "meshes": ["left_arm"]},
-    {"name": "left_elbow", "parent": "left_arm", "pivot": [-0.2042033437, 1.1887945313, 0.0178724375], "meshes": ["left_forearm"]},
-    {"name": "right_leg", "parent": "torso", "pivot": [0.086043, 0.9327693125, 0.0], "meshes": ["right_upper_leg"]},
-    {"name": "right_shin", "parent": "right_leg", "pivot": [0.080479875, 0.494025625, 0.0], "meshes": ["right_calf", "right_shoe"]},
-    {"name": "left_leg", "parent": "torso", "pivot": [-0.086043, 0.9327693125, 0.0], "meshes": ["left_upper_leg"]},
-    {"name": "left_shin", "parent": "left_leg", "pivot": [-0.080479875, 0.494025625, 0.0], "meshes": ["left_calf", "left_shoe"]}
+    {"name": "torso", "pivot": [-0.0, 0.0, 0.0], "meshes": ["torso", "skirt", "bow", "neck", "hair_back"]},
+    {"name": "head", "parent": "torso", "pivot": [-0.0, 1.598250389, 2.6e-07], "meshes": ["head", "upper_eyelids", "right_lashes", "left_lashes"]},
+    {"name": "right_eye", "parent": "head", "pupilTravel": [0.0052, 0.00115, 0.06051899], "pupilHorizontalSlope": 0.50984004, "pupilUpTravel": 0.0005, "pivot": [0.059099433, 1.705199881, -0.110033271], "meshes": ["right_eye"]},
+    {"name": "left_eye", "parent": "head", "pupilTravel": [0.0052, 0.00115, 0.06018362], "pupilHorizontalSlope": -0.51042489, "pupilUpTravel": 0.0005, "pivot": [-0.059104971, 1.705199881, -0.110042374], "meshes": ["left_eye"]},
+    {"name": "right_arm", "parent": "torso", "pivot": [0.102181271, 1.497874975, 0.008349244], "meshes": ["right_arm"]},
+    {"name": "right_elbow", "parent": "right_arm", "pivot": [0.170101896, 1.220764279, 0.016872672], "meshes": ["right_forearm"]},
+    {"name": "right_hand", "parent": "right_elbow", "pivot": [0.209786251, 0.938893497, 0.000391475], "meshes": []},
+    {"name": "left_arm", "parent": "torso", "pivot": [-0.102181271, 1.497874975, 0.008349244], "meshes": ["left_arm"]},
+    {"name": "left_elbow", "parent": "left_arm", "pivot": [-0.170101896, 1.220764279, 0.016872676], "meshes": ["left_forearm"]},
+    {"name": "right_leg", "parent": "torso", "pivot": [0.086042993, 0.932769239, 1.52e-07], "meshes": ["right_upper_leg"]},
+    {"name": "right_shin", "parent": "right_leg", "pivot": [0.072999999, 0.61499989, -0.0129999], "meshes": ["right_calf", "right_shoe"]},
+    {"name": "left_leg", "parent": "torso", "pivot": [-0.086042993, 0.932769239, 1.52e-07], "meshes": ["left_upper_leg"]},
+    {"name": "left_shin", "parent": "left_leg", "pivot": [-0.072999999, 0.61499989, -0.0129999], "meshes": ["left_calf", "left_shoe"]}
   ],
   "clips": {
     "standing": {

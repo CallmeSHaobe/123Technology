@@ -46,6 +46,7 @@ import com.newmaa.othtech.common.container.ContainerAyanamiHand;
 import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Completion;
 import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Format;
 import com.newmaa.othtech.common.dialogue.AyanamiChatApi.Message;
+import com.newmaa.othtech.common.dialogue.AyanamiDialogueText.Follow;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Effort;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Mode;
 import com.newmaa.othtech.common.dialogue.AyanamiReasoning.Protocol;
@@ -713,21 +714,31 @@ public final class AyanamiDialogue {
             List<Message> request = new ArrayList<>(AyanamiDialogueText.MAX_HISTORY_MESSAGES + 2);
             int replyLimit = maxReplyChars;
             // submit is dispatched by the server-side panel tick. Never query game data from the HTTP worker.
-            var gestures = npc.dialogueGestures(this, player, !searching && gestureChance > 0);
-            String system = AyanamiDialogueText.systemPrompt(replyLimit, gestures);
+            // Only this panel's raw typed turn can offer a change. Never infer one from chat history,
+            // an observation, a generated event line, web evidence, or the assistant's spoken text.
+            Follow followRequest = searching || player instanceof FakePlayer ? null : Follow.requestedBy(input);
+            boolean following = !searching && npc.isFollowingPlayer(player);
+            boolean contextual = !searching && followRequest == null;
+            var gestures = npc.dialogueGestures(this, player, contextual && gestureChance > 0);
+            String system = followRequest == null ? AyanamiDialogueText.systemPrompt(replyLimit, gestures)
+                : followRequest.prompt(replyLimit, following);
+            if (contextual) system += "\nfollowing_current_speaker=" + following
+                + ". Read only. No follow changes this turn; never claim otherwise.";
             int contextBudget = SYSTEM_MESSAGE_BUDGET - system.length()
                 - (searching ? AyanamiSearchContext.SYSTEM_RESERVE : AyanamiSearchContext.NO_SEARCH.length());
             // Preserve the Message limit and resolve action aliases only against data sent in this request.
             // Third-party snippets are untrusted. Even the answering model does not get private game/history data
             // on a web turn, so a snippet cannot induce speech that reveals those data in a public bubble.
-            AyanamiWorldContext observations = searching ? null
-                : (captured == null ? captureObservations() : captured).forSystemBudget(contextBudget);
+            AyanamiWorldContext observations = contextual
+                ? (captured == null ? captureObservations() : captured).forSystemBudget(contextBudget)
+                : null;
             String observed = observations == null ? "" : observations.systemSuffix();
-            String recentEvents = searching ? ""
-                : active.sceneMemory
-                    .context(conversation, npc.worldObj.getTotalWorldTime(), contextBudget - observed.length());
+            String recentEvents = contextual
+                ? active.sceneMemory
+                    .context(conversation, npc.worldObj.getTotalWorldTime(), contextBudget - observed.length())
+                : "";
             String systemBase = system + observed + recentEvents;
-            if (!searching && history != null) request.addAll(history.modelMessages);
+            if (contextual && history != null) request.addAll(history.modelMessages);
             request.add(
                 new Message(
                     "user",
@@ -777,7 +788,8 @@ public final class AyanamiDialogue {
                                         + (evidence == null ? AyanamiSearchContext.NO_SEARCH : evidence.evidence)));
                             Completion completion = AyanamiChatApi.completeWithUsage(settings, request);
                             answer = searching ? AyanamiSearchContext.speechOnly(completion.text, replyLimit)
-                                : AyanamiDialogueText.parse(completion.text, replyLimit, gestures);
+                                : AyanamiDialogueText
+                                    .parse(completion.text, replyLimit, gestures, followRequest, following);
                             usage = completion.usage.snapshot();
                             if (evidence != null) searchSources = evidence.sources;
                         }
@@ -796,7 +808,7 @@ public final class AyanamiDialogue {
                         () -> finish(
                             active,
                             settings,
-                            text,
+                            input,
                             result,
                             tokens,
                             failure,
@@ -826,14 +838,14 @@ public final class AyanamiDialogue {
             }
         }
 
-        private synchronized void finish(Engine active, AyanamiChatApi.Settings settings, String input,
+        private synchronized void finish(Engine active, AyanamiChatApi.Settings settings, String rawInput,
             AyanamiDialogueText.Reply reply, String usage, String error, Budget budget, Consumer<Result> callback,
             AyanamiWorldContext observations, int replyLimit, String query, String sources) {
             budget.pending = false;
             if (active != engine || !active.running) return;
             boolean viewOpen = isAvailable();
-            if (settings != configuredSettings || !enabled
-                || (reply != null && reply.itemAction != null && replyLimit != maxReplyChars)) {
+            boolean changesState = reply != null && (reply.itemAction != null || reply.follow != null);
+            if (settings != configuredSettings || !enabled || (changesState && replyLimit != maxReplyChars)) {
                 if (viewOpen) callback.accept(Result.error("settings_changed"));
                 return;
             }
@@ -841,10 +853,11 @@ public final class AyanamiDialogue {
                 if (viewOpen) callback.accept(Result.error(error));
                 return;
             }
+            String input = AyanamiDialogueText.clean(rawInput, AyanamiDialogueText.MAX_INPUT);
             boolean authorized = !operatorsOnly || active.canUse(player);
             boolean mayPresent = viewOpen && authorized;
-            if (reply.itemAction != null) {
-                // Do not retake focus for a stale reply or let arbitrary AI text reach an item handler.
+            if (changesState) {
+                // Never retake focus for a stale result. Both operations require the original panel's lease.
                 if (!mayPresent) {
                     if (viewOpen) callback.accept(Result.error("permission"));
                     return;
@@ -856,6 +869,20 @@ public final class AyanamiDialogue {
                     && isAvailable()
                     && (!operatorsOnly || active.canUse(player))
                     && npc.hasDialogueItemLease(this, player);
+                if (reply.follow != null) {
+                    // The entity (not the provider) owns the target binding and can reject a takeover.
+                    // Do not announce or remember an acceptance if the request is stale or was refused.
+                    if (!query.isEmpty() || player instanceof FakePlayer
+                        || !stillValid.getAsBoolean()
+                        || reply.follow != Follow.requestedBy(rawInput)
+                        || npc.isFollowingPlayer(player) == reply.follow.follow
+                        || !npc.setDialogueFollowing(this, player, reply.follow.follow)) {
+                        if (isAvailable()) callback.accept(Result.error("npc_busy"));
+                        return;
+                    }
+                    publish(active, input, reply, usage, callback, observations, true, "", "");
+                    return;
+                }
                 Consumer<String> itemFinished = result -> {
                     if (!isAvailable()) return;
                     if (!result.isEmpty()) callback.accept(Result.error(result));
@@ -883,7 +910,7 @@ public final class AyanamiDialogue {
             history.topicAt = System.nanoTime();
             // Retrieved content or replies derived from it must not flow into a later action-capable request.
             if (query.isEmpty()) AyanamiDialogueText.appendExchange(history.modelMessages, input, reply.text);
-            if (query.isEmpty() && reply.itemAction == null) {
+            if (query.isEmpty() && reply.itemAction == null && reply.follow == null) {
                 if (reply.lookTarget >= 0) {
                     if (viewOpen && observations != null
                         && gestureChance > 0

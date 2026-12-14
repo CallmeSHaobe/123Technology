@@ -67,8 +67,8 @@ import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusCalculator;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusControllerTextures;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusEssentiaBuffer;
 import com.newmaa.othtech.recipe.RecipesVoidNexusUpgradePreview;
-import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.recipe.RecipesVoidNexusUpgradePreview.UpgradeMaterial;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import appeng.api.networking.IGrid;

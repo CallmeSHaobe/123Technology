@@ -77,6 +77,7 @@ public final class RenderAyanamiEntity extends Render {
         RenderAyanamiRig.Gaze gaze = unfocused == 1 || action.isQuiet() ? null : gazeTarget(npc, modelYaw, partialTick);
         float eyeClosure = unfocused == 1 ? 0 : npc.getEyeClosure(partialTick) * (1 - unfocused);
 
+        AyanamiDialogueClient.Speech line = downedTicks < 0 ? AyanamiDialogueClient.visibleSpeechFor(npc) : null;
         bindEntityTexture(npc);
         GL11.glPushMatrix();
         try {
@@ -99,12 +100,13 @@ public final class RenderAyanamiEntity extends Render {
                 gaze,
                 eyeClosure,
                 unfocused,
+                line == null ? -1 : line.speechTick(partialTick),
                 heldItem == null || action.isRecovery() || action.isQuiet() ? null
                     : () -> renderHeldItem(npc, heldItem));
         } finally {
             GL11.glPopMatrix();
         }
-        if (downedTicks < 0) RenderAyanamiSpeechBubble.render(npc, AyanamiDialogueClient.speechFor(npc), x, y, z);
+        if (line != null) RenderAyanamiSpeechBubble.render(npc, line.text, x, y, z);
     }
 
     private void renderHeldItem(EntityAyanami npc, ItemStack stack) {

@@ -241,7 +241,7 @@ public final class AyanamiChatApi {
     }
 
     public static String complete(Settings settings, List<Message> messages) throws IOException {
-        return completeWithUsage(settings, messages).text;
+        return completeWithUsage(settings, messages).text.trim();
     }
 
     static Completion completeWithUsage(Settings settings, List<Message> messages) throws IOException {
@@ -579,8 +579,10 @@ public final class AyanamiChatApi {
         } catch (IOException | RuntimeException e) {
             throw failure("Chat API returned invalid JSON.");
         }
-        String content = choice == null || choice.content == null ? "" : choice.content.trim();
-        if (content.isEmpty()) {
+        // Keep the raw first line: trimming here could promote a padded or second-line game directive.
+        String content = choice == null || choice.content == null ? "" : choice.content;
+        if (content.trim()
+            .isEmpty()) {
             if (choice != null && choice.hitLimit) throw new OutputBudgetException();
             throw failure("Chat API returned no assistant text.");
         }
@@ -687,7 +689,12 @@ public final class AyanamiChatApi {
             }
             json.beginObject();
             while (json.hasNext()) {
-                if ("content".equals(json.nextName()) && json.peek() == JsonToken.STRING) {
+                String key = json.nextName();
+                if ("role".equals(key)) {
+                    // Some compatible endpoints omit role; an explicit non-assistant is never a reply.
+                    if (json.peek() != JsonToken.STRING || !"assistant".equals(json.nextString()))
+                        throw new IOException();
+                } else if ("content".equals(key) && json.peek() == JsonToken.STRING) {
                     choice.content = json.nextString();
                 } else {
                     json.skipValue();
