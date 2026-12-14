@@ -19,6 +19,8 @@ import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiBlink;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiBounds;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiFollow;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiIdlePose;
+import com.newmaa.othtech.common.render.eva.AyanamiExpressionCheck;
+import com.newmaa.othtech.common.render.eva.AyanamiPortraitCheck;
 import com.newmaa.othtech.common.render.eva.AyanamiQuiet;
 import com.newmaa.othtech.common.render.eva.AyanamiSkirt;
 import com.newmaa.othtech.common.render.eva.AyanamiWalk;
@@ -38,6 +40,8 @@ public final class AyanamiRigCheck {
             .mapToInt(List::size)
             .sum();
         check(rig.matchesMeshes(meshes.keySet()), "Every group must be bound exactly once");
+        AyanamiPortraitCheck.run(meshes);
+        AyanamiExpressionCheck.run();
         check(meshes.size() == 21 && faces > 20000, "Expected the full PX30A mesh including its nape");
         for (Map.Entry<String, List<double[][]>> mesh : meshes.entrySet()) {
             check(

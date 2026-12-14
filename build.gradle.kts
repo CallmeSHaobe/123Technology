@@ -65,6 +65,8 @@ dependencies {
 }
 val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTaskName) {
     source("src/main/java/com/newmaa/othtech/client/StartupShaderReload.java")
+    source("src/main/java/com/newmaa/othtech/common/dimensions/antimonia/farlands/AntimoniaFarLands.java")
+    source("src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossTerrain.java")
     source("src/main/java/com/newmaa/othtech/common/entity/droneclass/FlightDynamics.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiAction.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBlink.java")
@@ -85,6 +87,8 @@ val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTa
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiWebSearch.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/RenderAyanamiRig.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiQuiet.java")
+    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiPortrait.java")
+    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiExpression.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiWalk.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiRecovery.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiSkirt.java")
@@ -161,6 +165,17 @@ tasks.register<JavaExec>("ayanamiVboCheck") {
     systemProperty("java.library.path", natives.get().outputs.files.singleFile.absolutePath)
     mainClass.set("com.newmaa.othtech.common.render.eva.AyanamiVboCheck")
 }
+tasks.register<JavaExec>("ayanamiPortraitGlCheck") {
+    group = "verification"
+    description = "Render PX40 from the shipped client streams and verify iris and lip visibility."
+    val natives = tasks.named("extractNatives2")
+    dependsOn(natives, vboSources.classesTaskName)
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(8)) })
+    classpath = vboSources.runtimeClasspath
+    systemProperty("java.library.path", natives.get().outputs.files.singleFile.absolutePath)
+    mainClass.set("com.newmaa.othtech.common.render.eva.AyanamiPortraitGlCheck")
+    args(layout.buildDirectory.file("reports/ayanami/PX40-game.png").get().asFile.absolutePath)
+}
 val ayanamiDialogueCheck = tasks.register<JavaExec>("ayanamiDialogueCheck") {
     group = "verification"
     description = "Verify Ayanami dialogue against a loopback provider and test the animation allowlist."
@@ -182,8 +197,22 @@ val assemblyItemAllocationCheck = tasks.register<JavaExec>("assemblyItemAllocati
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.common.recipemap.AssemblyItemAllocationCheck")
 }
+val antimoniaFarLandsCheck = tasks.register<JavaExec>("antimoniaFarLandsCheck") {
+    group = "verification"
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.dimensions.antimonia.farlands.AntimoniaFarLandsCheck")
+    args(layout.buildDirectory.file("reports/antimonia/sections.png").get().asFile.absolutePath)
+}
+val rossTerrainCheck = tasks.register<JavaExec>("rossTerrainCheck") {
+    group = "verification"
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.dimensions.structure.ross123b.RossTerrainCheck")
+    args(layout.buildDirectory.file("reports/ross123b/terrain.png").get().asFile.absolutePath)
+}
 tasks.named("check") {
-    dependsOn(flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
+    dependsOn(rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
         ayanamiKeyVaultCheck, assemblyItemAllocationCheck, angelicaStartupCheck)
 }
 

@@ -45,12 +45,16 @@ public final class AyanamiQuiet {
     final float[] uv;
 
     public static AyanamiQuiet read(InputStream source) throws IOException {
+        return read(source, false);
+    }
+
+    static AyanamiQuiet read(InputStream source, boolean replaceHair) throws IOException {
         try (DataInputStream in = new DataInputStream(new BufferedInputStream(new GZIPInputStream(source)))) {
-            return new AyanamiQuiet(in);
+            return new AyanamiQuiet(in, replaceHair);
         }
     }
 
-    private AyanamiQuiet(DataInputStream in) throws IOException {
+    private AyanamiQuiet(DataInputStream in, boolean replaceHair) throws IOException {
         require(in.readInt() == 0x41513031, "Unsupported Quiet format"); // AQ01
         int parts = in.readUnsignedByte(), count = in.readUnsignedByte();
         require(parts == BODY.size() && count == 3, "Wrong Quiet part or clip count");
@@ -72,6 +76,8 @@ public final class AyanamiQuiet {
                 texture[2 * size] = finite(in);
                 texture[2 * size + 1] = finite(in);
             }
+            // AQ01 deltas still address the full bind mesh. Exclude only the old draw corners, not the indices.
+            if (replaceHair && "hair_back".equals(name)) size -= length;
             vertices = end;
         }
         coordinates = 3 * vertices;

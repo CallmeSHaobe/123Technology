@@ -1,5 +1,7 @@
 package com.newmaa.othtech.common.dimensions.structure.ross123b;
 
+import static com.newmaa.othtech.common.dimensions.structure.ross123b.RossTerrain.mix;
+
 import java.util.Arrays;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -29,25 +31,9 @@ public final class RossCity {
     /** 地下室保留水的概率(百分比)。 */
     private static final int WET_BASEMENT_CHANCE = 55;
 
-    /** Large-scale continents and a smaller coastal layer give the LCL sea long, irregular shorelines. */
-    private static final int NOISE_CONTINENT = 3200;
-    private static final int NOISE_COAST = 1200;
-    private static final double SHORELINE = 0.54;
-    private static final int NOISE_PLAIN = 110;
-    private static final int NOISE_RIDGE = 290;
-    private static final int NOISE_RIDGE_DETAIL = 95;
-    private static final int NOISE_MOUNTAIN_GATE = 750;
-    /** Keep the headquarters at sea level without forcing a sharp circular island boundary. */
-    private static final int HQ_FLAT_RADIUS = 265;
-    private static final int HQ_BLEND_RADIUS = 540;
-    private static final int NOISE_RIVER = 1300;
-    private static final int NOISE_RIVER_WARP = 390;
-    private static final int NOISE_RIFT = 1700;
     private static final int CAVE_CELL = 12;
     private static final int CAVE_CHANCE = 48;
     private static final int CAVE_ENTRANCE_CHANCE = 22;
-    private static final int TERRAIN_MIN = BASEMENT_BOTTOM + 4;
-    private static final int TERRAIN_MAX = 226;
 
     private static final int CITY_CELL = 32;
     private static final int CITY_RADIUS_MIN = 5;
@@ -160,13 +146,15 @@ public final class RossCity {
     public static void stamp(Block[] blocks, byte[] metadata, int chunkX, int chunkZ, long seed, Terrain terrain) {
         Stamper stamper = new Stamper(blocks, metadata, chunkX, chunkZ, seed);
         fillTerrain(stamper, chunkX, chunkZ, terrain);
-        if (!NervHeadquarters.intersects(chunkX, chunkZ)) {
-            stampCaves(stamper, chunkX, chunkZ, terrain);
-        }
         if (NervHeadquarters.intersects(chunkX, chunkZ)) {
             NervHeadquarters.stamp(blocks, metadata, chunkX, chunkZ, seed);
             return;
         }
+
+        double radius = RossTerrain.chunkRadius(chunkX, chunkZ);
+        // Both cave entrances and surface decorations must leave the northern approach intact.
+        if (radius < 405 || RossTerrain.northPass(chunkX, chunkZ)) return;
+        if (radius > 750) stampCaves(stamper, chunkX, chunkZ, terrain);
 
         int mask = roadMask(chunkX, chunkZ, seed, terrain.seaLevel);
         if (mask != 0) {
@@ -201,6 +189,10 @@ public final class RossCity {
             return;
         }
 
+        if (RossTerrain.isPlateau(chunkX * 16 + 8, chunkZ * 16 + 8)) {
+            building.height = Math.min(building.height, 243 - baseY);
+            building.wet = false;
+        }
         stampBasement(stamper, building, terrain);
         if (building.kind == KIND_RUIN) {
             stampRuin(stamper, building);
@@ -249,6 +241,8 @@ public final class RossCity {
 
     /** 该区块是否落在某座城里(会顺带检查周围 3×3 个候选格, 因为城可能跨格)。 */
     static boolean isCityChunk(int chunkX, int chunkZ, long seed, int seaLevel) {
+        double radius = RossTerrain.chunkRadius(chunkX, chunkZ);
+        if (radius < 1000) return RossTerrain.isPlateau((chunkX << 4) + 8, (chunkZ << 4) + 8);
         int cellX = Math.floorDiv(chunkX, CITY_CELL);
         int cellZ = Math.floorDiv(chunkZ, CITY_CELL);
         for (int offsetX = -1; offsetX <= 1; offsetX++) {
@@ -402,73 +396,12 @@ public final class RossCity {
             || isRoadChunk(chunkX, chunkZ + 1, seed, seaLevel);
     }
 
-    /** Broad continental noise controls LCL seas; elevation and ridges rise gradually inland. */
     static int terrainHeight(long seed, int seaLevel, int x, int z) {
-        double continent = octave(seed, x, z, NOISE_CONTINENT, 601) * 0.78
-            + octave(seed, x, z, NOISE_COAST, 602) * 0.22;
-        double inland = Math.max(0.0, (continent - SHORELINE) / (1.0 - SHORELINE));
-        double deepWater = Math.max(0.0, (SHORELINE - continent) / SHORELINE);
-        double relief = smoothstep(clamp01((inland - 0.10) / 0.55));
-        double mountainZone = smoothstep(clamp01((inland - 0.13) / 0.32))
-            * smoothstep(clamp01((octave(seed, x, z, NOISE_MOUNTAIN_GATE, 604) - 0.24) / 0.23));
-        double ridge = smoothRidge(octave(seed, x, z, NOISE_RIDGE, 605)) * 0.62
-            + smoothRidge(octave(seed, x, z, NOISE_RIDGE_DETAIL, 606)) * 0.38;
-        double plain = (octave(seed, x, z, NOISE_PLAIN, 607) - 0.5) * 3.0;
-        double height = seaLevel + 1
-            + inland * 18
-            + relief * (8 + ridge * 19)
-            + mountainZone * (18 + ridge * ridge * 105 + smoothRidge(octave(seed, x, z, 55, 611)) * 11)
-            - deepWater * (12 + deepWater * 28)
-            + plain * (0.35 + relief * 1.65);
-
-        double river = riverStrength(seed, x, z);
-        height -= river * (Math.max(0, height - seaLevel) + 4);
-
-        double riftDistance = Math.abs(octave(seed, x, z, NOISE_RIFT, 610) - 0.5);
-        double rift = 1.0 - smoothstep(clamp01((riftDistance - 0.005) / 0.025));
-        height -= rift * rift * 45 * smoothstep(clamp01((inland - 0.05) / 0.18));
-
-        double distance = Math.hypot((double) x, (double) z);
-        double hqBlend = smoothstep(clamp01((distance - HQ_FLAT_RADIUS) / (HQ_BLEND_RADIUS - HQ_FLAT_RADIUS)));
-        height = (seaLevel + 1) * (1.0 - hqBlend) + height * hqBlend;
-        return Math.max(TERRAIN_MIN, Math.min(TERRAIN_MAX, (int) Math.round(height)));
+        return RossTerrain.terrainHeight(seed, seaLevel, x, z);
     }
 
-    private static double smoothstep(double value) {
-        return value * value * (3.0 - 2.0 * value);
-    }
-
-    private static double clamp01(double value) {
-        if (value <= 0.0) {
-            return 0.0;
-        }
-        return value >= 1.0 ? 1.0 : value;
-    }
-
-    /** 把 0..1 的噪声折成"0.5 处最高"的三角波, 再用 smoothstep 抹掉尖角, 得到平滑的山脊线。 */
-    private static double smoothRidge(double value) {
-        double ridge = 1.0 - Math.abs(2.0 * value - 1.0);
-        return ridge * ridge * (3.0 - 2.0 * ridge);
-    }
-
-    private static double octave(long seed, int x, int z, int scale, int salt) {
-        int gridX = Math.floorDiv(x, scale);
-        int gridZ = Math.floorDiv(z, scale);
-        double fracX = (x - gridX * scale) / (double) scale;
-        double fracZ = (z - gridZ * scale) / (double) scale;
-        double smoothX = fracX * fracX * (3.0 - 2.0 * fracX);
-        double smoothZ = fracZ * fracZ * (3.0 - 2.0 * fracZ);
-        double v00 = lattice(seed, gridX, gridZ, salt);
-        double v10 = lattice(seed, gridX + 1, gridZ, salt);
-        double v01 = lattice(seed, gridX, gridZ + 1, salt);
-        double v11 = lattice(seed, gridX + 1, gridZ + 1, salt);
-        double a = v00 + (v10 - v00) * smoothX;
-        double b = v01 + (v11 - v01) * smoothX;
-        return a + (b - a) * smoothZ;
-    }
-
-    private static double lattice(long seed, int gridX, int gridZ, int salt) {
-        return (mix(seed, gridX, gridZ, salt) >>> 11) * 0x1.0p-53;
+    public static int biomeKind(long seed, int seaLevel, int x, int z) {
+        return RossTerrain.biomeKind(seed, seaLevel, x, z);
     }
 
     /** 铺地形: 石头/泥土/草皮, 海平面以下灌上 LCL。 */
@@ -479,12 +412,24 @@ public final class RossCity {
             for (int z = 0; z < 16; z++) {
                 int worldX = baseX + x;
                 int worldZ = baseZ + z;
-                int height = terrainHeight(stamper.seed, terrain.seaLevel, worldX, worldZ);
-                for (int y = BASEMENT_BOTTOM; y < height - 1; y++) {
+                RossTerrain.Column column = RossTerrain.sample(stamper.seed, terrain.seaLevel, worldX, worldZ);
+                int height = column.surface;
+                // The provider starts with an empty column. Leave the vault air untouched.
+                int lowerEnd = Math.min(column.floor, height - 1);
+                for (int y = BASEMENT_BOTTOM; y < lowerEnd; y++) {
                     stamper.put(worldX, y, worldZ, terrain.stone, terrain.stoneMeta);
                 }
+                if (column.floor < height) {
+                    for (int y = column.roof; y < height - 1; y++) {
+                        stamper.put(worldX, y, worldZ, terrain.stone, terrain.stoneMeta);
+                    }
+                    stamper.put(worldX, column.floor, worldZ, terrain.soil, terrain.soilMeta);
+                    for (int y = column.floor + 1; y <= terrain.seaLevel; y++) {
+                        stamper.put(worldX, y, worldZ, terrain.water, terrain.waterMeta);
+                    }
+                }
                 boolean beach = height >= terrain.seaLevel - 2 && height <= terrain.seaLevel + 3
-                    && hasLclShore(stamper.seed, terrain.seaLevel, worldX, worldZ);
+                    && RossTerrain.hasLclShore(stamper.seed, terrain.seaLevel, worldX, worldZ);
                 if (beach) {
                     for (int y = Math.max(BASEMENT_BOTTOM, height - 3); y <= height; y++) {
                         stamper.put(worldX, y, worldZ, AntimoniaBlocks.antimoniaBlockSand, 0);
@@ -558,35 +503,6 @@ public final class RossCity {
                 }
             }
         }
-    }
-
-    private static boolean hasLclShore(long seed, int seaLevel, int x, int z) {
-        int distance = 16;
-        return terrainHeight(seed, seaLevel, x - distance, z) < seaLevel
-            || terrainHeight(seed, seaLevel, x + distance, z) < seaLevel
-            || terrainHeight(seed, seaLevel, x, z - distance) < seaLevel
-            || terrainHeight(seed, seaLevel, x, z + distance) < seaLevel;
-    }
-
-    /** Uses the same height and shoreline rules as terrain filling. */
-    public static int biomeKind(long seed, int seaLevel, int x, int z) {
-        int height = terrainHeight(seed, seaLevel, x, z);
-        if (height >= seaLevel - 2 && height <= seaLevel + 3 && hasLclShore(seed, seaLevel, x, z)) return 1;
-        double continent = octave(seed, x, z, NOISE_CONTINENT, 601) * 0.78
-            + octave(seed, x, z, NOISE_COAST, 602) * 0.22;
-        double inland = Math.max(0.0, (continent - SHORELINE) / (1.0 - SHORELINE));
-        double river = riverStrength(seed, x, z);
-        if (height < seaLevel) return inland > 0.02 && river > 0.12 ? 2 : 0;
-        if (river > 0.4 && inland > 0.02 && height <= seaLevel + 5) return 2;
-        if (height >= seaLevel + 58) return 5;
-        if (height >= seaLevel + 20) return 4;
-        return 3;
-    }
-
-    private static double riverStrength(long seed, int x, int z) {
-        double warp = (octave(seed, x, z, NOISE_RIVER_WARP, 608) - 0.5) * 100;
-        double distance = Math.abs(octave(seed, x + (int) warp, z - (int) warp, NOISE_RIVER, 609) - 0.5);
-        return 1.0 - smoothstep(clamp01((distance - 0.008) / 0.035));
     }
 
     /** 把路面(或桥面)铺在地形表面上: 陆地就是地面, 水里就是海床。 */
@@ -1114,10 +1030,14 @@ public final class RossCity {
         int baseX = (stamper.chunkX << 4) + building.x0;
         int baseZ = (stamper.chunkZ << 4) + building.z0;
         long seed = stamper.seed;
+        // Elevated plots only have two basement floors; deep shafts would puncture the vault.
+        int lowest = RossTerrain.isPlateau(stamper.chunkX * 16 + 8, stamper.chunkZ * 16 + 8)
+            ? building.baseY - 2 * FLOOR_HEIGHT
+            : BASEMENT_BOTTOM;
         boolean collapsed = building.kind == KIND_RUIN;
 
         // 地下外墙: 水线以下没有窗, 只有随损坏程度增加的掉块
-        for (int y = BASEMENT_BOTTOM; y < building.baseY; y++) {
+        for (int y = lowest; y < building.baseY; y++) {
             for (int i = 0; i < building.width; i++) {
                 for (int j = 0; j < building.length; j++) {
                     boolean edge = i == 0 || i == building.width - 1 || j == 0 || j == building.length - 1;
@@ -1135,7 +1055,7 @@ public final class RossCity {
         }
 
         // 地下室内部: 湿的灌满 LCL, 干的抽成空气
-        for (int y = BASEMENT_BOTTOM; y < building.baseY; y++) {
+        for (int y = lowest; y < building.baseY; y++) {
             for (int i = 1; i < building.width - 1; i++) {
                 for (int j = 1; j < building.length - 1; j++) {
                     int worldX = baseX + i;
@@ -1150,8 +1070,8 @@ public final class RossCity {
         }
 
         // 楼板, 以及每层楼板上的残骸/蛛网
-        for (int y = BASEMENT_BOTTOM; y < building.baseY; y += FLOOR_HEIGHT) {
-            boolean bottom = y == BASEMENT_BOTTOM;
+        for (int y = lowest; y < building.baseY; y += FLOOR_HEIGHT) {
+            boolean bottom = y == lowest;
             if (collapsed && !bottom) {
                 break;
             }
@@ -1911,19 +1831,6 @@ public final class RossCity {
                 put(worldX, y, worldZ, Blocks.mossy_cobblestone, 0);
             }
         }
-    }
-
-    /** SplitMix 风格的确定性哈希, 只用于布局, 不参与游戏逻辑。 */
-    private static long mix(long seed, int a, int b, int salt) {
-        long hash = seed ^ ((long) a * 0x9E3779B97F4A7C15L)
-            ^ ((long) b * 0xC2B2AE3D27D4EB4FL)
-            ^ ((long) salt * 0x165667B19E3779F9L);
-        hash ^= hash >>> 30;
-        hash *= 0xBF58476D1CE4E5B9L;
-        hash ^= hash >>> 27;
-        hash *= 0x94D049BB133111EBL;
-        hash ^= hash >>> 31;
-        return hash;
     }
 
     /** 31 位非负随机数, 用于尺寸/概率这类决定。 */

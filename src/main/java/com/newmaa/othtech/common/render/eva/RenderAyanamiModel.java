@@ -37,8 +37,9 @@ public final class RenderAyanamiModel {
     private static final ResourceLocation BLINK = new ResourceLocation("123technology", "models/AyanamiBlink.obj");
 
     private final IModelCustom model = AdvancedModelLoader.loadModel(MODEL);
-    private final Map<String, Surface> surfaces = surfaces(model);
     private final RenderAyanamiRig rig = loadRig(model);
+    private final AyanamiPortraitRenderer portrait = rig != null ? AyanamiPortraitRenderer.load() : null;
+    private final Map<String, Surface> surfaces = surfaces(model, portrait != null);
     private final AyanamiSkirt skirt = new AyanamiSkirt();
     private final float[][] corners = new float[3][3];
     private final float[] rotation = new float[3];
@@ -54,13 +55,14 @@ public final class RenderAyanamiModel {
 
     private static final class BlinkAssets {
 
-        private static final Map<String, Surface> PARTS = surfaces(AdvancedModelLoader.loadModel(BLINK));
+        private static final Map<String, Surface> PARTS = surfaces(AdvancedModelLoader.loadModel(BLINK), false);
     }
 
-    private static Map<String, Surface> surfaces(IModelCustom model) {
+    private static Map<String, Surface> surfaces(IModelCustom model, boolean replaceHead) {
         Map<String, Surface> surfaces = new LinkedHashMap<>();
         if (model instanceof WavefrontObject obj) {
             for (GroupObject group : obj.groupObjects) {
+                if (replaceHead && AyanamiPortrait.replaces(group.name)) continue;
                 for (Face face : group.faces) {
                     if (face.vertices.length != 3 || face.vertexNormals == null || face.textureCoordinates == null) {
                         return new LinkedHashMap<>();
@@ -200,24 +202,29 @@ public final class RenderAyanamiModel {
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT);
         try {
             GL11.glEnable(GL11.GL_NORMALIZE);
-            if (!Assets.INSTANCE.surfaces.isEmpty()) {
-                for (Surface part : Assets.INSTANCE.surfaces.values()) part.rest();
+            RenderAyanamiModel renderer = Assets.INSTANCE;
+            if (!renderer.surfaces.isEmpty()) {
+                for (Surface part : renderer.surfaces.values()) part.rest();
             } else if (model instanceof WavefrontObject obj) {
-                for (GroupObject group : obj.groupObjects) group.render();
+                for (GroupObject group : obj.groupObjects) {
+                    if (renderer.portrait == null || !AyanamiPortrait.replaces(group.name)) group.render();
+                }
             } else {
                 model.renderAll();
             }
+            if (renderer.portrait != null) renderer.portrait.standing();
         } finally {
             GL11.glPopAttrib();
         }
     }
 
     static void renderStatue(AyanamiAction action, long elapsed, float partialTick) {
-        render(action, elapsed, partialTick, 0, 0, 0, 0, null, 0, 0, null);
+        render(action, elapsed, partialTick, 0, 0, 0, 0, null, 0, 0, -1, null);
     }
 
     static void render(AyanamiAction action, long elapsed, float partialTick, float phase, float weight, float aimYaw,
-        float aimPitch, RenderAyanamiRig.Gaze gaze, float eyeClosure, float unfocused, Runnable heldItem) {
+        float aimPitch, RenderAyanamiRig.Gaze gaze, float eyeClosure, float unfocused, float speechTick,
+        Runnable heldItem) {
         RenderAyanamiModel renderer = Assets.INSTANCE;
         if (renderer.rig == null) {
             renderStanding();
@@ -231,7 +238,7 @@ public final class RenderAyanamiModel {
             GL11.glEnable(GL11.GL_NORMALIZE);
             if (action.isQuiet()) {
                 if (QuietAssets.INSTANCE == null) renderStanding();
-                else QuietAssets.INSTANCE.render(renderer, action, tick, eyeClosure);
+                else QuietAssets.INSTANCE.render(renderer, action, tick, eyeClosure, speechTick);
                 return;
             }
             renderer.renderBone(
@@ -245,6 +252,7 @@ public final class RenderAyanamiModel {
                 gaze,
                 eyeClosure,
                 unfocused,
+                speechTick,
                 heldItem);
         } finally {
             GL11.glPopAttrib();
@@ -263,8 +271,11 @@ public final class RenderAyanamiModel {
         private float lastTick;
         private final FloatBuffer transform = org.lwjgl.BufferUtils.createFloatBuffer(16);
 
-        private QuietAssets(AyanamiQuiet data) {
+        private final AyanamiPortrait.QuietTorso torso;
+
+        private QuietAssets(AyanamiQuiet data, boolean replaceHair) {
             this.data = data;
+            torso = replaceHair ? new AyanamiPortrait.QuietTorso(data) : null;
             body = data.newBody();
             normals = data.newBody();
             vertices = org.lwjgl.BufferUtils.createFloatBuffer(8 * data.corners.length);
@@ -278,7 +289,8 @@ public final class RenderAyanamiModel {
                 .getResourceManager()
                 .getResource(file)
                 .getInputStream()) {
-                return new QuietAssets(AyanamiQuiet.read(input));
+                boolean replaceHair = Assets.INSTANCE.portrait != null;
+                return new QuietAssets(AyanamiQuiet.read(input, replaceHair), replaceHair);
             } catch (IOException | RuntimeException e) {
                 LogManager.getLogger("123technology")
                     .warn("Invalid Ayanami Quiet animation; using standing mesh", e);
@@ -320,9 +332,14 @@ public final class RenderAyanamiModel {
             lastTick = tick;
         }
 
-        private void render(RenderAyanamiModel model, AyanamiAction action, float tick, float eyeClosure) {
-            if (lastAction != action || lastTick != tick) sample(action, tick);
+        private void render(RenderAyanamiModel model, AyanamiAction action, float tick, float eyeClosure,
+            float speechTick) {
+            if (lastAction != action || lastTick != tick) {
+                sample(action, tick);
+                if (torso != null) torso.sample(body);
+            }
             mesh.draw();
+            if (model.portrait != null) model.portrait.drawHair(head, torso.matrix);
             // The authored head matrix already includes the torso. Keep the original face shading and blink.
             transform.clear();
             for (int column = 0; column < 4; column++) {
@@ -335,6 +352,10 @@ public final class RenderAyanamiModel {
             GL11.glPushMatrix();
             try {
                 GL11.glMultMatrix(transform);
+                if (model.portrait != null) {
+                    model.portrait.drawHead(head[12], head[13], head[15], head[16], eyeClosure, 0, speechTick);
+                    return;
+                }
                 model.renderPart("head");
                 model.renderPart("upper_eyelids");
                 model.renderPart("right_lashes");
@@ -380,7 +401,7 @@ public final class RenderAyanamiModel {
 
     private void renderBone(RenderAyanamiRig.Bone bone, RenderAyanamiRig.Clip clip, float tick, float phase,
         float weight, float aimYaw, float aimPitch, RenderAyanamiRig.Gaze gaze, float eyeClosure, float unfocused,
-        Runnable heldItem) {
+        float speechTick, Runnable heldItem) {
         clip.samplePose(bone.name, tick, phase, weight, aimYaw, aimPitch, rotation, translation);
         float recovery = clip.recoveryTime(tick);
         if (unfocused > 0 && recovery < 0) {
@@ -399,7 +420,10 @@ public final class RenderAyanamiModel {
         boolean transformed = translated || rotated || moved || dilated;
         // Adjacent groups have duplicated OBJ corners but share their bind positions. Only the head
         // carries the high part of the back hair; the ends stay on the torso, not the turning face.
-        if ("head".equals(bone.name) && surfaces.containsKey("hair_back")) {
+        boolean pxHead = portrait != null && "head".equals(bone.name);
+        if (pxHead) {
+            portrait.drawHair(bone.pivot, rotation, translation);
+        } else if ("head".equals(bone.name) && surfaces.containsKey("hair_back")) {
             surfaces.get("hair_back")
                 .pose(bone.pivot, rotation, translation);
         }
@@ -434,7 +458,16 @@ public final class RenderAyanamiModel {
                 GL11.glRotatef(-eyeYaw, 0, 1, 0);
                 GL11.glTranslatef(-pivot[0], -pivot[1], -pivot[2]);
             }
+            if (pxHead) {
+                // The two pupil children are sampled in head space by the atlas, not drawn as old OBJ parts.
+                RenderAyanamiRig.Gaze target = localGaze != null && rotated
+                    ? localGaze.inBoneSpace(bone.pivot, rotation)
+                    : localGaze;
+                portrait.drawHead(bone, target, eyeClosure, unfocused, speechTick);
+                return;
+            }
             for (String mesh : bone.meshes) {
+                if (portrait != null && AyanamiPortrait.replaces(mesh)) continue;
                 if ((recovery >= 0 || clip.crouches()) && "skirt".equals(mesh)) {
                     skirt.prepare(clip, tick);
                     if (renderFoldedSkirt()) continue;
@@ -460,6 +493,7 @@ public final class RenderAyanamiModel {
                         childGaze,
                         eyeClosure,
                         unfocused,
+                        speechTick,
                         heldItem);
                 }
             }
