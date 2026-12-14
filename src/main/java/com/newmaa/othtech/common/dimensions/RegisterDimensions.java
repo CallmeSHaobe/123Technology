@@ -3,7 +3,12 @@ package com.newmaa.othtech.common.dimensions;
 import static com.newmaa.othtech.Config.tier_Antimonia;
 import static com.newmaa.othtech.Config.tier_Ross123b;
 
+import net.minecraftforge.common.DimensionManager;
+
+import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.dimensions.antimonia.WorldProviderAntimonia;
+import com.newmaa.othtech.common.dimensions.dogma.RegisterCentralDogma;
+import com.newmaa.othtech.common.dimensions.geofront.WorldProviderGeoFront;
 import com.newmaa.othtech.common.dimensions.ross123b.WorldProviderRoss123b;
 
 import micdoodle8.mods.galacticraft.api.GalacticraftRegistry;
@@ -23,6 +28,7 @@ public class RegisterDimensions {
     public static SolarSystem antimoniaSystem;
     public static Star starAntimonia;
     public static final int ID_DIM = 12321;
+    public static final int GEOFRONT_ID = 12324;
     public static final String ANTIMONIA_NAME = "antimonia";
     public static final String ROSS123B_NAME = "ross123b";
 
@@ -62,5 +68,15 @@ public class RegisterDimensions {
         moonRoss123bBlackMoon.setRelativeOrbitTime(1.0F);
         moonRoss123bBlackMoon.setUnreachable();
         GalaxyRegistry.registerMoon(moonRoss123bBlackMoon);
+
+        RegisterCentralDogma.register();
+        // No GalaxyRegistry entry, rocket destination or automatic player transfer.
+        if (DimensionManager.isDimensionRegistered(GEOFRONT_ID)
+            || !DimensionManager.registerProviderType(GEOFRONT_ID, WorldProviderGeoFront.class, false)) {
+            OTHTechnology.LOG
+                .error("GeoFront: dimension or provider 12324 occupied. Resolve before loading dependent saves.");
+            return;
+        }
+        DimensionManager.registerDimension(GEOFRONT_ID, GEOFRONT_ID);
     }
 }

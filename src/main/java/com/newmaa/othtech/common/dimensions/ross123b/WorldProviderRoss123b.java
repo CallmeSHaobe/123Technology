@@ -88,9 +88,22 @@ public class WorldProviderRoss123b extends WorldProviderSpace
         return tier >= tier_Ross123b;
     }
 
+    // GeoFront is a populated cavern at Y=10, not the void. Keep its full viewing distance.
+    @Override
+    @SideOnly(Side.CLIENT)
+    public boolean getWorldHasVoidParticles() {
+        return false;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public double getVoidFogYFactor() {
+        return 1.0;
+    }
+
     @Override
     public double getHorizon() {
-        return 44.0;
+        return 4.0;
     }
 
     @Override

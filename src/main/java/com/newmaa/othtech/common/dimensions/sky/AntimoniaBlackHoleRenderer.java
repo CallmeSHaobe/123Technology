@@ -10,7 +10,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 /** 天球切平面上的近似透镜投影，坐标以黑洞暗影半径为单位。网格只在首次加载天空类时生成。 */
 @SideOnly(Side.CLIENT)
-final class AntimoniaBlackHole {
+final class AntimoniaBlackHoleRenderer {
 
     // SkyProviderAntimonia projects this unit mesh by the observer's orbital radius.
     private static final double RADIUS = 1.0;
@@ -28,23 +28,27 @@ final class AntimoniaBlackHole {
     private final Mesh lower = disk(Image.LOWER);
     private final Mesh foreground = disk(Image.FRONT);
 
-    void draw(Minecraft mc, long ticks, float partialTicks) {
+    void draw(Minecraft mc, long ticks, float partialTicks, boolean shaderPass) {
         boolean textured = texture.bind(mc);
         if (textured) GL11.glTexEnvi(GL11.GL_TEXTURE_ENV, GL11.GL_TEXTURE_ENV_MODE, GL11.GL_MODULATE);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
-        haze.draw(false, 0, 0);
+        if (shaderPass) ShaderAwareSky.bindSolid(mc);
+        haze.draw(shaderPass, 0, 0);
+        if (shaderPass && textured) texture.bind(mc);
         if (textured) GL11.glEnable(GL11.GL_TEXTURE_2D);
-        upper.draw(textured, ticks, partialTicks);
-        lower.draw(textured, ticks, partialTicks);
+        upper.draw(textured || shaderPass, ticks, partialTicks);
+        lower.draw(textured || shaderPass, ticks, partialTicks);
 
         // 暗影覆盖星空及远侧盘，近侧盘最后绘制，横穿光子环与暗影前方。
-        GL11.glDisable(GL11.GL_TEXTURE_2D);
+        if (shaderPass) ShaderAwareSky.bindSolid(mc);
+        else GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        shadow.draw(false, 0, 0);
+        shadow.draw(shaderPass, 0, 0);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE);
-        ring.draw(false, 0, 0);
+        ring.draw(shaderPass, 0, 0);
+        if (shaderPass && textured) texture.bind(mc);
         if (textured) GL11.glEnable(GL11.GL_TEXTURE_2D);
-        foreground.draw(textured, ticks, partialTicks);
+        foreground.draw(textured || shaderPass, ticks, partialTicks);
     }
 
     private enum Image {

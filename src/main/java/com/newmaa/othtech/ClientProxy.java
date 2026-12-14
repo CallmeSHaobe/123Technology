@@ -19,6 +19,7 @@ import com.newmaa.othtech.client.OTEMaterialRenderEffects;
 import com.newmaa.othtech.client.OTEVoidNexusClientEffects;
 import com.newmaa.othtech.client.PoweredElytraSpeedHud;
 import com.newmaa.othtech.client.PoweredElytraTrail;
+import com.newmaa.othtech.client.RossTheme;
 import com.newmaa.othtech.client.SpeakingStoneClient;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.deepseiko.TEDeepSeikoHolo;
@@ -87,6 +88,7 @@ public class ClientProxy extends CommonProxy {
         SkyProviderHandler sky = new SkyProviderHandler();
         this.register_event(sky);
         this.register_event(new RossFogHandler());
+        this.register_event(new RossTheme());
         MinecraftForge.EVENT_BUS.register(this);
     }
 

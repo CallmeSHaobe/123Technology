@@ -178,7 +178,6 @@ public class OTHTechnology {
         API.hideItem(new ItemStack(DeepSeikoBlocks.dsHolo));
         API.hideItem(new ItemStack(AntimoniaFluids.BlockAquaRegia));
         API.hideItem(new ItemStack(RossFluids.BlockLCL));
-        API.hideItem(new ItemStack(ItemAndBlockHandler.MODEL_AYANAMI));
         API.hideItem(new ItemStack(new BlockRocketRender()));
     }
 

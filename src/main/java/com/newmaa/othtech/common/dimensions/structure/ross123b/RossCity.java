@@ -146,14 +146,17 @@ public final class RossCity {
     public static void stamp(Block[] blocks, byte[] metadata, int chunkX, int chunkZ, long seed, Terrain terrain) {
         Stamper stamper = new Stamper(blocks, metadata, chunkX, chunkZ, seed);
         fillTerrain(stamper, chunkX, chunkZ, terrain);
-        if (NervHeadquarters.intersects(chunkX, chunkZ)) {
+        boolean combined = terrain.seaLevel != RossTerrain.SURFACE_SEA;
+        // Keep surface lots out of the garage, tunnel and the short apron north of it.
+        if (!combined && (chunkX == -1 || chunkX == 0) && chunkZ >= -46 && chunkZ <= -30) return;
+        if (combined && NervHeadquarters.intersects(chunkX, chunkZ)) {
             NervHeadquarters.stamp(blocks, metadata, chunkX, chunkZ, seed);
             return;
         }
 
         double radius = RossTerrain.chunkRadius(chunkX, chunkZ);
         // Both cave entrances and surface decorations must leave the northern approach intact.
-        if (radius < 405 || RossTerrain.northPass(chunkX, chunkZ)) return;
+        if (combined && (radius < RossTerrain.INNER_CITY || RossTerrain.northPass(chunkX, chunkZ))) return;
         if (radius > 750) stampCaves(stamper, chunkX, chunkZ, terrain);
 
         int mask = roadMask(chunkX, chunkZ, seed, terrain.seaLevel);
@@ -189,10 +192,11 @@ public final class RossCity {
             return;
         }
 
-        if (RossTerrain.isPlateau(chunkX * 16 + 8, chunkZ * 16 + 8)) {
-            building.height = Math.min(building.height, 243 - baseY);
-            building.wet = false;
-        }
+        // The new coastal plain is high too. Reserve space for roof details on every plot.
+        if (baseY > 237) return;
+        building.height = Math.min(building.height, 243 - baseY);
+        building.modern = RossTerrain.cityTerrace(chunkX * 16 + 8, chunkZ * 16 + 8, terrain.seaLevel);
+        if (building.modern) building.wet = false;
         stampBasement(stamper, building, terrain);
         if (building.kind == KIND_RUIN) {
             stampRuin(stamper, building);
@@ -262,7 +266,7 @@ public final class RossCity {
     /** 该区块是否落在某座城里(会顺带检查周围 3×3 个候选格, 因为城可能跨格)。 */
     static boolean isCityChunk(int chunkX, int chunkZ, long seed, int seaLevel) {
         double radius = RossTerrain.chunkRadius(chunkX, chunkZ);
-        if (radius < 1000) return RossTerrain.isPlateau((chunkX << 4) + 8, (chunkZ << 4) + 8);
+        if (radius < 1000) return RossTerrain.cityTerrace((chunkX << 4) + 8, (chunkZ << 4) + 8, seaLevel);
         int cellX = Math.floorDiv(chunkX, CITY_CELL);
         int cellZ = Math.floorDiv(chunkZ, CITY_CELL);
         for (int offsetX = -1; offsetX <= 1; offsetX++) {
@@ -277,7 +281,7 @@ public final class RossCity {
     }
 
     private static City cityFor(long seed, int seaLevel, int cellX, int cellZ) {
-        long key = mix(seed, cellX, cellZ, 901);
+        long key = mix(seed, cellX, cellZ, 901 + seaLevel);
         City cached = CITY_CACHE.get(key);
         if (cached != null && cached.seed == seed && cached.cellX == cellX && cached.cellZ == cellZ) {
             return cached.radius == 0 ? null : cached;
@@ -444,19 +448,19 @@ public final class RossCity {
                         stamper.put(worldX, y, worldZ, terrain.stone, terrain.stoneMeta);
                     }
                     stamper.put(worldX, column.floor, worldZ, terrain.soil, terrain.soilMeta);
-                    for (int y = column.floor + 1; y <= terrain.seaLevel; y++) {
+                    for (int y = column.floor + 1; y <= column.waterLevel; y++) {
                         stamper.put(worldX, y, worldZ, terrain.water, terrain.waterMeta);
                     }
                 }
-                boolean beach = height >= terrain.seaLevel - 2 && height <= terrain.seaLevel + 3
-                    && RossTerrain.hasLclShore(stamper.seed, terrain.seaLevel, worldX, worldZ);
+                boolean beach = height >= column.waterLevel - 2 && height <= column.waterLevel + 3
+                    && RossTerrain.hasLclShore(stamper.seed, column.waterLevel, worldX, worldZ);
                 if (beach) {
                     for (int y = Math.max(BASEMENT_BOTTOM, height - 3); y <= height; y++) {
                         stamper.put(worldX, y, worldZ, AntimoniaBlocks.antimoniaBlockSand, 0);
                     }
                 } else {
                     stamper.put(worldX, height - 1, worldZ, terrain.soil, terrain.soilMeta);
-                    boolean land = height >= terrain.seaLevel;
+                    boolean land = height >= column.waterLevel;
                     stamper.put(
                         worldX,
                         height,
@@ -464,8 +468,11 @@ public final class RossCity {
                         land ? terrain.grass : terrain.soil,
                         land ? terrain.grassMeta : terrain.soilMeta);
                 }
-                for (int y = height + 1; y <= terrain.seaLevel; y++) {
+                for (int y = height + 1; y <= column.waterLevel; y++) {
                     stamper.put(worldX, y, worldZ, terrain.water, terrain.waterMeta);
+                }
+                if (column.waterLevel == RossTerrain.LAKE_LEVEL) {
+                    RossGeoFront.decorate(stamper, column, worldX, worldZ);
                 }
             }
         }
@@ -777,11 +784,10 @@ public final class RossCity {
         if (height < CROSS_MIN_HEIGHT / 2) {
             return null;
         }
-        int thickness = 6 + rnd(seed, cellX, cellZ, 705) % 4;
         boolean leanX = (rnd(seed, cellX, cellZ, 706) & 1) == 0;
         int leanDir = (rnd(seed, cellX, cellZ, 707) & 1) == 0 ? -1 : 1;
         int beamTilt = (rnd(seed, cellX, cellZ, 708) & 1) == 0 ? -1 : 1;
-        return new Cross(centerX, centerZ, baseY, height, thickness, leanX, leanDir, beamTilt);
+        return new Cross(centerX, centerZ, baseY, height, leanX, leanDir, beamTilt);
     }
 
     /** 一根巨大、倾斜的十字架。 */
@@ -791,18 +797,18 @@ public final class RossCity {
         final int centerZ;
         final int baseY;
         final int height;
-        final int thickness;
+        final int halfWidth;
         final boolean leanX;
         final int leanDir;
         final int beamTilt;
 
-        Cross(int centerX, int centerZ, int baseY, int height, int thickness, boolean leanX, int leanDir,
-            int beamTilt) {
+        Cross(int centerX, int centerZ, int baseY, int height, boolean leanX, int leanDir, int beamTilt) {
             this.centerX = centerX;
             this.centerZ = centerZ;
             this.baseY = baseY;
             this.height = height;
-            this.thickness = thickness;
+            // Scale after the Y=250 cap: 55–75 blocks tall → 3 wide, 76–113 → 5, taller → 7.
+            this.halfWidth = Math.min(3, height / 38);
             this.leanX = leanX;
             this.leanDir = leanDir;
             this.beamTilt = beamTilt;
@@ -810,25 +816,25 @@ public final class RossCity {
 
         /** 该十字架是否可能伸进这个区块(用于跳过不相干的候选点)。 */
         boolean intersects(int chunkX16, int chunkZ16) {
-            int radius = this.height / CROSS_SLOPE + (this.height * 3) / 10 + this.thickness + 3;
+            int radius = Math.max(this.height / CROSS_SLOPE, this.height * CROSS_BEAM_HALF / 10) + this.halfWidth;
             return this.centerX + radius >= chunkX16 && this.centerX - radius <= chunkX16 + 15
                 && this.centerZ + radius >= chunkZ16
                 && this.centerZ - radius <= chunkZ16 + 15;
         }
 
         void stamp(Stamper stamper) {
-            int fullHalf = this.thickness / 2;
             int shaftBase = this.baseY + 1;
             int beamIndex = (this.height * CROSS_BEAM_HEIGHT) / 100;
             int beamHalf = (this.height * CROSS_BEAM_HALF) / 10;
 
             // 倾斜的竖臂, 上下两端逐渐收窄成尖
-            int shaftTaper = Math.max(8, this.height / 5);
+            int shaftTaper = Math.min(this.height / 5, this.halfWidth * 6);
             for (int i = 0; i < this.height; i++) {
                 int nearTip = Math.min(i, this.height - 1 - i);
-                int half = taperedHalf(fullHalf, nearTip, shaftTaper);
+                int half = taperedHalf(this.halfWidth, nearTip, shaftTaper);
                 int y = shaftBase + i;
-                int lean = (i * this.leanDir) / CROSS_SLOPE;
+                // Stop stepping sideways before the tip narrows to one block.
+                int lean = Math.min(i, this.height - 4) * this.leanDir / CROSS_SLOPE;
                 int x = this.leanX ? this.centerX + lean : this.centerX;
                 int z = this.leanX ? this.centerZ : this.centerZ + lean;
                 box(stamper, x, y, z, half, 0, half, CROSS_BODY);
@@ -839,10 +845,10 @@ public final class RossCity {
             int beamLean = (beamIndex * this.leanDir) / CROSS_SLOPE;
             int beamCenterX = this.leanX ? this.centerX + beamLean : this.centerX;
             int beamCenterZ = this.leanX ? this.centerZ : this.centerZ + beamLean;
-            int beamTaper = Math.max(4, beamHalf / 2);
+            int beamTaper = Math.min(beamHalf / 2, this.halfWidth * 4);
             for (int t = -beamHalf; t <= beamHalf; t++) {
-                int half = taperedHalf(fullHalf, beamHalf - Math.abs(t), beamTaper);
-                int y = beamY + (t * this.beamTilt) / 8;
+                int half = taperedHalf(this.halfWidth, beamHalf - Math.abs(t), beamTaper);
+                int y = beamY + Math.max(2 - beamHalf, Math.min(beamHalf - 2, t)) * this.beamTilt / 8;
                 if (this.leanX) {
                     box(stamper, beamCenterX, y, beamCenterZ + t, half, half, 0, CROSS_BODY);
                 } else {
@@ -850,8 +856,9 @@ public final class RossCity {
                 }
             }
 
-            // 发光核心
-            box(stamper, beamCenterX, beamY, beamCenterZ, 2, 2, 2, CROSS_CORE);
+            // A small luminous inset, never a cube protruding past the arms.
+            int core = this.halfWidth - 1;
+            box(stamper, beamCenterX, beamY, beamCenterZ, core, core, core, CROSS_CORE);
         }
     }
 
@@ -860,7 +867,7 @@ public final class RossCity {
         if (distanceFromTip >= sharpLength) {
             return fullHalf;
         }
-        int half = fullHalf * distanceFromTip / sharpLength;
+        int half = (fullHalf * distanceFromTip + sharpLength / 2) / sharpLength;
         return Math.max(0, Math.min(fullHalf, half));
     }
 
@@ -1051,9 +1058,8 @@ public final class RossCity {
         int baseZ = (stamper.chunkZ << 4) + building.z0;
         long seed = stamper.seed;
         // Elevated plots only have two basement floors; deep shafts would puncture the vault.
-        int lowest = RossTerrain.isPlateau(stamper.chunkX * 16 + 8, stamper.chunkZ * 16 + 8)
-            ? building.baseY - 2 * FLOOR_HEIGHT
-            : BASEMENT_BOTTOM;
+        int lowest = building.modern ? building.baseY - 2 * FLOOR_HEIGHT
+            : Math.max(BASEMENT_BOTTOM, building.baseY - 16 * FLOOR_HEIGHT);
         boolean collapsed = building.kind == KIND_RUIN;
 
         // 地下外墙: 水线以下没有窗, 只有随损坏程度增加的掉块
@@ -1151,7 +1157,7 @@ public final class RossCity {
             }
         }
 
-        // Excavate the entry floor before walls are stamped; the natural terrain may rise above y=64.
+        // Excavate the entry floor before walls are stamped; the natural terrain may rise above the entry floor.
         for (int i = 0; i < building.width; i++) {
             for (int j = 0; j < building.length; j++) {
                 for (int y = building.baseY + 1; y <= building.baseY + 3; y++) {
@@ -1166,7 +1172,8 @@ public final class RossCity {
                 if (building.isShaft(i, j)) {
                     continue;
                 }
-                stamper.wall(baseX + i, building.baseY, baseZ + j, building.palette);
+                if (building.modern) stamper.put(baseX + i, building.baseY, baseZ + j, Blocks.quartz_block, 0);
+                else stamper.wall(baseX + i, building.baseY, baseZ + j, building.palette);
             }
         }
 
@@ -1196,7 +1203,19 @@ public final class RossCity {
                         continue;
                     }
 
-                    if (level % FLOOR_HEIGHT == 0 && (i == 0 || j == 0) && (i + j) % 3 == 0) {
+                    if (building.modern) {
+                        boolean corner = (i == 0 || i == building.width - 1) && (j == 0 || j == building.length - 1);
+                        boolean pier = corner || (i + j) % (3 + building.palette % 3) == 0;
+                        if (windowBand && !pier) {
+                            if (noise(stamper.seed, worldX, y, worldZ, 313) >= 40 + building.damage / 2) {
+                                int glass = building.palette == 0 ? 9 : building.palette <= 2 ? 3 : 7;
+                                stamper.put(worldX, y, worldZ, Blocks.stained_glass, glass);
+                            }
+                        } else {
+                            int meta = pier ? (level % FLOOR_HEIGHT == 0 ? 1 : 2) : 0;
+                            stamper.put(worldX, y, worldZ, Blocks.quartz_block, meta);
+                        }
+                    } else if (level % FLOOR_HEIGHT == 0 && (i == 0 || j == 0) && (i + j) % 3 == 0) {
                         stamper.put(worldX, y, worldZ, Blocks.stonebrick, building.palette == 2 ? 1 : 0);
                     } else if (windowBand && ((i + j) & 1) == 0) {
                         if (noise(stamper.seed, worldX, y, worldZ, 313) < 40 + building.damage / 2) {
@@ -1222,7 +1241,7 @@ public final class RossCity {
                     if (noise(stamper.seed, worldX, y, worldZ, 321) < 22 + building.damage / 2) {
                         continue; // 塌掉的楼板
                     }
-                    stamper.put(worldX, y, worldZ, Blocks.stone_slab, 0);
+                    stamper.put(worldX, y, worldZ, Blocks.stone_slab, building.modern ? 7 : 0);
                 }
             }
         }
@@ -1241,8 +1260,8 @@ public final class RossCity {
                             x,
                             roofY + 1,
                             z,
-                            building.palette == 0 ? Blocks.quartz_block : Blocks.stonebrick,
-                            building.palette == 0 ? 0 : 2);
+                            building.modern || building.palette == 0 ? Blocks.quartz_block : Blocks.stonebrick,
+                            building.modern || building.palette == 0 ? 0 : 2);
                     }
                 }
             }
@@ -1290,7 +1309,8 @@ public final class RossCity {
             int j = (stub & 1) == 0 ? 0 : building.length - 1;
             int stubHeight = 3 + noise(stamper.seed, baseX + i, stub, baseZ + j, 404) % 7;
             for (int y = 0; y < stubHeight; y++) {
-                stamper.wall(baseX + i, building.baseY + y, baseZ + j, building.palette);
+                if (building.modern) stamper.put(baseX + i, building.baseY + y, baseZ + j, Blocks.quartz_block, 0);
+                else stamper.wall(baseX + i, building.baseY + y, baseZ + j, building.palette);
             }
         }
     }
@@ -1730,6 +1750,7 @@ public final class RossCity {
         int height;
         int damage;
         int palette;
+        boolean modern;
         int gougeStart = -1;
         int gougeWidth;
         int doorSide;
@@ -1759,7 +1780,7 @@ public final class RossCity {
     }
 
     /** 只写本区块的方块写入器, 越界写入直接丢弃(正常情况不会发生)。 */
-    private static final class Stamper {
+    static final class Stamper {
 
         final Block[] blocks;
         final byte[] metadata;

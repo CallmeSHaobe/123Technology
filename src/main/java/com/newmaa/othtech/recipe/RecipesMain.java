@@ -695,6 +695,18 @@ public class RecipesMain implements IRecipePool {
             .eut(1920)
             .duration(80 * 20)
             .addTo(RecipeMaps.electrolyzerNonCellRecipes);
+        // Ayanami Model
+        GTValues.RA.stdBuilder()
+            .fluidInputs(BWLiquids.LCL.getFluidOrGas(50000))
+            .itemInputs(
+                GTUtility.getIntegratedCircuit(17),
+                GTModHandler.getModItem("gregtech", "gt.metaitem.02", 8L, 32429),
+                GTModHandler.getModItem("gregtech", "gt.metaitem.02", 8L, 32420),
+                GTModHandler.getModItem("gregtech", "gt.metaitem.01", 16L, 17472))
+            .itemOutputs(RecipeStacks.exact(1, ItemAndBlockHandler.MODEL_AYANAMI, 0))
+            .eut(320)
+            .duration(800)
+            .addTo(RecipeMaps.assemblerRecipes);
         // Asuka Model
         GTValues.RA.stdBuilder()
             .fluidInputs(BWLiquids.LCL.getFluidOrGas(50000))

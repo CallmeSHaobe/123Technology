@@ -11,6 +11,7 @@ import net.minecraft.world.World;
 
 import com.newmaa.othtech.common.IRegistry;
 import com.newmaa.othtech.common.blocks.te.OTEModelAyanami;
+import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
 import com.newmaa.othtech.common.item.itemBlock.ItemModelAyanami;
 
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -29,7 +30,7 @@ public class BlockModelAyanami extends BaseBlockContainer implements IRegistry<B
     public BlockModelAyanami register() {
         GameRegistry.registerBlock(this, ItemModelAyanami.class, "modelAyanami");
         GameRegistry.registerTileEntity(OTEModelAyanami.class, "modelAyanami");
-        // Keep the old registry IDs readable for existing worlds; new gameplay uses the clone pod.
+        setCreativeTab(CreativeTabsLoader.tabothtech);
         return this;
     }
 

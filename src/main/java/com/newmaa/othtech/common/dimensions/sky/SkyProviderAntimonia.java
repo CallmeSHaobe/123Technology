@@ -12,19 +12,18 @@ import com.newmaa.othtech.common.dimensions.ResourcesDimensions;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import galaxyspace.core.render.sky.SkyProviderBase;
 import micdoodle8.mods.galacticraft.api.galaxies.Planet;
 
 @SideOnly(Side.CLIENT)
-public class SkyProviderAntimonia extends SkyProviderBase implements ResourcesDimensions {
+public class SkyProviderAntimonia extends ShaderAwareSky implements ResourcesDimensions {
 
-    private static final AntimoniaBlackHole BLACK_HOLE = new AntimoniaBlackHole();
+    static final AntimoniaBlackHoleRenderer BLACK_HOLE = new AntimoniaBlackHoleRenderer();
     // 美术半径，单位与星图 unScaledDistance 一致。锑星轨道 0.5，暗影视直径约 57°。
-    private static final double SHADOW_RADIUS = 0.27;
+    static final double SHADOW_RADIUS = 0.27;
     private static final double ROSS_RADIUS = 0.145;
     private static final double SKY_DEPTH = 20;
 
-    private static double phase(Planet planet, double ticks) {
+    static double phase(Planet planet, double ticks) {
         // 与 GC 星图相同的相位公式；改用世界时钟，关闭星图后仍继续公转。
         return planet.getPhaseShift() + ticks / (200.0 * planet.getRelativeOrbitTime());
     }
@@ -110,7 +109,7 @@ public class SkyProviderAntimonia extends SkyProviderBase implements ResourcesDi
                 GL11.glRotatef(-8.0F, 0, 0, 1);
                 double radius = SKY_DEPTH * SHADOW_RADIUS / orbit;
                 GL11.glScaled(radius, radius, SKY_DEPTH);
-                BLACK_HOLE.draw(mc, world.getTotalWorldTime(), partialTicks);
+                BLACK_HOLE.draw(mc, world.getTotalWorldTime(), partialTicks, shaderPass);
             } finally {
                 GL11.glPopMatrix();
             }
