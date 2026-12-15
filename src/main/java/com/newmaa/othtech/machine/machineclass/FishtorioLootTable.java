@@ -14,6 +14,8 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 import com.newmaa.othtech.Config;
+import com.newmaa.othtech.common.blocks.solar.SolarBlocks;
+import com.newmaa.othtech.common.materials.SolarMaterials;
 import com.newmaa.othtech.utils.ModsEnum;
 
 import cpw.mods.fml.common.registry.GameData;
@@ -68,7 +70,7 @@ public final class FishtorioLootTable {
             for (GT5OreLayerHelper.OreLayerWrapper vein : dimOres.oreVeins) {
                 if (vein == null || vein.ores == null) continue;
                 for (IOreMaterial ore : vein.ores) {
-                    if (ore != null) materials.add(ore);
+                    if (ore != null && !SolarMaterials.isSolar(ore.getGTMaterial())) materials.add(ore);
                 }
             }
         }
@@ -105,7 +107,15 @@ public final class FishtorioLootTable {
 
     /** 按注册名/未本地化名判断物品是否被全物品池屏蔽, 名单见 {@link Config#fishtorioFullPoolItemBlacklist} */
     private static boolean isFullPoolBlacklisted(Item item) {
+        // The full pool samples metadata zero even for blocks with no survival recipe.
+        if (item == Item.getItemFromBlock(SolarBlocks.casing) || item == Item.getItemFromBlock(SolarBlocks.window))
+            return true;
         String registryName = registryName(item);
+        if (registryName != null
+            && (registryName.startsWith("123technology:solarworld_") || registryName.startsWith("123technology:corona_")
+                || registryName.equals("123technology:blackSunComponents")
+                || registryName.equals("123technology:oreRawFermium")))
+            return true;
         if (registryName != null && isModBlacklisted(registryName)) return true;
         return isItemNameBlacklisted(registryName, item);
     }

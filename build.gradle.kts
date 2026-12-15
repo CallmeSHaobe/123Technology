@@ -27,6 +27,8 @@ dependencies {
     add(regressionSources.implementationConfigurationName, "com.paulscode:soundsystem:20120107")
 }
 val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTaskName) {
+    source("src/main/java/com/newmaa/othtech/machine/blacksun/BlackSunMath.java")
+    source("src/main/java/com/newmaa/othtech/client/BlackSunAnimation.java")
     source("src/main/java/com/newmaa/othtech/common/entity/droneclass/FlightDynamics.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiAction.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBlink.java")
@@ -101,7 +103,15 @@ val assemblyItemAllocationCheck = tasks.register<JavaExec>("assemblyItemAllocati
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.common.recipemap.AssemblyItemAllocationCheck")
 }
+val blackSunCheck = tasks.register<JavaExec>("blackSunCheck") {
+    group = "verification"
+    description = "Verify Black Sun mass, life, wireless energy, breeding and polarization boundaries."
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.machine.blacksun.BlackSunCheck")
+}
 tasks.named("check") {
+    dependsOn(blackSunCheck)
     dependsOn(flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
         ayanamiKeyVaultCheck, assemblyItemAllocationCheck)
 }

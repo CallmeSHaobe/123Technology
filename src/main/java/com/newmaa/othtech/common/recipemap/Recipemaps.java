@@ -36,6 +36,33 @@ public class Recipemaps {
 
     private static final int ENTANGLEMENT_MAX_ITEM_INPUTS = 4;
 
+    public static final RecipeMap<RecipeMapBackend> SIPHON_PREVIEW = blackSunPreview(
+        NEIRecipeMaps.SIPHON,
+        OTHItemList.StellarSiphon);
+    public static final RecipeMap<RecipeMapBackend> BREEDER_PREVIEW = blackSunPreview(
+        NEIRecipeMaps.BREEDER,
+        OTHItemList.AntimatterBreeder);
+    public static final RecipeMap<RecipeMapBackend> ANNIHILATOR_PREVIEW = blackSunPreview(
+        NEIRecipeMaps.ANNIHILATOR,
+        OTHItemList.LagrangeAnnihilator);
+    public static final RecipeMap<RecipeMapBackend> POLARIZER_PREVIEW = blackSunPreview(
+        NEIRecipeMaps.POLARIZER,
+        OTHItemList.VacuumPolarizer);
+
+    // Reuse the description-only preview layout. No machine or hatch is assigned these maps.
+    private static RecipeMap<RecipeMapBackend> blackSunPreview(String name, OTHItemList controller) {
+        return RecipeMapBuilder.of(name)
+            .maxIO(0, 0, 2, 1)
+            .minInputs(0, 0)
+            .dontUseProgressBar()
+            .frontend(VoidNexusUpgradeFrontend::new)
+            .neiRecipeComparator(Comparator.comparingInt(recipe -> recipe.mSpecialValue))
+            .neiHandlerInfo(
+                builder -> builder.setDisplayStack(controller.get(1))
+                    .setMaxRecipesPerPage(1))
+            .build();
+    }
+
     public static final RecipeMap<RecipeMapBackend> ExoticEntanglementResolver = RecipeMapBuilder
         .of("oth.recipe.entanglement_resolver")
         .maxIO(ENTANGLEMENT_MAX_ITEM_INPUTS, 1, 0, 0)

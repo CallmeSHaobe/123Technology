@@ -6,6 +6,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.machine.OTEMiniSteamNineInOne;
+import com.newmaa.othtech.machine.blacksun.BlackSunPreview;
 import com.newmaa.othtech.utils.ModsEnum;
 import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;
@@ -36,7 +37,7 @@ public class RecipeLoader {
             new RecipesWoodenFusionReactor(), new RecipesMISA(), new RecipesNaquadah(), new RecipesEIO(),
             new RecipesEXH(), new RecipesNewWetware(), new RecipesAntimonia(), new RecipesNASA(), new RecipesOTHOre(),
             new RecipesAbstractSanctum(), new RecipesDeepSeiko(), new RecipesTSTPatch(), new RecipesVoidNexus(),
-            new RecipesBBPF() };
+            new RecipesBBPF(), new RecipesBlackSun(), new BlackSunPreview() };
         OTHTechnology.LOG.info("RecipeLoader: Loading OTEMiniSteamNineInOne recipes...");
         OTEMiniSteamNineInOne.loadRecipes();
         OTHTechnology.LOG.info("RecipeLoader: OTEMiniSteamNineInOne done.");

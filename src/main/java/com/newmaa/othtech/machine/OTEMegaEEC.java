@@ -13,21 +13,26 @@ import static tectech.thing.casing.TTCasingsContainer.sBlockCasingsTT;
 
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.UUID;
 
+import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.nbt.NBTTagList;
+import net.minecraft.nbt.NBTTagString;
 import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProviderHell;
 import net.minecraft.world.WorldServer;
+import net.minecraftforge.common.util.Constants.NBT;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidRegistry;
@@ -56,7 +61,6 @@ import gregtech.api.enums.Materials;
 import gregtech.api.enums.SoundResource;
 import gregtech.api.enums.Textures;
 import gregtech.api.enums.TierEU;
-import gregtech.api.enums.VoidingMode;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -89,6 +93,12 @@ public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
     private static final int PARALLELS_PER_SPAWNER = 134217728;
     private static final int LOOTING_LEVEL = 32;
     private static final int MAX_OUTPUT_STACKS = 16384;
+    private static final String LOCKED_SPAWNERS = "oth.eec.lockedSpawners";
+    private static final String RUNNING_SPAWNERS = "oth.eec.runningSpawners";
+
+    private final SoulPrisonOutput waiting = new SoulPrisonOutput();
+    private List<String> lockedSpawners = Collections.emptyList();
+    private List<String> runningSpawners = Collections.emptyList();
 
     public final Random rand = new FastRandom();
 
@@ -158,14 +168,58 @@ public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setByte("glassTier", glassTier);
-
+        waiting.save(aNBT);
+        saveSpawners(aNBT, LOCKED_SPAWNERS, lockedSpawners);
+        if (mMaxProgresstime > 0) saveSpawners(aNBT, RUNNING_SPAWNERS, runningSpawners);
     }
 
     @Override
     public void loadNBTData(final NBTTagCompound aNBT) {
         super.loadNBTData(aNBT);
         glassTier = aNBT.getByte("glassTier");
+        waiting.load(aNBT);
+        lockedSpawners = isRecipeLockingEnabled() ? loadSpawners(aNBT, LOCKED_SPAWNERS) : Collections.emptyList();
+        runningSpawners = mMaxProgresstime > 0 ? loadSpawners(aNBT, RUNNING_SPAWNERS) : Collections.emptyList();
+    }
 
+    @Override
+    public void setItemNBT(NBTTagCompound tag) {
+        super.setItemNBT(tag);
+        waiting.save(tag);
+    }
+
+    private static void saveSpawners(NBTTagCompound tag, String key, List<String> names) {
+        NBTTagList list = new NBTTagList();
+        for (String name : names) list.appendTag(new NBTTagString(name));
+        tag.setTag(key, list);
+    }
+
+    private static List<String> loadSpawners(NBTTagCompound tag, String key) {
+        NBTTagList list = tag.getTagList(key, NBT.TAG_STRING);
+        List<String> names = new ArrayList<>(list.tagCount());
+        for (int i = 0; i < list.tagCount(); i++) names.add(list.getStringTagAt(i));
+        return names;
+    }
+
+    @Override
+    public void setRecipeLocking(boolean enabled) {
+        boolean changed = enabled != isRecipeLockingEnabled();
+        super.setRecipeLocking(enabled);
+        if (changed) updateSpawnerLock();
+    }
+
+    @Override
+    public void onScrewdriverRightClick(ForgeDirection side, EntityPlayer player, float x, float y, float z,
+        ItemStack tool) {
+        // The GT screwdriver path changes the flag directly, bypassing setRecipeLocking().
+        super.onScrewdriverRightClick(side, player, x, y, z, tool);
+        updateSpawnerLock();
+        scheduleRecipeCheckImmediate();
+    }
+
+    private void updateSpawnerLock() {
+        lockedSpawners = isRecipeLockingEnabled() && mMaxProgresstime > 0 ? runningSpawners : Collections.emptyList();
+        if (getBaseMetaTileEntity().isServerSide()) markDirty();
     }
 
     // ===================== Machine Parameters =====================
@@ -241,8 +295,15 @@ public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
     @NotNull
     public CheckRecipeResult checkProcessing() {
         if (getBaseMetaTileEntity().isClientSide()) return CheckRecipeResultRegistry.NO_RECIPE;
+        if (waiting.hasItems() || waiting.hasExperience()) {
+            waiting.sendItems(this);
+            waiting.sendExperience(this);
+            markDirty();
+            if (waiting.hasItems()) return CheckRecipeResultRegistry.ITEM_OUTPUT_FULL;
+            if (waiting.hasExperience()) return SimpleCheckRecipeResult.ofFailure("oth.eec.xp_full");
+        }
         List<OTHMobHandlerLoader.MobEECRecipe> spawners = new ArrayList<>();
-        boolean foundSpawner = false;
+        List<String> names = new ArrayList<>();
         boolean foundInvalidSpawner = false;
         boolean foundPeacefulMob = false;
         World world = getBaseMetaTileEntity().getWorld();
@@ -250,10 +311,10 @@ public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
             if (bus.getTierForStructure() > MAX_INPUT_BUS_TIER) continue;
             for (int slot = 0; slot < bus.getCircuitSlot(); slot++) {
                 ItemStack stack = bus.getStackInSlot(slot);
-                if (stack == null || stack.getItem() != poweredSpawnerItem) continue;
-                foundSpawner = true;
+                if (stack == null || stack.stackSize <= 0 || stack.getItem() != poweredSpawnerItem) continue;
                 NBTTagCompound tag = stack.getTagCompound();
-                String mobType = tag == null ? "" : tag.getString("mobType");
+                String spawnerType = tag == null ? "" : tag.getString("mobType");
+                String mobType = spawnerType;
                 if (mobType.isEmpty()) {
                     foundInvalidSpawner = true;
                     continue;
@@ -270,6 +331,7 @@ public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
                     continue;
                 }
                 spawners.add(recipe);
+                names.add(spawnerType);
             }
         }
         if (spawners.isEmpty()) {
@@ -277,20 +339,44 @@ public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
             if (foundInvalidSpawner) return SimpleCheckRecipeResult.ofFailure("EEC_invalidspawner");
             return SimpleCheckRecipeResult.ofFailure("EEC_nospawner");
         }
+        // Lock the multiset of powered spawners, not their positions or random Nether skeleton variants.
+        names.sort(String::compareTo);
+        if (isRecipeLockingEnabled() && !lockedSpawners.isEmpty() && !lockedSpawners.equals(names))
+            return SimpleCheckRecipeResult.ofFailure("oth.eec.locked");
         if (EECPlayer == null) EECPlayer = new EECFakePlayer(this);
         EECPlayer.currentWeapon = null;
         ItemStack[] outputs = generateSpawnerOutputs(spawners);
-        if (outputs == null) return CheckRecipeResultRegistry.ITEM_OUTPUT_FULL;
-        if (getVoidingMode() != VoidingMode.VOID_ALL && !canOutputAll(outputs))
+        if (outputs == null || !SoulPrisonOutput.canStartItems(this, outputs))
             return CheckRecipeResultRegistry.ITEM_OUTPUT_FULL;
+        FluidStack xp = FluidRegistry.getFluidStack("xpjuice", Integer.MAX_VALUE);
+        if (!SoulPrisonOutput.canStartExperience(this, xp)) return SimpleCheckRecipeResult.ofFailure("oth.eec.xp_full");
+        runningSpawners = names;
+        if (isRecipeLockingEnabled() && lockedSpawners.isEmpty()) lockedSpawners = names;
         mOutputItems = outputs;
         lEUt = -(TierEU.MAX * 64L * spawners.size());
         mMaxProgresstime = 20;
-        mOutputFluids = new FluidStack[] { FluidRegistry.getFluidStack("xpjuice", 2147483647) };
+        mOutputFluids = xp == null ? null : new FluidStack[] { xp };
         this.mEfficiency = (10000 - (getIdealStatus() - getRepairStatus()) * 1000);
         this.mEfficiencyIncrease = 10000;
         this.updateSlots();
         return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    @Override
+    public boolean addItemOutputs(@NotNull ItemStack[] outputItems) {
+        return waiting.finishItems(this, outputItems);
+    }
+
+    @Override
+    protected boolean addFluidOutputs(@NotNull FluidStack[] outputFluids) {
+        if (outputFluids.length != 1) return super.addFluidOutputs(outputFluids);
+        return waiting.finishExperience(this, outputFluids[0]);
+    }
+
+    @Override
+    protected boolean shouldCheckRecipeThisTick(long tick) {
+        return super.shouldCheckRecipeThisTick(tick)
+            || (waiting.hasItems() || waiting.hasExperience()) && tick % 20 == 0;
     }
 
     private ItemStack[] generateSpawnerOutputs(List<OTHMobHandlerLoader.MobEECRecipe> spawners) {

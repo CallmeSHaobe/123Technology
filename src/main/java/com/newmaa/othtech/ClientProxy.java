@@ -88,6 +88,9 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
+        com.newmaa.othtech.common.dimensions.corona.Corona.clientInit();
+        com.newmaa.othtech.client.MachineEffects.init();
+        com.newmaa.othtech.machine.blacksun.OTEBlackSun.registerFronts();
         new RenderRocketRenderOTH();
 
         new ItemModelAyanamiRender();
@@ -138,7 +141,20 @@ public class ClientProxy extends CommonProxy {
     }
 
     @SubscribeEvent
+    public void onBlackSunFluidStitch(TextureStitchEvent.Pre event) {
+        if (event.map.getTextureType() == 1) OTEMaterialRenderEffects.registerIcons(event.map);
+        if (event.map.getTextureType() != 0) return;
+        com.newmaa.othtech.client.ShaderPackStatus.invalidate();
+        com.newmaa.othtech.client.BlackSunEffects.invalidate();
+        for (String name : com.newmaa.othtech.common.blacksun.BlackSunItems.FLUIDS) {
+            var f = net.minecraftforge.fluids.FluidRegistry.getFluid("oth.blacksun." + name);
+            if (f != null) f.setIcons(event.map.registerIcon("123technology:blacksun/fluid_" + name));
+        }
+    }
+
+    @SubscribeEvent
     public void onTextureStitch(TextureStitchEvent.Post event) {
+        if (event.map.getTextureType() == 1) OTEMaterialRenderEffects.reloadIcons();
         if (event.map.getTextureType() != 0 || OTHMaterials.LCL == null
             || OTHMaterials.LCL.mFluid == null
             || RossFluids.BlockLCL == null) return;

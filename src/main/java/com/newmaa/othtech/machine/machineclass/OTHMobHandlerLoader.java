@@ -29,7 +29,6 @@ import java.util.Map;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityList;
 import net.minecraft.entity.EntityLiving;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.MinecraftForge;
 
 import org.apache.logging.log4j.LogManager;
@@ -45,7 +44,6 @@ import com.kuba6000.mobsinfo.loader.MobRecipeLoader;
 import com.newmaa.othtech.common.entity.EntityFakePlayer;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
-import kubatech.config.Config;
 
 public class OTHMobHandlerLoader {
 
@@ -61,8 +59,8 @@ public class OTHMobHandlerLoader {
     /**
      * 本模组自己注册、需要在 EEC / mobsinfo 里出现的实体
      */
-    private static final List<Class<? extends EntityLiving>> OWN_MOBS = java.util.Collections
-        .singletonList(EntityFakePlayer.class);
+    private static final List<Class<? extends EntityLiving>> OWN_MOBS = java.util.Arrays
+        .asList(EntityFakePlayer.class, com.newmaa.othtech.common.dimensions.solar.EntitySolarWisp.class);
 
     private static final Logger LOG = LogManager.getLogger("123Technology/MobHandler");
 
@@ -149,51 +147,43 @@ public class OTHMobHandlerLoader {
          * }
          */
 
-        @SubscribeEvent
-        @SuppressWarnings("unused")
-        public void onPreMobsRegistration(PreMobsRegistrationEvent event) {
-            recipeMap.clear();
-            registerOwnMobsIfMissing();
+    }
+
+    @SubscribeEvent
+    @SuppressWarnings("unused")
+    public void onPreMobsRegistration(PreMobsRegistrationEvent event) {
+        recipeMap.clear();
+        registerOwnMobsIfMissing();
+    }
+
+    private static void registerOwnMobsIfMissing() {
+        for (Class<? extends EntityLiving> clazz : OWN_MOBS) {
+            String mobName = EntityList.classToStringMapping.get(clazz);
+            if (mobName == null || MobRecipeLoader.GeneralMobList.containsKey(mobName)) continue;
+
+            Entity entity = EntityList.createEntityByName(mobName, new DummyWorld());
+            if (!(entity instanceof EntityLiving mob) || !(entity instanceof IMobInfoProvider provider)) continue;
+
+            ArrayList<MobDrop> drops = new ArrayList<>();
+            provider.provideDropsInformation(drops);
+            for (MobDrop drop : drops) drop.clampChance();
+
+            MobRecipe recipe = MobRecipe.generateMobRecipe(mob, mobName, drops);
+            MobRecipeLoader.GeneralMobList.put(mobName, new MobRecipeLoader.GeneralMappedMob(mob, recipe, drops, true));
+
+            LOG.info("Registered own mob {} into mobsinfo (cache did not contain it)", mobName);
         }
+    }
 
-        private static void registerOwnMobsIfMissing() {
-            for (Class<? extends EntityLiving> clazz : OWN_MOBS) {
-                String mobName = EntityList.classToStringMapping.get(clazz);
-                if (mobName == null || MobRecipeLoader.GeneralMobList.containsKey(mobName)) continue;
-
-                Entity entity = EntityList.createEntityByName(mobName, new DummyWorld());
-                if (!(entity instanceof EntityLiving mob) || !(entity instanceof IMobInfoProvider provider)) continue;
-
-                ArrayList<MobDrop> drops = new ArrayList<>();
-                provider.provideDropsInformation(drops);
-                for (MobDrop drop : drops) drop.clampChance();
-
-                MobRecipe recipe = MobRecipe.generateMobRecipe(mob, mobName, drops);
-                MobRecipeLoader.GeneralMobList
-                    .put(mobName, new MobRecipeLoader.GeneralMappedMob(mob, recipe, drops, true));
-
-                LOG.info("Registered own mob {} into mobsinfo (cache did not contain it)", mobName);
-            }
-        }
-
-        @SubscribeEvent
-        @SuppressWarnings("unused")
-        public void onPostMobRegistration(PostMobRegistrationEvent event) {
-            if (!event.drops.isEmpty() && event.recipe.isUsableInVial) {
-                for (MobDrop drop : event.drops) {
-                    if (drop.playerOnly) {
-                        drop.additionalInfo.add(
-                            StatCollector.translateToLocalFormatted(
-                                "kubatech.mobhandler.eec_chance",
-                                (((double) drop.chance / 100d) * Config.MobHandler.playerOnlyDropsModifier)));
-                    }
-                }
-                @SuppressWarnings("unchecked")
-                ArrayList<MobDrop> drops = (ArrayList<MobDrop>) event.drops.clone();
-                if (!drops.isEmpty()) {
-                    recipeMap.put(event.currentMob, new MobEECRecipe(drops, event.recipe));
-                }
-            }
+    @SubscribeEvent
+    @SuppressWarnings("unused")
+    public void onPostMobRegistration(PostMobRegistrationEvent event) {
+        if (event.drops.isEmpty() || !event.recipe.isUsableInVial) return;
+        // Keep MobsInfo's shared drops and KubaTech's own EEC tooltips unchanged.
+        try {
+            recipeMap.put(event.currentMob, new MobEECRecipe(new ArrayList<>(event.drops), event.recipe));
+        } catch (RuntimeException ex) {
+            LOG.warn("Skipping incompatible spawner mob {}", event.currentMob, ex);
         }
     }
 }
