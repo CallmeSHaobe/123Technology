@@ -18,6 +18,7 @@ import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.world.EntanglementPointData;
 import com.newmaa.othtech.common.world.EntanglementPointData.CreditResult;
+import com.newmaa.othtech.common.world.EntanglementPoints;
 import com.newmaa.othtech.machine.gui.OTEEntanglementModuleGui;
 import com.newmaa.othtech.machine.machineclass.EntanglementModuleInputs;
 import com.newmaa.othtech.utils.OTHLocalization;
@@ -67,6 +68,7 @@ public final class OTEOrbitalEntanglementLaunchModule extends TileEntityModuleBa
     private TileEntitySpaceElevator elevator;
     private Runnable confirmedStart;
     private int pendingCount;
+    private int pendingMatrices;
     private boolean settlementReady;
     private UUID launchId;
 
@@ -91,6 +93,7 @@ public final class OTEOrbitalEntanglementLaunchModule extends TileEntityModuleBa
     public void saveNBTData(NBTTagCompound tag) {
         super.saveNBTData(tag);
         tag.setInteger("othEntanglementCount", pendingCount);
+        tag.setInteger("othEntanglementMatrices", pendingMatrices);
         tag.setBoolean("othEntanglementReady", settlementReady);
         if (launchId != null) {
             tag.setLong("othEntanglementLaunchMost", launchId.getMostSignificantBits());
@@ -110,10 +113,12 @@ public final class OTEOrbitalEntanglementLaunchModule extends TileEntityModuleBa
         }
         clearPending();
         int count = tag.getInteger("othEntanglementCount");
-        if (count <= 0) return;
+        int matrices = tag.getInteger("othEntanglementMatrices");
+        if (count <= 0 || matrices < 0 || matrices > count) return;
         if (!tag.hasKey("othEntanglementLaunchMost", 4) || !tag.hasKey("othEntanglementLaunchLeast", 4)) return;
         launchId = new UUID(tag.getLong("othEntanglementLaunchMost"), tag.getLong("othEntanglementLaunchLeast"));
         pendingCount = count;
+        pendingMatrices = matrices;
         settlementReady = tag.getBoolean("othEntanglementReady");
         if (!settlementReady && mMaxProgresstime <= 0) clearPending();
     }
@@ -210,16 +215,20 @@ public final class OTEOrbitalEntanglementLaunchModule extends TileEntityModuleBa
 
     private CheckRecipeResult startLaunch(EntanglementPointData ledger, ItemStack[] inputs, int limit) {
         ItemStack satellite = OTHItemList.ExoticEntanglementComputationArray.get(1);
+        ItemStack matrix = OTHItemList.AlephExoticComputationMatrix.get(1);
         int count = 0;
+        int matrices = 0;
         for (ItemStack input : inputs) {
-            if (!GTUtility.areStacksEqual(input, satellite)) continue;
+            boolean aleph = GTUtility.areStacksEqual(input, matrix);
+            if (!aleph && !GTUtility.areStacksEqual(input, satellite)) continue;
             int used = Math.min(input.stackSize, limit - count);
             input.stackSize -= used;
+            if (aleph) matrices += used;
             count += used;
             if (count == limit) break;
         }
         if (count == 0) return CheckRecipeResultRegistry.NO_RECIPE;
-        if (Long.MAX_VALUE - ledger.getBalance() < count) {
+        if (EntanglementPoints.launchPoints(count, matrices) > Long.MAX_VALUE - ledger.getBalance()) {
             return SimpleCheckRecipeResult.ofFailure("oth_entanglement_full");
         }
         int duration = durationParameter.validate(durationParameter.getValue());
@@ -231,8 +240,10 @@ public final class OTEOrbitalEntanglementLaunchModule extends TileEntityModuleBa
             LAUNCH_POWER_EXPONENT);
         if (!canStart(power, duration)) return CheckRecipeResultRegistry.insufficientPower(power);
         int launchCount = count;
+        int matrixCount = matrices;
         confirmedStart = () -> {
             launchId = UUID.randomUUID();
+            pendingMatrices = matrixCount;
             begin(launchCount, duration, power);
         };
         return CheckRecipeResultRegistry.SUCCESSFUL;
@@ -284,7 +295,8 @@ public final class OTEOrbitalEntanglementLaunchModule extends TileEntityModuleBa
 
     private CheckRecipeResult settle(EntanglementPointData ledger) {
         if (!settlementReady || pendingCount <= 0) return CheckRecipeResultRegistry.SUCCESSFUL;
-        CreditResult result = ledger.creditLaunch(launchId, pendingCount);
+        CreditResult result = ledger
+            .creditLaunch(launchId, EntanglementPoints.launchPoints(pendingCount, pendingMatrices));
         if (result == CreditResult.OVERFLOW) return SimpleCheckRecipeResult.ofFailure("oth_entanglement_full");
         if (result == CreditResult.CONFLICTING_AMOUNT) {
             return SimpleCheckRecipeResult.ofFailure("oth_entanglement_invalid_launch");
@@ -296,6 +308,7 @@ public final class OTEOrbitalEntanglementLaunchModule extends TileEntityModuleBa
 
     private void clearPending() {
         pendingCount = 0;
+        pendingMatrices = 0;
         settlementReady = false;
         launchId = null;
     }
@@ -359,6 +372,9 @@ public final class OTEOrbitalEntanglementLaunchModule extends TileEntityModuleBa
             .addInfo(OTHLocalization.text("ote.tm.la.7"))
             .addInfo(OTHLocalization.text("ote.tm.la.3"))
             .addInfo(OTHLocalization.text("ote.tm.la.4"))
+            .addInfo(
+                OTHLocalization
+                    .format("ote.tm.la.8", EntanglementPoints.SATELLITE, EntanglementPoints.ALEPH_MATRIX_YIELD))
             .addInfo(OTHLocalization.text("ote.tm.la.5"))
             .addInfo(OTHLocalization.text("ote.tm.la.6"))
             .addInfo(OTHLocalization.text("ote.tm.la.2"))

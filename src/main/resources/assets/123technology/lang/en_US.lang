@@ -778,10 +778,12 @@ ote.tm.la.6=Settings: parallel limit [0, 2147483647]; duration [1, 2147483647] t
 ote.tm.la.7=§d§lAh, ah, ah, ah, ah.
 ote.tm.la.1=Requires tier III or better accelerator tracks.
 ote.tm.la.2=Compute points are shared within the dimension.
-ote.tm.so.0=Receives computing power from space and binds it to resolver arrays. No item NBT is used.
+ote.tm.la.8=Each satellite grants %s compute point. Each "Aleph" matrix grants %s points.
+ote.tm.so.0=Spends orbital compute points to make resolver arrays or "Aleph" resolver cores.
 ote.tm.so.3=Though worlds apart, we are still neighbors.
 ote.tm.so.4=If conventional computing has reached its limit, why not turn space into a data center?
-ote.tm.so.5=EU/t = actual parallels × (default duration / set duration)^0.91 × base EU/t per parallel (default: 1 A UHV).
+ote.tm.so.5=EU/t = actual parallels × (default duration / set duration)^0.91 × base EU/t per parallel.
+ote.tm.so.8=Default power per parallel: 1 A UHV for arrays, 1 A UEV for "Aleph" cores.
 ote.tm.so.6=Settings: parallel limit [0, 2147483647]; duration [1, 2147483647] ticks.
 ote.tm.so.7=§d§lAh, ah, ah, ah... sigh.
 ote.tm.so.1=Requires tier III or better accelerator tracks.
