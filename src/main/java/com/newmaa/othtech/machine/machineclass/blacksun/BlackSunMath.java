@@ -3,6 +3,7 @@ package com.newmaa.othtech.machine.machineclass.blacksun;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.math.RoundingMode;
+import java.util.function.BiPredicate;
 
 /**
  * Black Sun tuning. Flows are litres per second except the five-second annihilation batch.
@@ -61,17 +62,17 @@ public final class BlackSunMath {
     }
 
     public static BigInteger siphon(int tier, int n, boolean boosted) {
-        long base = 2147483640L * (tier == 0 ? 1024 : 16384);
+        long base = 2147483640L * (tier == 0 ? 768 : 12288);
         if (!boosted) return BigInteger.valueOf(base)
             .multiply(BigInteger.valueOf(20L * n * n));
         return energy(base * Math.pow(n, 1.8), 20);
     }
 
-    // All base rates in BlackSunFluids.sources divide 32,000,000. One unit of work
-    // is one litre at the fastest rate. Keep the 6/5 boost exact up to allocation.
+    // Use a common multiple of all source rates, including both protomatter tiers.
+    // This keeps mixed requests and the 6/5 boost exact up to allocation.
     public static final class SiphonLoad {
 
-        private static final long NORMAL = 32000000L, BOOSTED = NORMAL * 6 / 5;
+        private static final long NORMAL = 96000000L, BOOSTED = NORMAL * 6 / 5;
         private final long units;
 
         public SiphonLoad(long units) {
@@ -111,7 +112,7 @@ public final class BlackSunMath {
     }
 
     public static double excitation(int tier, long inventory, int n) {
-        return restraint(inventory) + 1e10 * Math.sqrt(inventory) * (tier == 0 ? .25 : 1) * n * n;
+        return restraint(inventory) + 1e10 * Math.sqrt(inventory) * (tier == 0 ? .25 : 1) * Math.pow(n, 1.5);
     }
 
     public static double marginal(double x) {
@@ -171,6 +172,114 @@ public final class BlackSunMath {
     public static double mediumCost(double x, int logN, int medium) {
         if (medium == 0) return 0;
         return x * logN / (medium == 1 ? 16 : medium == 2 ? 64 : 8);
+    }
+
+    /** Read-only during selection. All candidates start with the same stock, output space and rounding credits. */
+    public static final class BreedingRequest {
+
+        public int tier, percent, medium, normalCarry, stableCarry;
+        public long live, toKeep, capacity, rateLimit, halfRoom, fullRoom, mediumAvailable;
+        public double fatigue, fraction, mediumCredit;
+
+        public BreedingBatch select(int maxLog, boolean automatic, BiPredicate<Long, Long> fits) {
+            BreedingBatch best = null;
+            long limit = rateLimit > 0 ? Math.min(capacity, rateLimit * 16) : capacity;
+            long room = toKeep + (percent < 100 ? halfRoom : 0) + (percent > 0 ? fullRoom * 16 : 0);
+            // A higher setting can run out of medium while a lower one still has enough.
+            // Scan in ascending order so ties always use the cheaper excitation.
+            for (int log = automatic ? 0 : maxLog; log <= maxLog; log++) {
+                int med = log == 0 ? 0 : medium;
+                BreedingBatch trial = plan(log, med, limit, automatic, fits);
+                if (med != 0 && mediumAvailable < trial.fluidCost + (med == 2 ? trial.split.stable : 0)) {
+                    trial = plan(log, 0, limit, automatic, fits);
+                }
+                if (best == null || trial.betterThan(best)) best = trial;
+                // Carried work can finish this cycle on top of the rate limit for new work.
+                if (best.actual >= capacity || best.actual >= room) break;
+            }
+            return best;
+        }
+
+        private BreedingBatch plan(int log, int med, long limit, boolean automatic, BiPredicate<Long, Long> fits) {
+            double physical = production(tier, live, log, med, fatigue) * 16 + fraction;
+            long total = Math.min(limit, (long) physical);
+            long keep = Math.min(toKeep, total);
+            long free = total - keep;
+            Split split = new Split(
+                free,
+                percent,
+                normalCarry,
+                stableCarry,
+                capacity - keep,
+                halfRoom,
+                fullRoom,
+                automatic);
+            split = fitMixed(split, free, capacity - keep, fits);
+            long credited = (keep + split.normal + 16 * split.stable) * 100 + split.normalCarry
+                + split.stableCarry
+                - normalCarry
+                - stableCarry;
+            // Ignore discarded work when breaking ties on a full tank or a shared ME cache.
+            boolean clipped = credited < total * 100 || total >= limit;
+            return new BreedingBatch(log, med, keep, split, physical, med == medium ? mediumCredit : 0, clipped);
+        }
+
+        // Shrink both outputs together on a shared ME cache. A single-fluid tank uses a second, prepaid pass.
+        private Split fitMixed(Split plan, long free, long remaining, BiPredicate<Long, Long> fits) {
+            if (plan.normal == 0 || plan.stable == 0 || fits.test(plan.normal, plan.stable)) return plan;
+            if (!fits.test(1L, 1L)) return plan;
+            long lo = 0, hi = free;
+            Split best = null;
+            while (lo < hi) {
+                long mid = (lo + hi + 1) / 2;
+                Split trial = new Split(
+                    mid,
+                    percent,
+                    normalCarry,
+                    stableCarry,
+                    remaining,
+                    plan.normal,
+                    plan.stable,
+                    false);
+                if (trial.stable == 0 || trial.normal == 0 || fits.test(trial.normal, trial.stable)) {
+                    lo = mid;
+                    best = trial;
+                } else hi = mid - 1;
+            }
+            return best == null ? plan : best;
+        }
+    }
+
+    public static final class BreedingBatch {
+
+        public final int log, medium;
+        public final long keep, actual, fluidCost;
+        public final Split split;
+        public final double fraction, mediumCredit;
+        private final boolean clipped;
+
+        private BreedingBatch(int log, int medium, long keep, Split split, double physical, double credit,
+            boolean clipped) {
+            this.log = log;
+            this.medium = medium;
+            this.keep = keep;
+            this.split = split;
+            this.clipped = clipped;
+            actual = keep + split.normal + 16 * split.stable;
+            fraction = physical - Math.floor(physical);
+            double cost = mediumCost(actual / 16D, log, medium);
+            fluidCost = Math.max(0, (long) Math.ceil(cost - credit));
+            mediumCredit = credit + fluidCost - cost;
+        }
+
+        private boolean betterThan(BreedingBatch other) {
+            if (actual != other.actual) return actual > other.actual;
+            // At low seed counts an entire cycle can be fractional. Don't stall those batches at 1x.
+            int pending = split.normalCarry + split.stableCarry;
+            int previous = other.split.normalCarry + other.split.stableCarry;
+            if (pending != previous) return pending > previous;
+            return !clipped && fraction > other.fraction;
+        }
     }
 
     public static int depth(long halfV, int tier) {

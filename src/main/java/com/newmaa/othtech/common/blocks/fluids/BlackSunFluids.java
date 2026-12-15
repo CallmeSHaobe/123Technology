@@ -125,7 +125,7 @@ public final class BlackSunFluids {
         for (Fluid f : solar) rates.remove(f);
         if (core) {
             for (int i = 0; i < (high ? 4 : 2); i++) rates.put(solar[i], high ? 20000 : 5000);
-            rates.put(proto(), high ? 8000 : 1000);
+            rates.put(proto(), high ? 48000 : 6000);
             if (high) rates.put(Materials.RawStarMatter.mFluid, 1000);
         }
         rates.remove(null);
