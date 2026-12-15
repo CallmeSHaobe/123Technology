@@ -1,4 +1,4 @@
-package com.newmaa.othtech.common.blacksun;
+package com.newmaa.othtech.common.item.itemMisc;
 
 import java.util.List;
 
@@ -15,6 +15,7 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
+import com.newmaa.othtech.common.item.itemsHelper.BlackSunTooltips;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 
 import cpw.mods.fml.common.registry.GameRegistry;

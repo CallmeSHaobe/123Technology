@@ -1,4 +1,4 @@
-package com.newmaa.othtech.machine.machineclass.blacksun;
+package com.newmaa.othtech.machine.gui.blacksun;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +12,7 @@ import com.cleanroommc.modularui.screen.viewport.ModularGuiContext;
 import com.cleanroommc.modularui.theme.WidgetThemeEntry;
 import com.cleanroommc.modularui.value.sync.StringSyncValue;
 import com.cleanroommc.modularui.widget.Widget;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunConsole;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;

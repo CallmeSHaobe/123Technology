@@ -1,6 +1,6 @@
-package com.newmaa.othtech.machine.machineclass.blacksun;
+package com.newmaa.othtech.recipe.blacksun;
 
-import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFluids.*;
+import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
 import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.*;
 
 import java.util.Locale;

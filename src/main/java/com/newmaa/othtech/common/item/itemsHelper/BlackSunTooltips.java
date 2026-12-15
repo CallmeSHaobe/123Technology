@@ -1,4 +1,4 @@
-package com.newmaa.othtech.common.blacksun;
+package com.newmaa.othtech.common.item.itemsHelper;
 
 import java.util.List;
 

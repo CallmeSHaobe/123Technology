@@ -16,8 +16,8 @@ import net.minecraftforge.event.world.WorldEvent;
 
 import org.lwjgl.opengl.GL11;
 
-import com.newmaa.othtech.common.blacksun.BlackSunTooltips;
 import com.newmaa.othtech.common.dimensions.corona.CoronaLoader;
+import com.newmaa.othtech.common.item.itemsHelper.BlackSunTooltips;
 
 import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;

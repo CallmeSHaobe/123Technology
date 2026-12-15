@@ -1,4 +1,4 @@
-package com.newmaa.othtech.machine.machineclass.blacksun;
+package com.newmaa.othtech.common.blocks.fluids;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -92,13 +92,13 @@ public final class BlackSunFluids {
         };
     }
 
-    static Map<Fluid, Integer> sources(int dimension, int tier) {
+    public static Map<Fluid, Integer> sources(int dimension, int tier) {
         var table = GTMod.proxy.mUndergroundOil.GetDimension(dimension);
         return sources(table == null ? Stream.empty() : Stream.of(table), dimension == SolarCoreLoader.id(), tier);
     }
 
     // NEI can enumerate configured deposits before there is a world or a dimension provider.
-    static Map<Fluid, Integer> sources(Stream<GTUODimension> deposits, boolean core, int tier) {
+    public static Map<Fluid, Integer> sources(Stream<GTUODimension> deposits, boolean core, int tier) {
         Map<Fluid, Integer> rates = new LinkedHashMap<>();
         boolean high = tier > 0;
         deposits.flatMap(

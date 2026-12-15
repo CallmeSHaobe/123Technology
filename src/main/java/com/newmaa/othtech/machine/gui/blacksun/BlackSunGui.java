@@ -1,4 +1,4 @@
-package com.newmaa.othtech.machine.machineclass.blacksun;
+package com.newmaa.othtech.machine.gui.blacksun;
 
 import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.factory.PosGuiData;
@@ -12,15 +12,17 @@ import com.cleanroommc.modularui.widget.ParentWidget;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 import com.newmaa.othtech.machine.gui.OTHMultiMachineGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunConsole;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunRuntime;
 
 import gregtech.common.modularui2.factory.GTBaseGuiBuilder;
 
-final class BlackSunGui extends OTHMultiMachineGui<OTHMultiMachineBase<?>> {
+public final class BlackSunGui extends OTHMultiMachineGui<OTHMultiMachineBase<?>> {
 
     private final BlackSunRuntime runtime;
 
-    BlackSunGui(BlackSunRuntime runtime) {
-        super(runtime.machine);
+    public BlackSunGui(OTHMultiMachineBase<?> machine, BlackSunRuntime runtime) {
+        super(machine);
         this.runtime = runtime;
     }
 
@@ -44,7 +46,7 @@ final class BlackSunGui extends OTHMultiMachineGui<OTHMultiMachineBase<?>> {
             .disableHoverThemeBackground(true);
         initPanelMap(panel, sync);
         // Native GT scale even at 320 x 240. Only the terminal changes when a picker opens.
-        BlackSunBoard board = new BlackSunBoard(runtime.kind, state, command);
+        BlackSunBoard board = new BlackSunBoard(runtime.kind(), state, command);
         panel.child(board.size(BlackSunBoard.WIDTH, BlackSunBoard.HEIGHT));
         panel.child(
             new ParentWidget<>().size(190, 76)

@@ -1,4 +1,4 @@
-package com.newmaa.othtech.machine.machineclass.blacksun;
+package com.newmaa.othtech.common.world;
 
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -10,6 +10,8 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldSavedData;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
+
+import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
 
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.common.misc.spaceprojects.SpaceProjectManager;

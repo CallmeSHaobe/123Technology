@@ -7,6 +7,7 @@ import java.util.function.Function;
 
 import net.minecraft.nbt.NBTTagCompound;
 
+import com.newmaa.othtech.machine.gui.blacksun.BlackSunGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 
 import cpw.mods.fml.relauncher.Side;
@@ -194,6 +195,6 @@ public final class BlackSunRuntime {
     }
 
     public MTEMultiBlockBaseGui<?> createGui() {
-        return new BlackSunGui(this);
+        return new BlackSunGui(machine, this);
     }
 }

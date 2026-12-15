@@ -1,6 +1,6 @@
-package com.newmaa.othtech.machine.machineclass.blacksun;
+package com.newmaa.othtech.machine.gui.blacksun;
 
-import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFluids.*;
+import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
 import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.*;
 import static gregtech.api.modularui2.GTGuiTextures.*;
 
@@ -19,7 +19,8 @@ import net.minecraftforge.fluids.FluidStack;
 import com.cleanroommc.modularui.drawable.GuiDraw;
 import com.cleanroommc.modularui.drawable.UITexture;
 import com.cleanroommc.modularui.utils.GlStateManager;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunBoard.Region;
+import com.newmaa.othtech.machine.gui.blacksun.BlackSunBoard.Region;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunConsole;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -535,7 +536,7 @@ final class BlackSunDisplay {
                     + "\n"
                     + ui("allocation")
                     + "  "
-                    + litres(preview.live[i])
+                    + litres(preview.activeLitres(i))
                     + "\n"
                     + ui("setCells"),
                 () -> b.send(8, id));

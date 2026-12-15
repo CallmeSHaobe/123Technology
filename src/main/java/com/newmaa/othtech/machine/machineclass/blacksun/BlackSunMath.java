@@ -226,9 +226,13 @@ public final class BlackSunMath {
     // the automatic equalizer divides whole litres exactly, including very small seeds.
     public static final class Chambers {
 
-        static final int COUNT = 16;
+        public static final int COUNT = 16;
         final long[] live = new long[COUNT];
         final long[] cold = new long[COUNT];
+
+        public long activeLitres(int chamber) {
+            return live[chamber];
+        }
 
         public long distribute(long total, long capacity, long requested, int channels) {
             long perChamber = capacity / COUNT;

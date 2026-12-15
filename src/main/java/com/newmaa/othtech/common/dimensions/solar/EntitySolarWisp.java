@@ -15,7 +15,7 @@ import net.minecraftforge.common.util.FakePlayer;
 
 import com.kuba6000.mobsinfo.api.IMobInfoProvider;
 import com.kuba6000.mobsinfo.api.MobDrop;
-import com.newmaa.othtech.common.blacksun.ItemBlackSunComponent;
+import com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent;
 
 public final class EntitySolarWisp extends EntityFlying implements IMob, IMobInfoProvider {
 

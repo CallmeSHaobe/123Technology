@@ -6,8 +6,8 @@ import net.minecraft.item.ItemStack;
 import com.Nxer.TwistSpaceTechnology.common.api.giver.ItemStacksGiver;
 import com.Nxer.TwistSpaceTechnology.system.OreProcess.logic.OP_Logic;
 import com.newmaa.othtech.OTHTechnology;
-import com.newmaa.othtech.common.blacksun.ItemBlackSunComponent;
 import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
+import com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.recipe.solar.RecipesSolarCrystal;
 

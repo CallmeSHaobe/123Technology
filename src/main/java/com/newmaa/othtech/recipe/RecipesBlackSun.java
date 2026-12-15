@@ -15,9 +15,9 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.OTHItemList;
-import com.newmaa.othtech.common.blacksun.ItemBlackSunComponent;
 import com.newmaa.othtech.common.dimensions.corona.CoronaLoader;
 import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
+import com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.utils.RecipeStacks;
 
@@ -34,7 +34,7 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.recipe.Scanning;
 
 /** Black Sun construction and singularity growth medium. Metal shaping is registered by RecipesSolaron. */
-final class RecipesBlackSun implements IRecipePool {
+public final class RecipesBlackSun implements IRecipePool {
 
     @Override
     public void loadRecipes() {

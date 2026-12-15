@@ -157,7 +157,7 @@ public class ClientProxy extends CommonProxy {
         if (event.map.getTextureType() != 0) return;
         com.newmaa.othtech.client.effects.ShaderPackStatus.invalidate();
         com.newmaa.othtech.client.effects.BlackSunClientEffects.invalidate();
-        for (String name : com.newmaa.othtech.common.blacksun.ItemBlackSunComponent.FLUIDS) {
+        for (String name : com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent.FLUIDS) {
             var f = net.minecraftforge.fluids.FluidRegistry.getFluid("oth.blacksun." + name);
             if (f != null) f.setIcons(event.map.registerIcon("123technology:blacksun/fluid_" + name));
         }

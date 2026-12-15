@@ -18,7 +18,7 @@ import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
-import com.newmaa.othtech.common.blacksun.ItemBlackSunComponent;
+import com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure.Layout;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure.Piece;

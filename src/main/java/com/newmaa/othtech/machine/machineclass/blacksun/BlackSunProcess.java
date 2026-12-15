@@ -1,6 +1,6 @@
 package com.newmaa.othtech.machine.machineclass.blacksun;
 
-import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFluids.*;
+import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
 import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.*;
 
 import java.math.BigInteger;

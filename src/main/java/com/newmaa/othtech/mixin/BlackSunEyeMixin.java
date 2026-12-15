@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.At;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunProgress;
+import com.newmaa.othtech.common.world.BlackSunProgress;
 
 import tectech.thing.metaTileEntity.multi.MTEEyeOfHarmony;
 

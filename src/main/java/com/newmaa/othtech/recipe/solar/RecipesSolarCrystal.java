@@ -1,6 +1,6 @@
 package com.newmaa.othtech.recipe.solar;
 
-import static com.newmaa.othtech.common.blacksun.ItemBlackSunComponent.part;
+import static com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent.part;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
 import net.minecraft.item.ItemStack;

@@ -11,7 +11,7 @@ import net.minecraftforge.client.MinecraftForgeClient;
 import org.lwjgl.opengl.GL11;
 
 import com.newmaa.othtech.OTHTechnology;
-import com.newmaa.othtech.common.blacksun.ItemBlackSunComponent;
+import com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;

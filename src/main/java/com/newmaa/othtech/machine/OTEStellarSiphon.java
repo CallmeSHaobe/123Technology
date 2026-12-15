@@ -1,6 +1,6 @@
 package com.newmaa.othtech.machine;
 
-import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFluids.*;
+import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
 import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.*;
 
 import java.util.LinkedHashMap;
@@ -21,12 +21,12 @@ import net.minecraftforge.fluids.Fluid;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
+import com.newmaa.othtech.common.world.BlackSunProgress;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunBlueprintHost;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFrame;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunPresentation;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunProcess;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunProgress;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunRuntime;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure.Layout;

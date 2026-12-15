@@ -1,6 +1,6 @@
 package com.newmaa.othtech.machine.machineclass.blacksun;
 
-import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFluids.*;
+import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
 import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.*;
 
 import net.minecraft.nbt.NBTTagCompound;
@@ -9,9 +9,10 @@ import net.minecraftforge.fluids.FluidRegistry;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
+import com.newmaa.othtech.common.world.BlackSunProgress;
 
 /** One open console. The client receives state, but can send only individual absolute control values. */
-final class BlackSunConsole {
+public final class BlackSunConsole {
 
     private static final Gson JSON = new Gson();
     private final BlackSunRuntime host;
@@ -20,25 +21,25 @@ final class BlackSunConsole {
     private long lastPoll = -1, lastInventory = -1;
     private String cached;
 
-    BlackSunConsole(BlackSunRuntime host) {
+    public BlackSunConsole(BlackSunRuntime host) {
         this.host = host;
         process = host.process;
     }
 
-    static final class State {
+    public static final class State {
 
-        int kind, tier, parallel, depth, medium;
-        boolean effects, running, paid, formed, enabled, boost, debugPower;
-        String status = "idle", power = "0", target = "", fluid = "";
-        long stock, active, fatigue, halfV, life, backlog, primary, secondary, retain, mediumCost;
-        double mass, upkeep;
+        public int kind, tier, parallel, depth, medium;
+        public boolean effects, running, paid, formed, enabled, boost, debugPower;
+        public String status = "idle", power = "0", target = "", fluid = "";
+        public long stock, active, fatigue, halfV, life, backlog, primary, secondary, retain, mediumCost;
+        public double mass, upkeep;
         // Controls describe the next cycle. Paid quantities always describe the committed batch.
-        int[] settings = new int[9];
-        long[] numbers = new long[9];
-        long[] available = new long[7], used = new long[7];
-        boolean[] unlocked = new boolean[12];
-        String[] sources = new String[0];
-        long[] rates = new long[0], demands = new long[0], outputs = new long[0];
+        public int[] settings = new int[9];
+        public long[] numbers = new long[9];
+        public long[] available = new long[7], used = new long[7];
+        public boolean[] unlocked = new boolean[12];
+        public String[] sources = new String[0];
+        public long[] rates = new long[0], demands = new long[0], outputs = new long[0];
 
         private boolean valid() {
             if (kind < 0 || kind > 3
@@ -81,7 +82,7 @@ final class BlackSunConsole {
         }
     }
 
-    static State decode(String raw) {
+    public static State decode(String raw) {
         if (raw == null || raw.isEmpty()) return new State();
         try {
             State state = JSON.fromJson(raw, State.class);
@@ -92,7 +93,7 @@ final class BlackSunConsole {
         return new State();
     }
 
-    String snapshot() {
+    public String snapshot() {
         var tile = host.machine.getBaseMetaTileEntity();
         if (tile == null || !tile.isServerSide()) return "";
         long now = tile.getWorld()
@@ -209,7 +210,7 @@ final class BlackSunConsole {
     }
 
     // C2S: key:value, except 3:<registry name or empty> and 5:<litres>:<name> on a siphon.
-    void accept(String raw) {
+    public void accept(String raw) {
         var tile = host.machine.getBaseMetaTileEntity();
         if (tile == null || !tile.isServerSide()
             || raw == null

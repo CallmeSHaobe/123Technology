@@ -154,7 +154,7 @@ public class OTHTechnology {
         DeepSeikoBlocks.initialize();
         NailongCasings.initialize();
         SolarMachineBlockLoader.initialize();
-        com.newmaa.othtech.common.blacksun.ItemBlackSunComponent.init();
+        com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent.init();
         com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.preInit(event);
         com.newmaa.othtech.common.dimensions.corona.CoronaLoader.preInit();
     }
