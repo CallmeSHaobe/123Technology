@@ -57,6 +57,7 @@ import com.newmaa.othtech.common.render.misc.RenderPlayer;
 import com.newmaa.othtech.common.render.misc.RenderRiceBowl;
 import com.newmaa.othtech.common.render.misc.RenderRocketRenderOTH;
 import com.newmaa.othtech.common.render.misc.RenderSuicideDrone;
+import com.newmaa.othtech.machine.OTEBlackSun;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.client.registry.RenderingRegistry;
@@ -95,9 +96,9 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
-        com.newmaa.othtech.common.dimensions.corona.Corona.clientInit();
-        com.newmaa.othtech.client.MachineEffects.init();
-        com.newmaa.othtech.machine.blacksun.OTEBlackSun.registerFronts();
+        com.newmaa.othtech.common.dimensions.corona.CoronaLoader.clientInit();
+        com.newmaa.othtech.client.effects.MachineEffects.init();
+        OTEBlackSun.registerFronts();
         new RenderRocketRenderOTH();
 
         new ItemModelAyanamiRender();
@@ -154,9 +155,9 @@ public class ClientProxy extends CommonProxy {
     public void onBlackSunFluidStitch(TextureStitchEvent.Pre event) {
         if (event.map.getTextureType() == 1) OTEMaterialRenderEffects.registerIcons(event.map);
         if (event.map.getTextureType() != 0) return;
-        com.newmaa.othtech.client.ShaderPackStatus.invalidate();
-        com.newmaa.othtech.client.BlackSunEffects.invalidate();
-        for (String name : com.newmaa.othtech.common.blacksun.BlackSunItems.FLUIDS) {
+        com.newmaa.othtech.client.effects.ShaderPackStatus.invalidate();
+        com.newmaa.othtech.client.effects.BlackSunClientEffects.invalidate();
+        for (String name : com.newmaa.othtech.common.blacksun.ItemBlackSunComponent.FLUIDS) {
             var f = net.minecraftforge.fluids.FluidRegistry.getFluid("oth.blacksun." + name);
             if (f != null) f.setIcons(event.map.registerIcon("123technology:blacksun/fluid_" + name));
         }

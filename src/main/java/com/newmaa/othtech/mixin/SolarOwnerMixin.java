@@ -8,8 +8,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
 import com.newmaa.othtech.common.dimensions.solar.SolarPower;
-import com.newmaa.othtech.common.dimensions.solar.SolarWorld;
 
 @Mixin(TileEntity.class)
 public abstract class SolarOwnerMixin {
@@ -22,6 +22,6 @@ public abstract class SolarOwnerMixin {
     @Inject(method = "writeToNBT", at = @At("RETURN"))
     private void oth$writeSolarOwner(NBTTagCompound tag, CallbackInfo ci) {
         TileEntity tile = (TileEntity) (Object) this;
-        if (SolarWorld.isCore(tile.getWorldObj())) SolarPower.writeOwner(tile, tag);
+        if (SolarCoreLoader.isCore(tile.getWorldObj())) SolarPower.writeOwner(tile, tag);
     }
 }

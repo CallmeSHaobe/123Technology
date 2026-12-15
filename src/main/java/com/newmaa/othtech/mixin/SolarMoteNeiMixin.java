@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.gtnewhorizons.modularui.api.ModularUITextures;
-import com.newmaa.othtech.common.dimensions.solar.SolarMoteLock;
+import com.newmaa.othtech.recipe.solar.SolarMoteLock;
 
 import codechicken.nei.PositionedStack;
 import gregtech.api.gui.modularui.GTUITextures;

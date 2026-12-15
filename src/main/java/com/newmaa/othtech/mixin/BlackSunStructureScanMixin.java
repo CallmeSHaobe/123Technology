@@ -13,7 +13,7 @@ import com.google.common.collect.Iterables;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.newmaa.othtech.machine.blacksun.BlackSunFrame;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFrame;
 
 import blockrenderer6343.client.utils.ConstructableData;
 import blockrenderer6343.integration.gregtech.GTConstructableScan;

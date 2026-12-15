@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 import com.Nxer.TwistSpaceTechnology.common.api.giver.ItemStacksGiver;
 import com.Nxer.TwistSpaceTechnology.system.OreProcess.logic.OP_Logic;
-import com.newmaa.othtech.common.dimensions.solar.SolarOreFactory;
+import com.newmaa.othtech.common.compat.tst.TSTSolarOreCompat;
 import com.newmaa.othtech.common.materials.SolarMaterials;
 
 import gregtech.api.enums.Materials;
@@ -23,6 +23,6 @@ public abstract class SolarOreProcessingMixin {
 
     @Inject(method = "init", at = @At("TAIL"), require = 1)
     private void oth$addSolarOres(CallbackInfo ci) {
-        SolarOreFactory.register((OP_Logic) (Object) this);
+        TSTSolarOreCompat.register((OP_Logic) (Object) this);
     }
 }

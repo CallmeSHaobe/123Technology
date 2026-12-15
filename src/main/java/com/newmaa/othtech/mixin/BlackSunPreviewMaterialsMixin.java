@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.gtnewhorizon.gtnhlib.util.CoordinatePacker;
-import com.newmaa.othtech.machine.blacksun.BlackSunFrame;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFrame;
 
 import blockrenderer6343.client.renderer.WorldSceneRenderer;
 import blockrenderer6343.client.utils.BRUtil;

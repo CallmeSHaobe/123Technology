@@ -64,8 +64,8 @@ dependencies {
     add(regressionSources.implementationConfigurationName, "com.paulscode:soundsystem:20120107")
 }
 val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTaskName) {
-    source("src/main/java/com/newmaa/othtech/machine/blacksun/BlackSunMath.java")
-    source("src/main/java/com/newmaa/othtech/client/BlackSunAnimation.java")
+    source("src/main/java/com/newmaa/othtech/machine/machineclass/blacksun/BlackSunMath.java")
+    source("src/main/java/com/newmaa/othtech/client/effects/BlackSunAnimation.java")
     source("src/main/java/com/newmaa/othtech/client/StartupShaderReload.java")
     source("src/main/java/com/newmaa/othtech/common/dimensions/antimonia/farlands/AntimoniaFarLands.java")
     source("src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossTerrain.java")
@@ -203,7 +203,7 @@ val blackSunCheck = tasks.register<JavaExec>("blackSunCheck") {
     description = "Verify Black Sun mass, life, wireless energy, breeding and polarization boundaries."
     dependsOn(compileRegression)
     classpath = regressionSources.runtimeClasspath
-    mainClass.set("com.newmaa.othtech.machine.blacksun.BlackSunCheck")
+    mainClass.set("com.newmaa.othtech.machine.machineclass.blacksun.BlackSunCheck")
 }
 val antimoniaFarLandsCheck = tasks.register<JavaExec>("antimoniaFarLandsCheck") {
     group = "verification"

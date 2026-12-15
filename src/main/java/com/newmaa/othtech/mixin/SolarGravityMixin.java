@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import com.newmaa.othtech.common.dimensions.solar.SolarWorld;
+import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
 
 import micdoodle8.mods.galacticraft.core.util.WorldUtil;
 
@@ -21,7 +21,7 @@ public abstract class SolarGravityMixin {
     // Galacticraft already substitutes these values in vanilla movement. Leave fall damage processing untouched.
     @Inject(method = "getGravityForEntity", at = @At("HEAD"), cancellable = true, require = 1)
     private static void oth$solarGravity(Entity entity, CallbackInfoReturnable<Double> result) {
-        if (!SolarWorld.isCore(entity.worldObj) || !(entity instanceof EntityLivingBase)
+        if (!SolarCoreLoader.isCore(entity.worldObj) || !(entity instanceof EntityLivingBase)
             || entity instanceof EntityFlying
             || entity.ridingEntity != null
             || (entity instanceof EntityPlayer player && player.capabilities.isFlying)) return;
@@ -36,6 +36,6 @@ public abstract class SolarGravityMixin {
 
     @Inject(method = "getItemGravity", at = @At("HEAD"), cancellable = true, require = 1)
     private static void oth$itemGravity(EntityItem item, CallbackInfoReturnable<Double> result) {
-        if (SolarWorld.isCore(item.worldObj)) result.setReturnValue(0.03999999910593033D * 123);
+        if (SolarCoreLoader.isCore(item.worldObj)) result.setReturnValue(0.03999999910593033D * 123);
     }
 }

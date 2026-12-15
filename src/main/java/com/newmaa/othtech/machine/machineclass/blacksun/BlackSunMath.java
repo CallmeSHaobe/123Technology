@@ -1,0 +1,301 @@
+package com.newmaa.othtech.machine.machineclass.blacksun;
+
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.math.RoundingMode;
+
+/**
+ * Black Sun tuning. Flows are litres per second except the five-second annihilation batch.
+ * Wireless transfers use integer EU for the complete interval, never a narrowed long EU/t.
+ */
+public final class BlackSunMath {
+
+    private BlackSunMath() {}
+
+    /** remaining is always paid work. A failed attempt has already covered its idle interval. */
+    static final class CycleClock {
+
+        int remaining, retry, paused;
+
+        boolean ready(boolean enabled) {
+            return enabled && remaining == 0 && retry == 0;
+        }
+
+        void start(boolean accepted, int interval) {
+            if (accepted) remaining = interval;
+            else retry = interval;
+        }
+
+        boolean advance(boolean enabled, int interval) {
+            if (retry > 0) retry--;
+            else if (enabled) {
+                if (remaining > 0) remaining--;
+            } else if (++paused >= interval) {
+                paused = 0;
+                return true;
+            }
+            return false;
+        }
+    }
+
+    public static final long NORMAL_FATIGUE = 211680000L, BOOSTED_FATIGUE = 264600000L;
+    public static final int[] MAX_MASS = { 64, 512, 1600 };
+    private static final double[] MASS = { 0, 1, 64, 512, 1600 };
+    private static final double[] LIFE = { 0, 1800, 21600, 64800, 172800 };
+    private static final double[] HOURS = { 0, 0, 24, 72, 168 };
+    private static final int[] SYNC = { 100, 95, 90, 85, 80, 73, 65 };
+    public static final double[] EXPONENT = { 1.24, 1.36, 1.40, 1.06, 1.09, 1.15, .50 };
+    public static final double[] RESIDUE = { .05, .08, .25, .01, .02, .03, 1 };
+    public static final double[] GROWTH = { 1, 1, 1, 1.5, 2, 4, .1 };
+    // Half-points of polarization energy per litre. Time and space are independent products.
+    public static final int[] HALF_V = { 1, 8, 512, 512, 1024, 256, 512, 1024, 2048, 4096, 8192 };
+    public static final int[] DEPTH = { 1, 2, 3, 3, 4, 5, 6, 7, 8, 9, 10 };
+    public static final long EU_PER_HALF_V = 10000000000000L;
+
+    public static BigInteger energy(double power, int ticks) {
+        if (!Double.isFinite(power) || power < 0) throw new IllegalArgumentException("Invalid power");
+        return BigDecimal.valueOf(power)
+            .multiply(BigDecimal.valueOf(ticks))
+            .setScale(0, RoundingMode.CEILING)
+            .toBigIntegerExact();
+    }
+
+    public static BigInteger siphon(int tier, int n, boolean boosted) {
+        long base = 2147483640L * (tier == 0 ? 1024 : 16384);
+        if (!boosted) return BigInteger.valueOf(base)
+            .multiply(BigInteger.valueOf(20L * n * n));
+        return energy(base * Math.pow(n, 1.8), 20);
+    }
+
+    // All base rates in BlackSunFluids.sources divide 32,000,000. One unit of work
+    // is one litre at the fastest rate. Keep the 6/5 boost exact up to allocation.
+    static final class SiphonLoad {
+
+        private static final long NORMAL = 32000000L, BOOSTED = NORMAL * 6 / 5;
+        private final long units;
+
+        SiphonLoad(long units) {
+            this.units = units;
+        }
+
+        static long demand(long litres, int rate) {
+            if (rate <= 0 || NORMAL % rate != 0) throw new IllegalArgumentException("Invalid siphon rate: " + rate);
+            return litres * (NORMAL / rate);
+        }
+
+        int parallel(int limit, boolean boosted) {
+            long perParallel = boosted ? BOOSTED : NORMAL;
+            return (int) Math.min(limit, 1 + (units - 1) / perParallel);
+        }
+
+        boolean preferBoost(int tier, int plain, int enhanced) {
+            if (enhanced == 0) return false;
+            if (plain * NORMAL >= units && enhanced * BOOSTED >= units) {
+                return siphon(tier, enhanced, true).compareTo(siphon(tier, plain, false)) <= 0;
+            }
+            return enhanced * BOOSTED >= plain * NORMAL;
+        }
+
+        double fraction(int n, boolean boosted) {
+            long work = n * (boosted ? BOOSTED : NORMAL);
+            return work >= units ? 1 : (double) work / units;
+        }
+
+        static double shared(int rate, int count, int n, boolean boosted) {
+            return n * (boosted ? BOOSTED : NORMAL) / (double) demand(count, rate);
+        }
+    }
+
+    public static double restraint(long inventory) {
+        return 1e12 * Math.pow(inventory / 1e6, .25);
+    }
+
+    public static double excitation(int tier, long inventory, int n) {
+        return restraint(inventory) + 1e10 * Math.sqrt(inventory) * (tier == 0 ? .25 : 1) * n * n;
+    }
+
+    public static double marginal(double x) {
+        return Math.min(1000, x) + .5 * Math.max(0, Math.min(9000, x - 1000))
+            + .2 * Math.max(0, Math.min(90000, x - 10000))
+            + .05 * Math.max(0, Math.min(900000, x - 100000))
+            + .01 * Math.max(0, x - 1000000);
+    }
+
+    public static double production(int tier, long inventory, int logN, int medium, double fatigue) {
+        double sync = Math.min(100, SYNC[logN] + (medium == 1 ? 10 : medium == 2 ? 20 : medium == 3 ? 35 : 0)) * .01;
+        double x = Math.sqrt(inventory) * (tier == 0 ? .25 : 1) * (1 << logN) * sync * sync / 16;
+        double ratio = 1 - fatigue / (medium == 3 ? BOOSTED_FATIGUE : NORMAL_FATIGUE);
+        return Math.min(marginal(x), 25000 + 73500 * Math.sqrt(Math.max(0, ratio)));
+    }
+
+    // Each bit assigns one unfiltered tank to the second fluid. Only the shared ME cache can
+    // hold both. A negative result means no whole-batch assignment fits, even after splitting.
+    static int assignOutputTanks(long first, long second, long shared, long[] tanks) {
+        for (int mask = 0; mask < (1 << tanks.length); mask++) {
+            long a = first;
+            long b = second;
+            for (int i = 0; i < tanks.length; i++) {
+                if ((mask & (1 << i)) == 0) a -= tanks[i];
+                else b -= tanks[i];
+            }
+            if (Math.max(0, a) <= shared - Math.max(0, b)) return mask;
+        }
+        return -1;
+    }
+
+    // Split the new half-stable equivalent before rounding. A half litre costs 100
+    // hundredths, a full litre 1,600. Only fractional work carries into the next batch.
+    static final class Split {
+
+        final long normal, stable;
+        final int normalCarry, stableCarry;
+
+        Split(long free, int percent, int previousNormal, int previousStable, long capacity, long halfRoom,
+            long fullRoom, boolean automatic) {
+            long fullUnits = free * percent + previousStable;
+            long halfUnits = free * (100 - percent) + previousNormal;
+            long maxFull = Math.min(fullRoom, capacity / 16);
+            stable = Math.min(maxFull, fullUnits / 1600);
+            if (automatic && percent > 0 && percent < 100 && (maxFull == 0 || stable < fullUnits / 1600)) {
+                // Redirect only newly blocked work. Don't spend the fraction held for future stable output.
+                halfUnits += Math.max(0, free * percent - 1600 * stable);
+                stableCarry = previousStable;
+            } else {
+                stableCarry = maxFull == 0 ? previousStable : (int) (fullUnits % 1600);
+            }
+            normal = Math.min(Math.min(halfRoom, capacity - stable * 16), halfUnits / 100);
+            normalCarry = halfRoom == 0 ? previousNormal : (int) (halfUnits % 100);
+        }
+    }
+
+    public static double mediumCost(double x, int logN, int medium) {
+        if (medium == 0) return 0;
+        return x * logN / (medium == 1 ? 16 : medium == 2 ? 64 : 8);
+    }
+
+    public static int depth(long halfV, int tier) {
+        return Math.min(tier == 0 ? 6 : 10, 63 - Long.numberOfLeadingZeros(1 + halfV / 2000000));
+    }
+
+    public static long reserve(int depth) {
+        return ((1L << depth) - 1) * 2000000;
+    }
+
+    public static double exponent(int index, double mass) {
+        if (index == 2 && mass >= 1600) return 1.4;
+        return Math.min(EXPONENT[index], 1.24 + .12 * Math.max(0, Math.min(1, (mass - 512) / 1088)));
+    }
+
+    private static double cube(double n) {
+        return n * n * n;
+    }
+
+    public static double life(double m) {
+        for (int i = 1; i < MASS.length; i++) if (m <= MASS[i]) {
+            double low = cube(MASS[i - 1]);
+            return LIFE[i - 1] + (LIFE[i] - LIFE[i - 1]) * (cube(m) - low) / (cube(MASS[i]) - low);
+        }
+        return LIFE[4];
+    }
+
+    public static double decay(double m, double seconds) {
+        double s = life(m) - seconds;
+        if (s <= 1e-6) return 0;
+        for (int i = 1; i < LIFE.length; i++) if (s <= LIFE[i]) {
+            double low = cube(MASS[i - 1]);
+            return Math.cbrt(low + (cube(MASS[i]) - low) * (s - LIFE[i - 1]) / (LIFE[i] - LIFE[i - 1]));
+        }
+        return MASS[4];
+    }
+
+    public static double grow(double m, int tier, double seconds) {
+        if (m <= 0 || seconds <= 0 || m >= MAX_MASS[tier]) return m;
+        // Below mass one, recover along the first growth segment.
+        for (int i = 2; i < MASS.length && m < MAX_MASS[tier]; i++) {
+            if (m >= MASS[i]) continue;
+            double speed = (MASS[i] - MASS[i - 1]) / ((HOURS[i] - HOURS[i - 1]) * 3600);
+            double toNext = (MASS[i] - m) / speed;
+            if (seconds + 1e-7 < toNext) return m + speed * seconds;
+            seconds -= toNext;
+            m = MASS[i];
+        }
+        return Math.min(m, MAX_MASS[tier]);
+    }
+
+    // A chamber can be cold while a neighbouring chamber is working. Within each bank
+    // the automatic equalizer divides whole litres exactly, including very small seeds.
+    static final class Chambers {
+
+        static final int COUNT = 16;
+        final long[] live = new long[COUNT];
+        final long[] cold = new long[COUNT];
+
+        long distribute(long total, long capacity, long requested, int channels) {
+            long perChamber = capacity / COUNT;
+            long active = Math.min(total, Math.min(requested, channels * perChamber));
+            long rest = total - active;
+            for (int i = 0; i < COUNT; i++) {
+                live[i] = i >= channels ? 0 : active / channels + (i < active % channels ? 1 : 0);
+                cold[i] = Math.min(rest, perChamber - live[i]);
+                rest -= cold[i];
+            }
+            return active;
+        }
+    }
+
+    // One deterministic weighted round, repeated in bulk. Every prefix is monotone
+    // so a partial batch can be fitted to both fuel availability and exhaust space.
+    static final class Blend {
+
+        final int[] weights;
+        final int[] sequence;
+        final int offset;
+        final long[] used;
+
+        Blend(int[] weights, int phase) {
+            this.weights = weights;
+            int total = 0;
+            for (int value : weights) total += value;
+            sequence = new int[total];
+            used = new long[weights.length];
+            offset = Math.floorMod(phase, total);
+            int[] credit = new int[weights.length];
+            for (int j = 0; j < total; j++) {
+                int best = 0;
+                for (int i = 0; i < weights.length; i++) {
+                    credit[i] += weights[i];
+                    if (credit[i] > credit[best]) best = i;
+                }
+                sequence[j] = best;
+                credit[best] -= total;
+            }
+        }
+
+        int allocate(long amount) {
+            int size = sequence.length;
+            for (int i = 0; i < weights.length; i++) used[i] = amount / size * weights[i];
+            for (int j = 0; j < amount % size; j++) used[sequence[(offset + j) % size]]++;
+            return (int) ((offset + amount) % size);
+        }
+
+        long residue(long carry, int scale) {
+            long units = carry;
+            for (int i = 0; i < weights.length; i++) units += used[i] * scale * Math.round(RESIDUE[i] * 100);
+            return units;
+        }
+
+        long fit(long fuel, long[] available, long room, long carry, int scale) {
+            long lo = 0, hi = fuel;
+            while (lo < hi) {
+                long mid = (lo + hi + 1) / 2;
+                allocate(mid);
+                boolean ok = residue(carry, scale) / 100 <= room;
+                for (int i = 0; i < used.length; i++) if (used[i] > available[i]) ok = false;
+                if (ok) lo = mid;
+                else hi = mid - 1;
+            }
+            allocate(lo);
+            return lo;
+        }
+    }
+}

@@ -6,7 +6,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.machine.OTEMiniSteamNineInOne;
-import com.newmaa.othtech.machine.blacksun.BlackSunPreview;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunPreview;
 import com.newmaa.othtech.utils.ModsEnum;
 import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;

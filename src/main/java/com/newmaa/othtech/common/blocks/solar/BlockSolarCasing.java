@@ -20,7 +20,8 @@ import gregtech.api.render.TextureFactory;
 
 final class BlockSolarCasing extends BlockSolarStructure implements IHasIndexedTexture {
 
-    // DeepSeikoBlocks reserves this OTH page before SolarBlocks is loaded. Its low slots belong to dsCasing.
+    // DeepSeikoBlocks reserves this OTH page before SolarMachineBlockLoader is loaded. Its low slots belong to
+    // dsCasing.
     private static final int FIRST_TEXTURE = (BlockDeepSeikoCasing.TEXTURE_PAGE << 7) + 96;
 
     @SideOnly(Side.CLIENT)

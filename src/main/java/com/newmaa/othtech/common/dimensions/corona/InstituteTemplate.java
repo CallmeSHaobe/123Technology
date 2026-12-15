@@ -14,7 +14,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 
 import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
-import com.newmaa.othtech.common.dimensions.corona.CoronaData.Site;
+import com.newmaa.othtech.common.dimensions.corona.CoronaSavedData.Site;
 
 /** No live-world scan: fixed cells and ordered transitions are compiled from the approved pair. */
 final class InstituteTemplate {
@@ -102,7 +102,7 @@ final class InstituteTemplate {
             if (age >= part.time[i]) {
                 put(blocks, metadata, addr, cell & 255);
                 done++;
-            } else if (age < 0 || BLOCKS[before] != Corona.RELAY) {
+            } else if (age < 0 || BLOCKS[before] != CoronaLoader.RELAY) {
                 put(blocks, metadata, addr, before);
             }
         }
@@ -124,7 +124,7 @@ final class InstituteTemplate {
         int before = change >>> 8 & 255;
         int after = change & 255;
         BitSet edits = site.edits.get(slot);
-        if (BLOCKS[before] == Corona.RELAY || (edits != null && edits.get(address))) return;
+        if (BLOCKS[before] == CoronaLoader.RELAY || (edits != null && edits.get(address))) return;
         int x = address >> 12;
         int y = (address & 255) + CoronaSites.BASE;
         int z = address >> 8 & 15;
