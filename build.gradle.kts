@@ -1,3 +1,4 @@
+import java.io.File
 
 plugins {
     id("com.github.ElytraServers.elytra-conventions") version "v1.1.1"
@@ -19,6 +20,42 @@ tasks.withType<JavaExec>().configureEach {
     }
 }
 
+// Download a pinned client/runtime independently of any local launcher profile.
+apply(from = "gradle/full-gtnh-client.gradle")
+val fullGtnhRun = layout.projectDirectory.dir("run/gtnh-official-client")
+val fullGtnhLaunch = layout.buildDirectory.file("gtnh-official-cache/launch.json")
+val fullGtnhJar = tasks.named("reobfJar")
+tasks.register<JavaExec>("runFullGtnhClient") {
+    group = "minecraft"
+    description = "Run the packaged mod in the automatically provisioned GTNH Java 8 client (supports --debug-jvm)."
+    dependsOn("prepareFullGtnhClient", fullGtnhJar)
+    val artifacts = files(fullGtnhJar)
+    val gameDirectory = fullGtnhRun
+    val launchFile = fullGtnhLaunch
+    val runtimeJars = objects.fileCollection()
+    classpath = runtimeJars
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(8)) })
+    mainClass.set("net.minecraft.launchwrapper.Launch")
+    debugOptions { host.set("127.0.0.1") }
+    maxHeapSize = "7G"
+    jvmArgs("-XX:+UseG1GC", "-Dfile.encoding=UTF-8")
+    doFirst {
+        val destination = gameDirectory.asFile
+        val launch = groovy.json.JsonSlurper().parse(launchFile.get().asFile) as Map<*, *>
+        val artifact = artifacts.files.single { it.isFile && it.extension == "jar" }
+        artifact.copyTo(destination.resolve("mods/OTHTechnology-full-debug.jar"), overwrite = true)
+        runtimeJars.setFrom((launch["classpath"] as List<*>).map { File(it as String) })
+        classpath = runtimeJars
+        workingDir(destination)
+        jvmArgs("-Djava.library.path=${launch["natives"]}", "-Dlog4j.configurationFile=${launch["logging"]}")
+        args("--username", "NewMaa", "--version", "GT New Horizons 2.9.0", "--gameDir", destination.absolutePath,
+            "--assetsDir", launch["assets"] as String, "--assetIndex", launch["assetIndex"] as String, "--uuid",
+            "c3287a02-2fce-4a2d-bbf7-032f20e0547c", "--accessToken", "0", "--userProperties", "{}",
+            "--userType", "legacy", "--tweakClass", "cpw.mods.fml.common.launcher.FMLTweaker")
+        logger.lifecycle("Launching provisioned GTNH client in $destination")
+    }
+}
+
 // These checks have main methods rather than JUnit tests. Keep them out of the test
 // source set and execute them explicitly as part of check, with Java 8 API checking.
 val regressionSources = sourceSets.create("regression")
@@ -29,16 +66,35 @@ dependencies {
 val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTaskName) {
     source("src/main/java/com/newmaa/othtech/machine/blacksun/BlackSunMath.java")
     source("src/main/java/com/newmaa/othtech/client/BlackSunAnimation.java")
+    source("src/main/java/com/newmaa/othtech/client/StartupShaderReload.java")
+    source("src/main/java/com/newmaa/othtech/common/dimensions/antimonia/farlands/AntimoniaFarLands.java")
+    source("src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossTerrain.java")
     source("src/main/java/com/newmaa/othtech/common/entity/droneclass/FlightDynamics.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiAction.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBlink.java")
+    source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiIdlePose.java")
+    source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiFollow.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiChatApi.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiDialogueText.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiPersona.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiEventLinePrompt.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiInputEdit.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiKeyVault.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiReasoning.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiResponses.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiDeepSeekSearch.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiSceneMemory.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiSearchContext.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiSearchRouter.java")
+    source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiWebSearch.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/RenderAyanamiRig.java")
+    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiQuiet.java")
+    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiPortrait.java")
+    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiExpression.java")
+    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiWalk.java")
+    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiRecovery.java")
+    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiSkirt.java")
+    source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBounds.java")
     source("src/main/java/com/newmaa/othtech/common/recipemap/AssemblyItemAllocation.java")
     source("src/main/java/com/newmaa/othtech/utils/ShapeLoader.java")
     source("src/main/java/com/newmaa/othtech/machine/single/SpeakingStonePreset.java")
@@ -75,12 +131,52 @@ val radioDecoderCheck = tasks.register<JavaExec>("radioDecoderCheck") {
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.client.radio.RadioDecoderCheck")
 }
+val angelicaStartupCheck = tasks.register<JavaExec>("angelicaStartupCheck") {
+    group = "verification"
+    description = "Check the once-per-client shader reload against a simulated Iris lifecycle."
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.client.StartupShaderReloadCheck")
+}
 val ayanamiRigCheck = tasks.register<JavaExec>("ayanamiRigCheck") {
     group = "verification"
     description = "Verify Ayanami OBJ bindings and animation keyframe sampling offline."
     dependsOn(compileRegression)
     classpath = regressionSources.runtimeClasspath + files("src/main/resources")
     mainClass.set("com.newmaa.othtech.common.render.AyanamiRigCheck")
+}
+// This desktop-only main() is not a JUnit test. Keep it out of test discovery and headless builds.
+val vboSources = sourceSets.create("vboCheck") {
+    val main = sourceSets.main.get()
+    // GTNH's runtime may substitute LWJGL 3; Pbuffer belongs to the LWJGL 2 compile API.
+    compileClasspath = main.output + main.compileClasspath.filter {
+        it.name.startsWith("lwjgl-") || it.name.startsWith("log4j-")
+    }
+    runtimeClasspath = output + compileClasspath
+}
+tasks.named<JavaCompile>(vboSources.compileJavaTaskName) {
+    options.release.set(8)
+}
+tasks.register<JavaExec>("ayanamiVboCheck") {
+    group = "verification"
+    description = "Compare Ayanami resident and client-array draws in an offscreen LWJGL 2 context."
+    val natives = tasks.named("extractNatives2")
+    dependsOn(natives, vboSources.classesTaskName)
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(8)) })
+    classpath = vboSources.runtimeClasspath
+    systemProperty("java.library.path", natives.get().outputs.files.singleFile.absolutePath)
+    mainClass.set("com.newmaa.othtech.common.render.eva.AyanamiVboCheck")
+}
+tasks.register<JavaExec>("ayanamiPortraitGlCheck") {
+    group = "verification"
+    description = "Render PX40 from the shipped client streams and verify iris and lip visibility."
+    val natives = tasks.named("extractNatives2")
+    dependsOn(natives, vboSources.classesTaskName)
+    javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(8)) })
+    classpath = vboSources.runtimeClasspath
+    systemProperty("java.library.path", natives.get().outputs.files.singleFile.absolutePath)
+    mainClass.set("com.newmaa.othtech.common.render.eva.AyanamiPortraitGlCheck")
+    args(layout.buildDirectory.file("reports/ayanami/PX40-game.png").get().asFile.absolutePath)
 }
 val ayanamiDialogueCheck = tasks.register<JavaExec>("ayanamiDialogueCheck") {
     group = "verification"
@@ -110,10 +206,24 @@ val blackSunCheck = tasks.register<JavaExec>("blackSunCheck") {
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.machine.blacksun.BlackSunCheck")
 }
+val antimoniaFarLandsCheck = tasks.register<JavaExec>("antimoniaFarLandsCheck") {
+    group = "verification"
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.dimensions.antimonia.farlands.AntimoniaFarLandsCheck")
+    args(layout.buildDirectory.file("reports/antimonia/sections.png").get().asFile.absolutePath)
+}
+val rossTerrainCheck = tasks.register<JavaExec>("rossTerrainCheck") {
+    group = "verification"
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.dimensions.structure.ross123b.RossTerrainCheck")
+    args(layout.buildDirectory.file("reports/ross123b/terrain.png").get().asFile.absolutePath)
+}
 tasks.named("check") {
     dependsOn(blackSunCheck)
-    dependsOn(flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
-        ayanamiKeyVaultCheck, assemblyItemAllocationCheck)
+    dependsOn(rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
+        ayanamiKeyVaultCheck, assemblyItemAllocationCheck, angelicaStartupCheck)
 }
 
 // Isolate only the Java 8 AAC decoder; do not install JAAD's global Java Sound providers.

@@ -6,7 +6,6 @@ import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofCoil;
-import static net.minecraft.util.StatCollector.translateToLocal;
 import static tectech.thing.casing.TTCasingsContainer.SpacetimeCompressionFieldGenerators;
 import static tectech.thing.casing.TTCasingsContainer.StabilisationFieldGenerators;
 import static tectech.thing.casing.TTCasingsContainer.sBlockCasingsBA0;
@@ -22,6 +21,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -35,6 +35,7 @@ import gregtech.common.misc.GTStructureChannels;
 import tectech.thing.block.BlockQuantumGlass;
 
 /** BB orbital ring controller. Processing and machine parameters come from the standalone forge. */
+@IMetaTileEntity.SkipGenerateDescription
 public final class OTEBBPlasmaForgeModule extends OTEBBPlasmaForge {
 
     // ===================== Constants =====================
@@ -187,29 +188,29 @@ public final class OTEBBPlasmaForgeModule extends OTEBBPlasmaForge {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.bbpf.0"))
-            .addInfo(translateToLocal("ote.bbpf.1"))
-            .addInfo(translateToLocal("ote.bbpf.8"))
+        tt.addMachineType(OTHLocalization.text("ote.bbpf.0"))
+            .addInfo(OTHLocalization.text("ote.bbpf.1"))
+            .addInfo(OTHLocalization.text("ote.bbpf.8"))
             .addSeparator()
-            .addInfo(translateToLocal("ote.bbpf.2"))
-            .addInfo(translateToLocal("ote.bbpf.9"))
-            .addInfo(translateToLocal("ote.bbpf.10"))
-            .addInfo(translateToLocal("ote.bbpf.3"))
+            .addInfo(OTHLocalization.text("ote.bbpf.2"))
+            .addInfo(OTHLocalization.text("ote.bbpf.9"))
+            .addInfo(OTHLocalization.text("ote.bbpf.10"))
+            .addInfo(OTHLocalization.text("ote.bbpf.3"))
             .addSeparator()
-            .addInfo(translateToLocal("ote.bbpf.4"))
-            .addInfo(translateToLocal("ote.bbpf.11"))
-            .addInfo(translateToLocal("ote.bbpf.6"))
+            .addInfo(OTHLocalization.text("ote.bbpf.4"))
+            .addInfo(OTHLocalization.text("ote.bbpf.11"))
+            .addInfo(OTHLocalization.text("ote.bbpf.6"))
             .addSeparator()
-            .addInfo(translateToLocal("ote.bbpf.7"))
+            .addInfo(OTHLocalization.text("ote.bbpf.7"))
             .addSeparator()
             .addInfo("§a123Technology - PlasmaForge")
-            .addController(translateToLocal("ote.bbpf.0"))
+            .addController(OTHLocalization.text("ote.bbpf.0"))
             .beginStructureBlock(47, 11, 47, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .addSubChannelUsage(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
         return tt;

@@ -2,180 +2,167 @@ package com.newmaa.othtech.common.dimensions.antimonia.farlands;
 
 import java.util.Random;
 
-import com.newmaa.othtech.Config;
-
+/** Beta-style terrain density, independent of Minecraft's coordinate-wrapping noise generators. */
 public final class AntimoniaFarLands {
 
-    /** 经典边境之地坐标：噪声坐标 * 171.103 恰好顶到 2^31。 */
     public static final int DEFAULT_BOUNDARY = 12_550_820;
+    private static final double SCALE = 684.412D;
+    private static final int HEIGHT = 256;
+    // Extend the lattice rather than stretching the original 16 vertical cells.
+    private static final int Y_SAMPLES = HEIGHT / 8 + 1;
+    private static final int X_STRIDE = 5 * Y_SAMPLES;
+    private final Noise[] low, high, selector;
 
-    /** 与 vanilla 主密度噪声一致的缩放：684.412 / 4。 */
-    private static final double NOISE_SCALE = 684.412D / 4.0D;
-
-    /** 贴边界的这几格直接立成断崖。 */
-    private static final int CLIFF_WIDTH = 5;
-
-    private static long cachedSeed = Long.MIN_VALUE;
-    private static Octave[] cachedOctaves;
-
-    private AntimoniaFarLands() {}
-
-    public static boolean enabled() {
-        return Config.enableAntimoniaFarLands;
+    public AntimoniaFarLands(long seed) {
+        Random random = new Random(seed);
+        low = octaves(random, 16);
+        high = octaves(random, 16);
+        selector = octaves(random, 8);
     }
 
-    public static int boundary() {
-        return Math.max(64, Config.farLandsBoundary);
+    public static boolean isFar(int x, int z, int boundary) {
+        return Math.abs((long) x) >= boundary || Math.abs((long) z) >= boundary;
     }
 
-    /** 该列是否已经越过边境。 */
-    public static boolean isFar(int worldX, int worldZ, int boundary) {
-        return Math.abs((long) worldX) >= boundary || Math.abs((long) worldZ) >= boundary;
+    public static boolean intersects(boolean enabled, int x, int z, int boundary) {
+        return enabled && (isFar(x, z, boundary) || isFar(x + 15, z + 15, boundary));
     }
 
-    public static int heightAt(int worldX, int worldZ, long seed, int boundary) {
-        boolean farX = Math.abs((long) worldX) >= boundary;
-        boolean farZ = Math.abs((long) worldZ) >= boundary;
-        Octave[] octaves = octaves(seed);
-
-        // 溢出后的密度：量级 1e10 以上，只有符号是有效信息
-        double density = 0.0D;
-        double scale = 1.0D;
-        for (Octave octave : octaves) {
-            density += octave.noise(worldX * NOISE_SCALE * scale, worldZ * NOISE_SCALE * scale, farX, farZ);
-            scale /= 2.0D;
+    /** Rewrite only outlying columns, including the top block at Y=255. */
+    public <T> void fill(int minX, int minZ, int boundary, T[] blocks, byte[] metadata, T rock, byte rockMeta, T sea,
+        byte seaMeta, int seaLevel) {
+        double[] grid = sampleGrid(minX, minZ, boundary);
+        for (int x = 0; x < 16; x++) {
+            for (int z = 0; z < 16; z++) {
+                if (!isFar(minX + x, minZ + z, boundary)) continue;
+                int column = (x * 16 + z) * HEIGHT;
+                for (int y = 0; y < HEIGHT; y++) {
+                    boolean solid = density(grid, x, y, z) > 0;
+                    blocks[column + y] = solid ? rock : y < seaLevel ? sea : null;
+                    metadata[column + y] = solid ? rockMeta : y < seaLevel ? seaMeta : 0;
+                }
+            }
         }
-
-        // 一点没被溢出的细节，免得高度只有两档
-        double detail = octaves[octaves.length - 1].noise(worldX * 0.35D, worldZ * 0.35D, false, false);
-        int wall = 248 - (int) (Math.abs(detail) * 40.0D);
-        int tunnel = 12 + (int) (Math.abs(detail) * 40.0D);
-        int height = density > 0.0D ? wall : tunnel;
-
-        // 边界那几格立成一堵断崖，接缝才像 classic 的「墙」
-        long distance = Long.MAX_VALUE;
-        if (farX) {
-            distance = Math.min(distance, Math.abs((long) worldX) - boundary);
-        }
-        if (farZ) {
-            distance = Math.min(distance, Math.abs((long) worldZ) - boundary);
-        }
-        if (distance < CLIFF_WIDTH) {
-            height = 255;
-        }
-        return height;
     }
 
-    private static synchronized Octave[] octaves(long seed) {
-        if (cachedOctaves == null || cachedSeed != seed) {
-            Random random = new Random(seed);
-            cachedOctaves = new Octave[] { new Octave(random), new Octave(random), new Octave(random) };
-            cachedSeed = seed;
-        }
-        return cachedOctaves;
+    // Shift only the overflowing axis. Even a test boundary between lattice points must
+    // reach the first saturated sample. Negative Perlin offsets need one extra step.
+    private static double coordinate(int block, int boundary) {
+        if (Math.abs((long) block) < boundary) return block / 4.0;
+        long steps = (Math.abs((long) block) - boundary) / 4;
+        long first = DEFAULT_BOUNDARY / 4 + 1L;
+        return block < 0 ? -(first + 1 + steps) : first + steps;
     }
 
-    /** 一个八度的梯度噪声，带两个溢出点。 */
-    private static final class Octave {
+    double[] sampleGrid(int minX, int minZ, int boundary) {
+        double[] grid = new double[5 * X_STRIDE];
+        for (int x = 0; x <= 4; x++) {
+            double nx = coordinate(minX + 4 * x, boundary) * SCALE;
+            for (int z = 0; z <= 4; z++) {
+                double nz = coordinate(minZ + 4 * z, boundary) * SCALE;
+                for (int y = 0; y < Y_SAMPLES; y++) {
+                    double ny = y * SCALE;
+                    double blend = sum(selector, nx / 80, ny / 160, nz / 80) / 20 + 0.5;
+                    double a = sum(low, nx, ny, nz) / 512;
+                    double b = sum(high, nx, ny, nz) / 512;
+                    // Outside the limit the unbounded first octave dominates normal biome relief.
+                    double value = blend <= 0 ? a : blend >= 1 ? b : lerp(blend, a, b);
+                    value -= (y - 8.5) * (y < 8.5 ? 48 : 12);
+                    double cap = Math.max(0, (y - (Y_SAMPLES - 4)) / 3.0);
+                    grid[x * X_STRIDE + z * Y_SAMPLES + y] = value * (1 - cap) - 10 * cap;
+                }
+            }
+        }
+        return grid;
+    }
 
-        private final int[] permutation = new int[512];
-        private final double offsetX;
-        private final double offsetZ;
+    // Interpolate continuous density (not occupancy) over each 4 x 8 x 4 cell.
+    private static double density(double[] g, int x, int y, int z) {
+        int i = (x >> 2) * X_STRIDE + (z >> 2) * Y_SAMPLES + (y >> 3);
+        int j = i + X_STRIDE;
+        double u = (x & 3) * 0.25, v = (y & 7) * 0.125, w = (z & 3) * 0.25;
+        double a = lerp(v, g[i], g[i + 1]);
+        double b = lerp(v, g[i + Y_SAMPLES], g[i + Y_SAMPLES + 1]);
+        double c = lerp(v, g[j], g[j + 1]);
+        double d = lerp(v, g[j + Y_SAMPLES], g[j + Y_SAMPLES + 1]);
+        return lerp(w, lerp(u, a, c), lerp(u, b, d));
+    }
 
-        private Octave(Random random) {
-            int[] table = new int[256];
+    private static Noise[] octaves(Random random, int count) {
+        Noise[] result = new Noise[count];
+        for (int i = 0; i < count; i++) result[i] = new Noise(random);
+        return result;
+    }
+
+    private static double sum(Noise[] octaves, double x, double y, double z) {
+        double scale = 1, result = 0;
+        for (Noise noise : octaves) {
+            result += noise.sample(x * scale, y * scale, z * scale) / scale;
+            scale *= 0.5;
+        }
+        return result;
+    }
+
+    private static double lerp(double t, double a, double b) {
+        return a + t * (b - a);
+    }
+
+    private static final class Noise {
+
+        private final int[] p = new int[512];
+        private final double ox, oy, oz;
+
+        Noise(Random random) {
+            ox = random.nextDouble() * 256;
+            oy = random.nextDouble() * 256;
+            oz = random.nextDouble() * 256;
+            for (int i = 0; i < 256; i++) p[i] = i;
             for (int i = 0; i < 256; i++) {
-                table[i] = i;
+                int j = i + random.nextInt(256 - i);
+                int tmp = p[j];
+                p[j] = p[i];
+                p[i] = p[i + 256] = tmp;
             }
-            for (int i = 255; i > 0; i--) {
-                int j = random.nextInt(i + 1);
-                int tmp = table[i];
-                table[i] = table[j];
-                table[j] = tmp;
-            }
-            for (int i = 0; i < 512; i++) {
-                permutation[i] = table[i & 255];
-            }
-            offsetX = random.nextDouble() * 256.0D;
-            offsetZ = random.nextDouble() * 256.0D;
         }
 
-        private double noise(double scaledX, double scaledZ, boolean farX, boolean farZ) {
-            double x = scaledX + offsetX;
-            double z = scaledZ + offsetZ;
-
-            // 溢出点 B：float 量化后的位模式 = 该量级下还能分辨的格点索引，越界后每方块都变
-            int latticeX = farX ? floatLattice(x) : floor(x);
-            int latticeZ = farZ ? floatLattice(z) : floor(z);
-            // 溢出点 A：(int) 强转饱和后的巨残差，直接当插值权重
-            double fracX = farX ? overflowFraction(x) : fraction(x);
-            double fracZ = farZ ? overflowFraction(z) : fraction(z);
-
-            int x0 = latticeX & 255;
-            int z0 = latticeZ & 255;
-            int a = permutation[x0] + z0;
-            int b = permutation[x0 + 1] + z0;
-
-            double n00 = gradient(permutation[a], fracX, fracZ);
-            double n10 = gradient(permutation[b], fracX - 1.0D, fracZ);
-            double n01 = gradient(permutation[a + 1], fracX, fracZ - 1.0D);
-            double n11 = gradient(permutation[b + 1], fracX - 1.0D, fracZ - 1.0D);
-
-            double u = fade(fracX);
-            double v = fade(fracZ);
-            return lerp(v, lerp(u, n00, n10), lerp(u, n01, n11));
+        // Deliberately preserve Java's saturating double-to-int cast and MIN_VALUE - 1 wrap.
+        // The residual escapes [0,1], stretching the same lattice across the overflowing axis.
+        private static int legacyFloor(double value) {
+            int i = (int) value;
+            return value < i ? i - 1 : i;
         }
 
-        private static int floatLattice(double coordinate) {
-            return Float.floatToIntBits((float) coordinate) & 0x7FFFFFFF;
+        private double sample(double x, double y, double z) {
+            x += ox;
+            y += oy;
+            z += oz;
+            int ix = legacyFloor(x), iy = legacyFloor(y), iz = legacyFloor(z);
+            x -= ix;
+            y -= iy;
+            z -= iz;
+            int a = p[ix & 255] + (iy & 255);
+            int b = p[(ix & 255) + 1] + (iy & 255);
+            int aa = p[a] + (iz & 255), ab = p[a + 1] + (iz & 255);
+            int ba = p[b] + (iz & 255), bb = p[b + 1] + (iz & 255);
+            double u = fade(x), v = fade(y), w = fade(z);
+            double near = lerp(v, row(aa, ba, u, x, y, z), row(ab, bb, u, x, y - 1, z));
+            double far = lerp(v, row(aa + 1, ba + 1, u, x, y, z - 1), row(ab + 1, bb + 1, u, x, y - 1, z - 1));
+            return lerp(w, near, far);
         }
 
-        private static double overflowFraction(double coordinate) {
-            return coordinate - (double) (int) coordinate;
-        }
-
-        private static double fraction(double coordinate) {
-            return coordinate - Math.floor(coordinate);
-        }
-
-        private static int floor(double value) {
-            double floored = Math.floor(value);
-            if (floored > Integer.MAX_VALUE) {
-                return Integer.MAX_VALUE;
-            }
-            if (floored < Integer.MIN_VALUE) {
-                return Integer.MIN_VALUE;
-            }
-            return (int) floored;
-        }
-
-        private static double gradient(int hash, double x, double z) {
-            switch (hash & 7) {
-                case 0:
-                    return x + z;
-                case 1:
-                    return x - z;
-                case 2:
-                    return -x + z;
-                case 3:
-                    return -x - z;
-                case 4:
-                    return x;
-                case 5:
-                    return -x;
-                case 6:
-                    return z;
-                default:
-                    return -z;
-            }
+        private double row(int left, int right, double u, double x, double y, double z) {
+            return lerp(u, gradient(p[left], x, y, z), gradient(p[right], x - 1, y, z));
         }
 
         private static double fade(double t) {
-            return t * t * t * (t * (t * 6.0D - 15.0D) + 10.0D);
+            return t * t * t * (t * (t * 6 - 15) + 10);
         }
 
-        private static double lerp(double t, double a, double b) {
-            return a + t * (b - a);
+        private static double gradient(int hash, double x, double y, double z) {
+            int h = hash & 15;
+            double u = h < 8 ? x : y;
+            double v = h < 4 ? y : h == 12 || h == 14 ? x : z;
+            return ((h & 1) == 0 ? u : -u) + ((h & 2) == 0 ? v : -v);
         }
     }
 }

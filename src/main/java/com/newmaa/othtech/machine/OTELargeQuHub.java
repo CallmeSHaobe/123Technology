@@ -7,7 +7,6 @@ import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofCoil;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
 
@@ -23,6 +22,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.machine.machineclass.OTHTTMultiMachineBaseEM;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.Utils;
 
 import gregtech.api.GregTechAPI;
@@ -47,6 +47,7 @@ import tectech.thing.metaTileEntity.hatch.MTEHatchEnergyTunnel;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
 import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTexture;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTELargeQuHub extends OTHTTMultiMachineBaseEM
     implements IConstructable, ISurvivalConstructable, ICasingTextureProvider {
 
@@ -76,9 +77,6 @@ public class OTELargeQuHub extends OTHTTMultiMachineBaseEM
         .loadCompressed("/assets/123technology/structures/ote/OTELargeQuHub_SHAPE_SLICE.shape.gz");
 
     private static IStructureDefinition<OTELargeQuHub> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.quhub.0") };
 
     private int casingCount = 0;
 
@@ -283,7 +281,8 @@ public class OTELargeQuHub extends OTHTTMultiMachineBaseEM
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.quhub.0") };
     }
 
     @Override
@@ -312,16 +311,16 @@ public class OTELargeQuHub extends OTHTTMultiMachineBaseEM
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.quhub.0"))
-            .addInfo(translateToLocal("ote.tm.quhub.1"))
-            .addInfo(translateToLocal("ote.tm.quhub.2"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.quhub.0"))
+            .addInfo(OTHLocalization.text("ote.tm.quhub.1"))
+            .addInfo(OTHLocalization.text("ote.tm.quhub.2"))
             .addSupportMultiAmp()
             .addSeparator()
             .addInfo("§a123Technology - §4LargeQuHub")
-            .addController(translateToLocal("ote.tn.quhub"))
+            .addController(OTHLocalization.text("ote.tn.quhub"))
             .beginStructureBlock(3, 3, 3, false)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
-            .addDynamoHatch(translateToLocal("oth.hint.any_dynamo_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
+            .addDynamoHatch(OTHLocalization.text("oth.hint.any_dynamo_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

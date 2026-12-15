@@ -9,7 +9,10 @@ import net.minecraft.item.ItemStack;
 
 import com.newmaa.othtech.common.entity.EntityAyanami;
 
-/** The only NPC slot is Rei's actual equipped hand. Her private pockets are not exposed. */
+/**
+ * The only NPC slot is Rei's actual equipped hand. Her private pockets are not exposed.
+ * Leave window button IDs 1 and 2 retired: the inherited handler ignores old clients' packets.
+ */
 public final class ContainerAyanamiHand extends Container {
 
     private final EntityPlayer viewer;
@@ -18,7 +21,7 @@ public final class ContainerAyanamiHand extends Container {
     public ContainerAyanamiHand(EntityPlayer player, EntityAyanami npc) {
         this.viewer = player;
         this.npc = npc;
-        addSlotToContainer(new Slot(new InventoryBasic("ayanami_hand", false, 1), 0, 80, 24) {
+        addSlotToContainer(new Slot(new InventoryBasic("ayanami_hand", false, 1), 0, 43, 24) {
 
             @Override
             public ItemStack getStack() {

@@ -8,6 +8,8 @@
 
 ## About the Mod
 
+[GitHub Releases](../../releases) include a music pack for in-game records and a Google machine-translation pack for deliberately garbled Chinese.
+
 Adds extra content to GTNH, including some references and jokes.
 
 Ideas and suggestions are welcome. Please report bugs in Issues.
@@ -15,6 +17,8 @@ Ideas and suggestions are welcome. Please report bugs in Issues.
 Some features draw inspiration from Twist Space Technology and other mods.
 
 Keep the language files up to date, or tooltips may display incorrectly.
+
+[GTNH Chinese localization repository](https://github.com/Kiwi233/Translation-of-GTNH).
 
 Explosions for 123Technology's TecTech machines can be controlled in the config file.
 
@@ -24,15 +28,19 @@ The ModID remains `123technology`.
 
 TwistSpaceTechnology is required as a dependency.
 
+Includes some AI-generated content.
+
+### Optional integration: GT Not Leisure (GTNL)
+
+With [GTNL](https://github.com/GTNotLeisure/GT-Not-Leisure) installed, the Mini Steam Nine-in-One accepts one steam input: the standard Steam Input Hatch, the Large Steam Input Hatch, the Pipeless Steam Hatch, or the Pipeless Jetstream Hatch. Breel Steam Input and Output Buses work as item buses; wireless steam vents cannot supply steam. The machine draws from the hatch's buffer using GTNL's steam-type multipliers.
+
+The standard hatch still works without GTNL. For development, run `./gradlew runClient25 -PwithGtnl=true` (use `gradlew.bat` on Windows) to load the integration dependencies. This flag does not change the published dependencies.
+
 ## Thanks to the Contributors
 
-Textures:
+Art assets:
 
-JulianChum ABKQPO LyeeR
-
-Some structures:
-
-JulianChum LyeeR 商陆 Tmeex
+JulianChum, ABKQPO, LyeeR, 商陆, Tmeex, HuimaoX, NSO_VOID
 
 Code support:
 
@@ -69,6 +77,23 @@ Version 2.1.9+ supports GTNH 2.9.0.
 ~~Suggested mod: https://github.com/RetroForge/SkinPort~~
 
 ***
+### Debugging with the Full GTNH Client
+***
+
+No existing GTNH installation or launcher is required. On the first run, Gradle downloads and verifies the **official GTNH 2.9.0 Java 8 client (Windows x64)**, TST 0.8.0, Forge, and the Minecraft 1.7.10 libraries and assets. The pack itself is about 700 MiB. The first run requires an internet connection, and the task uses Gradle's Java 8 toolchain.
+
+```powershell
+.\gradlew.bat runFullGtnhClient
+.\gradlew.bat runFullGtnhClient --debug-jvm
+```
+
+You can also set up `runFullGtnhClient --debug-jvm` as a Gradle run configuration in your IDE and attach a **Remote JVM Debug** configuration to `127.0.0.1:5005`. The client waits for the debugger before starting. It runs the release JAR built from the current checkout, so set breakpoints in the current project sources.
+
+Run `./gradlew prepareFullGtnhClient` to download and prepare the client without launching it. Downloads are cached in `build/gtnh-official-cache/`, and the client runs in `run/gtnh-official-client/`. Neither task reads or writes your existing `.minecraft` directory. On first setup, the debug instance enables TST's `activateMegaSpaceStation`. Later launches refresh the 123Technology JAR while preserving the instance's configuration and saves. The client uses a local test identity for single-player debugging, not for joining servers that require online authentication.
+
+The task starts an interactive client and does not automatically run space station assertions. Exit the game to end the task. `gradlew clean` clears the download cache but leaves the debug client, its configuration, and test saves intact. Missing downloads will be fetched the next time you run the task online.
+
+***
 ### Models
 ***
 
@@ -80,7 +105,7 @@ Asuka model: BlockBench `.bbmodel` file in `src/main/resources/assets/123technol
 
 Author: HuimaoX 2025-2-4
 
-Positron Cannon model
+Positron Cannon, drone, and Spear of Longinus models.
 
-Author:
+Author: NSO_VOID, November 2026
 ***

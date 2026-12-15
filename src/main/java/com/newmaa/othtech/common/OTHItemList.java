@@ -44,6 +44,8 @@ public enum OTHItemList {
     transTransM,
     ExoticEntanglementComputationArray,
     ExoticEntanglementResolverArray,
+    AlephExoticComputationMatrix,
+    AlephExoticResolverCore,
     IsaNEI,
     ISAIOS,
     ISAHYP,

@@ -6,6 +6,7 @@ import java.nio.charset.StandardCharsets;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Blocks;
 import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -15,6 +16,7 @@ import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.newmaa.othtech.machine.gui.SpeakingStoneUI;
 import com.newmaa.othtech.machine.machineclass.OTHSingleMachineBase;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.api.enums.GTValues;
 import gregtech.api.enums.SoundResource;
@@ -26,6 +28,7 @@ import gregtech.api.recipe.RecipeMapBuilder;
 import gregtech.api.render.TextureFactory;
 import io.netty.buffer.ByteBuf;
 
+@IMetaTileEntity.SkipGenerateDescription
 public final class OTESpeakingStone extends OTHSingleMachineBase {
 
     // GT5U requires a nonzero UI capacity even for a placeholder map. The stone itself has no I/O slots.
@@ -44,18 +47,19 @@ public final class OTESpeakingStone extends OTHSingleMachineBase {
     private static final int BROADCAST_INTERVAL = 20; // One game second at 20 TPS.
 
     private boolean broadcastEnabled;
+    private boolean strangeMusic;
     private int broadcastRadius = DEFAULT_RADIUS;
     private String streamUrl = DEFAULT_STREAM_URL;
     private String nowPlaying = ""; // Local metadata only; never written to disk or trusted from other players.
     private boolean radioSettingsSynced;
 
-    public OTESpeakingStone(int id, String name, String regionalName, String[] description) {
+    public OTESpeakingStone(int id, String name, String regionalName) {
         super(
             id,
             name,
             regionalName,
             4,
-            description,
+            new String[0],
             NO_RECIPES,
             0,
             0,
@@ -67,6 +71,12 @@ public final class OTESpeakingStone extends OTHSingleMachineBase {
 
     private OTESpeakingStone(OTESpeakingStone prototype) {
         super(prototype);
+    }
+
+    @Override
+    public String[] getDescription() {
+        return new String[] { OTHLocalization.text("ote.speaking_stone.tooltip"),
+            EnumChatFormatting.YELLOW + "123Technology" };
     }
 
     @Override
@@ -183,7 +193,19 @@ public final class OTESpeakingStone extends OTHSingleMachineBase {
         settingsChanged();
     }
 
+    public boolean isStrangeMusic() {
+        return strangeMusic;
+    }
+
+    public void setStrangeMusic(boolean enabled) {
+        if (strangeMusic == enabled) return;
+        strangeMusic = enabled;
+        nowPlaying = "";
+        settingsChanged();
+    }
+
     public String getNowPlaying() {
+        if (strangeMusic) return StatCollector.translateToLocal("ote.speaking_stone.strange_music");
         if (!nowPlaying.isEmpty() || streamUrl.isEmpty()) return nowPlaying;
         SpeakingStonePreset station = SpeakingStonePreset.find(streamUrl);
         if (station != null) return StatCollector.translateToLocal(station.getLabelKey());
@@ -210,7 +232,7 @@ public final class OTESpeakingStone extends OTHSingleMachineBase {
         if (tick % BROADCAST_INTERVAL != 0 || !tile.isServerSide()) return;
         // Pay for the next broadcast interval in one transfer, keeping 1 EU/t per block on average.
         long cost = (long) broadcastRadius * BROADCAST_INTERVAL;
-        boolean active = broadcastEnabled && !streamUrl.isEmpty()
+        boolean active = broadcastEnabled && (strangeMusic || !streamUrl.isEmpty())
             && tile.isAllowedToWork()
             && tile.getStoredEU() >= cost
             && tile.decreaseStoredEnergyUnits(cost, false);
@@ -224,6 +246,7 @@ public final class OTESpeakingStone extends OTHSingleMachineBase {
     public void saveNBTData(NBTTagCompound nbt) {
         super.saveNBTData(nbt);
         nbt.setBoolean("SpeakingStoneBroadcasting", broadcastEnabled);
+        nbt.setBoolean("SpeakingStoneStrangeMusic", strangeMusic);
         nbt.setInteger("SpeakingStoneRadius", broadcastRadius);
         nbt.setString("SpeakingStoneUrl", streamUrl);
     }
@@ -233,6 +256,7 @@ public final class OTESpeakingStone extends OTHSingleMachineBase {
         super.loadNBTData(nbt);
         mMainFacing = ForgeDirection.UP;
         broadcastEnabled = nbt.getBoolean("SpeakingStoneBroadcasting");
+        strangeMusic = nbt.getBoolean("SpeakingStoneStrangeMusic");
         broadcastRadius = nbt.hasKey("SpeakingStoneRadius", 99) ? clampRadius(nbt.getInteger("SpeakingStoneRadius"))
             : DEFAULT_RADIUS;
         String validated = nbt.hasKey("SpeakingStoneUrl", 8) ? validateStreamUrl(nbt.getString("SpeakingStoneUrl"))
@@ -244,7 +268,7 @@ public final class OTESpeakingStone extends OTHSingleMachineBase {
     public void writeToStream(ByteBuf buffer) {
         super.writeToStream(buffer);
         byte[] encoded = streamUrl.getBytes(StandardCharsets.UTF_8);
-        buffer.writeBoolean(broadcastEnabled);
+        buffer.writeByte((broadcastEnabled ? 1 : 0) | (strangeMusic ? 2 : 0));
         buffer.writeShort(broadcastRadius);
         buffer.writeShort(encoded.length);
         buffer.writeBytes(encoded);
@@ -254,7 +278,7 @@ public final class OTESpeakingStone extends OTHSingleMachineBase {
     public void readFromStream(ByteBuf buffer) {
         super.readFromStream(buffer);
         if (buffer.readableBytes() < 5) return;
-        boolean enabled = buffer.readBoolean();
+        int flags = buffer.readUnsignedByte();
         int radius = buffer.readUnsignedShort();
         int length = buffer.readUnsignedShort();
         if (length > MAX_URL_LENGTH || length > buffer.readableBytes()) return;
@@ -262,7 +286,8 @@ public final class OTESpeakingStone extends OTHSingleMachineBase {
         buffer.skipBytes(length);
         setStreamUrl(url);
         setBroadcastRadius(radius);
-        setBroadcastEnabled(enabled);
+        setBroadcastEnabled((flags & 1) != 0);
+        setStrangeMusic((flags & 2) != 0);
         radioSettingsSynced = true;
     }
 

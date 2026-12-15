@@ -14,6 +14,7 @@ import net.minecraft.world.gen.MapGenRavine;
 import net.minecraft.world.gen.structure.MapGenMineshaft;
 
 import com.google.common.collect.Lists;
+import com.newmaa.othtech.Config;
 import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.fluids.AntimoniaFluids;
 import com.newmaa.othtech.common.dimensions.antimonia.farlands.AntimoniaFarLands;
@@ -32,6 +33,7 @@ public class ChunkProviderAntimonia extends ChunkProviderSpaceLakes {
     private final World worldObj;
     private final Random rand;
     private final boolean mapFeaturesEnabled;
+    private AntimoniaFarLands farLands;
 
     public ChunkProviderAntimonia(World world, long seed, boolean mapFeaturesEnabled) {
         super(world, seed, mapFeaturesEnabled);
@@ -78,57 +80,25 @@ public class ChunkProviderAntimonia extends ChunkProviderSpaceLakes {
     public void generateTerrain(int chunkX, int chunkZ, Block[] blocks, byte[] metadata) {
         super.generateTerrain(chunkX, chunkZ, blocks, metadata);
 
-        if (!AntimoniaFarLands.enabled()) {
-            return;
-        }
-
-        int boundary = AntimoniaFarLands.boundary();
+        int boundary = Config.farLandsBoundary;
         int minX = chunkX * 16;
         int minZ = chunkZ * 16;
-        // 整块都在边界以内，直接跳过（正常地形保持原样）
-        if (Math.abs((long) minX) < boundary && Math.abs((long) minX + 15) < boundary
-            && Math.abs((long) minZ) < boundary
-            && Math.abs((long) minZ + 15) < boundary) {
-            return;
-        }
+        if (!AntimoniaFarLands.intersects(Config.enableAntimoniaFarLands, minX, minZ, boundary)) return;
 
-        Block stone = this.getStoneBlock()
-            .getBlock();
-        byte stoneMeta = this.getStoneBlock()
-            .getMetadata();
-        Block water = this.getWaterBlock()
-            .getBlock();
-        byte waterMeta = this.getWaterBlock()
-            .getMetadata();
-        int waterLevel = this.getWaterLevel();
-        boolean waterEnabled = this.canGenerateWaterBlock();
-        long seed = this.worldObj.getSeed();
-
-        for (int x = 0; x < 16; x++) {
-            int worldX = minX + x;
-            for (int z = 0; z < 16; z++) {
-                int worldZ = minZ + z;
-                if (!AntimoniaFarLands.isFar(worldX, worldZ, boundary)) {
-                    continue;
-                }
-
-                int height = AntimoniaFarLands.heightAt(worldX, worldZ, seed, boundary);
-                int column = (x * 16 + z) * 256;
-                for (int y = 0; y < 256; y++) {
-                    int index = column + y;
-                    if (y < height) {
-                        blocks[index] = stone;
-                        metadata[index] = stoneMeta;
-                    } else if (waterEnabled && y < waterLevel) {
-                        blocks[index] = water;
-                        metadata[index] = waterMeta;
-                    } else {
-                        blocks[index] = null;
-                        metadata[index] = 0;
-                    }
-                }
-            }
-        }
+        if (farLands == null) farLands = new AntimoniaFarLands(worldObj.getSeed());
+        BlockMetaPair rock = getStoneBlock();
+        BlockMetaPair sea = getWaterBlock();
+        farLands.fill(
+            minX,
+            minZ,
+            boundary,
+            blocks,
+            metadata,
+            rock.getBlock(),
+            rock.getMetadata(),
+            sea.getBlock(),
+            sea.getMetadata(),
+            canGenerateWaterBlock() ? getWaterLevel() : 0);
     }
 
     protected BiomeGenBase.SpawnListEntry[] getCreatures() {

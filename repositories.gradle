@@ -3,6 +3,22 @@ repositories { handler ->
         url 'https://jitpack.io'
         content {
             includeGroup 'com.github.Nxer'
+            includeModule 'com.github.GTNotLeisure', 'GTNLLib'
+        }
+    }
+    exclusiveContent {
+        forRepository {
+            handler.ivy {
+                name = 'gtnlGitHubReleases'
+                url = 'https://github.com/GTNotLeisure/GT-Not-Leisure/releases/download'
+                patternLayout {
+                    artifact '[revision]/[artifact]-[revision](-[classifier]).[ext]'
+                }
+                metadataSources { artifact() }
+            }
+        }
+        filter {
+            includeModule('gtnl.github', 'sciencenotleisure')
         }
     }
     exclusiveContent {

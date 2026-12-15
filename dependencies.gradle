@@ -50,6 +50,16 @@ dependencies {
     implementation('com.github.GTNewHorizons:worldedit-gtnh:v0.0.8:dev')
     compileOnly(rfg.deobf("maven.modrinth:journeymap:5.2.23"))
     compileOnly(gtnhDev("VisualProspecting"))
+
+    // Compile the optional GTNL integration without requiring GTNL in normal runs or releases.
+    def gtnl = "gtnl.github:sciencenotleisure:0.2.7:dev"
+    compileOnly(gtnl) { transitive = false }
+    if (providers.gradleProperty("withGtnl").orElse("false").get().toBoolean()) {
+        runtimeOnlyNonPublishable(gtnl) { transitive = false }
+        runtimeOnlyNonPublishable("com.github.GTNotLeisure:GTNLLib:1.1.6:dev") { transitive = false }
+        runtimeOnlyNonPublishable(gtnhDev("Postea"))
+    }
+
     compileOnly("com.github.Nxer:Twist-Space-Technology-Mod:0.8.0:dev") {transitive=false}
     runtimeOnlyNonPublishable("com.github.Nxer:Twist-Space-Technology-Mod:0.8.0:dev") {transitive=false}
     runtimeOnlyNonPublishable(gtnhDev("Electro-Magic-Tools")) {
@@ -62,6 +72,7 @@ dependencies {
     runtimeOnlyNonPublishable(rfg.deobf('curse.maven:thaumcraft-nei-plugin-225095:2241913'))
 
 
+    devOnlyNonPublishable(gtnhDev("Angelica"))
     runtimeOnlyNonPublishable(gtnhDev("BetterP2P"))
     runtimeOnlyNonPublishable(gtnhDev("Chisel")) { transitive = false }
     runtimeOnlyNonPublishable(gtnhDev("StructureLib"))

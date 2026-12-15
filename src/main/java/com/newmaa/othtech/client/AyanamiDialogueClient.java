@@ -68,14 +68,17 @@ public final class AyanamiDialogueClient {
         if (mc.currentScreen != null || mc.thePlayer == null || mc.theWorld == null) return;
         KeyBinding vanillaChat = mc.gameSettings.keyBindChat;
         boolean sharedWithChat = vanillaChat.getKeyCode() == talk.getKeyCode();
-        // 1.7.10 tracks only one binding per key code. Explicitly preserve ordinary chat off-target.
+        // 1.7.10 tracks only one binding per key code. Explicitly preserve ordinary chat when no Rei is reachable.
         while (talk.isPressed()) { /* consume this context binding */ }
         if (sharedWithChat) while (vanillaChat.isPressed()) { /* vanilla must not open a second screen */ }
         MovingObjectPosition hit = mc.objectMouseOver;
         if (hit != null && hit.entityHit instanceof EntityAyanami npc
             && npc.isEntityAlive()
-            && mc.thePlayer.getDistanceSqToEntity(npc) <= 64) {
+            && mc.thePlayer.getDistanceSqToEntity(npc)
+                <= AyanamiDialogueNetwork.TALK_RANGE * AyanamiDialogueNetwork.TALK_RANGE) {
             AyanamiDialogueNetwork.requestOpen(npc.getEntityId());
+        } else if (AyanamiDialogueNetwork.nearestTalkTarget(mc.thePlayer) != null) {
+            AyanamiDialogueNetwork.requestOpenNearest();
         } else if (sharedWithChat && mc.gameSettings.chatVisibility != EntityPlayer.EnumChatVisibility.HIDDEN) {
             mc.displayGuiScreen(new GuiChat());
         }
@@ -154,33 +157,48 @@ public final class AyanamiDialogueClient {
     }
 
     public static String speechFor(EntityAyanami entity) {
+        Speech line = visibleSpeechFor(entity);
+        return line == null ? "" : line.text;
+    }
+
+    /** The same visibility decision drives both the bubble and the mouth, including ambient lines. */
+    public static Speech visibleSpeechFor(EntityAyanami entity) {
         EntityPlayer viewer = Minecraft.getMinecraft().thePlayer;
         double range = AyanamiDialogueNetwork.BUBBLE_RANGE;
         if (!entity.isEntityAlive() || viewer == null
             || viewer.worldObj != entity.worldObj
             || speechWorld != entity.worldObj
-            || viewer.getDistanceSqToEntity(entity) > range * range) return "";
+            || viewer.getDistanceSqToEntity(entity) > range * range) return null;
         long now = System.nanoTime();
         Speech line = DIALOGUE.get(entity.getEntityId());
-        if (visible(line, entity, now)) return line.text;
+        if (visible(line, entity, now)) return line;
         line = !entity.isInDialogue() ? AMBIENT.get(entity.getEntityId()) : null;
-        return visible(line, entity, now) ? line.text : "";
+        return visible(line, entity, now) ? line : null;
     }
 
     private static boolean visible(Speech line, EntityAyanami entity, long now) {
         return line != null && line.speaker == entity && now - line.until < 0;
     }
 
-    private static final class Speech {
+    public static final class Speech {
 
-        final EntityAyanami speaker;
-        final String text;
-        final long until;
+        private final EntityAyanami speaker;
+        public final String text;
+        private final long until;
+        private final int startTick, speakingTicks;
 
         Speech(EntityAyanami speaker, String text, long until) {
             this.speaker = speaker;
             this.text = text;
             this.until = until;
+            startTick = speaker.ticksExisted;
+            // One authored phrase per ~12 characters. Keep short replies from talking for the entire reading time.
+            speakingTicks = Math.max(1, (text.codePointCount(0, text.length()) + 11) / 12) * 44;
+        }
+
+        public float speechTick(float partialTick) {
+            float age = (speaker.ticksExisted - startTick) + partialTick;
+            return age >= 0 && age < speakingTicks ? age : -1;
         }
     }
 

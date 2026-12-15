@@ -15,11 +15,14 @@ import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
 
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.audio.MovingSound;
 import net.minecraft.client.audio.SoundCategory;
+import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.client.multiplayer.ChunkProviderClient;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MathHelper;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraft.world.chunk.Chunk;
 import net.minecraftforge.client.event.RenderWorldLastEvent;
@@ -69,6 +72,8 @@ public final class SpeakingStoneClient {
 
     private World world;
     private Playback playback;
+    private StrangeMusicSound strangeMusic;
+    private SoundSystem strangeMusicSystem;
     private List<OTESpeakingStone> labels = Collections.emptyList();
     private String failedSource;
     private long failedAt;
@@ -90,16 +95,24 @@ public final class SpeakingStoneClient {
     public void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase != TickEvent.Phase.END) return;
         Minecraft mc = Minecraft.getMinecraft();
-        SoundSystem sound = GameRadioOutput.current(mc.getSoundHandler());
-        if (world != mc.theWorld || (playback != null && !playback.output.belongsTo(sound))) {
+        SoundHandler soundHandler = mc.getSoundHandler();
+        SoundSystem sound = GameRadioOutput.current(soundHandler);
+        if (world != mc.theWorld || (playback != null && !playback.output.belongsTo(sound))
+            || (strangeMusic != null && strangeMusicSystem != sound)) {
             stop(sound);
+            stopStrangeMusic(soundHandler);
             world = mc.theWorld;
             labels = Collections.emptyList();
             failedSource = null;
         }
-        if (world == null || mc.thePlayer == null || mc.isGamePaused()) {
+        if (world == null || mc.thePlayer == null) {
             stop(sound);
+            stopStrangeMusic(soundHandler);
             return;
+        }
+        if (mc.isGamePaused()) {
+            stop(sound);
+            return; // The native sound is paused and resumed by Minecraft itself.
         }
         if (++ticks % 5 != 0) return;
         OTESpeakingStone stone = findStations(mc);
@@ -109,8 +122,23 @@ public final class SpeakingStoneClient {
             : 0;
         if (stone == null || sound == null || volume <= 0) {
             stop(sound);
+            stopStrangeMusic(soundHandler);
             return;
         }
+        float attenuation = (float) (1
+            - Math.sqrt(distanceSq(mc, stone.getBaseMetaTileEntity())) / stone.getBroadcastRadius());
+        if (stone.isStrangeMusic()) {
+            stop(sound);
+            if (strangeMusic == null) {
+                strangeMusic = new StrangeMusicSound(attenuation);
+                strangeMusicSystem = sound;
+                soundHandler.playSound(strangeMusic);
+            } else {
+                strangeMusic.setGain(attenuation);
+            }
+            return;
+        }
+        stopStrangeMusic(soundHandler);
         String source = stone.getStreamUrl();
         if (playback != null
             && (!playback.executable.equals(Config.speakingStoneFfmpeg) || !playback.source.equals(source)))
@@ -123,8 +151,7 @@ public final class SpeakingStoneClient {
             failedSource = source;
             failedAt = now;
         }
-        float gain = (float) (volume
-            * (1 - Math.sqrt(distanceSq(mc, stone.getBaseMetaTileEntity())) / stone.getBroadcastRadius()));
+        float gain = volume * attenuation;
         if (playback == null) {
             if (source.equals(failedSource) && now - failedAt < RETRY_DELAY) return;
             playback = new Playback(Config.speakingStoneFfmpeg, source, new GameRadioOutput(sound));
@@ -180,7 +207,8 @@ public final class SpeakingStoneClient {
                                 ? ""
                                 : info.getDisplayName());
                     }
-                    if (distance < nearestSq && distance < radius * radius && mayListen(mc, source)) {
+                    if (distance < nearestSq && distance < radius * radius
+                        && (stone.isStrangeMusic() || mayListen(mc, source))) {
                         nearestSq = distance;
                         nearest = stone;
                     }
@@ -208,6 +236,42 @@ public final class SpeakingStoneClient {
         playback.cancel();
         playback.output.close(sound);
         playback = null;
+    }
+
+    private void stopStrangeMusic(SoundHandler handler) {
+        if (strangeMusic == null) return;
+        strangeMusic.finish();
+        handler.stopSound(strangeMusic);
+        strangeMusic = null;
+        strangeMusicSystem = null;
+    }
+
+    private static final class StrangeMusicSound extends MovingSound {
+
+        private StrangeMusicSound(float gain) {
+            super(new ResourceLocation("123technology", "machines.speaking_stone.strange_music"));
+            repeat = true;
+            setGain(gain);
+        }
+
+        @Override
+        public AttenuationType getAttenuationType() {
+            // Apply the stone's configured radius manually rather than Minecraft's fixed sound radius.
+            return AttenuationType.NONE;
+        }
+
+        private void setGain(float gain) {
+            volume = gain;
+        }
+
+        private void finish() {
+            donePlaying = true;
+        }
+
+        @Override
+        public void update() {
+            // SoundManager reads the gain updated by the speaking stone client tick.
+        }
     }
 
     private static final class Playback implements Runnable {

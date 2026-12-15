@@ -5,12 +5,14 @@ import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.particle.EntitySmokeFX;
 import net.minecraft.client.renderer.entity.RenderSnowball;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.client.model.IModelCustom;
 import net.minecraftforge.common.MinecraftForge;
 
+import com.newmaa.othtech.client.AngelicaStartupReload;
 import com.newmaa.othtech.client.AyanamiDialogueClient;
 import com.newmaa.othtech.client.OTEEntangledFluidRenderer;
 import com.newmaa.othtech.client.OTEMaterialRenderEffects;
@@ -20,7 +22,6 @@ import com.newmaa.othtech.client.PoweredElytraTrail;
 import com.newmaa.othtech.client.SpeakingStoneClient;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.deepseiko.TEDeepSeikoHolo;
-import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
 import com.newmaa.othtech.common.dimensions.sky.RossFogHandler;
 import com.newmaa.othtech.common.dimensions.sky.SkyProviderHandler;
@@ -43,6 +44,7 @@ import com.newmaa.othtech.common.item.itemMisc.ItemSuicideDrone;
 import com.newmaa.othtech.common.item.itemWeapons.RenderPositronCannon;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.render.eva.RenderAyanamiEntity;
+import com.newmaa.othtech.common.render.eva.RenderAyanamiModel;
 import com.newmaa.othtech.common.render.eva.RenderEva00EntryPlug;
 import com.newmaa.othtech.common.render.eva.RenderEva00EntryPlugTile;
 import com.newmaa.othtech.common.render.eva.RenderLonginus;
@@ -68,6 +70,9 @@ public class ClientProxy extends CommonProxy {
 
     public static IModelCustom objHelmetRaw;
     public static ModelBiped objHelmetModel;
+
+    private IIcon lclFluidStillIcon;
+    private IIcon lclFluidFlowingIcon;
 
     public void register_event(Object obj) {
         FMLCommonHandler.instance()
@@ -113,6 +118,9 @@ public class ClientProxy extends CommonProxy {
         OTEVoidNexusClientEffects.install();
         SpeakingStoneClient.install();
         AyanamiDialogueClient.install();
+        if (Loader.isModLoaded("angelica") && !Boolean.getBoolean("oth.disableAngelicaStartupReload")) {
+            register_event(new AngelicaStartupReload());
+        }
         if (Loader.isModLoaded("etfuturum")) {
             MinecraftForge.EVENT_BUS.register(new PoweredElytraSpeedHud());
             FMLCommonHandler.instance()
@@ -155,10 +163,25 @@ public class ClientProxy extends CommonProxy {
     @SubscribeEvent
     public void onTextureStitch(TextureStitchEvent.Post event) {
         if (event.map.getTextureType() == 1) OTEMaterialRenderEffects.reloadIcons();
-        if (event.map.getTextureType() != 0 || OTHMaterials.LCL == null
-            || OTHMaterials.LCL.mFluid == null
-            || RossFluids.BlockLCL == null) return;
-        OTHMaterials.LCL.mFluid.setIcons(RossFluids.BlockLCL.getIcon(1, 0), RossFluids.BlockLCL.getIcon(2, 0));
+    }
+
+    @SubscribeEvent
+    public void releaseAyanamiBuffers(TextureStitchEvent.Pre event) {
+        if (event.map.getTextureType() == 0) RenderAyanamiModel.releaseVertexBuffers();
+    }
+
+    @SubscribeEvent
+    public void registerLclFluidIcons(TextureStitchEvent.Pre event) {
+        if (event.map.getTextureType() != 0) return;
+        // GT/NEI multiply these grayscale sprites by the fluid color; the world block uses precolored sprites.
+        lclFluidStillIcon = event.map.registerIcon("123technology:antimonia/stillLCLTintable");
+        lclFluidFlowingIcon = event.map.registerIcon("123technology:antimonia/flowingLCLTintable");
+    }
+
+    @SubscribeEvent
+    public void applyLclFluidIcons(TextureStitchEvent.Post event) {
+        if (event.map.getTextureType() != 0 || OTHMaterials.LCL == null || OTHMaterials.LCL.mFluid == null) return;
+        OTHMaterials.LCL.mFluid.setIcons(lclFluidStillIcon, lclFluidFlowingIcon);
     }
 
     @Override

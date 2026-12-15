@@ -45,6 +45,7 @@ import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.machine.gui.OTEBBPlasmaForgeGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.Utils;
 
 import cpw.mods.fml.relauncher.Side;
@@ -78,6 +79,7 @@ import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.CustomItemList;
 import tectech.thing.block.BlockQuantumGlass;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> implements ISurvivalConstructable {
 
     private int mHeatingCapacity = 0;
@@ -436,8 +438,8 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.bbpf.0"))
-            .addInfo(translateToLocal("Nothing but 滚木 here."))
+        tt.addMachineType(OTHLocalization.text("ote.bbpf.0"))
+            .addInfo(OTHLocalization.text("ote.tm.bbpf.1"))
             .beginStructureBlock(47, 11, 47, false)
             .toolTipFinisher();
         return tt;

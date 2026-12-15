@@ -1,0 +1,264 @@
+{
+  "pack": {
+    "url": "https://downloads.gtnewhorizons.com/ClientPacks/GT_New_Horizons_2.9.0_Client_Java_8.zip",
+    "prefix": "",
+    "sha256": "6bd97b206997f5985e59a67dde8fa79c1c793f3b615b56134aea93f68f62f117"
+  },
+  "minecraft": {
+    "url": "https://piston-meta.mojang.com/v1/packages/ed5d8789ed29872ea2ef1c348302b0c55e3f3468/1.7.10.json",
+    "sha1": "ed5d8789ed29872ea2ef1c348302b0c55e3f3468"
+  },
+  "mods": [
+    {
+      "file": "TwistSpaceTechnology-0.8.0.jar",
+      "url": "https://github.com/Nxer/Twist-Space-Technology-Mod/releases/download/0.8.0/TwistSpaceTechnology-0.8.0.jar",
+      "sha256": "7c2b217d2bd31123ed7badc30fc94e3ad82f1b42507b17a0ee2effdfd5a723f8"
+    }
+  ],
+  "libraries": [
+    {
+      "path": "net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-windows.jar",
+      "url": "https://libraries.minecraft.net/net/java/jinput/jinput-platform/2.0.5/jinput-platform-2.0.5-natives-windows.jar",
+      "sha1": "385ee093e01f587f30ee1c8a2ee7d408fd732e16",
+      "native": true
+    },
+    {
+      "path": "net/java/jinput/jinput/2.0.5/jinput-2.0.5.jar",
+      "url": "https://libraries.minecraft.net/net/java/jinput/jinput/2.0.5/jinput-2.0.5.jar",
+      "sha1": "39c7796b469a600f72380316f6b1f11db6c2c7c4"
+    },
+    {
+      "path": "net/java/jutils/jutils/1.0.0/jutils-1.0.0.jar",
+      "url": "https://libraries.minecraft.net/net/java/jutils/jutils/1.0.0/jutils-1.0.0.jar",
+      "sha1": "e12fe1fda814bd348c1579329c86943d2cd3c6a6"
+    },
+    {
+      "path": "org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209-natives-windows.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl-platform/2.9.4-nightly-20150209/lwjgl-platform-2.9.4-nightly-20150209-natives-windows.jar",
+      "sha1": "b84d5102b9dbfabfeb5e43c7e2828d98a7fc80e0",
+      "native": true
+    },
+    {
+      "path": "org/lwjgl/lwjgl/lwjgl/2.9.4-nightly-20150209/lwjgl-2.9.4-nightly-20150209.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl/2.9.4-nightly-20150209/lwjgl-2.9.4-nightly-20150209.jar",
+      "sha1": "697517568c68e78ae0b4544145af031c81082dfe"
+    },
+    {
+      "path": "org/lwjgl/lwjgl/lwjgl_util/2.9.4-nightly-20150209/lwjgl_util-2.9.4-nightly-20150209.jar",
+      "url": "https://libraries.minecraft.net/org/lwjgl/lwjgl/lwjgl_util/2.9.4-nightly-20150209/lwjgl_util-2.9.4-nightly-20150209.jar",
+      "sha1": "d51a7c040a721d13efdfbd34f8b257b2df882ad0"
+    },
+    {
+      "path": "com/mojang/netty/1.8.8/netty-1.8.8.jar",
+      "url": "https://libraries.minecraft.net/com/mojang/netty/1.8.8/netty-1.8.8.jar",
+      "sha1": "0a796914d1c8a55b4da9f4a8856dd9623375d8bb"
+    },
+    {
+      "path": "com/mojang/realms/1.3.5/realms-1.3.5.jar",
+      "url": "https://libraries.minecraft.net/com/mojang/realms/1.3.5/realms-1.3.5.jar",
+      "sha1": "0807ae355ee63583becd7ea60e76aab1532bb42e"
+    },
+    {
+      "path": "org/apache/commons/commons-compress/1.8.1/commons-compress-1.8.1.jar",
+      "url": "https://libraries.minecraft.net/org/apache/commons/commons-compress/1.8.1/commons-compress-1.8.1.jar",
+      "sha1": "a698750c16740fd5b3871425f4cb3bbaa87f529d"
+    },
+    {
+      "path": "org/apache/httpcomponents/httpclient/4.3.3/httpclient-4.3.3.jar",
+      "url": "https://libraries.minecraft.net/org/apache/httpcomponents/httpclient/4.3.3/httpclient-4.3.3.jar",
+      "sha1": "18f4247ff4572a074444572cee34647c43e7c9c7"
+    },
+    {
+      "path": "commons-logging/commons-logging/1.1.3/commons-logging-1.1.3.jar",
+      "url": "https://libraries.minecraft.net/commons-logging/commons-logging/1.1.3/commons-logging-1.1.3.jar",
+      "sha1": "f6f66e966c70a83ffbdb6f17a0919eaf7c8aca7f"
+    },
+    {
+      "path": "org/apache/httpcomponents/httpcore/4.3.2/httpcore-4.3.2.jar",
+      "url": "https://libraries.minecraft.net/org/apache/httpcomponents/httpcore/4.3.2/httpcore-4.3.2.jar",
+      "sha1": "31fbbff1ddbf98f3aa7377c94d33b0447c646b6e"
+    },
+    {
+      "path": "java3d/vecmath/1.3.1/vecmath-1.3.1.jar",
+      "url": "https://libraries.minecraft.net/java3d/vecmath/1.3.1/vecmath-1.3.1.jar",
+      "sha1": "a0ae4f51da409fa0c20fa0ca59e6bbc9413ae71d"
+    },
+    {
+      "path": "net/sf/trove4j/trove4j/3.0.3/trove4j-3.0.3.jar",
+      "url": "https://libraries.minecraft.net/net/sf/trove4j/trove4j/3.0.3/trove4j-3.0.3.jar",
+      "sha1": "42ccaf4761f0dfdfa805c9e340d99a755907e2dd"
+    },
+    {
+      "path": "com/ibm/icu/icu4j-core-mojang/51.2/icu4j-core-mojang-51.2.jar",
+      "url": "https://libraries.minecraft.net/com/ibm/icu/icu4j-core-mojang/51.2/icu4j-core-mojang-51.2.jar",
+      "sha1": "63d216a9311cca6be337c1e458e587f99d382b84"
+    },
+    {
+      "path": "net/sf/jopt-simple/jopt-simple/4.5/jopt-simple-4.5.jar",
+      "url": "https://libraries.minecraft.net/net/sf/jopt-simple/jopt-simple/4.5/jopt-simple-4.5.jar",
+      "sha1": "6065cc95c661255349c1d0756657be17c29a4fd3"
+    },
+    {
+      "path": "com/paulscode/codecjorbis/20101023/codecjorbis-20101023.jar",
+      "url": "https://libraries.minecraft.net/com/paulscode/codecjorbis/20101023/codecjorbis-20101023.jar",
+      "sha1": "c73b5636faf089d9f00e8732a829577de25237ee"
+    },
+    {
+      "path": "com/paulscode/codecwav/20101023/codecwav-20101023.jar",
+      "url": "https://libraries.minecraft.net/com/paulscode/codecwav/20101023/codecwav-20101023.jar",
+      "sha1": "12f031cfe88fef5c1dd36c563c0a3a69bd7261da"
+    },
+    {
+      "path": "com/paulscode/libraryjavasound/20101123/libraryjavasound-20101123.jar",
+      "url": "https://libraries.minecraft.net/com/paulscode/libraryjavasound/20101123/libraryjavasound-20101123.jar",
+      "sha1": "5c5e304366f75f9eaa2e8cca546a1fb6109348b3"
+    },
+    {
+      "path": "com/paulscode/librarylwjglopenal/20100824/librarylwjglopenal-20100824.jar",
+      "url": "https://libraries.minecraft.net/com/paulscode/librarylwjglopenal/20100824/librarylwjglopenal-20100824.jar",
+      "sha1": "73e80d0794c39665aec3f62eee88ca91676674ef"
+    },
+    {
+      "path": "com/paulscode/soundsystem/20120107/soundsystem-20120107.jar",
+      "url": "https://libraries.minecraft.net/com/paulscode/soundsystem/20120107/soundsystem-20120107.jar",
+      "sha1": "419c05fe9be71f792b2d76cfc9b67f1ed0fec7f6"
+    },
+    {
+      "path": "io/netty/netty-all/4.0.10.Final/netty-all-4.0.10.Final.jar",
+      "url": "https://libraries.minecraft.net/io/netty/netty-all/4.0.10.Final/netty-all-4.0.10.Final.jar",
+      "sha1": "9e50bd52ffe257a0e2cd8d971688d6ce7d174325"
+    },
+    {
+      "path": "commons-io/commons-io/2.4/commons-io-2.4.jar",
+      "url": "https://libraries.minecraft.net/commons-io/commons-io/2.4/commons-io-2.4.jar",
+      "sha1": "b1b6ea3b7e4aa4f492509a4952029cd8e48019ad"
+    },
+    {
+      "path": "commons-codec/commons-codec/1.9/commons-codec-1.9.jar",
+      "url": "https://libraries.minecraft.net/commons-codec/commons-codec/1.9/commons-codec-1.9.jar",
+      "sha1": "9ce04e34240f674bc72680f8b843b1457383161a"
+    },
+    {
+      "path": "com/google/code/gson/gson/2.2.4/gson-2.2.4.jar",
+      "url": "https://libraries.minecraft.net/com/google/code/gson/gson/2.2.4/gson-2.2.4.jar",
+      "sha1": "a60a5e993c98c864010053cb901b7eab25306568"
+    },
+    {
+      "path": "com/mojang/authlib/1.5.21/authlib-1.5.21.jar",
+      "url": "https://libraries.minecraft.net/com/mojang/authlib/1.5.21/authlib-1.5.21.jar",
+      "sha1": "aefba0d5b53fbcb70860bc8046ab95d5854c07a5"
+    },
+    {
+      "path": "org/apache/logging/log4j/log4j-api/2.0-beta9-fixed/log4j-api-2.0-beta9-fixed.jar",
+      "url": "https://files.multimc.org/maven/org/apache/logging/log4j/log4j-api/2.0-beta9-fixed/log4j-api-2.0-beta9-fixed.jar",
+      "sha1": "b61eaf2e64d8b0277e188262a8b771bbfa1502b3"
+    },
+    {
+      "path": "org/apache/logging/log4j/log4j-core/2.0-beta9-fixed/log4j-core-2.0-beta9-fixed.jar",
+      "url": "https://files.multimc.org/maven/org/apache/logging/log4j/log4j-core/2.0-beta9-fixed/log4j-core-2.0-beta9-fixed.jar",
+      "sha1": "677991ea2d7426f76309a73739cecf609679492c"
+    },
+    {
+      "path": "tv/twitch/twitch/5.16/twitch-5.16.jar",
+      "url": "https://libraries.minecraft.net/tv/twitch/twitch/5.16/twitch-5.16.jar",
+      "sha1": "1f55f009c61637c10c0acfb8b5ffc600f30044b4"
+    },
+    {
+      "path": "tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-64.jar",
+      "url": "https://libraries.minecraft.net/tv/twitch/twitch-platform/5.16/twitch-platform-5.16-natives-windows-64.jar",
+      "sha1": "39d0c3d363735b4785598e0e7fbf8297c706a9f9",
+      "native": true
+    },
+    {
+      "path": "tv/twitch/twitch-external-platform/4.5/twitch-external-platform-4.5-natives-windows-64.jar",
+      "url": "https://libraries.minecraft.net/tv/twitch/twitch-external-platform/4.5/twitch-external-platform-4.5-natives-windows-64.jar",
+      "sha1": "c3cde57891b935d41b6680a9c5e1502eeab76d86",
+      "native": true
+    },
+    {
+      "path": "net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-universal.jar",
+      "url": "https://maven.minecraftforge.net/net/minecraftforge/forge/1.7.10-10.13.4.1614-1.7.10/forge-1.7.10-10.13.4.1614-1.7.10-universal.jar",
+      "sha1": "25fd97f72beca728112256938e03e8105b1b78cc"
+    },
+    {
+      "path": "net/minecraft/launchwrapper/1.12/launchwrapper-1.12.jar",
+      "url": "https://libraries.minecraft.net/net/minecraft/launchwrapper/1.12/launchwrapper-1.12.jar",
+      "sha1": "111e7bea9c968cdb3d06ef4632bf7ff0824d0f36"
+    },
+    {
+      "path": "org/ow2/asm/asm-all/5.0.3/asm-all-5.0.3.jar",
+      "url": "https://libraries.minecraft.net/org/ow2/asm/asm-all/5.0.3/asm-all-5.0.3.jar",
+      "sha1": "4333508b8dd8ee72aa4e39afa713b3a74579b773"
+    },
+    {
+      "path": "com/typesafe/akka/akka-actor_2.11/2.3.3/akka-actor_2.11-2.3.3.jar",
+      "url": "https://maven.minecraftforge.net/com/typesafe/akka/akka-actor_2.11/2.3.3/akka-actor_2.11-2.3.3.jar",
+      "sha1": "ed62e9fc709ca0f2ff1a3220daa8b70a2870078e"
+    },
+    {
+      "path": "com/typesafe/config/1.2.1/config-1.2.1.jar",
+      "url": "https://maven.minecraftforge.net/com/typesafe/config/1.2.1/config-1.2.1.jar",
+      "sha1": "f771f71fdae3df231bcd54d5ca2d57f0bf93f467"
+    },
+    {
+      "path": "org/scala-lang/scala-actors-migration_2.11/1.1.0/scala-actors-migration_2.11-1.1.0.jar",
+      "url": "https://maven.minecraftforge.net/org/scala-lang/scala-actors-migration_2.11/1.1.0/scala-actors-migration_2.11-1.1.0.jar",
+      "sha1": "dfa8bc42b181d5b9f1a5dd147f8ae308b893eb6f"
+    },
+    {
+      "path": "org/scala-lang/scala-compiler/2.11.1/scala-compiler-2.11.1.jar",
+      "url": "https://maven.minecraftforge.net/org/scala-lang/scala-compiler/2.11.1/scala-compiler-2.11.1.jar",
+      "sha1": "56ea2e6c025e0821f28d73ca271218b8dd04926a"
+    },
+    {
+      "path": "org/scala-lang/plugins/scala-continuations-library_2.11/1.0.2/scala-continuations-library_2.11-1.0.2.jar",
+      "url": "https://maven.minecraftforge.net/org/scala-lang/plugins/scala-continuations-library_2.11/1.0.2/scala-continuations-library_2.11-1.0.2.jar",
+      "sha1": "0e517c53a7e9acd6b1668c5a35eccbaa3bab9aac"
+    },
+    {
+      "path": "org/scala-lang/plugins/scala-continuations-plugin_2.11.1/1.0.2/scala-continuations-plugin_2.11.1-1.0.2.jar",
+      "url": "https://maven.minecraftforge.net/org/scala-lang/plugins/scala-continuations-plugin_2.11.1/1.0.2/scala-continuations-plugin_2.11.1-1.0.2.jar",
+      "sha1": "f361a3283452c57fa30c1ee69448995de23c60f7"
+    },
+    {
+      "path": "org/scala-lang/scala-library/2.11.1/scala-library-2.11.1.jar",
+      "url": "https://maven.minecraftforge.net/org/scala-lang/scala-library/2.11.1/scala-library-2.11.1.jar",
+      "sha1": "0e11da23da3eabab9f4777b9220e60d44c1aab6a"
+    },
+    {
+      "path": "org/scala-lang/scala-parser-combinators_2.11/1.0.1/scala-parser-combinators_2.11-1.0.1.jar",
+      "url": "https://maven.minecraftforge.net/org/scala-lang/scala-parser-combinators_2.11/1.0.1/scala-parser-combinators_2.11-1.0.1.jar",
+      "sha1": "f05d7345bf5a58924f2837c6c1f4d73a938e1ff0"
+    },
+    {
+      "path": "org/scala-lang/scala-reflect/2.11.1/scala-reflect-2.11.1.jar",
+      "url": "https://maven.minecraftforge.net/org/scala-lang/scala-reflect/2.11.1/scala-reflect-2.11.1.jar",
+      "sha1": "6580347e61cc7f8e802941e7fde40fa83b8badeb"
+    },
+    {
+      "path": "org/scala-lang/scala-swing_2.11/1.0.1/scala-swing_2.11-1.0.1.jar",
+      "url": "https://maven.minecraftforge.net/org/scala-lang/scala-swing_2.11/1.0.1/scala-swing_2.11-1.0.1.jar",
+      "sha1": "b1cdd92bd47b1e1837139c1c53020e86bb9112ae"
+    },
+    {
+      "path": "org/scala-lang/scala-xml_2.11/1.0.2/scala-xml_2.11-1.0.2.jar",
+      "url": "https://maven.minecraftforge.net/org/scala-lang/scala-xml_2.11/1.0.2/scala-xml_2.11-1.0.2.jar",
+      "sha1": "7a80ec00aec122fba7cd4e0d4cdd87ff7e4cb6d0"
+    },
+    {
+      "path": "lzma/lzma/0.0.1/lzma-0.0.1.jar",
+      "url": "https://libraries.minecraft.net/lzma/lzma/0.0.1/lzma-0.0.1.jar",
+      "sha1": "521616dc7487b42bef0e803bd2fa3faf668101d7"
+    },
+    {
+      "path": "com/google/guava/guava/17.0/guava-17.0.jar",
+      "url": "https://libraries.minecraft.net/com/google/guava/guava/17.0/guava-17.0.jar",
+      "sha1": "9c6ef172e8de35fd8d4d8783e4821e57cdef7445"
+    },
+    {
+      "path": "org/apache/commons/commons-lang3/3.3.2/commons-lang3-3.3.2.jar",
+      "url": "https://libraries.minecraft.net/org/apache/commons/commons-lang3/3.3.2/commons-lang3-3.3.2.jar",
+      "sha1": "90a3822c38ec8c996e84c16a3477ef632cbc87a3"
+    }
+  ]
+}

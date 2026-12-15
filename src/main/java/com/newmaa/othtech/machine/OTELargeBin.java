@@ -39,6 +39,7 @@ import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.machine.gui.OTHPrimaryModeGui;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import bartworks.API.BorosilicateGlass;
 import cpw.mods.fml.relauncher.Side;
@@ -68,6 +69,7 @@ import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 import tectech.thing.metaTileEntity.multi.base.render.TTRenderedExtendedFacingTexture;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTELargeBin extends OTHMultiMachineBase<OTELargeBin> implements IConstructable, ISurvivalConstructable {
 
     private int mode = 0;
@@ -87,11 +89,6 @@ public class OTELargeBin extends OTHMultiMachineBase<OTELargeBin> implements ICo
     protected static final int[] progressingTick = { 1, 5, 10, 20, 32, 64, 128, 192, 256, 512 };
 
     protected byte progressingTickIndex = 5;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.bin.0"),
-        // Power Casing
-    };
 
     private static final IStructureDefinition<OTELargeBin> STRUCTURE_DEFINITION = StructureDefinition
         .<OTELargeBin>builder()
@@ -416,7 +413,10 @@ public class OTELargeBin extends OTHMultiMachineBase<OTELargeBin> implements ICo
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.bin.0"),
+            // Power Casing
+        };
     }
 
     @Override
@@ -429,20 +429,20 @@ public class OTELargeBin extends OTHMultiMachineBase<OTELargeBin> implements ICo
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.bin.0"))
-            .addInfo(translateToLocal("ote.tm.bin.1"))
-            .addInfo(translateToLocal("ote.tm.bin.2"))
-            .addInfo(translateToLocal("ote.tm.bin.3"))
-            .addInfo(translateToLocal("ote.tm.bin.4"))
-            .addInfo(translateToLocal("ote.tm.bin.5"))
-            .addInfo(translateToLocal("ote.tm.bin.6"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.bin.0"))
+            .addInfo(OTHLocalization.text("ote.tm.bin.1"))
+            .addInfo(OTHLocalization.text("ote.tm.bin.2"))
+            .addInfo(OTHLocalization.text("ote.tm.bin.3"))
+            .addInfo(OTHLocalization.text("ote.tm.bin.4"))
+            .addInfo(OTHLocalization.text("ote.tm.bin.5"))
+            .addInfo(OTHLocalization.text("ote.tm.bin.6"))
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - JUST A WASTE BIN")
             .beginVariableStructureBlock(5, 19, 5, 31, 5, 19, false)
-            .addController(translateToLocal("ote.tm.bin.12"))
-            .addCasingInfoMin(translateToLocal("ote.tm.bin.13"), 5, false)
-            .addEnergyHatch(translateToLocal("ote.tm.bin.14"), 1)
+            .addController(OTHLocalization.text("ote.tm.bin.12"))
+            .addCasingInfoMin(OTHLocalization.text("ote.tm.bin.13"), 5, false)
+            .addEnergyHatch(OTHLocalization.text("ote.tm.bin.14"), 1)
             .toolTipFinisher();
         return tt;
     }

@@ -24,12 +24,13 @@ public class RenderAyanami extends TileEntitySpecialRenderer {
             } else if (orientation == 3) {
                 GL11.glRotatef(180, 0, 1, 0);
             }
+            RenderAyanamiModel.applyStatueDisplayScale();
             if (statue.getWorldObj() == null) {
                 RenderAyanamiModel.renderStanding();
             } else {
                 long elapsed = statue.getWorldObj()
                     .getTotalWorldTime() - statue.getActionStartTick();
-                RenderAyanamiModel.render(statue.getAction(), elapsed, partialTickTime, 0, 0, 0, null);
+                RenderAyanamiModel.renderStatue(statue.getAction(), elapsed, partialTickTime);
             }
         } finally {
             GL11.glPopMatrix();

@@ -33,22 +33,22 @@ public final class GuiAyanamiHand extends GuiContainer {
         super.initGui();
         chat = new GuiButton(
             CHAT,
-            guiLeft + 105,
+            guiLeft + 70,
             guiTop + 22,
-            63,
+            64,
             20,
             StatCollector.translateToLocal("gui.oth.ayanami.hand.chat"));
-        chat.enabled = mayRequestChat();
+        chat.enabled = mayRequest();
         buttonList.add(chat);
     }
 
     @Override
     public void updateScreen() {
         super.updateScreen();
-        chat.enabled = mayRequestChat();
+        chat.enabled = mayRequest();
     }
 
-    private boolean mayRequestChat() {
+    private boolean mayRequest() {
         EntityPlayer player = mc.thePlayer;
         return player != null && player.isEntityAlive()
             && npc.isEntityAlive()
@@ -58,10 +58,9 @@ public final class GuiAyanamiHand extends GuiContainer {
 
     @Override
     protected void actionPerformed(GuiButton button) {
-        if (button.id == CHAT && button.enabled && mayRequestChat()) {
-            // Keep the hand window open until the server authorizes the same-target chat transition.
-            AyanamiDialogueNetwork.requestOpen(npc.getEntityId());
-        }
+        if (button != chat || !button.enabled || !mayRequest()) return;
+        // Keep the hand window open until the server authorizes the same-target chat transition.
+        AyanamiDialogueNetwork.requestOpen(npc.getEntityId());
     }
 
     @Override

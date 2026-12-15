@@ -8,7 +8,6 @@ import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.enums.Mods.Chisel;
 import static gregtech.api.enums.Mods.TinkerConstruct;
 import static gregtech.api.util.GTStructureUtility.*;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -30,6 +29,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -52,6 +52,7 @@ import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.blocks.BlockCasings2;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEEpicCokeOven extends OTHMultiMachineBase<OTEEpicCokeOven> {
 
     public int amountCoal = 0;
@@ -67,9 +68,6 @@ public class OTEEpicCokeOven extends OTHMultiMachineBase<OTEEpicCokeOven> {
     private final int depthOffSet = 48;
 
     private static IStructureDefinition<OTEEpicCokeOven> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.cocc.0") };
 
     // Structured by NewMaa
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
@@ -253,7 +251,8 @@ public class OTEEpicCokeOven extends OTHMultiMachineBase<OTEEpicCokeOven> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.cocc.0") };
     }
 
     @Override
@@ -295,23 +294,23 @@ public class OTEEpicCokeOven extends OTHMultiMachineBase<OTEEpicCokeOven> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.cocc.0"))
-            .addInfo(translateToLocal("ote.tm.cocc.1"))
-            .addInfo(translateToLocal("ote.tm.cocc.2"))
-            .addInfo(translateToLocal("ote.tm.cocc.3"))
-            .addInfo(translateToLocal("ote.tm.cocc.4"))
-            .addInfo(translateToLocal("ote.tm.cocc.5"))
-            .addInfo(translateToLocal("ote.tm.cocc.6"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.cocc.0"))
+            .addInfo(OTHLocalization.text("ote.tm.cocc.1"))
+            .addInfo(OTHLocalization.text("ote.tm.cocc.2"))
+            .addInfo(OTHLocalization.text("ote.tm.cocc.3"))
+            .addInfo(OTHLocalization.text("ote.tm.cocc.4"))
+            .addInfo(OTHLocalization.text("ote.tm.cocc.5"))
+            .addInfo(OTHLocalization.text("ote.tm.cocc.6"))
             .addPollutionAmount(114514)
             .addSeparator()
             .addInfo("§a123Technology - CoccOven")
-            .addController(translateToLocal("ote.tn.cocc"))
+            .addController(OTHLocalization.text("ote.tn.cocc"))
             .beginStructureBlock(97, 11, 97, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

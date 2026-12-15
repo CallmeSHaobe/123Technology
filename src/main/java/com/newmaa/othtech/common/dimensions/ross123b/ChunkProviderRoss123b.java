@@ -145,7 +145,8 @@ public class ChunkProviderRoss123b extends ChunkProviderSpaceLakes {
         }
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
-                for (int y = SEA_LEVEL + 1; y <= 160; y++) {
+                // The new city terrace sits above the old Y=160 loot scan ceiling.
+                for (int y = SEA_LEVEL + 1; y < COLUMN_HEIGHT; y++) {
                     if (blocks[(x * 16 + z) * COLUMN_HEIGHT + y] != Blocks.chest) continue;
                     TileEntityChest chest = new TileEntityChest();
                     RossCityLoot.fill(chest, this.world.getSeed(), (chunkX << 4) + x, (chunkZ << 4) + z);

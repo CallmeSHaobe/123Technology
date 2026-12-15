@@ -66,6 +66,8 @@ public class ItemRegister {
             .set(initItem("wrapBrains", 26, new String[] { texter("wrapBrains", "tt.wrapBrains") }));
         OTHItemList.ExoticEntanglementComputationArray.set(initItem("Exotic Entanglement Computation Array", 30));
         OTHItemList.ExoticEntanglementResolverArray.set(initItem("Exotic Entanglement Resolver Array", 31));
+        OTHItemList.AlephExoticComputationMatrix.set(initItem("\"Aleph\" Exotic Computation Matrix", 32));
+        OTHItemList.AlephExoticResolverCore.set(initItem("\"Aleph\" Exotic Resolver Core", 33));
         OTHItemList.AntimoniaPlanetDust
             .set(initItem("antimoniaPlanetDust", 64, new String[] { texter("antimoniaPlanetDust", "tt.ani") }));
         OTHItemList.PrimitiveRareEarthCatalyst

@@ -46,6 +46,7 @@ import com.gtnewhorizons.modularui.api.screen.UIBuildContext;
 import com.newmaa.othtech.common.materials.BWLiquids;
 import com.newmaa.othtech.machine.gui.OTHWirelessModeButton;
 import com.newmaa.othtech.machine.machineclass.OTHTTMultiMachineBaseEM;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
@@ -73,6 +74,7 @@ import tectech.thing.metaTileEntity.multi.base.IStatusFunction;
 import tectech.thing.metaTileEntity.multi.base.LedStatus;
 import tectech.thing.metaTileEntity.multi.base.Parameters;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
     implements IConstructable, ISurvivalConstructable {
 
@@ -105,10 +107,6 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
     protected final int HEATING_TIMER = SECOND * 10;
 
     private static IStructureDefinition<OTENQFuelGeneratorUniversal> STRUCTURE_DEFINITION = null;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.nfg.0") + ":",
-        translateToLocal("ote.cm.nfg.1") + ":", translateToLocal("ote.cm.nfg.2"), };
 
     // ===================== Constructors =====================
 
@@ -254,7 +252,9 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.nfg.0") + ":", OTHLocalization.text("ote.cm.nfg.1") + ":",
+            OTHLocalization.text("ote.cm.nfg.2"), };
     }
 
     @Override
@@ -314,30 +314,30 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.nfg.0"))
-            .addInfo(translateToLocal("ote.tm.nfg.1"))
-            .addInfo(translateToLocal("ote.tm.nfg.2"))
-            .addInfo(translateToLocal("ote.tm.nfg.3"))
-            .addInfo(translateToLocal("ote.tm.nfg.4"))
-            .addInfo(translateToLocal("ote.tm.nfg.5"))
-            .addInfo(translateToLocal("ote.tm.nfg.6"))
-            .addInfo(translateToLocal("ote.tm.nfg.7"))
-            .addInfo(translateToLocal("ote.tm.nfg.8"))
-            .addInfo(translateToLocal("ote.tm.nfg.9"))
-            .addInfo(translateToLocal("ote.tm.nfg.10"))
-            .addInfo(translateToLocal("ote.tm.nfg.12"))
-            .addInfo(translateToLocal("ote.tm.nfg.13"))
-            .addInfo(translateToLocal("ote.tm.nfg.14"))
-            .addInfo(translateToLocal("ote.tm.nfg.15"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.nfg.0"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.1"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.2"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.3"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.4"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.5"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.6"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.7"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.8"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.9"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.10"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.12"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.13"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.14"))
+            .addInfo(OTHLocalization.text("ote.tm.nfg.15"))
             .addSeparator()
             .addInfo("§b123Technology - KING OF GENERATORS , FOR THE GOD PIGEON")
-            .addController(translateToLocal("ote.tm.nfg.16"))
+            .addController(OTHLocalization.text("ote.tm.nfg.16"))
             .beginStructureBlock(6, 4, 9, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

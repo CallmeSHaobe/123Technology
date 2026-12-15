@@ -2,12 +2,12 @@ package com.newmaa.othtech.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.GregTechAPI.sBlockCasingsDyson;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Textures.BlockIcons.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofFrame;
-import static net.minecraft.util.StatCollector.translateToLocal;
 import static tectech.thing.casing.TTCasingsContainer.*;
 
 import java.util.Arrays;
@@ -57,6 +57,7 @@ import gtPlusPlus.core.block.ModBlocks;
 import gtnhintergalactic.recipe.IGRecipeMaps;
 import tectech.thing.block.BlockQuantumGlass;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
 
     private byte mode = 0;
@@ -79,9 +80,6 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
     // Server-side runtime state only. The base shape and its hatch lists do not include the BB module.
     private OTEBBPlasmaForgeModule bbModule;
     private boolean bbDockReady;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.mifo.0") };
 
     // Structured by JulianChum Version 1 & 2
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
@@ -358,11 +356,11 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + text("otht.con") + ":", text("ote.cm.mifo.0") };
     }
 
     private String[][] shapeWithBBFacades() {
-        // A compact overlay owns only the new front/back face plates; the stock compressed shape is unchanged.
+        // A compact overlay owns only the new front/back faceplates; the stock compressed shape is unchanged.
         String[][] facades = ShapeLoader
             .loadCompressed("/assets/123technology/structures/ote/OTEMegaIsaForge_shapeBBFacades.shape.gz");
         int hStart = horizontalOffSet - 1;
@@ -470,23 +468,27 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.mifo.0"))
-            .addInfo(translateToLocal("ote.tm.mifo.1"))
-            .addInfo(translateToLocal("ote.tm.mifo.2"))
-            .addInfo(translateToLocal("ote.tm.mifo.3"))
-            .addInfo(translateToLocal("ote.tm.mifo.4"))
-            .addInfo(translateToLocal("ote.tm.mifo.5"))
+        tt.addMachineType(text("ote.tm.mifo.0"))
+            .addInfo(text("ote.tm.mifo.1"))
+            .addInfo(text("ote.tm.mifo.2"))
+            .addInfo(text("ote.tm.mifo.3"))
+            .addInfo(text("ote.tm.mifo.4"))
+            .addInfo(text("ote.tm.mifo.5"))
             .addTecTechHatchInfo()
             .addSeparator()
+            .addInfo(EnumChatFormatting.AQUA + text("ote.tm.mifo.6"))
+            .addInfo(EnumChatFormatting.AQUA + text("ote.tm.mifo.7"))
+            .addInfo(EnumChatFormatting.AQUA + text("ote.tm.mifo.8"))
+            .addSeparator()
             .addInfo("§a123Technology - Make ISA great again!")
-            .addController(translateToLocal("ote.tn.mifo"))
+            .addController(text("ote.tn.mifo"))
             .beginStructureBlock(64, 50, 64, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
-            .addMufflerHatch(translateToLocal("oth.hint.any_muffler_hatch"), 1)
+            .addInputBus(text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(text("oth.hint.any_energy_hatch"), 1)
+            .addMufflerHatch(text("oth.hint.any_muffler_hatch"), 1)
             .toolTipFinisher();
         return tt;
     }

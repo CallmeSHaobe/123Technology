@@ -74,7 +74,10 @@ public class OTEModelAyanami extends TileEntity {
     }
 
     private void readAction(NBTTagCompound nbt) {
-        action = AyanamiAction.fromId(nbt.getString(ACTION_TAG));
-        actionStartTick = Math.max(0L, nbt.getLong(ACTION_START_TICK_TAG));
+        String id = nbt.getString(ACTION_TAG);
+        action = AyanamiAction.fromId(id);
+        // Missing or obsolete presets fall back to a fresh standing loop, never a one-shot clock.
+        actionStartTick = action.getId()
+            .equals(id) ? Math.max(0L, nbt.getLong(ACTION_START_TICK_TAG)) : 0L;
     }
 }

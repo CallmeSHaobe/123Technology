@@ -6,7 +6,6 @@ import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 import static gregtech.api.util.GTStructureUtility.ofCoil;
-import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
 
@@ -23,6 +22,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 import com.newmaa.othtech.utils.Utils;
 
 import bartworks.API.BorosilicateGlass;
@@ -53,6 +53,7 @@ import gtPlusPlus.core.block.ModBlocks;
 import gtPlusPlus.core.util.minecraft.FluidUtils;
 import gtPlusPlus.xmod.gregtech.common.blocks.textures.TexturesGtBlock;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEMegaEBFGTpp extends OTHMultiMachineBase<OTEMegaEBFGTpp> {
 
     private HeatingCoilLevel coilLevel;
@@ -62,9 +63,6 @@ public class OTEMegaEBFGTpp extends OTHMultiMachineBase<OTEMegaEBFGTpp> {
     private byte glassTier;
 
     private boolean lava = false;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":", translateToLocal("ote.cm.eec.0") };
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
@@ -264,7 +262,8 @@ public class OTEMegaEBFGTpp extends OTHMultiMachineBase<OTEMegaEBFGTpp> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            OTHLocalization.text("ote.cm.eec.0") };
     }
 
     @Override
@@ -317,27 +316,27 @@ public class OTEMegaEBFGTpp extends OTHMultiMachineBase<OTEMegaEBFGTpp> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.mebf.0"))
-            .addInfo(translateToLocal("ote.tm.mebf.1"))
-            .addInfo(translateToLocal("ote.tm.mebf.2"))
-            .addInfo(translateToLocal("ote.tm.mebf.3"))
-            .addInfo(translateToLocal("ote.tm.mebf.4"))
-            .addInfo(translateToLocal("ote.tm.mebf.5"))
-            .addInfo(translateToLocal("ote.tm.mebf.6"))
-            .addInfo(translateToLocal("ote.tm.mebf.7"))
-            .addInfo(translateToLocal("oth.tm.pollution"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.mebf.0"))
+            .addInfo(OTHLocalization.text("ote.tm.mebf.1"))
+            .addInfo(OTHLocalization.text("ote.tm.mebf.2"))
+            .addInfo(OTHLocalization.text("ote.tm.mebf.3"))
+            .addInfo(OTHLocalization.text("ote.tm.mebf.4"))
+            .addInfo(OTHLocalization.text("ote.tm.mebf.5"))
+            .addInfo(OTHLocalization.text("ote.tm.mebf.6"))
+            .addInfo(OTHLocalization.text("ote.tm.mebf.7"))
+            .addInfo(OTHLocalization.text("oth.tm.pollution"))
             .addPollutionAmount(128000)
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - EBF")
-            .addController(translateToLocal("ote.tn.mebf"))
+            .addController(OTHLocalization.text("ote.tn.mebf"))
             .beginStructureBlock(15, 20, 15, false)
-            .addInputBus(translateToLocal("oth.hint.any_input_bus"), 1)
-            .addOutputBus(translateToLocal("oth.hint.any_output_bus"), 1)
-            .addInputHatch(translateToLocal("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(translateToLocal("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(translateToLocal("oth.hint.any_energy_hatch"), 1)
-            .addMufflerHatch(translateToLocal("oth.hint.any_muffler_hatch"), 2)
+            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_input_hatch"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
+            .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)
+            .addMufflerHatch(OTHLocalization.text("oth.hint.any_muffler_hatch"), 2)
             .addSubChannelUsage(GTStructureChannels.HEATING_COIL)
             .toolTipFinisher();
         return tt;

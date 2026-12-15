@@ -19,6 +19,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.machine.machineclass.OTHProcessingLogic;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.HeatingCoilLevel;
@@ -34,6 +35,7 @@ import gregtech.api.util.OverclockCalculator;
 import gregtech.api.util.ParallelHelper;
 import gregtech.common.tileentities.machines.multi.MTEElectricBlastFurnace;
 
+@IMetaTileEntity.SkipGenerateDescription
 public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
 
     private int mHeatingCapacity = 0;
@@ -41,10 +43,6 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
     private static final int CASING_INDEX = 11;
-
-    private static final String[] description = new String[] {
-        EnumChatFormatting.AQUA + translateToLocal("otht.con") + ":",
-        EnumChatFormatting.GOLD + translateToLocal("ote.cm.imba.0") };
 
     private static final IStructureDefinition<MTEElectricBlastFurnace> STRUCTURE_DEFINITION = StructureDefinition
         .<MTEElectricBlastFurnace>builder()
@@ -150,7 +148,8 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return description;
+        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+            EnumChatFormatting.GOLD + OTHLocalization.text("ote.cm.imba.0") };
     }
 
     @Override
@@ -163,33 +162,33 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(translateToLocal("ote.tm.imba.0"))
-            .addInfo(translateToLocal("ote.tm.imba.1"))
-            .addInfo(translateToLocal("ote.tm.imba.2"))
-            .addInfo(translateToLocal("ote.tm.imba.3"))
-            .addInfo(translateToLocal("ote.tm.imba.4"))
-            .addInfo(translateToLocal("ote.tm.imba.5"))
-            .addInfo(translateToLocal("ote.tm.imba.6"))
-            .addInfo(translateToLocal("ote.tm.imba.7"))
-            .addInfo(translateToLocal("ote.tm.imba.8"))
-            .addInfo(translateToLocal("ote.tm.imba.9"))
-            .addInfo(translateToLocal("ote.tm.imba.10"))
+        tt.addMachineType(OTHLocalization.text("ote.tm.imba.0"))
+            .addInfo(OTHLocalization.text("ote.tm.imba.1"))
+            .addInfo(OTHLocalization.text("ote.tm.imba.2"))
+            .addInfo(OTHLocalization.text("ote.tm.imba.3"))
+            .addInfo(OTHLocalization.text("ote.tm.imba.4"))
+            .addInfo(OTHLocalization.text("ote.tm.imba.5"))
+            .addInfo(OTHLocalization.text("ote.tm.imba.6"))
+            .addInfo(OTHLocalization.text("ote.tm.imba.7"))
+            .addInfo(OTHLocalization.text("ote.tm.imba.8"))
+            .addInfo(OTHLocalization.text("ote.tm.imba.9"))
+            .addInfo(OTHLocalization.text("ote.tm.imba.10"))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(5, 4, 5, true)
-            .addController(translateToLocal("oth.hint.front_bottom"))
-            .addCasingInfoRange(translateToLocal("oth.hint.heat_proof_casing"), 0, 15, false)
+            .addController(OTHLocalization.text("oth.hint.front_bottom"))
+            .addCasingInfoRange(OTHLocalization.text("oth.hint.heat_proof_casing"), 0, 15, false)
             .addOtherStructurePart(
-                translateToLocal("oth.hint.heating_coils"),
-                translateToLocal("oth.hint.two_middle_layers"))
-            .addMaintenanceHatch(translateToLocal("oth.hint.any_bottom_casing"), 3)
-            .addMufflerHatch(translateToLocal("oth.hint.top_middle"), 2)
-            .addInputBus(translateToLocal("oth.hint.any_bottom_casing"), 3)
-            .addInputHatch(translateToLocal("oth.hint.any_bottom_casing"), 3)
-            .addOutputBus(translateToLocal("oth.hint.any_bottom_casing"), 3)
-            .addOutputHatch(translateToLocal("oth.hint.fluid_outputs_bottom"))
-            .addOutputHatch(translateToLocal("oth.hint.pollution_gases_top"), 1)
-            .addStructureInfo(translateToLocal("oth.hint.pollution_scales_muffler"))
-            .addInfo("§7§l" + translateToLocal("oth.tooltip.author") + "§4§l§m勃艮第大公,疯狂的富婆§4§l---§c§lSafariXiu☆")
+                OTHLocalization.text("oth.hint.heating_coils"),
+                OTHLocalization.text("oth.hint.two_middle_layers"))
+            .addMaintenanceHatch(OTHLocalization.text("oth.hint.any_bottom_casing"), 3)
+            .addMufflerHatch(OTHLocalization.text("oth.hint.top_middle"), 2)
+            .addInputBus(OTHLocalization.text("oth.hint.any_bottom_casing"), 3)
+            .addInputHatch(OTHLocalization.text("oth.hint.any_bottom_casing"), 3)
+            .addOutputBus(OTHLocalization.text("oth.hint.any_bottom_casing"), 3)
+            .addOutputHatch(OTHLocalization.text("oth.hint.fluid_outputs_bottom"))
+            .addOutputHatch(OTHLocalization.text("oth.hint.pollution_gases_top"), 1)
+            .addStructureInfo(OTHLocalization.text("oth.hint.pollution_scales_muffler"))
+            .addInfo("§7§l" + OTHLocalization.text("oth.tooltip.author") + OTHLocalization.text("ote.tm.imba.12"))
             .addSeparator()
             .addInfo("§4§l123Technology - IMBA")
             .toolTipFinisher();
