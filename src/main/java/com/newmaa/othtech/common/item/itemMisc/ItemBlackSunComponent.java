@@ -34,8 +34,6 @@ public final class ItemBlackSunComponent extends Item {
         "solaronPurified", "solaronPlate", "solaronFrame" };
     public static final String[] FLUIDS = { "solaron", "excited", "degenerate", "superstable", "void", "polar",
         "condensate" };
-    // The two solar fluids and Nullity already have full-colour animated sprites.
-    private static final int[] COLORS = { 0xffffff, 0xffffff, 0x8673ff, 0xcb64ff, 0xffffff, 0x39eed5, 0xff6277 };
     private static ItemBlackSunComponent instance;
     @SideOnly(Side.CLIENT)
     private IIcon[] icons;
@@ -50,12 +48,12 @@ public final class ItemBlackSunComponent extends Item {
         instance = new ItemBlackSunComponent();
         GameRegistry.registerItem(instance, "blackSunComponents");
         for (int i = 0; i < FLUIDS.length; i++) {
-            final int color = COLORS[i];
             Fluid f = new Fluid("oth.blacksun." + FLUIDS[i]) {
 
                 @Override
                 public int getColor() {
-                    return 0xff000000 | color;
+                    // All seven animated sprites are already in full colour.
+                    return 0xffffffff;
                 }
             };
             f.setLuminosity(i == 4 ? 0 : 10)
