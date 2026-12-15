@@ -15,6 +15,7 @@ import com.newmaa.othtech.common.recipemap.recipeMapFrontends.DeepSeikoBECFronte
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.OTH_GeneralFrontend;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.OTH_GeneralFrontendFireRocket;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.VoidNexusUpgradeFrontend;
+import com.newmaa.othtech.recipe.blacksun.BlackSunPreview;
 
 import goodgenerator.client.GUI.GGUITextures;
 import goodgenerator.loader.Loaders;
@@ -56,6 +57,7 @@ public class Recipemaps {
             .minInputs(0, 0)
             .dontUseProgressBar()
             .frontend(VoidNexusUpgradeFrontend::new)
+            .neiSpecialInfoFormatter(info -> BlackSunPreview.description(info.recipe))
             .neiRecipeComparator(Comparator.comparingInt(recipe -> recipe.mSpecialValue))
             .neiHandlerInfo(
                 builder -> builder.setDisplayStack(controller.get(1))
