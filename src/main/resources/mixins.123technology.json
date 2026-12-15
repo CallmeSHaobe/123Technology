@@ -22,7 +22,8 @@
     "PositronCannonArmsMixin",
     "LonginusThrowPoseMixin",
     "VoidNexusSkyMixin",
-    "CircuitComponentFakeItemOTHMixin"
+    "CircuitComponentFakeItemOTHMixin",
+    "BlackSunFluidTooltipMixin"
   ],
   "server": []
 }
