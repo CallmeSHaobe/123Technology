@@ -147,8 +147,6 @@ public final class RossCity {
         Stamper stamper = new Stamper(blocks, metadata, chunkX, chunkZ, seed);
         fillTerrain(stamper, chunkX, chunkZ, terrain);
         boolean combined = terrain.seaLevel != RossTerrain.SURFACE_SEA;
-        // Keep surface lots out of the garage, tunnel and the short apron north of it.
-        if (!combined && (chunkX == -1 || chunkX == 0) && chunkZ >= -46 && chunkZ <= -30) return;
         if (combined && NervHeadquarters.intersects(chunkX, chunkZ)) {
             NervHeadquarters.stamp(blocks, metadata, chunkX, chunkZ, seed);
             return;

@@ -30,13 +30,21 @@ public final class GateCheck {
 
     static void gate(long seed, boolean draw) throws Exception {
         int signs = 0, path = 0;
+        Block[] street = new Block[65536];
+        byte[] data = new byte[65536];
         for (int cz = -60; cz <= 0; cz++) for (int cx = -12; cx < 12; cx++) {
             if (cz > -30 && (cx < -1 || cx > 1)) continue;
             chunk(seed,cx,cz);
+            boolean aboveTunnel = cz >= -40 && cz <= -30 && cx >= -1 && cx <= 1;
+            if (aboveTunnel) TokyoDistrict.stamp(street,data,cx,cz,seed);
             for (int i=0; i<256; i++) {
                 int x = cx*16+i/16, z = cz*16+i%16, l = i*256;
-                if (x==8 && z>=-632 && z<=8 || z==-632 && x>=8 && x<=43 || x==43 && z>=-751 && z<=-632
-                    || z==-751 && x>=9 && x<=43 || x==9 && z>=-751 && z<=-726) {
+                // Compare both lanes outside the cyan guide and its eastbound turn.
+                if (aboveTunnel && x >= -4 && x <= 20 && Math.abs(x-8)>3 && !(x>=8 && Math.abs(z+632)<=3)) {
+                    assertAt(b[l+80]==street[l+80] && m[l+80]==data[l+80],"avenue above tunnel",x,z);
+                }
+                if (x==8 && z>=-632 && z<=8 || z==-632 && x>=8 && x<=51 || x==51 && z>=-751 && z<=-632
+                    || z==-751 && x>=17 && x<=51 || x==17 && z>=-751 && z<=-726) {
                     assertAt(b[l+80]!=null && b[l+81]==null && b[l+82]==null,"blocked path",x,z);
                     path++;
                 }
@@ -44,11 +52,14 @@ public final class GateCheck {
                     assertAt(b[l+94]!=null,"missing gantry",x,z);
                     signs++;
                 }
-                if (x==9 && z==-724) assertAt(b[l+81]==Blocks.iron_door && b[l+82]==Blocks.iron_door,"door",x,z);
-                if (x==9 && Math.abs(z+724)==1) assertAt(b[l+81]==Blocks.stone_pressure_plate,"plate",x,z);
-                if (x==0 && z>=-722 && z<=-504) {
+                if (x==17 && z==-724) assertAt(b[l+81]==Blocks.iron_door && b[l+82]==Blocks.iron_door,"door",x,z);
+                if (x==17 && Math.abs(z+724)==1) assertAt(b[l+81]==Blocks.stone_pressure_plate,"plate",x,z);
+                if (x==8 && z==-550) assertAt(b[l+31]==Blocks.lapis_block,"return pad",x,z);
+                if (Math.abs(x-8)<=10 && z>=-722 && z<=-493) {
                     int y = NorthPassage.road(false,z);
                     assertAt(b[l+y]!=null && b[l+y+2]==null && b[l+y+3]==null,"tunnel",x,z);
+                    assertAt(NorthPassage.insideTunnel(false,x+.5,y+1,z+.5),"curtain coverage",x,z);
+                    assertAt(!NorthPassage.insideTunnel(false,x+.5,y+13,z+.5),"outside curtain",x,z);
                 }
                 if (draw && z+SHIFT<256) {
                     int idx = ((x+256)*512+z+SHIFT+256)*256;
@@ -57,9 +68,9 @@ public final class GateCheck {
                 }
             }
         }
-        if(signs!=5 || path!=854) throw new AssertionError("signs="+signs+" path="+path);
+        if(signs!=5 || path!=862) throw new AssertionError("signs="+signs+" path="+path);
         System.out.println(seed+" G-01: "+path+" clear route columns, "+signs+" gantries, door, plates and slope passed");
-        if (draw) DistrictPreview.render("gate",2160,1440,Math.PI+.055,-.098,2.30,3,103,-777+SHIFT,false);
+        if (draw) DistrictPreview.render("gate",2160,1440,Math.PI+.055,-.098,2.30,11,103,-777+SHIFT,false);
     }
 
     static void rim(long seed) {
@@ -119,7 +130,7 @@ public final class GateCheck {
         Graphics2D g=map.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setColor(new Color(0x72fff9));g.setStroke(new BasicStroke(5));
-        g.drawPolyline(new int[]{1027,1027,1038,1038,1027,1027},new int[]{1027,813,813,774,774,783},6);
+        g.drawPolyline(new int[]{1027,1027,1041,1041,1030,1030},new int[]{1027,813,813,774,774,783},6);
         g.drawOval(1009,765,36,36);
         g.setColor(new Color(0x081622));g.fillRoundRect(1053,762,238,46,8,8);
         g.setFont(new Font("SansSerif",Font.BOLD,24));g.setColor(Color.WHITE);g.drawString("G-01  /  GEOFRONT",1065,794);

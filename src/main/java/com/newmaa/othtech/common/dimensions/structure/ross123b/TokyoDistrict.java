@@ -83,9 +83,8 @@ final class TokyoDistrict {
             landmark(u, v);
             return;
         }
-        // Do not put half a building on the west side of the garage's two protected chunks.
-        if (bx == -56 && u > 0 && bz >= -696 && bz <= -440) return;
-        if (bx == 72 && u < 0 && bz == -696) return; // G-01 tower and east approach
+        // Reserve only the two inward half-blocks flanking G-01. The buried approach needs no lots.
+        if (bz == -696 && (bx == -56 && u > 0 || bx == 72 && u < 0)) return;
         long plan = TokyoLift.plan(seed, bx, bz);
         // Rotate entire blocks, not individual chunk slices. Preserve the alleys between the four lots.
         stairFacing = v > 0 ? 2 : 3;

@@ -10,6 +10,7 @@ package = 'com.newmaa.othtech.common.dimensions.structure.ross123b'
 source = Path('src/main/java') / package.replace('.', '/')
 files = [source / (name + '.java') for name in ('RossTerrain', 'RossCity', 'TokyoDistrict', 'TokyoLift', 'RossGeoFront')]
 files.extend([source / 'RossRim.java', source / 'NorthGate.java', source.parents[1] / 'geofront/NorthPassage.java'])
+files.extend([source.parents[1] / 'geofront/NorthTransit.java', source.parents[1] / 'dogma/CentralDogmaTransit.java'])
 files.extend(Path(__file__).with_name(name) for name in ('DistrictPreview.java', 'LiftAtlas.java', 'GateCheck.java'))
 # Inert block tokens; no FML bootstrap, tile entities or neighbour updates.
 names = sorted(set(re.findall(r'\bBlocks\.(\w+)', '\n'.join(f.read_text(encoding='utf8') for f in files))))

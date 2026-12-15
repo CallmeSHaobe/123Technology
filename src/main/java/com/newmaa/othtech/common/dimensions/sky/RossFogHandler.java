@@ -4,16 +4,20 @@ import java.nio.FloatBuffer;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.entity.RenderManager;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.potion.Potion;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.EntityViewRenderEvent;
+import net.minecraftforge.client.event.RenderWorldLastEvent;
 
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
 import com.newmaa.othtech.common.dimensions.dogma.WorldProviderCentralDogma;
 import com.newmaa.othtech.common.dimensions.geofront.NorthPassage;
+import com.newmaa.othtech.common.dimensions.geofront.NorthTransit;
 import com.newmaa.othtech.common.dimensions.geofront.WorldProviderGeoFront;
 import com.newmaa.othtech.common.dimensions.ross123b.ChunkProviderRoss123b;
 import com.newmaa.othtech.common.dimensions.ross123b.WorldProviderRoss123b;
@@ -27,6 +31,46 @@ public class RossFogHandler {
 
     private final FloatBuffer terrainColor = BufferUtils.createFloatBuffer(4);
     private float strength;
+
+    private static boolean inNorthTunnel(EntityLivingBase view) {
+        if (view == null || view.worldObj == null) return false;
+        boolean lower = view.worldObj.provider instanceof WorldProviderGeoFront;
+        return (lower || view.worldObj.provider instanceof WorldProviderRoss123b)
+            && NorthPassage.insideTunnel(lower, view.posX, view.boundingBox.minY, view.posZ);
+    }
+
+    // Depth-tested, unlit blackout at the transfer seam, including when terrain fog is disabled.
+    @SubscribeEvent
+    public void onTunnelCurtain(RenderWorldLastEvent event) {
+        EntityLivingBase view = Minecraft.getMinecraft().renderViewEntity;
+        if (!inNorthTunnel(view)) return;
+        boolean lower = view.worldObj.provider instanceof WorldProviderGeoFront;
+        int z = NorthPassage.curtainZ(lower);
+        int x = lower ? 0 : NorthTransit.SURFACE_X;
+        int y = NorthPassage.road(lower, z) + 1;
+        GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_DEPTH_BUFFER_BIT);
+        GL11.glPushMatrix();
+        try {
+            GL11.glTranslated(x - RenderManager.renderPosX, y - RenderManager.renderPosY, z - RenderManager.renderPosZ);
+            GL11.glDisable(GL11.GL_TEXTURE_2D);
+            GL11.glDisable(GL11.GL_FOG);
+            GL11.glDisable(GL11.GL_LIGHTING);
+            GL11.glDisable(GL11.GL_BLEND);
+            GL11.glDisable(GL11.GL_CULL_FACE);
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
+            GL11.glDepthMask(false);
+            GL11.glColor4f(0, 0, 0, 1);
+            GL11.glBegin(GL11.GL_QUADS);
+            GL11.glVertex3i(-10, 0, 0);
+            GL11.glVertex3i(11, 0, 0);
+            GL11.glVertex3i(11, 12, 0);
+            GL11.glVertex3i(-10, 12, 0);
+            GL11.glEnd();
+        } finally {
+            GL11.glPopMatrix();
+            GL11.glPopAttrib();
+        }
+    }
 
     // Fade below the rim into GeoFront, and above the mountains into space.
     static float haze(EntityLivingBase camera, Block block, float partialTicks) {
@@ -65,6 +109,10 @@ public class RossFogHandler {
     @SubscribeEvent
     public void onFogColors(EntityViewRenderEvent.FogColors event) {
         strength = 0;
+        if (inNorthTunnel(event.entity)) {
+            event.red = event.green = event.blue = 0;
+            return;
+        }
         World world = event.entity == null ? null : event.entity.worldObj;
         float mist = mist(event.entity, event.block);
         if (mist > 0) {
@@ -97,8 +145,10 @@ public class RossFogHandler {
     @SubscribeEvent
     public void onRenderFog(EntityViewRenderEvent.RenderFogEvent event) {
         float mist = mist(event.entity, event.block);
-        if (mist > 0 && event.fogMode >= 0) {
-            float end = 0.65F + (event.farPlaneDistance - 0.65F) * (1 - mist) * (1 - mist);
+        boolean tunnel = inNorthTunnel(event.entity);
+        if ((tunnel || mist > 0) && event.fogMode >= 0) {
+            float far = tunnel ? Math.min(32F, event.farPlaneDistance) : event.farPlaneDistance;
+            float end = 0.65F + (far - 0.65F) * (1 - mist) * (1 - mist);
             GL11.glFogi(GL11.GL_FOG_MODE, GL11.GL_LINEAR);
             GL11.glFogf(GL11.GL_FOG_START, end * (1 - mist) * 0.6F);
             GL11.glFogf(GL11.GL_FOG_END, end);

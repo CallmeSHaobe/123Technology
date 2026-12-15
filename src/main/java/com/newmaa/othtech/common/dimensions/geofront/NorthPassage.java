@@ -19,15 +19,16 @@ public final class NorthPassage {
     }
 
     private static Block paving(boolean lower, int x, int z) {
-        int padX = lower ? 8 : 0, padZ = lower ? -1760 : -550;
+        int padX = lower ? NorthTransit.EXIT_X : 0, padZ = lower ? NorthTransit.EXIT_Z : NorthTransit.SAFE_Z;
         if (Math.abs(x - padX) <= 1 && Math.abs(z - padZ) <= 1) return Blocks.lapis_block;
         return Math.abs(x) == 7 || x == 0 && (z & 7) < 4 ? Blocks.quartz_block : Blocks.stone;
     }
 
     public static void stamp(Block[] blocks, byte[] meta, int cx, int cz, boolean lower) {
-        if (cx != -1 && cx != 0) return;
+        int axis = lower ? 0 : NorthTransit.SURFACE_X;
+        if (cx < (axis - 12 >> 4) || cx > (axis + 12 >> 4)) return;
         for (int i = 0; i < 256; i++) {
-            int x = (cx << 4) + (i >> 4), z = (cz << 4) + (i & 15);
+            int x = (cx << 4) + (i >> 4) - axis, z = (cz << 4) + (i & 15);
             int edge = Math.abs(x);
             if (edge > 12 || (lower ? z < -1840 || z > -193 : z < -736 || z > -465)) continue;
             int y = road(lower, z), base = (i << 8) + y;
@@ -106,10 +107,24 @@ public final class NorthPassage {
         }
     }
 
+    public static boolean insideTunnel(boolean lower, double x, double y, double z) {
+        if (lower ? z < -1840 || z > MOUTH : z < FRONT + 1 || z >= -465) return false;
+        if (!lower) x -= NorthTransit.SURFACE_X;
+        int floor = road(lower, (int) Math.floor(z));
+        return x >= -10 && x < 11 && y >= floor && y < floor + 13;
+    }
+
+    public static int curtainZ(boolean lower) {
+        // Just beyond each trigger, never between an arrival point and its exit.
+        return lower ? NorthTransit.UP + NorthTransit.OFFSET - 1 : NorthTransit.DOWN + 1;
+    }
+
     public static float fog(boolean lower, double x, double y, double z) {
-        double local = z + (lower ? 1280 : 0);
-        if (x < -10 || x >= 11 || y < (lower ? 208 : 32) || y >= (lower ? 220 : 44)) return 0;
-        double distance = Math.min(Math.abs(local + 504), Math.abs(local + 528));
+        double local = lower ? NorthTransit.mapZ(z, true) : z;
+        if (!lower) x -= NorthTransit.SURFACE_X;
+        int feet = NorthTransit.feet(lower);
+        if (x < -10 || x >= 11 || y < feet || y >= feet + NorthTransit.CLEARANCE) return 0;
+        double distance = Math.min(Math.abs(local - NorthTransit.DOWN), Math.abs(local - NorthTransit.UP));
         double t = Math.min(1, Math.max(0, (11 - distance) / 8));
         return (float) (t * t * (3 - 2 * t));
     }

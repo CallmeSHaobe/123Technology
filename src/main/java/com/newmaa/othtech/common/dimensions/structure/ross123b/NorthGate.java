@@ -1,5 +1,6 @@
 package com.newmaa.othtech.common.dimensions.structure.ross123b;
 
+import static com.newmaa.othtech.common.dimensions.geofront.NorthTransit.SURFACE_X;
 import static java.lang.Math.abs;
 import static java.lang.Math.max;
 
@@ -19,7 +20,8 @@ public final class NorthGate {
         if (cx < -3 || cx > 3 || cz < -48 || cz > 0) return;
         Stamper out = new Stamper(blocks, meta, cx, cz, 0);
         for (int i = 0; i < 256; i++) {
-            int x = cx * 16 + i / 16, z = cz * 16 + i % 16;
+            int worldX = cx * 16 + i / 16, z = cz * 16 + i % 16;
+            int x = worldX - SURFACE_X;
             if (z > 8) continue;
             int a = abs(x), depth = z + 724;
             if (a <= 48 && z >= -768 && z <= -641) {
@@ -31,36 +33,36 @@ public final class NorthGate {
                     }
                     boolean road = a <= 12 || a >= 38 || z <= -741 || z >= -652;
                     boolean trim = a == 37 || a == 48 || z == -740 && a > 12;
-                    out.put(x, 80, z, trim ? Blocks.quartz_block : road ? Blocks.stone : Blocks.stonebrick, 0);
+                    out.put(worldX, 80, z, trim ? Blocks.quartz_block : road ? Blocks.stone : Blocks.stonebrick, 0);
                 }
                 if (a <= 32 && depth >= 0 && depth < 48) hall(out, x, z, depth);
-                if (depth == 0 && abs(x - 9) <= 1) out.put(x, 85 + abs(x - 9), z, Blocks.glowstone, 0);
+                if (depth == 0 && abs(x - 9) <= 1) out.put(worldX, 85 + abs(x - 9), z, Blocks.glowstone, 0);
                 if (depth >= -16 && depth <= -10 && x >= -22 && x <= -14) {
                     boolean wall = x == -22 || x == -14 || depth == -16 || depth == -10;
                     if (wall && !(x == -14 && depth == -13)) {
-                        out.put(x, 81, z, Blocks.stonebrick, 2);
+                        out.put(worldX, 81, z, Blocks.stonebrick, 2);
                         if (x % 4 == 0 || depth == -10) {
-                            for (int y = 82; y <= 84; y++) out.put(x, y, z, Blocks.iron_block, 0);
-                        } else if (x + depth < -29) out.put(x, 82, z, Blocks.stained_glass, 9);
+                            for (int y = 82; y <= 84; y++) out.put(worldX, y, z, Blocks.iron_block, 0);
+                        } else if (x + depth < -29) out.put(worldX, 82, z, Blocks.stained_glass, 9);
                     }
-                    if (x - depth > -9) out.put(x, 85, z, Blocks.stone_slab, 0);
-                    if (x == -18 && depth == -12) out.put(x, 81, z, Blocks.planks, 0);
+                    if (x - depth > -9) out.put(worldX, 85, z, Blocks.stone_slab, 0);
+                    if (x == -18 && depth == -12) out.put(worldX, 81, z, Blocks.planks, 0);
                 }
                 if (depth == -13 && x >= -13 && x <= -5) {
-                    if (x == -13) out.put(x, 81, z, Blocks.iron_block, 0);
-                    out.put(x, 82, z, Blocks.stained_hardened_clay, (x & 2) == 0 ? 14 : 0);
+                    if (x == -13) out.put(worldX, 81, z, Blocks.iron_block, 0);
+                    out.put(worldX, 82, z, Blocks.stained_hardened_clay, (x & 2) == 0 ? 14 : 0);
                 }
                 if (depth >= -10 && depth <= 9 && a >= 24 && a <= 34) beacon(out, x, z, depth);
                 if (a >= 16 && a <= 33 && depth >= -36 && depth <= -16) {
-                    if ((a - 16) % 4 == 0 || depth == -16) out.put(x, 80, z, Blocks.quartz_block, 0);
+                    if ((a - 16) % 4 == 0 || depth == -16) out.put(worldX, 80, z, Blocks.quartz_block, 0);
                     if (a == 32 && depth == -17) {
-                        for (int y = 81; y <= 87; y++) out.put(x, y, z, Blocks.iron_bars, 0);
-                        out.put(x, 88, z, Blocks.glowstone, 0);
+                        for (int y = 81; y <= 87; y++) out.put(worldX, y, z, Blocks.iron_bars, 0);
+                        out.put(worldX, 88, z, Blocks.glowstone, 0);
                     }
                 }
             }
-            guide(out, x, z);
-            signs(out, x, z);
+            guide(out, worldX, z);
+            signs(out, worldX, z);
         }
     }
 
@@ -90,13 +92,13 @@ public final class NorthGate {
             if (depth == 47 && a <= 16) {
                 b = NervHeadquarters.emblemAt(x + 16, 30 - h) ? Blocks.redstone_block : Blocks.quartz_block;
             }
-            out.put(x, 80 + h, z, b, m);
+            out.put(x + SURFACE_X, 80 + h, z, b, m);
         }
         if (depth >= 10 && depth < 39 && x >= -16 && x < 16) {
-            if (NervHeadquarters.emblemAt(x + 16, depth - 10)) out.put(x, 110, z, Blocks.redstone_block, 0);
+            if (NervHeadquarters.emblemAt(x + 16, depth - 10)) out.put(x + SURFACE_X, 110, z, Blocks.redstone_block, 0);
         }
         if (a == 31 || depth == 1 || depth == 46)
-            out.put(x, 111, z, (x + z) % 6 == 0 ? Blocks.glowstone : Blocks.iron_block, 0);
+            out.put(x + SURFACE_X, 111, z, (x + z) % 6 == 0 ? Blocks.glowstone : Blocks.iron_block, 0);
     }
 
     private static void beacon(Stamper out, int x, int z, int depth) {
@@ -118,27 +120,28 @@ public final class NorthGate {
                 b = Blocks.stained_hardened_clay;
                 m = 14;
             } else if (abs(u) <= 1 && abs(v) >= 4) b = h % 5 == 0 ? Blocks.glowstone : Blocks.stained_glass;
-            out.put(x, 80 + h, z, b, m);
+            out.put(x + SURFACE_X, 80 + h, z, b, m);
         }
     }
 
-    // The door faces north. Approach from the city along +X, loop round, then head south through X=9.
+    // The door faces north. Loop around the east tower and return along the side-door axis.
     private static void guide(Stamper out, int x, int z) {
         int side, along;
-        if (z >= -632 && abs(x - 8) <= 3) {
-            side = x - 8;
+        int local = x - SURFACE_X;
+        if (z >= -632 && abs(local) <= 3) {
+            side = local;
             along = -z;
-        } else if (x >= 8 && x <= 43 && abs(z + 632) <= 3) {
+        } else if (local >= 0 && local <= 43 && abs(z + 632) <= 3) {
             side = z + 632;
             along = x;
-        } else if (abs(x - 43) <= 3 && z >= -751 && z <= -632) {
-            side = x - 43;
+        } else if (abs(local - 43) <= 3 && z >= -751 && z <= -632) {
+            side = local - 43;
             along = -z;
-        } else if (x >= 9 && x <= 43 && abs(z + 751) <= 3) {
+        } else if (local >= 9 && local <= 43 && abs(z + 751) <= 3) {
             side = z + 751;
             along = -x;
-        } else if (abs(x - 9) <= 3 && z >= -751 && z <= -725) {
-            side = x - 9;
+        } else if (abs(local - 9) <= 3 && z >= -751 && z <= -725) {
+            side = local - 9;
             along = z;
         } else return;
         if (abs(side) <= 1) out.put(x, 80, z, Blocks.stained_hardened_clay, 9);

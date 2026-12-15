@@ -55,7 +55,7 @@ public final class GeoFrontTravelHandler {
         int id = lower ? RegisterDimensions.ID_DIM + 1 : GEOFRONT_ID;
         WorldServer target = destination(player, id, "oth.geofront.");
         if (target == null) return;
-        double x = escape ? 0.5 : player.posX;
+        double x = escape ? SURFACE_X + 0.5 : mapX(player.posX, lower);
         double y = escape ? TOP : player.posY + feet(!lower) - feet(lower);
         double z = escape ? SAFE_Z + 0.5 : mapZ(player.posZ, lower);
         if (!safe(target, player, x, y, z, feet(!lower) - 1)) {

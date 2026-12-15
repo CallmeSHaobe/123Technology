@@ -4,6 +4,7 @@ import java.net.URL;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.SoundCategory;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.client.event.sound.PlaySoundEvent17;
 
@@ -23,6 +24,9 @@ public final class RossTheme {
     private static final String SOURCE = "oth-ross123b-theme";
     private static final String FILE = "komm_susser_tod.ogg";
     private static final URL TRACK = RossTheme.class.getResource("/assets/123technology/sounds/music/" + FILE);
+    private static final ResourceLocation SPACE_MUSIC = new ResourceLocation(
+        "galacticraftcore",
+        "galacticraft.musicSpace");
 
     private SoundSystem owner;
     private float volume;
@@ -36,11 +40,11 @@ public final class RossTheme {
 
     @SubscribeEvent
     public void onSound(PlaySoundEvent17 event) {
-        if (event.category == SoundCategory.MUSIC && event.name.startsWith("music.game")
-            && "minecraft".equals(
-                event.sound.getPositionedSoundLocation()
-                    .getResourceDomain())
-            && active(Minecraft.getMinecraft().theWorld)) {
+        if (event.category != SoundCategory.MUSIC || !active(Minecraft.getMinecraft().theWorld)) return;
+        // Galacticraft substitutes its own playlist for the vanilla music ticker on planets.
+        ResourceLocation id = event.sound.getPositionedSoundLocation();
+        if (SPACE_MUSIC.equals(id)
+            || ("minecraft".equals(id.getResourceDomain()) && event.name.startsWith("music.game"))) {
             event.result = null;
         }
     }
