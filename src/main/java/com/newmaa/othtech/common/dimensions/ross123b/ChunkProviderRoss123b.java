@@ -21,6 +21,7 @@ import com.google.common.collect.Lists;
 import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.dimensions.biome.BiomeGenBaseRoss123b;
+import com.newmaa.othtech.common.dimensions.corona.CoronaSites;
 import com.newmaa.othtech.common.dimensions.structure.ross123b.NervHeadquarters;
 import com.newmaa.othtech.common.dimensions.structure.ross123b.RossCity;
 import com.newmaa.othtech.common.dimensions.structure.ross123b.RossCityLoot;
@@ -93,7 +94,9 @@ public class ChunkProviderRoss123b extends ChunkProviderSpaceLakes {
             }
         }
 
-        RossCity.stamp(blocks, metadata, chunkX, chunkZ, this.world.getSeed(), this.terrain);
+        if (!CoronaSites.stamp(world, blocks, metadata, chunkX, chunkZ)) {
+            RossCity.stamp(blocks, metadata, chunkX, chunkZ, this.world.getSeed(), this.terrain);
+        }
 
         List<MachinePlacement> machines = new ArrayList<>();
         if (!this.world.isRemote && NervHeadquarters.intersects(chunkX, chunkZ) && GregTechAPI.sBlockMachines != null) {

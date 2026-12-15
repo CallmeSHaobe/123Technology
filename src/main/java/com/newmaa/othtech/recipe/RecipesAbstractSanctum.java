@@ -1,5 +1,7 @@
 package com.newmaa.othtech.recipe;
 
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -25,6 +27,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.common.compat.thaumcraft.VoidNexusFuelProfiles;
 import com.newmaa.othtech.common.materials.AbstractSanctumContent;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 
@@ -69,6 +72,10 @@ public class RecipesAbstractSanctum implements IRecipePool {
         .create(Integer.class, "otht.abstractSanctum.infusionEnchantment");
     public static final RecipeMetadataKey<Boolean> WAND_AUGMENTATION_RECIPE = SimpleRecipeMetadataKey
         .create(Boolean.class, "otht.abstractSanctum.wandAugmentation");
+    private static final RecipeMetadataKey<WandAugmentationSpec> WAND_SPEC = SimpleRecipeMetadataKey
+        .create(WandAugmentationSpec.class, "otht.abstractSanctum.wandSpec");
+    private static final RecipeMetadataKey<Boolean> EXPLICIT_ALTERNATIVES = SimpleRecipeMetadataKey
+        .create(Boolean.class, "otht.abstractSanctum.explicitAlternatives");
     public static final RecipeMetadataKey<DynamicInfusionOutput> DYNAMIC_INFUSION_OUTPUT = SimpleRecipeMetadataKey
         .create(DynamicInfusionOutput.class, "otht.abstractSanctum.dynamicInfusionOutput");
 
@@ -101,7 +108,6 @@ public class RecipesAbstractSanctum implements IRecipePool {
     private static final int WORLD_SALT_BLOCK_CIRCUIT = 24;
     private static final int WORLD_SALT_DUPLICATE_CIRCUIT = 24;
     private static final int PURE_DAISY_CIRCUIT = 0;
-    private static final Set<String> LOGGED_WAND_AUGMENTATIONS = new HashSet<>();
     private static final int MANA_INFUSION_EUT = (int) GTValues.VP[VoltageIndex.LV];
     private static final int ALCHEMY_EUT = (int) GTValues.VP[VoltageIndex.HV];
     private static final int TERRESTRIAL_AGGLOMERATION_EUT = (int) GTValues.VP[VoltageIndex.IV];
@@ -118,6 +124,8 @@ public class RecipesAbstractSanctum implements IRecipePool {
     private static final Map<String, Integer> ASPECT_LEVELS = new HashMap<>();
     private static final List<GTRecipe> DYNAMIC_INFUSION_RUNTIME_RECIPES = new ArrayList<>();
     private static final List<GTRecipe> WAND_AUGMENTATION_RUNTIME_RECIPES = new ArrayList<>();
+    private static final List<GTRecipe> ENCHANTMENT_RUNTIME_RECIPES = new ArrayList<>();
+    private static final List<GTRecipe> ALTERNATIVE_RUNTIME_RECIPES = new ArrayList<>();
     private static Set<Item> skippedInfusionOutputs;
     private int crucibleShardFallbackCount;
     private int crucibleDuplicateCount;
@@ -187,6 +195,8 @@ public class RecipesAbstractSanctum implements IRecipePool {
         infusionEnchantmentCount = 0;
         DYNAMIC_INFUSION_RUNTIME_RECIPES.clear();
         WAND_AUGMENTATION_RUNTIME_RECIPES.clear();
+        ENCHANTMENT_RUNTIME_RECIPES.clear();
+        ALTERNATIVE_RUNTIME_RECIPES.clear();
         loadBotaniaRecipes();
         loadThaumcraftRecipes();
         loadBloodMagicRecipes();
@@ -219,6 +229,22 @@ public class RecipesAbstractSanctum implements IRecipePool {
 
     public static List<GTRecipe> getWandAugmentationRuntimeRecipes() {
         return Collections.unmodifiableList(WAND_AUGMENTATION_RUNTIME_RECIPES);
+    }
+
+    public static WandAugmentationSpec getWandAugmentation(GTRecipe recipe) {
+        return recipe.getMetadata(WAND_SPEC);
+    }
+
+    public static List<GTRecipe> getEnchantmentRuntimeRecipes() {
+        return Collections.unmodifiableList(ENCHANTMENT_RUNTIME_RECIPES);
+    }
+
+    public static List<GTRecipe> getAlternativeRuntimeRecipes() {
+        return Collections.unmodifiableList(ALTERNATIVE_RUNTIME_RECIPES);
+    }
+
+    public static boolean isAlternativeRuntimeRecipe(GTRecipe recipe) {
+        return recipe.getMetadataOrDefault(EXPLICIT_ALTERNATIVES, false);
     }
 
     private void loadBotaniaRecipes() {
@@ -475,7 +501,7 @@ public class RecipesAbstractSanctum implements IRecipePool {
         }
 
         int salt = saltFor(aspects);
-        List<Object> inputs = normalizeArcaneInputs(rawInputs);
+        List<Object> inputs = normalizeArcaneInputs(rawInputs, output);
         if (output == null || salt < 0 || inputs.isEmpty()) return;
 
         int circuit = isWorldSaltBlock(output) ? WORLD_SALT_BLOCK_CIRCUIT : ARCANE_WORKBENCH_CIRCUIT;
@@ -502,6 +528,15 @@ public class RecipesAbstractSanctum implements IRecipePool {
         int salt = saltFor(aspects);
         if (salt < 0) return;
 
+        WandAugmentationSpec wandAugmentation = inspectWandAugmentation(source);
+        if (wandAugmentation != null) {
+            // Thaumic Machina exposes both a research preview and a crafting entry for the same upgrade.
+            for (GTRecipe registered : WAND_AUGMENTATION_RUNTIME_RECIPES) {
+                if (getWandAugmentation(registered).id.equals(wandAugmentation.id)) return;
+            }
+            markWandAugmentationCenter(center, wandAugmentation);
+            markWandAugmentationOutput(output, wandAugmentation);
+        }
         List<ItemStack> inputs = new ArrayList<>();
         addMergedInput(inputs, center);
         ItemStack[] components = source.getComponents();
@@ -517,21 +552,8 @@ public class RecipesAbstractSanctum implements IRecipePool {
         List<FluidStack> fluids = new ArrayList<>();
         addFluid(fluids, AbstractSanctumContent.getManaStack(DEFAULT_MANA_MB));
         addFluid(fluids, AbstractSanctumContent.getBloodStack(DEFAULT_BLOOD_MB));
-        WandAugmentationSpec wandAugmentation = inspectWandAugmentation(source);
         if (wandAugmentation != null) {
-            markWandAugmentationCenter(center, wandAugmentation);
-            markWandAugmentationOutput(output, wandAugmentation);
-            OTHTechnology.LOG
-                .info("Thaumic Machina wand augmentation items: result={}, items={}", wandAugmentation.id, inputs);
-            addCraftBuilderWithMetadata(
-                inputs,
-                output,
-                fluids,
-                Recipemaps.ABSTRACT_SANCTUM_CRAFT,
-                INFUSION_EUT,
-                INFUSION_CIRCUIT,
-                WAND_AUGMENTATION_RECIPE,
-                true);
+            addWandAugmentation(inputs, output, fluids, wandAugmentation);
         } else if (centerInput.getItemDamage() == OreDictionary.WILDCARD_VALUE) {
             addCraftBuilderWithDynamicInfusionOutput(inputs, output, fluids, new DynamicInfusionOutput(source));
         } else {
@@ -544,9 +566,15 @@ public class RecipesAbstractSanctum implements IRecipePool {
         int salt = saltFor(source.aspects);
         if (salt < 0) return;
 
+        List<ItemStack> candidates = collectEnchantmentCandidates(source);
+        if (candidates.isEmpty()) return;
         for (int currentLevel = 0; currentLevel < source.enchantment.getMaxLevel(); currentLevel++) {
-            List<ItemStack> alternatives = collectEnchantmentCandidates(source, currentLevel);
-            if (alternatives.isEmpty()) continue;
+            List<ItemStack> alternatives = new ArrayList<>(candidates.size());
+            for (ItemStack candidate : candidates) {
+                ItemStack display = candidate.copy();
+                if (currentLevel > 0) applyEnchantment(display, source.enchantment, currentLevel);
+                alternatives.add(display);
+            }
 
             List<Object> inputs = new ArrayList<>();
             inputs.add(alternatives.toArray(new ItemStack[0]));
@@ -565,20 +593,14 @@ public class RecipesAbstractSanctum implements IRecipePool {
             List<FluidStack> fluids = new ArrayList<>();
             addFluid(fluids, AbstractSanctumContent.getManaStack(DEFAULT_MANA_MB));
             addFluid(fluids, AbstractSanctumContent.getBloodStack(DEFAULT_BLOOD_MB));
-            if (addConvertedCraftBuilderWithMetadata(
-                inputs,
-                displayOutput,
-                fluids,
-                INFUSION_EUT,
-                INFUSION_CIRCUIT,
-                INFUSION_ENCHANTMENT_EFFECT,
-                source.enchantment.effectId)) {
-                infusionEnchantmentCount++;
-            }
+            Collection<GTRecipe> added = addEnchantment(inputs, displayOutput, fluids, source.enchantment.effectId);
+            // Higher levels are NEI previews. The controller resolves the level from the selected live tool.
+            if (currentLevel == 0) ENCHANTMENT_RUNTIME_RECIPES.addAll(added);
+            infusionEnchantmentCount += added.size();
         }
     }
 
-    private static List<ItemStack> collectEnchantmentCandidates(InfusionEnchantmentRecipe source, int currentLevel) {
+    private static List<ItemStack> collectEnchantmentCandidates(InfusionEnchantmentRecipe source) {
         List<ItemStack> candidates = new ArrayList<>();
         for (Object registryEntry : Item.itemRegistry) {
             if (!(registryEntry instanceof Item item)) continue;
@@ -590,7 +612,6 @@ public class RecipesAbstractSanctum implements IRecipePool {
                 } catch (RuntimeException ignored) {
                     continue;
                 }
-                applyEnchantment(candidate, source.enchantment, currentLevel);
                 candidates.add(candidate);
             }
         }
@@ -675,10 +696,6 @@ public class RecipesAbstractSanctum implements IRecipePool {
                     if (!prerequisites.contains(prerequisiteId)) prerequisites.add(prerequisiteId);
                 }
             }
-            if (LOGGED_WAND_AUGMENTATIONS.add(id)) {
-                OTHTechnology.LOG
-                    .info("Thaumic Machina wand augmentation: result={}, prerequisites={}", id, prerequisites);
-            }
             return new WandAugmentationSpec(id, prerequisites);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("Could not inspect Thaumic Machina wand augmentation recipe", e);
@@ -711,13 +728,19 @@ public class RecipesAbstractSanctum implements IRecipePool {
     public static final class DynamicInfusionOutput {
 
         private final InfusionRecipe source;
+        private final UpgradeRules rules;
 
         private DynamicInfusionOutput(InfusionRecipe source) {
             this.source = source;
+            rules = isRevolverRecipe() ? new UpgradeRules(source) : null;
         }
 
         public ItemStack resolve(ItemStack center) {
-            return resolveInfusionOutput(source, center);
+            if (center == null || center.stackSize <= 0) return null;
+            ItemStack single = center.copy();
+            single.stackSize = source.getRecipeInput().stackSize;
+            if (rules != null && !rules.accepts(single)) return null;
+            return resolveInfusionOutput(source, single);
         }
 
         public boolean isRevolverRecipe() {
@@ -727,14 +750,60 @@ public class RecipesAbstractSanctum implements IRecipePool {
         }
     }
 
-    private static final class WandAugmentationSpec {
+    // The optional Thaumic Bases recipe checks conflicts and levels only in matches(), which also requires
+    // an online player and their research. Bind the item-side checks at registration and fail closed.
+    private static final class UpgradeRules {
 
-        private final String id;
-        private final List<String> prerequisites;
+        private final Object upgrade;
+        private final int maximum;
+        private final Method getLevel;
+        private final Method getUpgrades;
+        private final Method getFirst;
+        private final Method conflictsWith;
+
+        private UpgradeRules(InfusionRecipe source) {
+            try {
+                Field field = source.getClass()
+                    .getDeclaredField("upgrade");
+                field.setAccessible(true);
+                upgrade = field.get(source);
+                Class<?> type = field.getType();
+                Class<?> item = source.getRecipeInput()
+                    .getItem()
+                    .getClass();
+                maximum = (Integer) type.getMethod("getMaxLevel")
+                    .invoke(upgrade);
+                getLevel = item.getMethod("getUpgradeLevel", ItemStack.class, type);
+                getUpgrades = item.getMethod("getAllUpgradesFor", ItemStack.class);
+                getFirst = Class.forName("DummyCore.Utils.Pair")
+                    .getMethod("getFirst");
+                conflictsWith = type.getMethod("conflictsWith", type);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException("Cannot bind Thaumic Bases infusion checks", e);
+            }
+        }
+
+        private boolean accepts(ItemStack center) {
+            try {
+                if ((Integer) getLevel.invoke(null, center, upgrade) >= maximum) return false;
+                for (Object entry : (Iterable<?>) getUpgrades.invoke(null, center)) {
+                    if ((Boolean) conflictsWith.invoke(getFirst.invoke(entry), upgrade)) return false;
+                }
+                return true;
+            } catch (ReflectiveOperationException e) {
+                return false;
+            }
+        }
+    }
+
+    public static final class WandAugmentationSpec {
+
+        public final String id;
+        public final List<String> prerequisites;
 
         private WandAugmentationSpec(String id, List<String> prerequisites) {
             this.id = id;
-            this.prerequisites = prerequisites;
+            this.prerequisites = Collections.unmodifiableList(prerequisites);
         }
     }
 
@@ -974,11 +1043,6 @@ public class RecipesAbstractSanctum implements IRecipePool {
         addBuilder(inputs, output, fluids, map, CRAFT_TICKS, eut, circuit);
     }
 
-    private static <T> void addCraftBuilderWithMetadata(List<ItemStack> inputs, ItemStack output,
-        List<FluidStack> fluids, RecipeMap<?> map, int eut, int circuit, RecipeMetadataKey<T> key, T value) {
-        addBuilderWithMetadata(inputs, output, fluids, map, CRAFT_TICKS, eut, circuit, key, value);
-    }
-
     private static void addCraftBuilderWithDynamicInfusionOutput(List<ItemStack> inputs, ItemStack output,
         List<FluidStack> fluids, DynamicInfusionOutput dynamicOutput) {
         if (inputs.isEmpty()) return;
@@ -993,6 +1057,7 @@ public class RecipesAbstractSanctum implements IRecipePool {
             .fluidInputs(fluids.toArray(new FluidStack[0]))
             .duration(CRAFT_TICKS)
             .eut(INFUSION_EUT)
+            .noBuffer()
             .metadata(DYNAMIC_INFUSION_OUTPUT, dynamicOutput)
             .addTo(Recipemaps.ABSTRACT_SANCTUM_CRAFT);
         DYNAMIC_INFUSION_RUNTIME_RECIPES.addAll(added);
@@ -1006,32 +1071,41 @@ public class RecipesAbstractSanctum implements IRecipePool {
         List<Object> mergedInputs = mergeObjectInputs(inputs);
         ensureCircuitInObjects(mergedInputs, circuit);
         moveCircuitToEndObjects(mergedInputs);
-        GTValues.RA.stdBuilder()
+        var builder = GTValues.RA.stdBuilder()
             .itemInputs(mergedInputs.toArray(new Object[0]))
             .itemOutputs(output)
             .fluidInputs(fluids.toArray(new FluidStack[0]))
             .duration(CRAFT_TICKS)
-            .eut(eut)
-            .addTo(Recipemaps.ABSTRACT_SANCTUM_CRAFT);
+            .eut(eut);
+        if (mergedInputs.stream()
+            .anyMatch(ItemStack[].class::isInstance)) {
+            // GT displays explicit alternatives but matches only the representative when oreId == -1.
+            ALTERNATIVE_RUNTIME_RECIPES.addAll(
+                builder.noBuffer()
+                    .metadata(EXPLICIT_ALTERNATIVES, true)
+                    .addTo(Recipemaps.ABSTRACT_SANCTUM_CRAFT));
+        } else {
+            builder.addTo(Recipemaps.ABSTRACT_SANCTUM_CRAFT);
+        }
     }
 
-    private static <T> boolean addConvertedCraftBuilderWithMetadata(List<Object> inputs, ItemStack output,
-        List<FluidStack> fluids, int eut, int circuit, RecipeMetadataKey<T> key, T value) {
-        if (inputs.isEmpty()) return false;
+    private static Collection<GTRecipe> addEnchantment(List<Object> inputs, ItemStack output, List<FluidStack> fluids,
+        int enchantmentId) {
         output = unifyRecipeOutput(output);
-        if (output == null) return false;
+        if (output == null) return Collections.emptyList();
         List<Object> mergedInputs = mergeObjectInputs(inputs);
-        ensureCircuitInObjects(mergedInputs, circuit);
+        ensureCircuitInObjects(mergedInputs, INFUSION_CIRCUIT);
         moveCircuitToEndObjects(mergedInputs);
-        Collection<GTRecipe> added = GTValues.RA.stdBuilder()
+        return GTValues.RA.stdBuilder()
             .itemInputs(mergedInputs.toArray(new Object[0]))
             .itemOutputs(output)
             .fluidInputs(fluids.toArray(new FluidStack[0]))
             .duration(CRAFT_TICKS)
-            .eut(eut)
-            .metadata(key, value)
+            .eut(INFUSION_EUT)
+            .noBuffer()
+            .ignoreCollision()
+            .metadata(INFUSION_ENCHANTMENT_EFFECT, enchantmentId)
             .addTo(Recipemaps.ABSTRACT_SANCTUM_CRAFT);
-        return !added.isEmpty();
     }
 
     private static void addBuilder(List<ItemStack> inputs, ItemStack output, List<FluidStack> fluids, RecipeMap<?> map,
@@ -1051,25 +1125,25 @@ public class RecipesAbstractSanctum implements IRecipePool {
             .addTo(map);
     }
 
-    private static <T> void addBuilderWithMetadata(List<ItemStack> inputs, ItemStack output, List<FluidStack> fluids,
-        RecipeMap<?> map, int duration, int eut, int circuit, RecipeMetadataKey<T> key, T value) {
-        if (inputs.isEmpty()) return;
+    private static void addWandAugmentation(List<ItemStack> inputs, ItemStack output, List<FluidStack> fluids,
+        WandAugmentationSpec spec) {
         output = unifyRecipeOutput(output);
         if (output == null) return;
         List<ItemStack> mergedInputs = mergeInputs(inputs);
-        ensureCircuitInStacks(mergedInputs, circuit);
+        ensureCircuitInStacks(mergedInputs, INFUSION_CIRCUIT);
         moveCircuitToEnd(mergedInputs);
         Collection<GTRecipe> added = GTValues.RA.stdBuilder()
             .itemInputsUnsafe(mergedInputs.toArray(new ItemStack[0]))
             .itemOutputs(output)
             .fluidInputs(fluids.toArray(new FluidStack[0]))
-            .duration(duration)
-            .eut(eut)
-            .metadata(key, value)
-            .addTo(map);
-        if (key == WAND_AUGMENTATION_RECIPE) {
-            WAND_AUGMENTATION_RUNTIME_RECIPES.addAll(added);
-        }
+            .duration(CRAFT_TICKS)
+            .eut(INFUSION_EUT)
+            .noBuffer()
+            .nbtSensitive()
+            .metadata(WAND_AUGMENTATION_RECIPE, true)
+            .metadata(WAND_SPEC, spec)
+            .addTo(Recipemaps.ABSTRACT_SANCTUM_CRAFT);
+        WAND_AUGMENTATION_RUNTIME_RECIPES.addAll(added);
     }
 
     private static void addFluid(List<FluidStack> fluids, FluidStack fluid) {
@@ -1174,20 +1248,26 @@ public class RecipesAbstractSanctum implements IRecipePool {
         if (presentAspects == null) return 16;
         for (Aspect aspect : presentAspects) {
             if (aspect == null) continue;
-            String tag = aspect.getTag()
-                .toLowerCase(Locale.ROOT);
+            String tag = VoidNexusFuelProfiles.canonicalTag(aspect);
             weighted += (long) aspects.getAmount(aspect) * ASPECT_LEVELS.getOrDefault(tag, 0);
         }
         return 16 + (int) Math.min(Integer.MAX_VALUE - 16L, weighted / 6L);
     }
 
-    private static List<Object> normalizeArcaneInputs(Object[] sourceInputs) {
+    private static List<Object> normalizeArcaneInputs(Object[] sourceInputs, ItemStack output) {
         List<Object> result = new ArrayList<>();
         if (sourceInputs == null) return result;
 
-        for (Object source : sourceInputs) {
+        for (int slot = 0; slot < sourceInputs.length; slot++) {
+            Object source = sourceInputs[slot];
+            if (source == null) continue; // Empty positions in a shaped recipe.
             Object normalized = normalizeArcaneInput(source);
-            if (normalized != null) addMergedObjectInput(result, normalized);
+            if (normalized == null) {
+                OTHTechnology.LOG
+                    .warn("Skipping arcane recipe for {} with unresolved input [{}] {}", output, slot, source);
+                return Collections.emptyList();
+            }
+            addMergedObjectInput(result, normalized);
         }
         return result;
     }
@@ -1208,6 +1288,15 @@ public class RecipesAbstractSanctum implements IRecipePool {
             options = java.util.Arrays.asList(array);
         }
         if (options == null || options.isEmpty()) return null;
+
+        // TC stores OreDictionary.getOres(name) itself for string ingredients. Only restore that exact list.
+        // A hand-picked subset must not accept every item with the first candidate's ore ID.
+        if (options.get(0) instanceof ItemStack first && first.getItem() != null) {
+            for (int id : OreDictionary.getOreIDs(first)) {
+                String name = OreDictionary.getOreName(id);
+                if (OreDictionary.getOres(name) == options) return new OreDictItemStack(name, 1);
+            }
+        }
 
         List<ItemStack> normalizedOptions = new ArrayList<>();
         for (Object option : options) {

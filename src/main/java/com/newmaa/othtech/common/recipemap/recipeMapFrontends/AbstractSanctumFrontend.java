@@ -25,6 +25,7 @@ import gregtech.api.gui.modularui.GTUITextures;
 import gregtech.api.recipe.BasicUIPropertiesBuilder;
 import gregtech.api.recipe.NEIRecipePropertiesBuilder;
 import gregtech.api.recipe.RecipeMapFrontend;
+import gregtech.api.util.GTUtility;
 import gregtech.common.gui.modularui.UIHelper;
 import gregtech.nei.GTNEIDefaultHandler;
 
@@ -88,6 +89,20 @@ public class AbstractSanctumFrontend extends RecipeMapFrontend {
             }
             if (fixed.isFluid()) {
                 fluidInputs.add(fixed);
+            } else if (isCatalyst(fixed.item, recipe)) {
+                // Keep the positive matching quantity in GT's recipe. NEI uses a zero-size display copy for NC.
+                ItemStack display = fixed.item.copy();
+                display.stackSize = 0;
+                regularInputs.add(
+                    new GTNEIDefaultHandler.FixedPositionedStack(
+                        recipe,
+                        display,
+                        true,
+                        fixed.relx,
+                        fixed.rely,
+                        PositionedStack.CHANCE_FULL,
+                        false,
+                        true));
             } else if (fixed.item != null && RecipesAbstractSanctum.isWorldSalt(fixed.item)) {
                 worldSaltInputs.add(fixed);
             } else {
@@ -118,6 +133,16 @@ public class AbstractSanctumFrontend extends RecipeMapFrontend {
         }
     }
 
+    private boolean isCatalyst(ItemStack stack, GTNEIDefaultHandler.CachedDefaultRecipe recipe) {
+        if (stack == null || GTUtility.isAnyIntegratedCircuit(stack)) return false;
+        if (!duplicateMode) return RecipesAbstractSanctum.isNonConsumedInfusionCatalyst(stack);
+        if (!RecipesAbstractSanctum.isWorldSalt(stack)) return true;
+        for (ItemStack input : recipe.mRecipe.mInputs) {
+            if (input != null && GTUtility.isAnyIntegratedCircuit(input) && input.getItemDamage() == 24) return true;
+        }
+        return false;
+    }
+
     private void positionItemInputs(List<PositionedStack> inputs) {
         List<Pos2d> positions = getItemInputPositions(inputs.size());
         for (int i = 0; i < inputs.size(); i++) {
@@ -131,7 +156,7 @@ public class AbstractSanctumFrontend extends RecipeMapFrontend {
     private static void moveCircuitToEnd(List<PositionedStack> inputs) {
         for (int i = 0; i < inputs.size(); i++) {
             PositionedStack stack = inputs.get(i);
-            if (stack.item != null && gregtech.api.util.GTUtility.isAnyIntegratedCircuit(stack.item)) {
+            if (stack.item != null && GTUtility.isAnyIntegratedCircuit(stack.item)) {
                 inputs.remove(i);
                 inputs.add(stack);
                 return;
@@ -164,12 +189,12 @@ public class AbstractSanctumFrontend extends RecipeMapFrontend {
         if (recipe.mRecipe.mInputs == null) return;
         for (PositionedStack stack : regularInputs) {
             if (stack instanceof GTNEIDefaultHandler.FixedPositionedStack fixed && fixed.item != null
-                && gregtech.api.util.GTUtility.isAnyIntegratedCircuit(fixed.item)) {
+                && GTUtility.isAnyIntegratedCircuit(fixed.item)) {
                 return;
             }
         }
         for (ItemStack item : recipe.mRecipe.mInputs) {
-            if (item != null && gregtech.api.util.GTUtility.isAnyIntegratedCircuit(item)) {
+            if (item != null && GTUtility.isAnyIntegratedCircuit(item)) {
                 regularInputs.add(
                     new GTNEIDefaultHandler.FixedPositionedStack(
                         recipe,
@@ -281,7 +306,7 @@ public class AbstractSanctumFrontend extends RecipeMapFrontend {
 
     @Override
     protected void drawNEIOverlayForInput(GTNEIDefaultHandler.FixedPositionedStack stack) {
-        if (stack.item == null || !RecipesAbstractSanctum.isWorldSalt(stack.item)) {
+        if (stack.item == null || stack.isNotConsumed() || !RecipesAbstractSanctum.isWorldSalt(stack.item)) {
             return;
         }
 

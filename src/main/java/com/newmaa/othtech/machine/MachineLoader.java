@@ -242,6 +242,30 @@ public class MachineLoader {
             OTHItemList.BBPlasmaForgeModule.get(1),
             AuthorAnimation.getTooltipSupplier("czqwq & NewMaa"));
 
+        OTHItemList.StellarSiphon.set(
+            new com.newmaa.othtech.machine.blacksun.OTEBlackSun(
+                IDs + 80,
+                "OTEStellarSiphon",
+                translateToLocal("oth.blacksun.machine.0"),
+                0));
+        OTHItemList.AntimatterBreeder.set(
+            new com.newmaa.othtech.machine.blacksun.OTEBlackSun(
+                IDs + 81,
+                "OTEAntimatterBreeder",
+                translateToLocal("oth.blacksun.machine.1"),
+                1));
+        OTHItemList.LagrangeAnnihilator.set(
+            new com.newmaa.othtech.machine.blacksun.OTEBlackSun(
+                IDs + 82,
+                "OTELagrangeAnnihilator",
+                translateToLocal("oth.blacksun.machine.2"),
+                2));
+        OTHItemList.VacuumPolarizer.set(
+            new com.newmaa.othtech.machine.blacksun.OTEBlackSun(
+                IDs + 83,
+                "OTEVacuumPolarizer",
+                translateToLocal("oth.blacksun.machine.3"),
+                3));
         addExternalMachineCredits();
 
     }

@@ -18,6 +18,8 @@ public abstract class ItemDimensionDisplayRendererOTHMixin {
             cir.setReturnValue(4L);
         } else if ("R3".equals(dimName)) {
             cir.setReturnValue((long) Config.tier_Ross123b);
+        } else if ("Sc".equals(dimName)) {
+            cir.setReturnValue(10L);
         }
     }
 }

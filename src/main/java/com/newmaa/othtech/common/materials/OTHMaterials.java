@@ -24,6 +24,9 @@ public final class OTHMaterials {
     public static Materials Gunmu;
     public static Materials DeGunmu;
     public static Materials ManifestedPsionics;
+    public static Materials Solaron;
+    public static Materials SolarCoreCrystal;
+    public static Materials StellarRock;
 
     private static boolean installed;
 
@@ -57,6 +60,10 @@ public final class OTHMaterials {
         Materials.add(OTHMetalMaterials.gunmu());
         Materials.add(OTHMetalMaterials.deGunmu());
         Materials.add(OTHMetalMaterials.manifestedPsionics());
+        // Append only. The registrar allocates free GT meta IDs in declaration order.
+        Materials.add(SolarMaterials.solaron());
+        Materials.add(SolarMaterials.crystal());
+        Materials.add(SolarMaterials.stellarRock());
     }
 
     static void assign(String name, Materials material) {
@@ -78,6 +85,9 @@ public final class OTHMaterials {
             case "Gunmu" -> Gunmu = material;
             case "DeGunmu" -> DeGunmu = material;
             case "ManifestedPsionics" -> ManifestedPsionics = material;
+            case "Solaron" -> Solaron = material;
+            case "SolarCoreCrystal" -> SolarCoreCrystal = material;
+            case "StellarRock" -> StellarRock = material;
             default -> OTHTechnology.LOG.error("Unknown 123 Technology material {}", name);
         }
     }

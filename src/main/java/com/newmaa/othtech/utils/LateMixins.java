@@ -42,7 +42,25 @@ public class LateMixins implements ILateMixinLoader {
 
     @Override
     public List<String> getMixins(Set<String> loadedMods) {
-        List<String> mixins = new ArrayList<>(3);
+        List<String> mixins = new ArrayList<>(8);
+        mixins.add("SolarCoverMixin");
+        mixins.add("SolarCoverStorageMixin");
+        mixins.add("SolarGeneratorMixin");
+        mixins.add("BlackSunEyeMixin");
+        mixins.add("SolarEyeStorageMixin");
+        mixins.add("SolarEyeStoneMixin");
+        mixins.add("BlackSunProductionMixin");
+        mixins.add("SolarIntegratedOreMixin");
+        mixins.add("SolarMoteLockMixin");
+        if (FMLCommonHandler.instance()
+            .getSide() == Side.CLIENT) {
+            mixins.add("SolarMoteNeiMixin");
+        }
+        if (loadedMods.contains("GalacticraftCore")) mixins.add("SolarGravityMixin");
+        if (loadedMods.contains("TwistSpaceTechnology")) {
+            mixins.add("SolarDysonMixin");
+            mixins.add("SolarOreProcessingMixin");
+        }
         if (loadedMods.contains("etfuturum") && FMLCommonHandler.instance()
             .getSide() == Side.CLIENT) {
             mixins.add("PoweredElytraTextureMixin");
@@ -60,6 +78,8 @@ public class LateMixins implements ILateMixinLoader {
             .getSide() == Side.CLIENT) {
             mixins.add("VoidNexusStructureScanMixin");
             mixins.add("VoidNexusPreviewMaterialsMixin");
+            mixins.add("BlackSunStructureScanMixin");
+            mixins.add("BlackSunPreviewMaterialsMixin");
         }
         return mixins;
     }

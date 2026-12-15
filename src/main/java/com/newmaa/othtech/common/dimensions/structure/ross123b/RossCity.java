@@ -239,6 +239,26 @@ public final class RossCity {
     /** 平坦度采样与判定结果都很贵, 按候选格缓存; 没有城市的格子也缓存(用 radius 0 表示)。 */
     private static final Map<Long, City> CITY_CACHE = new ConcurrentHashMap<>();
 
+    /** Reserve an empty 16-by-14 chunk campus and a two-chunk buffer, without generating terrain. */
+    public static boolean allowsInstitute(long seed, int centerX, int centerZ) {
+        // planCity keeps at least two chunks of margin inside its own cell. Only intersecting
+        // cells need sampling, which matters when a receiver queries several distant regions.
+        for (int x = Math.floorDiv(centerX - 10, CITY_CELL); x <= Math.floorDiv(centerX + 9, CITY_CELL); x++) {
+            for (int z = Math.floorDiv(centerZ - 9, CITY_CELL); z <= Math.floorDiv(centerZ + 8, CITY_CELL); z++) {
+                City city = cityFor(seed, 63, x, z);
+                if (city != null && city.centerChunkX + city.radius >= centerX - 10
+                    && city.centerChunkX - city.radius < centerX + 10
+                    && city.centerChunkZ + city.radius >= centerZ - 9
+                    && city.centerChunkZ - city.radius < centerZ + 9) return false;
+            }
+        }
+        return true;
+    }
+
+    public static int instituteSurface(long seed, int x, int z) {
+        return terrainHeight(seed, 63, x, z);
+    }
+
     /** 该区块是否落在某座城里(会顺带检查周围 3×3 个候选格, 因为城可能跨格)。 */
     static boolean isCityChunk(int chunkX, int chunkZ, long seed, int seaLevel) {
         double radius = RossTerrain.chunkRadius(chunkX, chunkZ);

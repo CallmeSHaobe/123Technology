@@ -196,7 +196,28 @@ public enum OTHItemList {
     PrimitiveRareEarthCatalyst,
     SpeakingStone,
     RocketSchematicHatch,
-    BBPlasmaForgeModule;
+    BBPlasmaForgeModule,
+
+    // Solar Core structural blocks
+    SolaronFluxYoke,
+    SolaronFlowConduit,
+    SolarPhaseSeparator,
+    AntimatterBreedingChamber,
+    PhaseConjugateCasing,
+    SolarCrystalLightGuide,
+    SingularityContainmentCasing,
+    GravitationalLensMatrix,
+    LagrangeStabilizer,
+    PolarizationGrille,
+    PolarizationCoreUMV,
+    PolarizationCoreUXV,
+    SolarCrystalWindow,
+    StellarSiphon,
+    AntimatterBreeder,
+    LagrangeAnnihilator,
+    VacuumPolarizer,
+    LagrangePhaseLocker,
+    EventHorizonConfluenceValve;
 
     private boolean mHasNotBeenSet;
     private boolean mDeprecated;

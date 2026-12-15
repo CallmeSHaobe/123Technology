@@ -64,6 +64,8 @@ dependencies {
     add(regressionSources.implementationConfigurationName, "com.paulscode:soundsystem:20120107")
 }
 val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTaskName) {
+    source("src/main/java/com/newmaa/othtech/machine/blacksun/BlackSunMath.java")
+    source("src/main/java/com/newmaa/othtech/client/BlackSunAnimation.java")
     source("src/main/java/com/newmaa/othtech/client/StartupShaderReload.java")
     source("src/main/java/com/newmaa/othtech/common/dimensions/antimonia/farlands/AntimoniaFarLands.java")
     source("src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossTerrain.java")
@@ -197,6 +199,13 @@ val assemblyItemAllocationCheck = tasks.register<JavaExec>("assemblyItemAllocati
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.common.recipemap.AssemblyItemAllocationCheck")
 }
+val blackSunCheck = tasks.register<JavaExec>("blackSunCheck") {
+    group = "verification"
+    description = "Verify Black Sun mass, life, wireless energy, breeding and polarization boundaries."
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.machine.blacksun.BlackSunCheck")
+}
 val antimoniaFarLandsCheck = tasks.register<JavaExec>("antimoniaFarLandsCheck") {
     group = "verification"
     dependsOn(compileRegression)
@@ -212,6 +221,7 @@ val rossTerrainCheck = tasks.register<JavaExec>("rossTerrainCheck") {
     args(layout.buildDirectory.file("reports/ross123b/terrain.png").get().asFile.absolutePath)
 }
 tasks.named("check") {
+    dependsOn(blackSunCheck)
     dependsOn(rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
         ayanamiKeyVaultCheck, assemblyItemAllocationCheck, angelicaStartupCheck)
 }

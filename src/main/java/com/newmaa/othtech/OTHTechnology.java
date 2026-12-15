@@ -24,6 +24,7 @@ import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.fluids.AntimoniaFluids;
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
+import com.newmaa.othtech.common.blocks.solar.SolarBlocks;
 import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
 import com.newmaa.othtech.common.blocks.te.OTERocketRender;
 import com.newmaa.othtech.common.compat.thaumcraft.EssentiaGeneratorCompat;
@@ -152,6 +153,10 @@ public class OTHTechnology {
         RossFluids.initialize();
         DeepSeikoBlocks.initialize();
         NailongCasings.initialize();
+        SolarBlocks.initialize();
+        com.newmaa.othtech.common.blacksun.BlackSunItems.init();
+        com.newmaa.othtech.common.dimensions.solar.SolarWorld.preInit(event);
+        com.newmaa.othtech.common.dimensions.corona.Corona.preInit();
     }
 
     @Mod.EventHandler
@@ -166,6 +171,7 @@ public class OTHTechnology {
         }
         MachineLoader.loadMachines();
         new RegisterDimensions().init();
+        com.newmaa.othtech.common.dimensions.solar.SolarWorld.init();
         AntimoniaUndergroundFluids.register();
         Ross123bUndergroundFluids.register();
         NEIRecipeMaps.IMCSender();
@@ -215,6 +221,7 @@ public class OTHTechnology {
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         proxy.postInit(event);
+        com.newmaa.othtech.common.dimensions.solar.SolarWorld.postInit();
         // I Love Isa Mill
         LOG.info("The Isa Mill is invincible!");
         /**
@@ -239,6 +246,7 @@ public class OTHTechnology {
 
     @Mod.EventHandler
     public void completeInit(FMLLoadCompleteEvent event) {
+        com.newmaa.othtech.common.dimensions.solar.SolarWorld.loadComplete();
         safeStep("RecipeLoader.loadRecipes", RecipeLoader::loadRecipes);
         safeStep("RecipesDeepSeiko.loadCondensateRecipes", RecipesDeepSeiko::loadCondensateRecipes);
         safeStep("RecipesDeepSeiko.loadAssemblyLineRecipes", RecipesDeepSeiko::loadAssemblyLineRecipes);
