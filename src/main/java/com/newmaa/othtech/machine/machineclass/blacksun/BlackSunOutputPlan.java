@@ -28,12 +28,12 @@ final class BlackSunOutputPlan {
 
     // Largest possible one-second batch is 39,321,600,000 L. Bound the work for legacy NBT too.
     private static final long MAX_TRANSFER = 20L * Integer.MAX_VALUE;
-    private final BlackSunController host;
+    private final BlackSunRuntime host;
     private final List<Port> ports = new ArrayList<>();
 
-    BlackSunOutputPlan(BlackSunController host) {
+    BlackSunOutputPlan(BlackSunRuntime host) {
         this.host = host;
-        for (MTEHatchOutput hatch : host.mOutputHatches) {
+        for (MTEHatchOutput hatch : host.machine.mOutputHatches) {
             if (hatch.isValid()) ports.add(new Port(hatch));
         }
     }
@@ -155,7 +155,7 @@ final class BlackSunOutputPlan {
             long left = pending.get(key) - accepted;
             if (left == 0) pending.remove(key);
             else pending.put(key, left);
-            host.getBaseMetaTileEntity()
+            host.machine.getBaseMetaTileEntity()
                 .markDirty();
             if (accepted != chunk) break;
             amount -= accepted;

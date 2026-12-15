@@ -126,6 +126,10 @@ public final class NervHeadquarters {
         // Sample block centres against the original 99-wide, 50-high shell, not its old 4x enlargement.
         int row = 37 - (2 * rise + 1) * 50 / (2 * half);
         int col = 64 - (2 * (x + half) + 1) * 99 / (4 * half);
+        return emblemAt(col, row);
+    }
+
+    static boolean emblemAt(int col, int row) {
         return row >= 0 && row < EMBLEM.length
             && col >= 0
             && col < EMBLEM[row].length()

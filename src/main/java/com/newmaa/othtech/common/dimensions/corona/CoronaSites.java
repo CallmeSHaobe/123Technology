@@ -152,6 +152,8 @@ public final class CoronaSites {
             // to the region axes. NERV at the origin occupies only chunks -13 through 12.
             int cx = rx * 512 + 22 + rand.nextInt(468);
             int cz = rz * 512 + 22 + rand.nextInt(468);
+            // Even a fallback must not replace a paired lift site. Persisted sites still take precedence.
+            if (RossCity.overlapsDowntown(cx, cz)) continue;
             int score = 0;
             for (int x = -128; x <= 128; x += 128) {
                 for (int z = -112; z <= 112; z += 112) {

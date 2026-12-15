@@ -157,8 +157,15 @@ public final class RossCity {
         double radius = RossTerrain.chunkRadius(chunkX, chunkZ);
         // Both cave entrances and surface decorations must leave the northern approach intact.
         if (combined && (radius < RossTerrain.INNER_CITY || RossTerrain.northPass(chunkX, chunkZ))) return;
-        if (radius > 750) stampCaves(stamper, chunkX, chunkZ, terrain);
+        if (!combined && RossTerrain.downtown(chunkX << 4, chunkZ << 4)) {
+            TokyoDistrict.stamp(blocks, metadata, chunkX, chunkZ, seed);
+            stampCrosses(stamper, chunkX, chunkZ, terrain);
+            // -2048 belongs to the last city chunk, unlike +2048.
+            if (chunkX == -128 || chunkZ == -128) RossRim.stamp(stamper);
+            return;
+        }
 
+        if (radius > 750) stampCaves(stamper, chunkX, chunkZ, terrain);
         int mask = roadMask(chunkX, chunkZ, seed, terrain.seaLevel);
         if (mask != 0) {
             stampRoad(stamper, chunkX, chunkZ, mask, terrain);
@@ -173,6 +180,7 @@ public final class RossCity {
         stampDeadTrees(stamper, chunkX, chunkZ, terrain, TREE_CHANCE);
         stampAngelBones(stamper, chunkX, chunkZ, terrain);
         stampVillage(stamper, chunkX, chunkZ, terrain);
+        if (!combined && radius > 2035 && radius < 2700) RossRim.stamp(stamper);
     }
 
     /** 临街地块: 一栋楼, 或者只剩残骸的空地。 */
@@ -243,8 +251,16 @@ public final class RossCity {
     /** 平坦度采样与判定结果都很贵, 按候选格缓存; 没有城市的格子也缓存(用 radius 0 表示)。 */
     private static final Map<Long, City> CITY_CACHE = new ConcurrentHashMap<>();
 
+    // Downtown is monotone in each quadrant: only the nearest corner of the buffered campus matters.
+    public static boolean overlapsDowntown(int cx, int cz) {
+        int x = Math.max(cx - 10, Math.min(0, cx + 9));
+        int z = Math.max(cz - 9, Math.min(0, cz + 8));
+        return RossTerrain.downtown(x << 4, z << 4);
+    }
+
     /** Reserve an empty 16-by-14 chunk campus and a two-chunk buffer, without generating terrain. */
     public static boolean allowsInstitute(long seed, int centerX, int centerZ) {
+        if (overlapsDowntown(centerX, centerZ)) return false;
         // planCity keeps at least two chunks of margin inside its own cell. Only intersecting
         // cells need sampling, which matters when a receiver queries several distant regions.
         for (int x = Math.floorDiv(centerX - 10, CITY_CELL); x <= Math.floorDiv(centerX + 9, CITY_CELL); x++) {
@@ -266,6 +282,7 @@ public final class RossCity {
     /** 该区块是否落在某座城里(会顺带检查周围 3×3 个候选格, 因为城可能跨格)。 */
     static boolean isCityChunk(int chunkX, int chunkZ, long seed, int seaLevel) {
         double radius = RossTerrain.chunkRadius(chunkX, chunkZ);
+        if (seaLevel == RossTerrain.SURFACE_SEA && RossTerrain.downtown(chunkX << 4, chunkZ << 4)) return true;
         if (radius < 1000) return RossTerrain.cityTerrace((chunkX << 4) + 8, (chunkZ << 4) + 8, seaLevel);
         int cellX = Math.floorDiv(chunkX, CITY_CELL);
         int cellZ = Math.floorDiv(chunkZ, CITY_CELL);
@@ -778,6 +795,17 @@ public final class RossCity {
         }
         int centerX = cellX * cellSize + 32 + rnd(seed, cellX, cellZ, 702) % (cellSize - 64);
         int centerZ = cellZ * cellSize + 32 + rnd(seed, cellX, cellZ, 703) % (cellSize - 64);
+        if (terrain.seaLevel == RossTerrain.SURFACE_SEA) {
+            if (centerX >= -90 && centerX <= 108 && centerZ >= -805 && centerZ <= -594
+                || Math.abs(centerX - 8) <= 40 && centerZ >= -670 && centerZ <= 44) return null;
+            // The tilted cross may reach 36 blocks sideways. Keep the entire sealed lift clear.
+            for (int x = centerX - 56; x <= centerX + 56; x += 112) {
+                for (int z = centerZ - 56; z <= centerZ + 56; z += 112) {
+                    TokyoLift lift = TokyoLift.at(seed, x, z);
+                    if (lift != null && lift.radius(centerX, centerZ) <= 56) return null;
+                }
+            }
+        }
         int baseY = terrainHeight(seed, terrain.seaLevel, centerX, centerZ);
         int height = CROSS_MIN_HEIGHT + rnd(seed, cellX, cellZ, 704) % CROSS_HEIGHT_SPAN;
         height = Math.min(height, CROSS_TOP_LIMIT - baseY);

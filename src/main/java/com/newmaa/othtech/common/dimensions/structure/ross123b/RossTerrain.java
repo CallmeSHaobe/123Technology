@@ -108,23 +108,45 @@ public final class RossTerrain {
         return sample(seed, seaLevel, x, z).surface;
     }
 
+    // Keep each 8x8-chunk block intact when the circular vault cuts through it.
+    static boolean downtown(int x, int z) {
+        if (x < -VAULT_RADIUS || x >= VAULT_RADIUS || z < -VAULT_RADIUS || z >= VAULT_RADIUS) return false;
+        int dx = (x < 0 ? ~x : x) & ~127;
+        int dz = (z < 0 ? ~z : z) & ~127;
+        return dx * dx + dz * dz < VAULT_RADIUS * VAULT_RADIUS;
+    }
+
     static boolean cityTerrace(int x, int z, int seaLevel) {
-        return seaLevel == SURFACE_SEA ? Math.hypot(x, z) <= 730 : isPlateau(x, z);
+        return seaLevel == SURFACE_SEA ? downtown(x, z) : isPlateau(x, z);
     }
 
     // Split surface: no low-water columns, ceiling, artificial descent or headquarters.
     private static Column surface(long seed, int x, int z) {
+        // The outermost corner of a complete street block is at most 128 * sqrt(2) beyond the vault.
+        int rim = VAULT_RADIUS + 182;
         double radius = Math.hypot(x, z);
-        if (radius >= 1270) return new Column(outerHeight(seed, SURFACE_SEA, x, z), SURFACE_SEA);
-        double broad = octave(seed, x, z, 183, 1700) - 0.5;
-        double detail = octave(seed, x, z, 51, 1701) - 0.5;
-        double height = 80 + broad * 6 + detail * 2;
-        if (radius > 740) {
-            double ridge = smoothRidge(octave(seed, x, z, 247, 1704));
-            height += (13 + ridge * 64) * fade(740, 920, radius);
-            height = blend(height, outerHeight(seed, SURFACE_SEA, x, z), fade(920, 1270, radius));
+        if (radius <= rim) return new Column(80, SURFACE_SEA);
+        if (radius >= rim + 530) return new Column(outerHeight(seed, SURFACE_SEA, x, z), SURFACE_SEA);
+        double ridge = smoothRidge(octave(seed, x, z, 247, 1704));
+        double crags = smoothRidge(octave(seed, x, z, 65, 1705));
+        double crest = 2420 + 70 * (octave(seed, x, z, 370, 1706) - 0.5);
+        double height = 80 + (57 + 65 * ridge + 18 * crags) * fade(rim, crest, radius);
+        height = blend(height, outerHeight(seed, SURFACE_SEA, x, z), fade(crest, 2760, radius));
+        // Winding terrace on the inside of the caldera, above the four approach tunnels.
+        if (radius < 2360) height = blend(108, height, fade(8, 26, Math.abs(ringOffset(x, z))));
+        int site = Math.max(Math.abs(Math.abs(x) - 1712), Math.abs(Math.abs(z) - 1712));
+        if (site < 44) height = blend(186, height, fade(16, 44, site));
+        int axis = Math.min(Math.abs(x), Math.abs(z));
+        if (axis < 52 && radius > 2560) {
+            double cut = fade(2560, 2630, radius) * (1 - fade(2688, 2760, radius)) * (1 - fade(26, 52, axis));
+            height = blend(height, 80, cut);
         }
         return new Column((int) Math.round(height), SURFACE_SEA);
+    }
+
+    static double ringOffset(int x, int z) {
+        double angle = Math.atan2(z, x);
+        return Math.hypot(x, z) - 2308 - 14 * Math.sin(12 * angle) - 5 * Math.sin(28 * angle);
     }
 
     // Independent closed volume. The top of the dimension is rock, not a second copy of Tokyo-3.

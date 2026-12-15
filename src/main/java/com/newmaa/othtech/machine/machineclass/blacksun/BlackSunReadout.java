@@ -19,11 +19,11 @@ final class BlackSunReadout {
 
     private BlackSunReadout() {}
 
-    static NBTTagCompound snapshot(BlackSunController machine, boolean paid) {
+    static NBTTagCompound snapshot(BlackSunRuntime machine, boolean paid) {
         BlackSunProcess p = machine.process;
         NBTTagCompound data = new NBTTagCompound();
         data.setInteger("kind", machine.kind);
-        data.setInteger("tier", machine.tier);
+        data.setInteger("tier", machine.tier());
         // Maintenance can reset the transient IO status while a stopped machine holds a paid batch.
         boolean running = "running".equals(p.io.status);
         data.setString("status", paid && !running ? "paused" : p.io.status);

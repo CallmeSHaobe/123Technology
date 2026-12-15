@@ -19,6 +19,7 @@ import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.dimensions.biome.BiomeGenBaseRoss123b;
 import com.newmaa.othtech.common.dimensions.corona.CoronaSites;
 import com.newmaa.othtech.common.dimensions.geofront.NorthPassage;
+import com.newmaa.othtech.common.dimensions.structure.ross123b.NorthGate;
 import com.newmaa.othtech.common.dimensions.structure.ross123b.RossCity;
 import com.newmaa.othtech.common.dimensions.structure.ross123b.RossCityLoot;
 import com.newmaa.othtech.common.dimensions.structure.ross123b.RossTerrain;
@@ -77,6 +78,7 @@ public class ChunkProviderRoss123b extends ChunkProviderSpaceLakes {
         }
 
         NorthPassage.stamp(blocks, metadata, chunkX, chunkZ, false);
+        NorthGate.stamp(blocks, metadata, chunkX, chunkZ);
         Chunk chunk = new Chunk(this.world, blocks, metadata, chunkX, chunkZ);
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {

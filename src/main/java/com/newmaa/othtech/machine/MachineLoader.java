@@ -243,13 +243,13 @@ public class MachineLoader {
             AuthorAnimation.getTooltipSupplier("czqwq & NewMaa"));
 
         OTHItemList.StellarSiphon
-            .set(new OTEBlackSun(IDs + 80, "OTEStellarSiphon", translateToLocal("oth.blacksun.machine.0"), 0));
-        OTHItemList.AntimatterBreeder
-            .set(new OTEBlackSun(IDs + 81, "OTEAntimatterBreeder", translateToLocal("oth.blacksun.machine.1"), 1));
-        OTHItemList.LagrangeAnnihilator
-            .set(new OTEBlackSun(IDs + 82, "OTELagrangeAnnihilator", translateToLocal("oth.blacksun.machine.2"), 2));
+            .set(new OTEStellarSiphon(IDs + 80, "OTEStellarSiphon", translateToLocal("oth.blacksun.machine.0")));
+        OTHItemList.AntimatterBreeder.set(
+            new OTEAntimatterBreeder(IDs + 81, "OTEAntimatterBreeder", translateToLocal("oth.blacksun.machine.1")));
+        OTHItemList.LagrangeAnnihilator.set(
+            new OTELagrangeAnnihilator(IDs + 82, "OTELagrangeAnnihilator", translateToLocal("oth.blacksun.machine.2")));
         OTHItemList.VacuumPolarizer
-            .set(new OTEBlackSun(IDs + 83, "OTEVacuumPolarizer", translateToLocal("oth.blacksun.machine.3"), 3));
+            .set(new OTEVacuumPolarizer(IDs + 83, "OTEVacuumPolarizer", translateToLocal("oth.blacksun.machine.3")));
         addExternalMachineCredits();
 
     }

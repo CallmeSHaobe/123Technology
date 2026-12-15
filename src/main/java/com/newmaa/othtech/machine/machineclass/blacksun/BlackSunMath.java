@@ -69,26 +69,26 @@ public final class BlackSunMath {
 
     // All base rates in BlackSunFluids.sources divide 32,000,000. One unit of work
     // is one litre at the fastest rate. Keep the 6/5 boost exact up to allocation.
-    static final class SiphonLoad {
+    public static final class SiphonLoad {
 
         private static final long NORMAL = 32000000L, BOOSTED = NORMAL * 6 / 5;
         private final long units;
 
-        SiphonLoad(long units) {
+        public SiphonLoad(long units) {
             this.units = units;
         }
 
-        static long demand(long litres, int rate) {
+        public static long demand(long litres, int rate) {
             if (rate <= 0 || NORMAL % rate != 0) throw new IllegalArgumentException("Invalid siphon rate: " + rate);
             return litres * (NORMAL / rate);
         }
 
-        int parallel(int limit, boolean boosted) {
+        public int parallel(int limit, boolean boosted) {
             long perParallel = boosted ? BOOSTED : NORMAL;
             return (int) Math.min(limit, 1 + (units - 1) / perParallel);
         }
 
-        boolean preferBoost(int tier, int plain, int enhanced) {
+        public boolean preferBoost(int tier, int plain, int enhanced) {
             if (enhanced == 0) return false;
             if (plain * NORMAL >= units && enhanced * BOOSTED >= units) {
                 return siphon(tier, enhanced, true).compareTo(siphon(tier, plain, false)) <= 0;
@@ -96,12 +96,12 @@ public final class BlackSunMath {
             return enhanced * BOOSTED >= plain * NORMAL;
         }
 
-        double fraction(int n, boolean boosted) {
+        public double fraction(int n, boolean boosted) {
             long work = n * (boosted ? BOOSTED : NORMAL);
             return work >= units ? 1 : (double) work / units;
         }
 
-        static double shared(int rate, int count, int n, boolean boosted) {
+        public static double shared(int rate, int count, int n, boolean boosted) {
             return n * (boosted ? BOOSTED : NORMAL) / (double) demand(count, rate);
         }
     }
@@ -145,12 +145,12 @@ public final class BlackSunMath {
 
     // Split the new half-stable equivalent before rounding. A half litre costs 100
     // hundredths, a full litre 1,600. Only fractional work carries into the next batch.
-    static final class Split {
+    public static final class Split {
 
-        final long normal, stable;
-        final int normalCarry, stableCarry;
+        public final long normal, stable;
+        public final int normalCarry, stableCarry;
 
-        Split(long free, int percent, int previousNormal, int previousStable, long capacity, long halfRoom,
+        public Split(long free, int percent, int previousNormal, int previousStable, long capacity, long halfRoom,
             long fullRoom, boolean automatic) {
             long fullUnits = free * percent + previousStable;
             long halfUnits = free * (100 - percent) + previousNormal;
@@ -224,13 +224,13 @@ public final class BlackSunMath {
 
     // A chamber can be cold while a neighbouring chamber is working. Within each bank
     // the automatic equalizer divides whole litres exactly, including very small seeds.
-    static final class Chambers {
+    public static final class Chambers {
 
         static final int COUNT = 16;
         final long[] live = new long[COUNT];
         final long[] cold = new long[COUNT];
 
-        long distribute(long total, long capacity, long requested, int channels) {
+        public long distribute(long total, long capacity, long requested, int channels) {
             long perChamber = capacity / COUNT;
             long active = Math.min(total, Math.min(requested, channels * perChamber));
             long rest = total - active;
@@ -245,14 +245,14 @@ public final class BlackSunMath {
 
     // One deterministic weighted round, repeated in bulk. Every prefix is monotone
     // so a partial batch can be fitted to both fuel availability and exhaust space.
-    static final class Blend {
+    public static final class Blend {
 
         final int[] weights;
         final int[] sequence;
         final int offset;
         final long[] used;
 
-        Blend(int[] weights, int phase) {
+        public Blend(int[] weights, int phase) {
             this.weights = weights;
             int total = 0;
             for (int value : weights) total += value;
@@ -271,20 +271,24 @@ public final class BlackSunMath {
             }
         }
 
-        int allocate(long amount) {
+        public long used(int index) {
+            return used[index];
+        }
+
+        public int allocate(long amount) {
             int size = sequence.length;
             for (int i = 0; i < weights.length; i++) used[i] = amount / size * weights[i];
             for (int j = 0; j < amount % size; j++) used[sequence[(offset + j) % size]]++;
             return (int) ((offset + amount) % size);
         }
 
-        long residue(long carry, int scale) {
+        public long residue(long carry, int scale) {
             long units = carry;
             for (int i = 0; i < weights.length; i++) units += used[i] * scale * Math.round(RESIDUE[i] * 100);
             return units;
         }
 
-        long fit(long fuel, long[] available, long room, long carry, int scale) {
+        public long fit(long fuel, long[] available, long room, long carry, int scale) {
             long lo = 0, hi = fuel;
             while (lo < hi) {
                 long mid = (lo + hi + 1) / 2;

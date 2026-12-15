@@ -21,9 +21,9 @@ import gregtech.common.tileentities.machines.MTEHatchInputME;
  * Direct hatch transactions outside GT recipe processing. A partial ME extraction is held for
  * the next attempt. Production is committed only after every ingredient and all EU are reserved.
  */
-final class BlackSunIO {
+public final class BlackSunIO {
 
-    private final BlackSunController host;
+    private final BlackSunRuntime host;
     private final Map<String, Long> pending = new LinkedHashMap<>();
     private final Map<String, Long> reserved = new LinkedHashMap<>();
     private final Map<String, Long> inputs = new LinkedHashMap<>();
@@ -34,12 +34,29 @@ final class BlackSunIO {
     boolean debugPowered;
     String status = "idle";
 
-    BlackSunIO(BlackSunController host) {
+    BlackSunIO(BlackSunRuntime host) {
         this.host = host;
     }
 
-    void begin() {
-        owner = host.getBaseMetaTileEntity()
+    public UUID owner() {
+        return owner;
+    }
+
+    public String status() {
+        return status;
+    }
+
+    public BigInteger power() {
+        return power;
+    }
+
+    public void restoreReadout(String status, BigInteger power) {
+        this.status = status;
+        this.power = power;
+    }
+
+    public void begin() {
+        owner = host.machine.getBaseMetaTileEntity()
             .getOwnerUuid();
         preview = null;
         inputs.clear();
@@ -49,17 +66,17 @@ final class BlackSunIO {
         status = "idle";
     }
 
-    void need(Fluid f, long amount) {
+    public void need(Fluid f, long amount) {
         if (amount <= 0) return;
         inputs.merge(f == null ? "" : f.getName(), amount, Math::addExact);
     }
 
-    void make(Fluid f, long amount) {
+    public void make(Fluid f, long amount) {
         if (amount <= 0) return;
         outputs.merge(f == null ? "" : f.getName(), amount, Math::addExact);
     }
 
-    boolean fail(String key) {
+    public boolean fail(String key) {
         status = key;
         return false;
     }
@@ -70,13 +87,13 @@ final class BlackSunIO {
                 .compareTo(amount) >= 0);
     }
 
-    long available(Fluid f) {
+    public long available(Fluid f) {
         if (f == null) return 0;
         return reserved.getOrDefault(f.getName(), 0L) + extract(f, Integer.MAX_VALUE, false);
     }
 
     /** Maintenance can use a partial payment immediately, including a previous incomplete extraction. */
-    long takeUpTo(Fluid fluid, long requested) {
+    public long takeUpTo(Fluid fluid, long requested) {
         if (fluid == null || requested <= 0) return 0;
         String key = fluid.getName();
         long held = reserved.getOrDefault(key, 0L);
@@ -86,7 +103,7 @@ final class BlackSunIO {
             else reserved.put(key, held - paid);
         }
         if (paid < requested) paid += extract(fluid, (int) Math.min(Integer.MAX_VALUE, requested - paid), true);
-        if (paid > 0) host.getBaseMetaTileEntity()
+        if (paid > 0) host.machine.getBaseMetaTileEntity()
             .markDirty();
         return paid;
     }
@@ -94,7 +111,7 @@ final class BlackSunIO {
     private int extract(Fluid f, int amount, boolean actual) {
         int left = amount;
         Set<Object> grids = null;
-        for (var hatch : host.mInputHatches) {
+        for (var hatch : host.machine.mInputHatches) {
             if (left == 0) break;
             if (!hatch.isValid() || !hatch.getBaseMetaTileEntity()
                 .isAllowedToWork()) continue;
@@ -121,12 +138,12 @@ final class BlackSunIO {
         return preview;
     }
 
-    long room(Fluid fluid) {
+    public long room(Fluid fluid) {
         return fluid == null || hasPending() ? 0 : preview().room(fluid);
     }
 
     /** A trial never drains an input, debits EU or reserves a hatch in the world. */
-    boolean canFit(Map<Fluid, Long> products) {
+    public boolean canFit(Map<Fluid, Long> products) {
         return products.isEmpty() || (!hasPending() && preview().fits(products));
     }
 
@@ -143,7 +160,7 @@ final class BlackSunIO {
         return new BlackSunOutputPlan(host).fits(products);
     }
 
-    boolean commit(BigInteger total, int ticks) {
+    public boolean commit(BigInteger total, int ticks) {
         if (!canPay(total)) return fail("power");
         if (!confirmOutputs()) return fail("blocked");
         for (var e : inputs.entrySet()) {
@@ -156,7 +173,7 @@ final class BlackSunIO {
             int got = extract(FluidRegistry.getFluid(key), Math.toIntExact(missing), true);
             if (got > 0) {
                 reserved.merge(key, (long) got, Math::addExact);
-                host.getBaseMetaTileEntity()
+                host.machine.getBaseMetaTileEntity()
                     .markDirty();
             }
             if (got < missing) return fail("fuel");
@@ -174,7 +191,7 @@ final class BlackSunIO {
         return true;
     }
 
-    boolean hasPending() {
+    public boolean hasPending() {
         return !pending.isEmpty();
     }
 
@@ -184,7 +201,7 @@ final class BlackSunIO {
         return n;
     }
 
-    void flush() {
+    public void flush() {
         preview = null;
         if (hasPending()) new BlackSunOutputPlan(host).flush(pending);
     }

@@ -57,7 +57,7 @@ import com.newmaa.othtech.common.render.misc.RenderPlayer;
 import com.newmaa.othtech.common.render.misc.RenderRiceBowl;
 import com.newmaa.othtech.common.render.misc.RenderRocketRenderOTH;
 import com.newmaa.othtech.common.render.misc.RenderSuicideDrone;
-import com.newmaa.othtech.machine.OTEBlackSun;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunPresentation;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.client.registry.RenderingRegistry;
@@ -98,7 +98,7 @@ public class ClientProxy extends CommonProxy {
         super.init(event);
         com.newmaa.othtech.common.dimensions.corona.CoronaLoader.clientInit();
         com.newmaa.othtech.client.effects.MachineEffects.init();
-        OTEBlackSun.registerFronts();
+        BlackSunPresentation.registerFronts();
         new RenderRocketRenderOTH();
 
         new ItemModelAyanamiRender();

@@ -33,7 +33,7 @@ public final class BlackSunProgress extends WorldSavedData {
         return data;
     }
 
-    static boolean knows(World world, UUID owner, int index) {
+    public static boolean knows(World world, UUID owner, int index) {
         return owner != null && !world.isRemote
             && (get(world).learned.getOrDefault(SpaceProjectManager.getLeader(owner), 0) & (1 << index)) != 0;
     }

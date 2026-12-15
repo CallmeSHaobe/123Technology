@@ -30,7 +30,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureElementChain;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.blocks.solar.SolarCasing;
 import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
-import com.newmaa.othtech.machine.OTEBlackSun;
+import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import bartworks.common.loaders.ItemRegistry;
@@ -53,14 +53,27 @@ import gregtech.common.tileentities.machines.MTEHatchInputME;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputME;
 
 /** GTStructure exports including the manual layers. A = +X, B = -Y, C = -Z when facing south. */
-enum BlackSunStructure {
+public final class BlackSunStructure<T extends OTHMultiMachineBase<T>> {
 
-    SIPHON("SiphonUMV", "SiphonUXV"),
-    BREEDER("Breeder"),
-    ANNIHILATOR("AnnihilatorUMV", "AnnihilatorUXV", "AnnihilatorMAX"),
-    REGENERATOR("RegeneratorUMV");
+    // Stable index shared by processing, translations, client effects and persisted frame keys.
+    public enum Layout {
 
-    static final BlackSunStructure[] MACHINES = values();
+        SIPHON(0),
+        BREEDER(1),
+        ANNIHILATOR(2),
+        POLARIZER(3);
+
+        private final int index;
+
+        Layout(int index) {
+            this.index = index;
+        }
+
+        public int index() {
+            return index;
+        }
+    }
+
     private static final String DIRECTORY = "/assets/123technology/structures/ote/blacksun/";
 
     static final class Piece {
@@ -92,18 +105,22 @@ enum BlackSunStructure {
 
     }
 
+    private final Class<T> machineClass;
+    private final Layout layout;
     private final String[] resources;
-    private volatile IStructureDefinition<OTEBlackSun> definition;
+    private volatile IStructureDefinition<T> definition;
     private final Piece[] pieces;
     private final Piece[] cores = new Piece[2];
     private final List<Port> panel = new ArrayList<>();
 
-    BlackSunStructure(String... resources) {
+    public BlackSunStructure(Class<T> machineClass, Layout layout, String... resources) {
+        this.machineClass = machineClass;
+        this.layout = layout;
         this.resources = resources;
         pieces = new Piece[resources.length];
     }
 
-    IStructureDefinition<OTEBlackSun> definition() {
+    public IStructureDefinition<T> definition() {
         if (definition == null) initialize();
         return definition;
     }
@@ -123,19 +140,23 @@ enum BlackSunStructure {
         return panel;
     }
 
+    Layout layout() {
+        return layout;
+    }
+
     int highestTier() {
-        return this == BREEDER || this == REGENERATOR ? 1 : pieces.length - 1;
+        return layout == Layout.BREEDER || layout == Layout.POLARIZER ? 1 : pieces.length - 1;
     }
 
     // Index an upgrade-only block under the first blueprint that actually contains it. The same
     // element is shared by all occurrences of a shape symbol, including across additive pieces.
     void describeUpgrades(ObjIntConsumer<ItemStack> upgrade) {
-        IStructureDefinition<OTEBlackSun> shapes = definition();
-        Set<Cell> seen = new HashSet<>();
+        IStructureDefinition<T> shapes = definition();
+        Set<Cell<?>> seen = new HashSet<>();
         for (int i = 0; i <= highestTier(); i++) {
-            Piece piece = this == REGENERATOR ? cores[i] : pieces[i];
-            for (IStructureElement<OTEBlackSun> element : shapes.getStructureFor(piece.name)) {
-                if (element instanceof Cell cell && seen.add(cell) && i > 0) {
+            Piece piece = layout == Layout.POLARIZER ? cores[i] : pieces[i];
+            for (IStructureElement<T> element : shapes.getStructureFor(piece.name)) {
+                if (element instanceof Cell<?>cell && seen.add(cell) && i > 0) {
                     upgrade.accept(new ItemStack(cell.block, 1, cell.meta), i + 1);
                 }
             }
@@ -145,7 +166,7 @@ enum BlackSunStructure {
     // NEI may initialize the same definition from a scan worker. Publish only once all offsets are ready.
     private synchronized void initialize() {
         if (definition != null) return;
-        StructureDefinition.Builder<OTEBlackSun> builder = StructureDefinition.builder();
+        StructureDefinition.Builder<T> builder = StructureDefinition.builder();
         for (int i = 0; i < resources.length; i++) {
             String name = resources[i];
             String[][] shape = ShapeLoader.loadCompressed(DIRECTORY + name + ".shape.gz");
@@ -153,7 +174,7 @@ enum BlackSunStructure {
             if (i == 0) {
                 panel.clear();
                 panel.addAll(ports(pieces[i], shape));
-                if (this == REGENERATOR) extractCore(builder, shape, pieces[i]);
+                if (layout == Layout.POLARIZER) extractCore(builder, shape, pieces[i]);
             }
             // Upgrade resources contain only the new cells, relative to their own controller marker.
             builder.addShape(name, shape);
@@ -186,10 +207,10 @@ enum BlackSunStructure {
             .addElement('V', solar(SolarCasing.POLARIZATION_CORE_UXV))
             .addElement('W', solar(SolarCasing.LAGRANGE_PHASE_LOCKER))
             .addElement('X', solar(SolarCasing.EVENT_HORIZON_CONFLUENCE_VALVE));
-        switch (this) {
+        switch (layout) {
             case SIPHON -> builder.addElement('a', hatch('a', stellar.getBlock(), stellar.getBlockMeta()));
             case BREEDER -> builder.addElement('b', hatch('b', fusion, 0));
-            case ANNIHILATOR, REGENERATOR -> builder
+            case ANNIHILATOR, POLARIZER -> builder
                 .addElement('c', hatch('c', SolarMachineBlockLoader.casing, SolarCasing.SOLARON_FLUX_YOKE.meta));
         }
         definition = builder.build();
@@ -197,7 +218,7 @@ enum BlackSunStructure {
 
     // The two polarizers have one interchangeable core. Derive its offsets from the template
     // rather than storing or iterating a second copy of the machine.
-    private void extractCore(StructureDefinition.Builder<OTEBlackSun> builder, String[][] shape, Piece origin) {
+    private void extractCore(StructureDefinition.Builder<T> builder, String[][] shape, Piece origin) {
         for (int c = 0; c < shape.length; c++) {
             for (int b = 0; b < shape[c].length; b++) {
                 String row = shape[c][b];
@@ -253,12 +274,12 @@ enum BlackSunStructure {
         };
     }
 
-    private static IStructureElement<OTEBlackSun> solar(SolarCasing casing) {
+    private IStructureElement<T> solar(SolarCasing casing) {
         return block(SolarMachineBlockLoader.casing, casing.meta);
     }
 
-    private static IStructureElement<OTEBlackSun> block(Block block, int meta) {
-        return new Cell(block, meta, ofChain(ofBlock(block, meta)));
+    private IStructureElement<T> block(Block block, int meta) {
+        return new Cell<>(block, meta, ofChain(ofBlock(block, meta)));
     }
 
     boolean accepts(IMetaTileEntity hatch) {
@@ -268,7 +289,7 @@ enum BlackSunStructure {
             || type == MTEHatchInputDebug.class
             || type == MTEHatchInputBusDebug.class
             || type == MTEHatchEnergyDebug.class
-            || (this == ANNIHILATOR && type == MTEHatchInputBus.class)
+            || (layout == Layout.ANNIHILATOR && type == MTEHatchInputBus.class)
             || type == MTEHumongousInputHatch.class
             || type == MTEGiantOutputHatch.class
             || hatch instanceof MTEHatchMultiInput
@@ -276,12 +297,12 @@ enum BlackSunStructure {
             || hatch instanceof MTEHatchOutputME;
     }
 
-    private IStructureElement<OTEBlackSun> hatch(char symbol, Block block, int meta) {
+    private IStructureElement<T> hatch(char symbol, Block block, int meta) {
         // Probing a higher tier must never add hatches to a lower tier or subscribe to their networks.
-        return new Cell(
+        return new Cell<>(
             block,
             meta,
-            buildHatchAdder(OTEBlackSun.class).anyOf(InputHatch, OutputHatch, InputBus, Energy)
+            buildHatchAdder(machineClass).anyOf(InputHatch, OutputHatch, InputBus, Energy)
                 .adder((machine, base, texture) -> accepts(base.getMetaTileEntity()))
                 .hatchItemFilterAnd(machine -> stack -> accepts(ItemMachines.getMetaTileEntity(stack)))
                 .casingIndex(texture(symbol))
@@ -290,37 +311,37 @@ enum BlackSunStructure {
     }
 
     /** StructureLib's standard creative placement overwrites blocks. Even replaceable blocks must survive upgrades. */
-    private static final class Cell implements IStructureElementChain<OTEBlackSun> {
+    private static final class Cell<T> implements IStructureElementChain<T> {
 
         private final Block block;
         private final int meta;
-        private final IStructureElementChain<OTEBlackSun> delegate;
+        private final IStructureElementChain<T> delegate;
 
-        private Cell(Block block, int meta, IStructureElementChain<OTEBlackSun> delegate) {
+        private Cell(Block block, int meta, IStructureElementChain<T> delegate) {
             this.block = block;
             this.meta = meta;
             this.delegate = delegate;
         }
 
         @Override
-        public IStructureElement<OTEBlackSun>[] fallbacks() {
+        public IStructureElement<T>[] fallbacks() {
             // BlockRenderer walks chains when discovering hatch dots and replacement options for NEI.
             return delegate.fallbacks();
         }
 
         @Override
-        public boolean check(OTEBlackSun machine, World world, int x, int y, int z) {
+        public boolean check(T machine, World world, int x, int y, int z) {
             if (world.getBlock(x, y, z) == block) return world.getBlockMetadata(x, y, z) == meta;
             return delegate.check(machine, world, x, y, z);
         }
 
         @Override
-        public boolean couldBeValid(OTEBlackSun machine, World world, int x, int y, int z, ItemStack trigger) {
+        public boolean couldBeValid(T machine, World world, int x, int y, int z, ItemStack trigger) {
             return check(machine, world, x, y, z);
         }
 
         @Override
-        public boolean placeBlock(OTEBlackSun machine, World world, int x, int y, int z, ItemStack trigger) {
+        public boolean placeBlock(T machine, World world, int x, int y, int z, ItemStack trigger) {
             // ObserverWorld probes consecutive tiers on one shared preview grid, including the swappable core.
             if (!GregTechAPI.isDummyWorld(world)) {
                 if (!world.blockExists(x, y, z)) return false;
@@ -330,7 +351,7 @@ enum BlackSunStructure {
         }
 
         @Override
-        public PlaceResult survivalPlaceBlock(OTEBlackSun machine, World world, int x, int y, int z, ItemStack trigger,
+        public PlaceResult survivalPlaceBlock(T machine, World world, int x, int y, int z, ItemStack trigger,
             AutoPlaceEnvironment env) {
             if (!world.blockExists(x, y, z)) return PlaceResult.REJECT;
             if (world.getBlock(x, y, z) != Blocks.air) {
@@ -341,7 +362,7 @@ enum BlackSunStructure {
 
         @Override
         @Deprecated
-        public PlaceResult survivalPlaceBlock(OTEBlackSun machine, World world, int x, int y, int z, ItemStack trigger,
+        public PlaceResult survivalPlaceBlock(T machine, World world, int x, int y, int z, ItemStack trigger,
             IItemSource source, EntityPlayerMP actor, Consumer<IChatComponent> chatter) {
             return survivalPlaceBlock(
                 machine,

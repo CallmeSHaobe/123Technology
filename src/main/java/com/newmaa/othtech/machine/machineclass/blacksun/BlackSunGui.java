@@ -10,22 +10,25 @@ import com.cleanroommc.modularui.value.sync.PanelSyncManager;
 import com.cleanroommc.modularui.value.sync.StringSyncValue;
 import com.cleanroommc.modularui.widget.ParentWidget;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
-import com.newmaa.othtech.machine.OTEBlackSun;
 import com.newmaa.othtech.machine.gui.OTHMultiMachineGui;
+import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
 
 import gregtech.common.modularui2.factory.GTBaseGuiBuilder;
 
-final class BlackSunGui extends OTHMultiMachineGui<OTEBlackSun> {
+final class BlackSunGui extends OTHMultiMachineGui<OTHMultiMachineBase<?>> {
 
-    BlackSunGui(OTEBlackSun machine) {
-        super(machine);
+    private final BlackSunRuntime runtime;
+
+    BlackSunGui(BlackSunRuntime runtime) {
+        super(runtime.machine);
+        this.runtime = runtime;
     }
 
     @Override
     public ModularPanel build(PosGuiData data, PanelSyncManager sync, UISettings settings) {
         setMachineModeIcons();
         registerSyncValues(sync);
-        BlackSunConsole console = new BlackSunConsole(multiblock);
+        BlackSunConsole console = new BlackSunConsole(runtime);
         StringSyncValue state = new StringSyncValue(console::snapshot);
         StringSyncValue command = new StringSyncValue(() -> "", console::accept);
         sync.syncValue("bs.state", state);
@@ -41,7 +44,7 @@ final class BlackSunGui extends OTHMultiMachineGui<OTEBlackSun> {
             .disableHoverThemeBackground(true);
         initPanelMap(panel, sync);
         // Native GT scale even at 320 x 240. Only the terminal changes when a picker opens.
-        BlackSunBoard board = new BlackSunBoard(multiblock.kind, state, command);
+        BlackSunBoard board = new BlackSunBoard(runtime.kind, state, command);
         panel.child(board.size(BlackSunBoard.WIDTH, BlackSunBoard.HEIGHT));
         panel.child(
             new ParentWidget<>().size(190, 76)

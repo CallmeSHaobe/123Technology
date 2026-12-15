@@ -14,13 +14,13 @@ import com.google.gson.JsonParseException;
 final class BlackSunConsole {
 
     private static final Gson JSON = new Gson();
-    private final BlackSunController host;
+    private final BlackSunRuntime host;
     private final BlackSunProcess process;
     private final long[] inventory = new long[7];
     private long lastPoll = -1, lastInventory = -1;
     private String cached;
 
-    BlackSunConsole(BlackSunController host) {
+    BlackSunConsole(BlackSunRuntime host) {
         this.host = host;
         process = host.process;
     }
@@ -93,7 +93,7 @@ final class BlackSunConsole {
     }
 
     String snapshot() {
-        var tile = host.getBaseMetaTileEntity();
+        var tile = host.machine.getBaseMetaTileEntity();
         if (tile == null || !tile.isServerSide()) return "";
         long now = tile.getWorld()
             .getTotalWorldTime();
@@ -104,11 +104,11 @@ final class BlackSunConsole {
             lastInventory = now;
         }
         State state = new State();
-        state.formed = host.mMachine;
+        state.formed = host.machine.mMachine;
         state.enabled = tile.isAllowedToWork();
         state.effects = host.effects;
         state.kind = host.kind;
-        state.tier = host.tier;
+        state.tier = host.tier();
         state.settings = process.settings.clone();
         state.available = inventory;
         readBatch(state, host.readout());
@@ -127,8 +127,8 @@ final class BlackSunConsole {
                 }
             }
             case 3 -> {
-                state.depth = depth(state.halfV, host.tier);
-                if (host.tier == 0) state.settings[2] = Math.min(5, state.settings[2]);
+                state.depth = depth(state.halfV, host.tier());
+                if (host.tier() == 0) state.settings[2] = Math.min(5, state.settings[2]);
                 for (int i = 0; i < state.unlocked.length; i++) state.unlocked[i] = unlocked(i);
             }
         }
@@ -202,15 +202,15 @@ final class BlackSunConsole {
 
     private boolean unlocked(int recipe) {
         if (regenerated(recipe) == null) return false;
-        if (recipe == 11) return host.tier > 0;
-        if (host.tier == 0 && DEPTH[recipe] > 6) return false;
-        var tile = host.getBaseMetaTileEntity();
+        if (recipe == 11) return host.tier() > 0;
+        if (host.tier() == 0 && DEPTH[recipe] > 6) return false;
+        var tile = host.machine.getBaseMetaTileEntity();
         return recipe == 0 || BlackSunProgress.knows(tile.getWorld(), tile.getOwnerUuid(), recipe);
     }
 
     // C2S: key:value, except 3:<registry name or empty> and 5:<litres>:<name> on a siphon.
     void accept(String raw) {
-        var tile = host.getBaseMetaTileEntity();
+        var tile = host.machine.getBaseMetaTileEntity();
         if (tile == null || !tile.isServerSide()
             || raw == null
             || raw.length() < 2
@@ -270,7 +270,7 @@ final class BlackSunConsole {
             return true;
         }
         if (host.kind == 0 && key == 1) {
-            if (value < 1 || value > (host.tier == 0 ? 64 : 1024)) return false;
+            if (value < 1 || value > (host.tier() == 0 ? 64 : 1024)) return false;
             process.number(key, value);
             return true;
         }
@@ -285,22 +285,22 @@ final class BlackSunConsole {
         int v = (int) value;
         switch (host.kind) {
             case 1 -> {
-                if (key == 2 && host.tier == 0 && v > 0) return false;
+                if (key == 2 && host.tier() == 0 && v > 0) return false;
                 if (key == 3 && v > 0 && medium(v) == null) return false;
             }
             case 2 -> {
-                if (key == 0 || (key == 1 && host.tier == 0 && v > 0)) return false;
+                if (key == 0 || (key == 1 && host.tier() == 0 && v > 0)) return false;
                 if (key >= 2 && key <= 4) {
-                    if (key - 2 > host.tier || (v != 0 && positive(v - 1) == null)) return false;
+                    if (key - 2 > host.tier() || (v != 0 && positive(v - 1) == null)) return false;
                     if (v == 0) process.settings[key + 3] = 0;
                 }
-                if (key >= 5 && key <= 7 && (key - 5 > host.tier || process.settings[key - 3] == 0)) return false;
+                if (key >= 5 && key <= 7 && (key - 5 > host.tier() || process.settings[key - 3] == 0)) return false;
             }
             case 3 -> {
-                if (key == 1 && (!unlocked(v) || depth(process.halfV, host.tier) < (v == 11 ? 6 : DEPTH[v])))
+                if (key == 1 && (!unlocked(v) || depth(process.halfV, host.tier()) < (v == 11 ? 6 : DEPTH[v])))
                     return false;
-                if (key == 2 && (v > (host.tier == 0 ? 5 : 9) || process.settings[1] == 11)) return false;
-                if (key == 3 && host.tier == 0 && v > 6) return false;
+                if (key == 2 && (v > (host.tier() == 0 ? 5 : 9) || process.settings[1] == 11)) return false;
+                if (key == 3 && host.tier() == 0 && v > 6) return false;
             }
         }
         process.settings[key] = v;

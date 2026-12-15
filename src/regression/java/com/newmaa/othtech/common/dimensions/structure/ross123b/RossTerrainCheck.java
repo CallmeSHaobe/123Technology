@@ -21,12 +21,14 @@ public final class RossTerrainCheck {
 
     private static void verifySplit(long seed) {
         int water = 0;
-        for (int z = -2112; z <= 2112; z += 16) {
-            for (int x = -2112; x <= 2112; x += 16) {
+        for (int z = -3200; z <= 3200; z += 16) {
+            for (int x = -3200; x <= 3200; x += 16) {
                 RossTerrain.Column land = RossTerrain.sample(seed, RossTerrain.SURFACE_SEA, x, z);
                 check(land.floor == land.surface && land.roof == land.surface && land.waterLevel == 63, "Surface leak");
                 double radius = Math.hypot(x, z);
-                if (radius <= 730) check(land.surface >= 76 && land.surface <= 84, "Split Tokyo-3");
+                if (radius < RossTerrain.VAULT_RADIUS) check(RossTerrain.downtown(x, z), "Incomplete city");
+                if (RossTerrain.downtown(x, z)) check(land.surface == 80, "Unlevel Tokyo-3");
+                if (radius >= 2760) check(land.surface == RossTerrain.outerHeight(seed, 63, x, z), "Outer sea");
                 if (land.surface < 63) water++;
                 RossTerrain.Column cave = RossTerrain.geoFront(seed, x, z);
                 check(cave.surface == 255 && cave.floor >= 3 && cave.waterLevel == 9, "GeoFront bounds");
@@ -35,6 +37,16 @@ public final class RossTerrainCheck {
             }
         }
         check(water > 0 && RossTerrain.geoFront(seed, -920, 180).floor < 9, "Independent seas");
+        for (int degree = 0; degree < 360; degree++) {
+            double angle = Math.toRadians(degree);
+            int high = 0;
+            for (int radius = 2380; radius <= 2460; radius += 4) {
+                int x = (int) Math.round(radius * Math.cos(angle));
+                int z = (int) Math.round(radius * Math.sin(angle));
+                high = Math.max(high, RossTerrain.terrainHeight(seed, 63, x, z));
+            }
+            check(high >= 135 && high <= 220, "Missing or oversized caldera crest");
+        }
         for (int x = -192; x < 192; x++) {
             for (int z = -192; z < 192; z++) {
                 RossTerrain.Column c = RossTerrain.geoFront(seed, x, z);

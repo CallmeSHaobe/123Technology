@@ -17,6 +17,8 @@ public final class RossGeoFront {
     public static void stamp(Block[] blocks, byte[] metadata, int chunkX, int chunkZ, long seed) {
         Arrays.fill(blocks, Blocks.stone);
         Stamper out = new Stamper(blocks, metadata, chunkX, chunkZ, seed);
+        TokyoLift lift = TokyoLift.at(seed, chunkX << 4, chunkZ << 4);
+        boolean reserved = TokyoLift.blocksFrame(seed, chunkX, chunkZ);
         for (int i = 0; i < 256; i++) {
             int x = (chunkX << 4) + (i >> 4);
             int z = (chunkZ << 4) + (i & 15);
@@ -40,7 +42,13 @@ public final class RossGeoFront {
                 if (radius >= RossTerrain.NEW_HQ_HALF) plaza(out, c.floor, x, z, radius);
             } else {
                 landscape(out, c, x, z);
-                suspendedCity(out, c, x, z);
+                if (!reserved) suspendedCity(out, c, x, z);
+                // Mark the recessed socket only. The future building occupies [bottom, top].
+                if (lift != null && lift.radius(x, z) == TokyoLift.HALF) {
+                    int along = Math.min(Math.abs(x - lift.x), Math.abs(z - lift.z));
+                    blocks[base + c.roof] = along <= 2 || along == TokyoLift.HALF ? Blocks.glowstone
+                        : Blocks.iron_block;
+                }
             }
         }
         forest(out, chunkX << 4, chunkZ << 4);

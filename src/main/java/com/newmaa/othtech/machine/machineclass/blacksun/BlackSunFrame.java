@@ -16,12 +16,11 @@ import net.minecraft.world.World;
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Flip;
 import com.gtnewhorizon.structurelib.alignment.enumerable.Rotation;
-import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.newmaa.othtech.common.blacksun.ItemBlackSunComponent;
-import com.newmaa.othtech.machine.OTEBlackSun;
 import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure.Layout;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure.Piece;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure.Port;
 
@@ -40,7 +39,7 @@ import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.structure.error.StructureErrors;
 
 /** The confirmed tier belongs to the controller. Incomplete construction never decreases it. */
-public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
+public final class BlackSunFrame<T extends OTHMultiMachineBase<T>> {
 
     private static final String SERVICE_BINDING = "oth.blackSun.serviceBinding";
     private static final String VERIFIED_FRAME = "oth.blackSun.verifiedFrame";
@@ -50,30 +49,21 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
     private static final byte DEBUG_CORE = 3;
     private static final int RECHECK_INTERVAL = 100;
 
-    public final int kind;
-    public int tier;
-    private final BlackSunStructure structure;
+    final T machine;
+    private final BlackSunStructure<T> structure;
+    int tier;
     private String verifiedFrame = "";
     private byte[] verifiedPorts = new byte[0];
     private boolean lastSlottedCore;
     private int previewTier = -1;
     private final Map<String, WeakReference<MTEHatchInput>> serviceInputs = new HashMap<>();
 
-    protected BlackSunFrame(int id, String name, String regional, int kind) {
-        super(id, name, regional);
-        this.kind = kind;
-        structure = BlackSunStructure.MACHINES[kind];
+    public BlackSunFrame(T machine, BlackSunStructure<T> structure) {
+        this.machine = machine;
+        this.structure = structure;
     }
 
-    protected BlackSunFrame(String name, int kind) {
-        super(name);
-        this.kind = kind;
-        structure = BlackSunStructure.MACHINES[kind];
-    }
-
-    @Override
-    public void saveNBTData(NBTTagCompound tag) {
-        super.saveNBTData(tag);
+    public void save(NBTTagCompound tag) {
         // Tile only: a dropped controller keeps its tier, never its proof of assembly.
         if (!verifiedFrame.isEmpty()) {
             tag.setString(VERIFIED_FRAME, verifiedFrame);
@@ -86,9 +76,7 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
         }
     }
 
-    @Override
-    public void loadNBTData(NBTTagCompound tag) {
-        super.loadNBTData(tag);
+    public void load(NBTTagCompound tag) {
         verifiedFrame = tag.getString(VERIFIED_FRAME);
         verifiedPorts = tag.getByteArray(VERIFIED_PORTS);
         serviceInputs.clear();
@@ -98,20 +86,23 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
         }
     }
 
-    @Override
-    protected IAlignmentLimits getInitialAlignmentLimits() {
+    public static IAlignmentLimits alignmentLimits() {
         return (direction, rotation, flip) -> direction.offsetY == 0 && rotation == Rotation.NORMAL
             && flip == Flip.NONE;
     }
 
-    @Override
-    public final IStructureDefinition<OTEBlackSun> getStructureDefinition() {
-        return structure.definition();
+    int kind() {
+        return structure.layout()
+            .index();
+    }
+
+    int highestTier() {
+        return structure.highestTier();
     }
 
     private boolean hasSlottedCore() {
-        ItemStack slot = getControllerSlot();
-        return structure == BlackSunStructure.BREEDER && slot != null
+        ItemStack slot = machine.getControllerSlot();
+        return structure.layout() == Layout.BREEDER && slot != null
             && slot.stackSize > 0
             && slot.isItemEqual(ItemBlackSunComponent.part(11, 1));
     }
@@ -128,7 +119,7 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
     }
 
     boolean hasDebugPower() {
-        for (var hatch : mEnergyHatches) {
+        for (var hatch : machine.mEnergyHatches) {
             if (hatch instanceof MTEHatchEnergyDebug && hatch.isValid()
                 && hatch.getBaseMetaTileEntity()
                     .isAllowedToWork())
@@ -143,8 +134,9 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
 
     /** Select now, consume only when the fluid and energy transaction succeeds in this same tick. */
     Runnable ignitionSeed() {
-        if (isSeed(getControllerSlot())) return () -> decrStackSize(getControllerSlotIndex(), 1);
-        for (MTEHatchInputBus bus : mInputBusses) {
+        if (isSeed(machine.getControllerSlot()))
+            return () -> machine.decrStackSize(machine.getControllerSlotIndex(), 1);
+        for (MTEHatchInputBus bus : machine.mInputBusses) {
             if (!bus.isValid() || !bus.getBaseMetaTileEntity()
                 .isAllowedToWork()) continue;
             boolean debug = bus instanceof MTEHatchInputBusDebug;
@@ -160,19 +152,16 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
         return null;
     }
 
-    @Override
     public void onPreTick(IGregTechTileEntity base, long tick) {
-        super.onPreTick(base, tick);
         if (!base.isServerSide()) return;
         // Disconnected islands do not necessarily propagate GT block updates to the controller.
         if (tick == 1 || hasSlottedCore() != lastSlottedCore
             || Math.floorMod(tick + 31L * base.getXCoord() + base.getZCoord(), RECHECK_INTERVAL) == 0) {
-            checkStructure(true, base);
+            machine.checkStructure(true, base);
         }
     }
 
-    @Override
-    public final void checkMachine(IGregTechTileEntity base, ItemStack stack, List<StructureError> errors) {
+    public void checkMachine(IGregTechTileEntity base, List<StructureError> errors) {
         lastSlottedCore = hasSlottedCore();
         boolean preview = GregTechAPI.isDummyWorld(base.getWorld());
         Inspection scan = new Inspection(base, errors, !preview && verifiedFrame.equals(frameKey(base)));
@@ -180,7 +169,7 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
         if (candidate < 0) {
             if (errors.isEmpty()) errors.add(StructureErrorRegistry.UNKNOWN_STRUCTURE_ERROR);
         } else {
-            if (!scan.has(INPUT) && structure != BlackSunStructure.SIPHON) {
+            if (!scan.has(INPUT) && structure.layout() != Layout.SIPHON) {
                 errors.add(StructureErrors.missingHatch(HatchElement.InputHatch));
             }
             if (!scan.has(OUTPUT)) errors.add(StructureErrors.missingHatch(HatchElement.OutputHatch));
@@ -207,7 +196,7 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
                 base.markDirty();
             }
         }
-        if (structure == BlackSunStructure.ANNIHILATOR && !preview) {
+        if (structure.layout() == Layout.ANNIHILATOR && !preview) {
             Map<String, WeakReference<MTEHatchInput>> current = scan.unloadedInputs;
             for (InstalledPort port : scan.ports) {
                 if (port.base.getMetaTileEntity() instanceof MTEHatchInput input) {
@@ -222,21 +211,26 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
         for (InstalledPort port : scan.ports) {
             var hatch = port.base.getMetaTileEntity();
             if (hatch instanceof MTEHatchInput) {
-                addInputHatchToMachineList(port.base, port.texture);
+                machine.addInputHatchToMachineList(port.base, port.texture);
             } else if (hatch instanceof MTEHatchOutput) {
-                addOutputHatchToMachineList(port.base, port.texture);
+                machine.addOutputHatchToMachineList(port.base, port.texture);
             } else if (hatch instanceof MTEHatchInputBus) {
-                addInputBusToMachineList(port.base, port.texture);
+                machine.addInputBusToMachineList(port.base, port.texture);
             } else if (hatch instanceof MTEHatchEnergyDebug) {
-                addEnergyInputToMachineList(port.base, port.texture);
+                machine.addEnergyInputToMachineList(port.base, port.texture);
             }
         }
-        repairMachine();
+        machine.repairMachine();
     }
 
     private String frameKey(IGregTechTileEntity base) {
-        return positionKey(base.getWorld(), base.getXCoord(), base.getYCoord(), base.getZCoord()) + getExtendedFacing()
-            .name() + "/" + kind + "/" + tier;
+        return positionKey(base.getWorld(), base.getXCoord(), base.getYCoord(), base.getZCoord())
+            + machine.getExtendedFacing()
+                .name()
+            + "/"
+            + kind()
+            + "/"
+            + tier;
     }
 
     private static String positionKey(World world, int x, int y, int z) {
@@ -244,7 +238,7 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
     }
 
     /** One pass over the required frame. Optional upgrade probes always use a separate strict checker. */
-    private final class Inspection extends StructureChecker<OTEBlackSun> {
+    private final class Inspection extends StructureChecker<T> {
 
         private final IGregTechTileEntity base;
         private final List<InstalledPort> ports = new ArrayList<>();
@@ -255,15 +249,15 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
         private boolean partial;
 
         Inspection(IGregTechTileEntity base, List<StructureError> errors, boolean sameFrame) {
-            super((OTEBlackSun) BlackSunFrame.this, false, errors);
+            super(machine, false, errors);
             this.base = base;
             verified = sameFrame && verifiedPorts.length == roles.length;
             inspectPanel();
         }
 
         @Override
-        public boolean blockNotLoaded(IStructureElement<OTEBlackSun> element, World world, int x, int y, int z, int a,
-            int b, int c) {
+        public boolean blockNotLoaded(IStructureElement<T> element, World world, int x, int y, int z, int a, int b,
+            int c) {
             // World.blockExists also returns false outside the build height.
             if (!verified || y < 0 || y >= world.getHeight()) {
                 return super.blockNotLoaded(element, world, x, y, z, a, b, c);
@@ -274,7 +268,7 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
 
         private int detectTier(List<StructureError> errors) {
             if (!matches(structure.piece(0), false)) return -1;
-            if (structure == BlackSunStructure.BREEDER) {
+            if (structure.layout() == Layout.BREEDER) {
                 boolean core = lastSlottedCore || has(DEBUG_CORE);
                 if (tier > 0 && !core) {
                     errors.add(StructureErrors.of("oth.blacksun.missing_core"));
@@ -282,7 +276,7 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
                 }
                 return core && !partial ? 1 : tier;
             }
-            if (structure == BlackSunStructure.REGENERATOR) {
+            if (structure.layout() == Layout.POLARIZER) {
                 if (tier == 0 && !partial && matches(structure.core(1), true)) return 1;
                 return matches(structure.core(tier), false) ? tier : -1;
             }
@@ -298,20 +292,19 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
         }
 
         private boolean matches(Piece piece, boolean upgrade) {
-            StructureChecker<OTEBlackSun> check = upgrade
-                ? new StructureChecker<>((OTEBlackSun) BlackSunFrame.this, false, null)
-                : this;
-            getStructureDefinition().iterate(
-                piece.name,
-                base.getWorld(),
-                getExtendedFacing(),
-                base.getXCoord(),
-                base.getYCoord(),
-                base.getZCoord(),
-                piece.a,
-                piece.b,
-                piece.c,
-                check);
+            StructureChecker<T> check = upgrade ? new StructureChecker<>(machine, false, null) : this;
+            structure.definition()
+                .iterate(
+                    piece.name,
+                    base.getWorld(),
+                    machine.getExtendedFacing(),
+                    base.getXCoord(),
+                    base.getYCoord(),
+                    base.getZCoord(),
+                    piece.a,
+                    piece.b,
+                    piece.c,
+                    check);
             return check.success;
         }
 
@@ -328,7 +321,8 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
             List<Port> panel = structure.panel();
             for (int i = 0; i < panel.size(); i++) {
                 Port port = panel.get(i);
-                getExtendedFacing().getWorldOffset(new int[] { port.a, port.b, 0 }, xyz);
+                machine.getExtendedFacing()
+                    .getWorldOffset(new int[] { port.a, port.b, 0 }, xyz);
                 int x = base.getXCoord() + xyz[0];
                 int y = base.getYCoord() + xyz[1];
                 int z = base.getZCoord() + xyz[2];
@@ -337,7 +331,7 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
                     if (verified) {
                         partial = true;
                         roles[i] = verifiedPorts[i];
-                        if (roles[i] == INPUT && structure == BlackSunStructure.ANNIHILATOR) {
+                        if (roles[i] == INPUT && structure.layout() == Layout.ANNIHILATOR) {
                             String prefix = positionKey(world, x, y, z);
                             for (String key : serviceInputs.keySet()) {
                                 if (key.startsWith(prefix)) unloadedInputs.put(key, null);
@@ -353,7 +347,7 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
                 var meta = hatch.getMetaTileEntity();
                 if (meta instanceof MTEHatchInput) roles[i] = INPUT;
                 else if (meta instanceof MTEHatchOutput) roles[i] = OUTPUT;
-                else if (structure == BlackSunStructure.BREEDER && meta instanceof MTEHatchInputBusDebug bus
+                else if (structure.layout() == Layout.BREEDER && meta instanceof MTEHatchInputBusDebug bus
                     && debugCore(bus)) roles[i] = DEBUG_CORE;
             }
         }
@@ -378,7 +372,7 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
     }
 
     private void restoreServiceHatches(List<InstalledPort> ports) {
-        if (structure != BlackSunStructure.ANNIHILATOR || serviceInputs.isEmpty()) return;
+        if (structure.layout() != Layout.ANNIHILATOR || serviceInputs.isEmpty()) return;
         // GT clears hatch lists before every check. A damaged core may maintain itself only from previously
         // paired, still installed inputs. Never rediscover arbitrary neighbouring inventories on a failed check.
         for (InstalledPort port : ports) {
@@ -390,13 +384,13 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
             // clearHatches already removed this controller's icon. Another owner may use the same machine item.
             if (input.getMachineCraftingIcon() != null) continue;
             if (previous == null) serviceInputs.put(key, new WeakReference<>(input));
-            mInputHatches.add(input);
+            machine.mInputHatches.add(input);
         }
     }
 
     private int target(ItemStack trigger) {
-        if (structure == BlackSunStructure.BREEDER) return 0;
-        if (structure == BlackSunStructure.REGENERATOR) return 1;
+        if (structure.layout() == Layout.BREEDER) return 0;
+        if (structure.layout() == Layout.POLARIZER) return 1;
         return selectedTier(trigger);
     }
 
@@ -406,43 +400,57 @@ public abstract class BlackSunFrame extends OTHMultiMachineBase<OTEBlackSun> {
 
     /** BlockRenderer uses one-based hologram stack sizes, including for upgrades with no new blocks. */
     public final int describeBlueprints(ObjIntConsumer<ItemStack> upgrade) {
-        if (structure == BlackSunStructure.BREEDER) upgrade.accept(ItemBlackSunComponent.part(11, 1), 2);
+        if (structure.layout() == Layout.BREEDER) upgrade.accept(ItemBlackSunComponent.part(11, 1), 2);
         else structure.describeUpgrades(upgrade);
         return structure.highestTier() + 1;
     }
 
     /** The breeder's upgrade is installed in the controller slot. It has no block position to count. */
     public final ItemStack getPreviewSlotItem() {
-        return structure == BlackSunStructure.BREEDER && previewTier == 1 ? ItemBlackSunComponent.part(11, 1) : null;
+        return structure.layout() == Layout.BREEDER && previewTier == 1 ? ItemBlackSunComponent.part(11, 1) : null;
     }
 
     private Piece buildStep(ItemStack trigger, int step) {
-        if (step == 1 && structure == BlackSunStructure.REGENERATOR) return structure.core(selectedTier(trigger));
+        if (step == 1 && structure.layout() == Layout.POLARIZER) return structure.core(selectedTier(trigger));
         return structure.piece(step);
     }
 
-    @Override
-    public final void construct(ItemStack trigger, boolean hintsOnly) {
+    @FunctionalInterface
+    public interface CreativeBuilder {
+
+        boolean build(String piece, ItemStack trigger, boolean hintsOnly, int a, int b, int c);
+    }
+
+    @FunctionalInterface
+    public interface SurvivalBuilder {
+
+        int build(String piece, ItemStack trigger, int a, int b, int c, int budget, ISurvivalBuildEnvironment env,
+            boolean check, boolean recheck);
+    }
+
+    public void construct(ItemStack trigger, boolean hintsOnly, CreativeBuilder builder) {
         for (int i = 0; i <= target(trigger); i++) {
             Piece p = buildStep(trigger, i);
-            buildPiece(p.name, trigger, hintsOnly, p.a, p.b, p.c);
+            builder.build(p.name, trigger, hintsOnly, p.a, p.b, p.c);
         }
     }
 
-    @Override
-    public final int survivalConstruct(ItemStack trigger, int elementBudget, ISurvivalBuildEnvironment env) {
-        if (GregTechAPI.isDummyWorld(getBaseMetaTileEntity().getWorld())) {
+    public int survivalConstruct(ItemStack trigger, int elementBudget, ISurvivalBuildEnvironment env,
+        CreativeBuilder creative, SurvivalBuilder survival) {
+        if (GregTechAPI.isDummyWorld(
+            machine.getBaseMetaTileEntity()
+                .getWorld())) {
             // TrackedDummyWorld flags even identical writes as changes. BR retries until a pass writes nothing.
             int requested = selectedTier(trigger);
             if (previewTier != requested) {
-                construct(trigger, false);
+                construct(trigger, false, creative);
                 previewTier = requested;
             }
             return -1;
         }
         for (int i = 0; i <= target(trigger); i++) {
             Piece p = buildStep(trigger, i);
-            int built = survivalBuildPiece(p.name, trigger, p.a, p.b, p.c, elementBudget, env, false, true);
+            int built = survival.build(p.name, trigger, p.a, p.b, p.c, elementBudget, env, false, true);
             if (built >= 0) return built;
         }
         return -1;

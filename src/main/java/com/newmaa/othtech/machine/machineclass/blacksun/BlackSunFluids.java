@@ -16,7 +16,7 @@ import gregtech.api.objects.GTUODimension;
 import gtPlusPlus.core.material.MaterialsElements;
 
 /** Resolve identities from the loaded GT pack. A missing optional fluid never aliases a cheaper one. */
-final class BlackSunFluids {
+public final class BlackSunFluids {
 
     private BlackSunFluids() {}
 
@@ -24,35 +24,35 @@ final class BlackSunFluids {
         return FluidRegistry.getFluid("oth.blacksun." + n);
     }
 
-    static Fluid half() {
+    public static Fluid half() {
         return Materials.Antimatter.mFluid;
     }
 
-    static Fluid full() {
+    public static Fluid full() {
         return own("superstable");
     }
 
-    static Fluid proto() {
+    public static Fluid proto() {
         return Materials.Protomatter.mFluid;
     }
 
-    static Fluid prime() {
+    public static Fluid prime() {
         return Materials.PrimordialMatter.mFluid;
     }
 
-    static Fluid spacetime() {
+    public static Fluid spacetime() {
         return Materials.SpaceTime.mStandardMoltenFluid;
     }
 
-    static Fluid polar() {
+    public static Fluid polar() {
         return own("polar");
     }
 
-    static Fluid voidFluid() {
+    public static Fluid voidFluid() {
         return own("void");
     }
 
-    static Fluid medium(int index) {
+    public static Fluid medium(int index) {
         return switch (index) {
             case 1 -> spacetime();
             case 2 -> prime();
@@ -61,7 +61,7 @@ final class BlackSunFluids {
         };
     }
 
-    static Fluid positive(int index) {
+    public static Fluid positive(int index) {
         return switch (index) {
             case 0 -> own("excited");
             case 1 -> own("degenerate");
@@ -74,7 +74,7 @@ final class BlackSunFluids {
         };
     }
 
-    static Fluid regenerated(int index) {
+    public static Fluid regenerated(int index) {
         return switch (index) {
             case 0 -> polar();
             case 1 -> proto();

@@ -13,7 +13,7 @@ import com.google.common.collect.Iterables;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFrame;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunBlueprintHost;
 
 import blockrenderer6343.client.utils.ConstructableData;
 import blockrenderer6343.integration.gregtech.GTConstructableScan;
@@ -32,7 +32,7 @@ public abstract class BlackSunStructureScanMixin {
     private Iterable<ItemStack> oth$indexBlackSunBlueprints(Object machine, IStructureElement<?> element,
         ConstructableData data, Operation<Iterable<ItemStack>> original) {
         Iterable<ItemStack> stacks = original.call(machine, element, data);
-        if (!(machine instanceof BlackSunFrame frame) || data.hasTierData()) return stacks;
+        if (!(machine instanceof BlackSunBlueprintHost frame) || data.hasTierData()) return stacks;
         List<ItemStack> upgrades = new ArrayList<>();
         int max = frame.describeBlueprints((stack, tier) -> {
             data.addItemTier(stack, Collections.emptySet(), tier);
