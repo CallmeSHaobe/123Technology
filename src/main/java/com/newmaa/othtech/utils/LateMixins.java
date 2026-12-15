@@ -61,9 +61,10 @@ public class LateMixins implements ILateMixinLoader {
             mixins.add("SolarDysonMixin");
             mixins.add("SolarOreProcessingMixin");
         }
-        if (loadedMods.contains("etfuturum") && FMLCommonHandler.instance()
-            .getSide() == Side.CLIENT) {
-            mixins.add("PoweredElytraTextureMixin");
+        if (loadedMods.contains("etfuturum")) {
+            mixins.add("EtFuturumUndergroundMixin");
+            if (FMLCommonHandler.instance()
+                .getSide() == Side.CLIENT) mixins.add("PoweredElytraTextureMixin");
         }
         if (loadedMods.contains(CROPSNH_MODID)) mixins.add(CROP_LOADER_MIXIN);
         if (loadedMods.contains("IC2") && FMLCommonHandler.instance()

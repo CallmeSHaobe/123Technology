@@ -14,6 +14,8 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
+import com.newmaa.othtech.common.dimensions.RegisterDimensions;
+import com.newmaa.othtech.common.dimensions.dogma.RegisterCentralDogma;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.Loader;
@@ -38,7 +40,8 @@ public final class SolarWorld {
 
     public static final String DIMENSION_NAME = "solarcore";
     private static final int NATURA_CLOUD_BIT = 0x02;
-    private static int dimension = 12323;
+    private static final int DEFAULT_DIMENSION = 12325;
+    private static int dimension = DEFAULT_DIMENSION;
     private static boolean allowDyson;
     private static Configuration settings;
     public static Block ROCK, HOT_ROCK, BRICKS, PILLAR, STAIRS, SLAB, DOUBLE_SLAB;
@@ -75,8 +78,17 @@ public final class SolarWorld {
         settings = new Configuration(new File(event.getModConfigurationDirectory(), "123technology-solarcore.cfg"));
         settings.load();
         boolean configured = settings.hasKey("world", "DimensionID");
-        var property = settings.get("world", "DimensionID", 12323, "Keep fixed for existing saves.");
+        var property = settings.get("world", "DimensionID", DEFAULT_DIMENSION, "Keep fixed for existing saves.");
         dimension = property.getInt();
+        // Solar preInit runs before the fixed Galacticraft and underground IDs are registered.
+        if (dimension == RegisterDimensions.ID_DIM || dimension == RegisterDimensions.ID_DIM + 1
+            || dimension == RegisterCentralDogma.ID
+            || dimension == RegisterDimensions.GEOFRONT_ID) {
+            throw new IllegalStateException(
+                "Solar Core DimensionID " + dimension
+                    + " is reserved by Antimonia or Ross123b. "
+                    + "Check 123technology-solarcore.cfg and migrate existing Solar Core saves before changing IDs.");
+        }
         // A new installation may choose a vacant slot. Never silently redirect an existing DIM folder.
         while (DimensionManager.isDimensionRegistered(dimension)
             || !DimensionManager.registerProviderType(dimension, SolarProvider.class, false)) {
