@@ -63,7 +63,7 @@ public final class SolarCoreClientHandler {
     public void onTooltip(ItemTooltipEvent event) {
         if (event.itemStack == null) return;
         if (!(event.itemStack.getItem() instanceof ItemBlock)) {
-            BlackSunTooltips.appendGregTech(event.toolTip, event.itemStack);
+            BlackSunTooltips.appendExternalItem(event.toolTip, event.itemStack);
             return;
         }
         Block block = Block.getBlockFromItem(event.itemStack.getItem());

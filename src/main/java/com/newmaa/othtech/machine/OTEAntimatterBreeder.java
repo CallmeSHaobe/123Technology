@@ -157,7 +157,7 @@ public final class OTEAntimatterBreeder extends OTHMultiMachineBase<OTEAntimatte
 
         private BreederProcess(BlackSunRuntime runtime) {
             super(runtime);
-            settings[4] = 6;
+            settings[4] = 2; // 4x excitation on new arrays. Saved controls override this default.
             settings[5] = 6;
         }
 
@@ -214,32 +214,6 @@ public final class OTEAntimatterBreeder extends OTHMultiMachineBase<OTEAntimatte
             return io.canFit(products);
         }
 
-        // Reduce both legs together on a shared ME cache. Round via the same carry
-        // calculation as normal batches, so small caches do not skew the blend.
-        private Split fitMixed(Split plan, long free, int percent, long capacity) {
-            if (plan.normal == 0 || plan.stable == 0 || fitsTogether(plan.normal, plan.stable)) return plan;
-            if (!fitsTogether(1, 1)) return plan;
-            long lo = 0, hi = free;
-            Split best = null;
-            while (lo < hi) {
-                long mid = (lo + hi + 1) / 2;
-                Split trial = new Split(
-                    mid,
-                    percent,
-                    normalCarry,
-                    stableCarry,
-                    capacity,
-                    plan.normal,
-                    plan.stable,
-                    false);
-                if (trial.stable == 0 || trial.normal == 0 || fitsTogether(trial.normal, trial.stable)) {
-                    lo = mid;
-                    best = trial;
-                } else hi = mid - 1;
-            }
-            return best == null ? plan : best;
-        }
-
         private boolean breed() {
             if (reflux != 0 || io.hasPending()) return io.fail("blocked");
             int tier = tier();
@@ -265,84 +239,63 @@ public final class OTEAntimatterBreeder extends OTHMultiMachineBase<OTEAntimatte
                 log--;
             }
             if (log < 0) return io.fail("power");
-            int med = log == 0 ? 0 : settings[3];
-            int percent = tier == 0 ? 0 : settings[2] * 10;
-            long capacity = io.available(proto());
-            long toKeep = Math.max(0, goal - stock);
-            if (mode == 2 && toKeep == 0) return io.fail("target");
-            long halfRoom = io.room(half()), fullRoom = tier == 0 ? 0 : io.room(full());
-            long keep, normal, stable, fluidCost, returnHalf;
-            double carry = 0, credit = 0;
-            Split split;
-            long primeAvailable = tier == 0 ? 0 : io.available(prime());
-            for (;;) {
-                double physical = production(tier, live, log, med, fatigue) * 16 + fraction;
-                long total = Math.min(capacity, (long) physical);
-                if (rateLimit > 0) total = Math.min(total, rateLimit * 16);
-                keep = Math.min(toKeep, total);
-                long free = total - keep;
-                split = new Split(
-                    free,
-                    percent,
-                    normalCarry,
-                    stableCarry,
-                    capacity - keep,
-                    halfRoom,
-                    Math.min(fullRoom, primeAvailable),
-                    mode == 0);
-                split = fitMixed(split, free, percent, capacity - keep);
-                normal = split.normal;
-                stable = split.stable;
-                // A single-fluid tank needs two passes. Both are paid for only once.
-                returnHalf = normal > 0 && stable > 0 && !fitsTogether(normal, stable) ? normal : 0;
-                double cost = mediumCost((keep + normal) / 16D + stable, log, med);
-                double old = med == mediumType ? mediumCredit : 0;
-                fluidCost = Math.max(0, (long) Math.ceil(cost - old));
-                credit = old + fluidCost - cost;
-                if (med != 0 && io.available(medium(med)) < fluidCost + (med == 2 ? stable : 0)) {
-                    med = 0;
-                    continue;
-                }
-                carry = physical - Math.floor(physical);
-                if (mode == 0 && log > 0 && physical > Math.max(1, keep + normal + 16 * stable) * 2.0) {
-                    log--;
-                    if (log == 0) med = 0;
-                    continue;
-                }
-                break;
-            }
-            long actual = keep + normal + 16 * stable;
-            if (actual == 0) {
-                boolean partial = carry > fraction || split.normalCarry > normalCarry
+            BreedingRequest request = new BreedingRequest();
+            request.tier = tier;
+            request.live = live;
+            request.toKeep = Math.max(0, goal - stock);
+            if (mode == 2 && request.toKeep == 0) return io.fail("target");
+            request.percent = tier == 0 ? 0 : settings[2] * 10;
+            request.capacity = io.available(proto());
+            request.rateLimit = rateLimit;
+            request.halfRoom = io.room(half());
+            long primeAvailable = tier == 0 && settings[3] != 2 ? 0 : io.available(prime());
+            request.fullRoom = tier == 0 ? 0 : Math.min(io.room(full()), primeAvailable);
+            request.medium = log == 0 ? 0 : settings[3];
+            request.mediumAvailable = request.medium == 2 ? primeAvailable
+                : request.medium == 0 ? 0 : io.available(medium(request.medium));
+            request.mediumCredit = request.medium == mediumType ? mediumCredit : 0;
+            request.fatigue = fatigue;
+            request.fraction = fraction;
+            request.normalCarry = normalCarry;
+            request.stableCarry = stableCarry;
+
+            BreedingBatch batch = request.select(log, mode == 0, this::fitsTogether);
+            Split split = batch.split;
+            long normal = split.normal, stable = split.stable;
+            if (batch.actual == 0) {
+                boolean partial = batch.fraction > fraction || split.normalCarry > normalCarry
                     || split.stableCarry > stableCarry;
-                if (capacity == 0 || (percent == 100 && toKeep == 0 && (primeAvailable == 0 || capacity < 16)))
-                    return io.fail("fuel");
-                if (!partial || (toKeep == 0 && !((percent < 100 && halfRoom > 0)
-                    || (percent > 0 && fullRoom > 0 && primeAvailable > 0 && capacity >= 16))))
+                if (request.capacity == 0 || (request.percent == 100 && request.toKeep == 0
+                    && (primeAvailable == 0 || request.capacity < 16))) return io.fail("fuel");
+                if (!partial || (request.toKeep == 0 && !((request.percent < 100 && request.halfRoom > 0)
+                    || (request.percent > 0 && request.fullRoom > 0 && request.capacity >= 16))))
                     return io.fail("blocked");
             }
-            io.need(proto(), actual);
+            // A single-fluid tank needs two passes. Only the selected batch is charged.
+            long returnHalf = normal > 0 && stable > 0 && !fitsTogether(normal, stable) ? normal : 0;
+            io.need(proto(), batch.actual);
             io.need(prime(), stable);
-            io.need(medium(med), fluidCost);
+            io.need(medium(batch.medium), batch.fluidCost);
             io.make(half(), normal - returnHalf);
             io.make(full(), stable);
-            BigInteger bill = energy(excitation(tier, live, 1 << log), CYCLE_TICKS).add(thaw);
+            int parallel = 1 << batch.log;
+            BigInteger bill = energy(excitation(tier, live, parallel), CYCLE_TICKS).add(thaw);
             if (!io.commit(bill, CYCLE_TICKS)) return false;
-            describeBatch(normal, stable, keep, null, false);
-            lastBatch().setInteger("medium", med);
-            lastBatch().setLong("mediumCost", fluidCost);
+            describeBatch(normal, stable, batch.keep, null, false);
+            lastBatch().setInteger("medium", batch.medium);
+            lastBatch().setLong("mediumCost", batch.fluidCost);
             reflux = returnHalf;
-            stock += keep;
+            stock += batch.keep;
             active = chambers.distribute(stock, cap, activeLimit == 0 ? cap : activeLimit, channels);
             idle = 0;
             frozen = false;
-            fraction = carry;
+            fraction = batch.fraction;
             normalCarry = split.normalCarry;
             stableCarry = split.stableCarry;
-            mediumCredit = credit;
-            mediumType = med;
-            fatigue = Math.max(0, fatigue + actual / 16D - 25000);
-            lastParallel = 1 << log;
+            mediumCredit = batch.mediumCredit;
+            mediumType = batch.medium;
+            fatigue = Math.max(0, fatigue + batch.actual / 16D - 25000);
+            lastParallel = parallel;
             return true;
         }
     }

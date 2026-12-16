@@ -237,12 +237,7 @@ public final class OTEExoticEntanglementResolverModule extends TileEntityModuleB
             return SimpleCheckRecipeResult.ofFailure("oth_entanglement_no_points");
         }
         int duration = durationParameter.validate(durationParameter.getValue());
-        long power = calculatePower(
-            count,
-            recipe.mDuration,
-            duration,
-            Config.exoticEntanglementResolverEUt,
-            RESOLVE_POWER_EXPONENT);
+        long power = calculatePower(count, recipe.mDuration, duration, baseEUt(recipe), RESOLVE_POWER_EXPONENT);
         if (!canStart(power, duration)) return CheckRecipeResultRegistry.insufficientPower(power);
 
         ItemStack output = recipe.mOutputs[0];
@@ -274,6 +269,13 @@ public final class OTEExoticEntanglementResolverModule extends TileEntityModuleB
             && recipe.mOutputs[0].stackSize > 0
             && recipe.getOutputChance(0) == 10000
             && recipe.getMetadataOrDefault(EntanglementPointCostKey.INSTANCE, 0L) > 0L;
+    }
+
+    private static long baseEUt(GTRecipe recipe) {
+        // Preserve the server's per-parallel UHV setting and scale the UEV core by one voltage tier.
+        long configured = Config.exoticEntanglementResolverEUt;
+        if (recipe.mEUt != TierEU.UEV) return configured;
+        return configured > Long.MAX_VALUE / 4 ? Long.MAX_VALUE : configured * 4;
     }
 
     private static long calculatePower(int parallels, int defaultTicks, int selectedTicks, long baseEUt,
@@ -399,6 +401,7 @@ public final class OTEExoticEntanglementResolverModule extends TileEntityModuleB
             .addInfo(OTHLocalization.text("ote.tm.so.7"))
             .addInfo(OTHLocalization.text("ote.tm.so.3"))
             .addInfo(OTHLocalization.text("ote.tm.so.5"))
+            .addInfo(OTHLocalization.text("ote.tm.so.8"))
             .addInfo(OTHLocalization.text("ote.tm.so.6"))
             .addInfo(OTHLocalization.text("ote.tm.so.2"))
             .addInfo(OTHLocalization.text("gt.blockmachines.multimachine.project.ig.motorT4"))

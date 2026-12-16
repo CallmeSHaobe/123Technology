@@ -44,6 +44,7 @@ public final class SolarCoreLoader {
 
     public static final String DIMENSION_NAME = "solarcore";
     private static final int NATURA_CLOUD_BIT = 0x02;
+    private static final int LEGACY_DIMENSION = 12323;
     private static final int DEFAULT_DIMENSION = 12325;
     private static int dimension = DEFAULT_DIMENSION;
     private static boolean allowDyson;
@@ -84,7 +85,9 @@ public final class SolarCoreLoader {
         settings.load();
         boolean configured = settings.hasKey("world", "DimensionID");
         var property = settings.get("world", "DimensionID", DEFAULT_DIMENSION, "Keep fixed for existing saves.");
-        dimension = property.getInt();
+        // Central Dogma now owns the old default. Only update the setting after registration succeeds.
+        int requested = property.getInt();
+        dimension = requested == LEGACY_DIMENSION ? DEFAULT_DIMENSION : requested;
         // Solar preInit runs before the fixed Galacticraft and underground IDs are registered.
         if (dimension == RegisterDimensions.ID_DIM || dimension == RegisterDimensions.ID_DIM + 1
             || dimension == RegisterCentralDogma.ID
@@ -104,12 +107,14 @@ public final class SolarCoreLoader {
             }
             dimension++;
         }
-        if (property.getInt() != dimension) {
-            property.set(dimension);
-            OTHTechnology.LOG
-                .warn("Solar Core default ID occupied. Using {} in 123technology-solarcore.cfg", dimension);
-        }
         DimensionManager.registerDimension(dimension, dimension);
+        if (requested != dimension) {
+            property.set(dimension);
+            OTHTechnology.LOG.warn(
+                "Updating Solar Core DimensionID from {} to {} in 123technology-solarcore.cfg. Existing worlds are not migrated.",
+                requested,
+                dimension);
+        }
         allowDyson = settings
             .get(
                 "compat",

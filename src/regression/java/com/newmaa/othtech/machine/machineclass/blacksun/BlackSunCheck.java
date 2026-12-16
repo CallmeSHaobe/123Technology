@@ -4,6 +4,8 @@ import java.math.BigInteger;
 import java.util.Arrays;
 
 import com.newmaa.othtech.client.effects.BlackSunAnimationCheck;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.BreedingBatch;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.BreedingRequest;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.SiphonLoad;
 
 public final class BlackSunCheck {
@@ -16,11 +18,11 @@ public final class BlackSunCheck {
 
     public static void main(String[] args) {
         BigInteger large = BigInteger.valueOf(2147483640L)
-            .multiply(BigInteger.valueOf(16384L * 1024 * 1024 * 20));
+            .multiply(BigInteger.valueOf(12288L * 1024 * 1024 * 20));
         if (!large.equals(BlackSunMath.siphon(1, 1024, false)) || large.bitLength() < 64) throw new AssertionError();
         if (BlackSunMath.siphon(1, 1024, true)
             .compareTo(large) >= 0) throw new AssertionError();
-        if (!BigInteger.valueOf(2147483640L * 1024 * 20)
+        if (!BigInteger.valueOf(2147483640L * 768 * 20)
             .equals(BlackSunMath.siphon(0, 1, false))) throw new AssertionError();
         near(1000, BlackSunMath.marginal(1000));
         near(5500, BlackSunMath.marginal(10000));
@@ -58,6 +60,7 @@ public final class BlackSunCheck {
         int[] prices = { 1, 8, 512, 512, 1024, 256, 512, 1024, 2048, 4096, 8192 };
         if (!Arrays.equals(prices, BlackSunMath.HALF_V)) throw new AssertionError();
         checkSiphonLoad();
+        checkBreeding();
         checkMixedOutput();
         checkChambers();
         checkBlend();
@@ -66,21 +69,141 @@ public final class BlackSunCheck {
         System.out.println("Black Sun regression passed");
     }
 
+    private static void checkBreeding() {
+        near(3.5e12, BlackSunMath.excitation(0, 1000000, 1));
+        near(2.1e13, BlackSunMath.excitation(0, 1000000, 4));
+        near(5.120e18 + BlackSunMath.restraint(1000000000000L), BlackSunMath.excitation(1, 1000000000000L, 64));
+        near(2 * Math.sqrt(2), (BlackSunMath.excitation(1, 1000000, 2) - 1e12) / 1e13);
+
+        BreedingRequest request = new BreedingRequest();
+        request.tier = 1;
+        request.percent = 100;
+        request.capacity = request.halfRoom = request.fullRoom = 2000000;
+        request.live = 129600000000L;
+        request.rateLimit = 8000;
+        BreedingBatch batch = request.select(6, true, (a, b) -> true);
+        near(0, batch.log);
+        near(8000, batch.split.stable);
+        near(6, request.select(6, false, (a, b) -> true).log);
+        request.rateLimit++;
+        near(1, request.select(6, true, (a, b) -> true).log);
+        request.rateLimit = 0;
+        request.fullRoom = 8000;
+        near(0, request.select(6, true, (a, b) -> true).log);
+        request.fullRoom = 2000000;
+        request.live = 1000000000000L;
+        request.fatigue = BlackSunMath.BOOSTED_FATIGUE;
+        request.medium = 3;
+        request.mediumAvailable = 100000;
+        batch = request.select(6, true, (a, b) -> true);
+        near(2, batch.log);
+        near(25000, batch.split.stable);
+        near(6250, batch.fluidCost);
+        request.fatigue = 0;
+        near(98500, request.select(6, true, (a, b) -> true).split.stable);
+
+        // Primordial Matter pays for both the product and synchrony. Without that last litre, use 16x unassisted.
+        request.live = 1000000;
+        request.rateLimit = 500;
+        request.medium = 2;
+        request.fullRoom = request.mediumAvailable = 523;
+        batch = request.select(6, true, (a, b) -> true);
+        near(4, batch.log);
+        near(0, batch.medium);
+        near(500, batch.split.stable);
+        request.fullRoom = request.mediumAvailable = 524;
+        batch = request.select(6, true, (a, b) -> true);
+        near(3, batch.log);
+        near(24, batch.fluidCost);
+        near(500, batch.split.stable);
+        near(0.5625, batch.mediumCredit);
+        request.mediumCredit = batch.mediumCredit;
+        request.fullRoom = request.mediumAvailable = 523;
+        batch = request.select(6, true, (a, b) -> true);
+        near(3, batch.log);
+        near(23, batch.fluidCost);
+
+        // Don't choose 1x merely because no setting can export a whole litre yet.
+        request = new BreedingRequest();
+        request.tier = 1;
+        request.live = 1;
+        request.percent = 100;
+        request.capacity = request.fullRoom = 100;
+        long stable = 0;
+        for (int i = 0; i < 5; i++) {
+            batch = request.select(2, true, (a, b) -> true);
+            near(2, batch.log);
+            stable += batch.split.stable;
+            request.fraction = batch.fraction;
+            request.stableCarry = batch.split.stableCarry;
+        }
+        near(1, stable);
+        near(.2, request.fraction);
+
+        request = new BreedingRequest();
+        request.live = 1000000;
+        request.capacity = 800;
+        request.toKeep = 100;
+        request.halfRoom = 300;
+        batch = request.select(6, true, (a, b) -> true);
+        near(1, batch.log);
+        near(100, batch.keep);
+        near(300, batch.split.normal);
+        request.halfRoom = 10000;
+        near(2, request.select(6, true, (a, b) -> true).log);
+        request.tier = 1;
+        request.percent = 50;
+        request.toKeep = 0;
+        request.capacity = request.fullRoom = 10000;
+        batch = request.select(6, true, (a, b) -> a + b <= 850);
+        near(1, batch.log);
+        near(800, batch.split.normal);
+        near(50, batch.split.stable);
+        request.fullRoom = 0;
+        batch = request.select(2, true, (a, b) -> false);
+        near(3240, batch.split.normal);
+        near(0, batch.split.stable);
+
+        // A blocked semi-stable output must not slow the other leg's fractional progress.
+        request.live = 1;
+        request.halfRoom = 0;
+        request.fullRoom = 100;
+        batch = request.select(2, true, (a, b) -> true);
+        near(2, batch.log);
+        near(150, batch.split.stableCarry);
+
+        // Releasing old progress can exceed the new-work limit without reaching the best batch.
+        request.live = 100;
+        request.halfRoom = 100;
+        request.stableCarry = 1100;
+        request.rateLimit = 1;
+        batch = request.select(2, true, (a, b) -> true);
+        near(1, batch.log);
+        near(8, batch.split.normal);
+        near(1, batch.split.stable);
+    }
+
     private static void checkSiphonLoad() {
-        // 32,000 / 20,000 + 4,000 / 1,000 + 128,000 / 8,000 = 21.6 = 18 boosted parallels.
-        long other = SiphonLoad.demand(4000, 1000) + SiphonLoad.demand(128000, 8000);
+        // 32,000 / 20,000 + 4,000 / 1,000 + 192,000 / 48,000 = 9.6 = 8 boosted parallels.
+        long other = SiphonLoad.demand(4000, 1000) + SiphonLoad.demand(192000, 48000);
         for (int delta = -1; delta <= 1; delta++) {
             SiphonLoad load = new SiphonLoad(other + SiphonLoad.demand(32000 + delta, 20000));
             int plain = load.parallel(1024, false), boosted = load.parallel(1024, true);
-            if (plain != 22 || boosted != (delta > 0 ? 19 : 18) || !load.preferBoost(1, plain, boosted))
+            if (plain != 10 || boosted != (delta > 0 ? 9 : 8) || !load.preferBoost(1, plain, boosted))
                 throw new AssertionError("Wrong siphon choice at " + (32000 + delta));
             if (load.fraction(boosted, true) != 1 || load.fraction(boosted - 1, true) >= 1)
                 throw new AssertionError("Inexact full-demand allocation");
-            if (load.parallel(18, true) != 18 || load.parallel(0, true) != 0 || load.preferBoost(1, plain, 0))
+            if (load.parallel(8, true) != 8 || load.parallel(0, true) != 0 || load.preferBoost(1, plain, 0))
                 throw new AssertionError("Ignored parallel or fluid limit");
-            if (delta > 0 && load.preferBoost(1, plain, 18)) throw new AssertionError("Insufficient boosted capacity");
+            if (delta > 0 && load.preferBoost(1, plain, 8)) throw new AssertionError("Insufficient boosted capacity");
         }
-        for (int rate : new int[] { 1000, 5000, 8000, 20000, 1000000, 4000000, 8000000, 32000000 }) {
+        near(7200, SiphonLoad.shared(6000, 1, 1, true));
+        near(57600, SiphonLoad.shared(48000, 1, 1, true));
+        SiphonLoad uxv = new SiphonLoad(
+            SiphonLoad.demand(128000, 48000) + SiphonLoad.demand(8000, 1000) + SiphonLoad.demand(40000, 20000));
+        near(13, uxv.parallel(1024, false));
+        near(11, uxv.parallel(1024, true));
+        for (int rate : new int[] { 1000, 5000, 6000, 20000, 48000, 1000000, 4000000, 8000000, 32000000 }) {
             for (int n = 1; n <= 1024; n++) {
                 long litres = (long) n * rate * 6 / 5;
                 SiphonLoad load = new SiphonLoad(SiphonLoad.demand(litres, rate));

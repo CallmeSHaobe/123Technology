@@ -3,25 +3,33 @@ package com.newmaa.othtech.recipe.blacksun;
 import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
 import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.*;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.stream.Stream;
 
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.recipe.IRecipePool;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.GTMod;
 import gregtech.api.enums.GTValues;
 import gregtech.api.recipe.RecipeMap;
+import gregtech.api.recipe.RecipeMetadataKey;
+import gregtech.api.recipe.metadata.SimpleRecipeMetadataKey;
+import gregtech.api.util.GTRecipe;
 
 /** Searchable fluid examples for the four controllers. All settlement stays in BlackSunProcess. */
 public final class BlackSunPreview implements IRecipePool {
 
     private static final String[] TIERS = { "UMV", "UXV", "MAX" };
+    private static final OTHLocalization.Scope NEI = OTHLocalization.scope("oth.blacksun.nei");
+    private static final RecipeMetadataKey<Line[]> LINES = SimpleRecipeMetadataKey
+        .create(Line[].class, "oth.blacksun.nei.lines");
     private int order;
 
     @Override
@@ -36,15 +44,34 @@ public final class BlackSunPreview implements IRecipePool {
         for (int i = 0; i <= HALF_V.length; i++) polarizationRatio(i);
     }
 
-    private static String text(String key, Object... args) {
-        return StatCollector.translateToLocalFormatted("oth.blacksun.nei." + key, args);
+    // Recipes survive language changes. Resolve their text only when NEI draws the page.
+    private interface Line {
+
+        String translate();
+    }
+
+    private static Line text(String key, Object... args) {
+        return () -> args.length == 0 ? NEI.text(key) : NEI.format(key, args);
+    }
+
+    public static List<String> description(GTRecipe recipe) {
+        List<String> result = new ArrayList<>(4);
+        Line[] lines = recipe.getMetadata(LINES);
+        if (lines != null) {
+            for (Line line : lines) result.add(line.translate());
+        }
+        return result;
+    }
+
+    private static String number(int amount) {
+        return String.format(Locale.ROOT, "%,d", amount);
     }
 
     private static FluidStack litres(Fluid fluid, int amount) {
         return fluid == null ? null : new FluidStack(fluid, amount);
     }
 
-    private void show(RecipeMap<?> map, String[] description, FluidStack output, FluidStack... inputs) {
+    private void show(RecipeMap<?> map, Line[] description, FluidStack output, FluidStack... inputs) {
         if (output == null) return;
         for (FluidStack input : inputs) if (input == null) return;
         // GT requires duration and EU/t even on fake entries. The preview frontend hides both.
@@ -56,7 +83,7 @@ public final class BlackSunPreview implements IRecipePool {
             .specialValue(order++)
             .fake()
             .ignoreCollision()
-            .setNEIDesc(description)
+            .metadata(LINES, description)
             .addTo(map);
     }
 
@@ -67,20 +94,22 @@ public final class BlackSunPreview implements IRecipePool {
         var high = configuredSources(1);
         for (var entry : high.entrySet()) {
             Fluid fluid = entry.getKey();
-            String source = solar.containsKey(fluid) ? "solar" : "local";
-            boolean both = low.containsKey(fluid);
-            String[] lines = both
-                ? new String[] { text("siphon", "UMV"), text(source), text("upgrade", entry.getValue()), text("share") }
-                : new String[] { text("siphon", "UXV"), text(source), text("share") };
+            Line source = text(solar.containsKey(fluid) ? "solar" : "local");
+            Line upgraded = text("siphon", "UXV", number(entry.getValue()));
+            Line[] lines = low.containsKey(fluid)
+                ? new Line[] { source, text("siphon", "UMV", number(low.get(fluid))), upgraded, text("share") }
+                : new Line[] { source, upgraded, text("share") };
             show(Recipemaps.SIPHON_PREVIEW, lines, litres(fluid, low.getOrDefault(fluid, entry.getValue())));
         }
         for (int tier = 0; tier <= 1; tier++) {
             Integer rate = (tier == 0 ? low : high).get(proto());
             if (rate == null) continue;
+            int boosted = rate * 6 / 5;
             show(
                 Recipemaps.SIPHON_PREVIEW,
-                new String[] { text("siphon", TIERS[tier]), text("solar"), text("boost"), text("share") },
-                litres(proto(), rate * 6 / 5),
+                new Line[] { text("solar"), text("siphon", TIERS[tier], number(boosted)), text("boost"),
+                    text("share") },
+                litres(proto(), boosted),
                 litres(polar(), tier == 0 ? 10 : 40));
         }
     }
@@ -99,7 +128,8 @@ public final class BlackSunPreview implements IRecipePool {
         int stock = 262144;
         int log = med == 0 ? 0 : 1;
         int produced = (int) (production(tier, stock, log, med, 0) * 16);
-        String[] lines = { text("breed", TIERS[tier], 1 << log), text("stock", stock), text("seed"), text("limits") };
+        Line[] lines = { text("solar"), text("breed", TIERS[tier], 1 << log), text("stock", number(stock)),
+            text("yield", number(stable ? produced / 16 : produced)) };
         FluidStack feed = litres(proto(), produced);
         if (stable) {
             show(
@@ -125,8 +155,8 @@ public final class BlackSunPreview implements IRecipePool {
         double gross = (advanced ? 4e10 : 1e10) * Math.pow(equivalent, exponent(index, mass));
         show(
             Recipemaps.ANNIHILATOR_PREVIEW,
-            new String[] { text("mass", TIERS[tier], mass), text("annihilate"),
-                text("gross", String.format(Locale.ROOT, "%.3g", gross)), text("blend") },
+            new Line[] { text("mass", TIERS[tier], number(mass)), text("ignite"), text("cycle"),
+                text("gross", String.format(Locale.ROOT, "%.3g", gross)) },
             litres(voidFluid(), waste),
             litres(advanced ? full() : half(), amount),
             litres(positive(index), amount));
@@ -140,22 +170,22 @@ public final class BlackSunPreview implements IRecipePool {
         int unitCost = down ? 2 : HALF_V[index];
         int units = (unitCost & 1) == 0 ? 1 : 2;
         int cost = unitCost * units / 2;
-        String condition = text("polar", tier, depth);
-        String energy = text(
+        Line condition = text("polar", tier, depth);
+        Line energy = text(
             "cost",
-            cost,
+            number(cost),
             String.format(Locale.ROOT, "%.3e", EU_PER_HALF_V * (double) unitCost * units));
         FluidStack source = litres(voidFluid(), cost);
         if (down) {
             show(
                 Recipemaps.POLARIZER_PREVIEW,
-                new String[] { condition, energy, text("ratio"), text("down") },
+                new Line[] { condition, text("ratio"), energy, text("down") },
                 litres(half(), 12),
                 source,
                 litres(full(), 1));
         } else {
-            String[] lines = index == 0 ? new String[] { condition, energy, text("ratio") }
-                : new String[] { condition, energy, text("ratio"), text("sample") };
+            Line[] lines = index == 0 ? new Line[] { condition, text("ratio"), energy }
+                : new Line[] { condition, text("ratio"), energy, text("sample") };
             show(Recipemaps.POLARIZER_PREVIEW, lines, litres(regenerated(index), units), source);
         }
     }
