@@ -18,7 +18,7 @@ public final class RossGeoFront {
         Arrays.fill(blocks, Blocks.stone);
         Stamper out = new Stamper(blocks, metadata, chunkX, chunkZ, seed);
         TokyoLift lift = TokyoLift.at(seed, chunkX << 4, chunkZ << 4);
-        boolean reserved = TokyoLift.blocksFrame(seed, chunkX, chunkZ);
+        boolean installed = lift != null && lift.state != TokyoLift.State.RESERVED;
         for (int i = 0; i < 256; i++) {
             int x = (chunkX << 4) + (i >> 4);
             int z = (chunkZ << 4) + (i & 15);
@@ -38,48 +38,58 @@ public final class RossGeoFront {
                 blocks[base + c.roof] = strip ? Blocks.glowstone : Blocks.stonebrick;
             }
             int radius = Math.max(Math.abs(x), Math.abs(z));
-            if (radius <= RossTerrain.NEW_HQ_HALF + 48) {
+            int tank = RossTerrain.cisternRadius(x, z);
+            int half = RossTerrain.NEW_HQ_HALF;
+            if (tank <= RossTerrain.BANK_EDGE) {
+                if (x >= half || z >= half) cistern(out, x, z, tank);
+            } else if (tank <= RossTerrain.RING_EDGE && Math.max(x, z) >= half + 20) {
+                int along = Math.min(RossTerrain.cornerDistance(x - half), RossTerrain.cornerDistance(z - half));
+                boolean lane = tank == RossTerrain.BANK_EDGE + 9 && along % 8 < 4;
+                boolean curb = tank == RossTerrain.BANK_EDGE + 1 || tank == RossTerrain.RING_EDGE;
+                out.put(x, c.floor, z, lane ? Blocks.quartz_block : curb ? Blocks.stonebrick : Blocks.stone, 0);
+            } else if (radius <= RossTerrain.NEW_HQ_HALF + 48) {
                 if (radius >= RossTerrain.NEW_HQ_HALF) plaza(out, c.floor, x, z, radius);
             } else {
                 landscape(out, c, x, z);
-                if (!reserved) suspendedCity(out, c, x, z);
-                // Mark the recessed socket only. The future building occupies [bottom, top].
-                if (lift != null && lift.radius(x, z) == TokyoLift.HALF) {
+            }
+            if (lift != null) {
+                int distance = lift.radius(x, z);
+                if (installed && distance < TokyoLift.HALF) {
+                    TokyoLiftTower.column(out, lift, x, z, c.roof);
+                    if (lift.state == TokyoLift.State.FALLEN) TokyoLiftTower.wreck(out, lift, x, z, c.floor);
+                } else if (distance == TokyoLift.HALF) {
                     int along = Math.min(Math.abs(x - lift.x), Math.abs(z - lift.z));
                     blocks[base + c.roof] = along <= 2 || along == TokyoLift.HALF ? Blocks.glowstone
                         : Blocks.iron_block;
                 }
             }
         }
-        forest(out, chunkX << 4, chunkZ << 4);
+        forest(out, chunkX << 4, chunkZ << 4, lift);
         NervHeadquarters.stampGeoFront(blocks, metadata, chunkX, chunkZ);
     }
 
     private static void landscape(Stamper out, Column c, int x, int z) {
         int y = c.floor;
-        int tank = RossTerrain.cisternRadius(x, z);
-        if (tank <= 92) {
-            cistern(out, x, z, tank);
-            return;
-        }
-        if (tank < 112 && Math.abs(x - z) <= 5 && x < RossTerrain.CISTERN && z < RossTerrain.CISTERN) {
-            boolean edge = Math.abs(x - z) == 5;
-            out.put(x, y, z, edge ? (x + z) % 8 == 1 ? Blocks.glowstone : Blocks.quartz_block : Blocks.stonebrick, 0);
-            return;
-        }
         long hash = RossTerrain.mix(out.seed, x, z, 1760);
         if (y <= c.waterLevel + 1) {
             boolean shallows = y >= c.waterLevel - 1;
-            out.put(x, y, z, shallows && (hash & 7) < 6 ? Blocks.sand : Blocks.gravel, 0);
+            // Wide banks of pale sand alternate with rocky shelves along the same waterline.
+            double bank = RossTerrain.woodland(out.seed, x, z);
+            boolean rocky = shallows && bank > 0.57;
+            out.put(x, y, z, rocky ? Blocks.cobblestone : shallows && (hash & 7) < 6 ? Blocks.sand : Blocks.gravel, 0);
+            if (rocky && (hash & 7) < 3 && y >= c.waterLevel) out.put(x, y + 1, z, Blocks.stone_slab, 3);
             if (y < c.waterLevel && (hash & 511) == 0) out.put(x, y, z, Blocks.glowstone, 0);
         } else {
             out.put(x, y - 2, z, Blocks.dirt, 0);
             out.put(x, y - 1, z, Blocks.dirt, 0);
             out.put(x, y, z, Blocks.grass, 0);
-            // Recessed garden lighting. Do not depend on daylight for the persistent tree canopies.
-            if ((x & 15) == 5 && (z & 15) == 5 && c.roof > y + 3) {
+            // Stagger the low lamps within their cells so the forest does not read as a street grid.
+            long light = RossTerrain.mix(out.seed, x >> 4, z >> 4, 1763);
+            if ((x & 15) == 3 + (light & 7) && (z & 15) == 3 + (light >> 3 & 7) && c.roof > y + 3) {
                 out.put(x, y + 1, z, Blocks.glowstone, 0);
                 out.put(x, y + 2, z, Blocks.stone_slab, 0);
+            } else if (y <= c.waterLevel + 4 && (hash & 31) < 5 && c.roof > y + 2) {
+                out.put(x, y + 1, z, Blocks.leaves, 4);
             }
         }
         if (x >= -432 && x < -240 && Math.abs(z) <= (x <= -403 ? 16 : 4)) {
@@ -101,72 +111,63 @@ public final class RossGeoFront {
 
     // A square, stepped inverse pyramid. Leave two bedrock courses plus solid backing below the sump.
     private static void cistern(Stamper out, int x, int z, int r) {
-        int dx = Math.abs(x - RossTerrain.CISTERN), dz = Math.abs(z - RossTerrain.CISTERN);
-        int along = Math.min(dx, dz), deck = RossTerrain.DECK;
-        boolean axis = dx <= 2 || dz <= 2;
+        int deck = RossTerrain.HQ_FLOOR;
+        int seam = Math.max(x, z) - RossTerrain.NEW_HQ_HALF;
         if (r < RossTerrain.WATER_EDGE) {
-            int bed = 4 + r / 6;
-            boolean strip = r % 12 == 0 || dx == dz;
+            // Fold the submerged contours back around both sides of the pyramid footing.
+            int bed = 4 + r / 14;
+            boolean strip = r == 14 || r == 70 || r == 126 || seam == 0;
             out.put(x, bed, z, strip ? Blocks.glowstone : Blocks.quartz_block, 0);
-            for (int h = bed + 1; h <= deck - 2; h++) out.put(x, h, z, Blocks.water, 0);
-            out.clear(x, deck - 1, z);
+            for (int h = bed + 1; h < deck; h++) out.put(x, h, z, Blocks.water, 0);
             out.clear(x, deck, z);
-            if (!axis && r > 9) return;
-            if (r % 24 == 0 && along == 2 || r == 8 && along == 8) {
-                for (int h = bed + 1; h < deck; h++) out.put(x, h, z, Blocks.iron_block, 0);
-            }
-            boolean rail = r > 9 && along == 2 || r == 9 && along > 2;
-            out.put(x, deck, z, r <= 9 ? Blocks.quartz_block : Blocks.iron_block, 0);
-            if (rail) out.put(x, deck + 1, z, r % 8 == 0 ? Blocks.glowstone : Blocks.iron_bars, 0);
-            if (r <= 3) {
-                out.put(x, deck + 1, z, Blocks.stonebrick, 0);
-                out.put(x, deck + 2, z, r == 3 ? Blocks.stained_hardened_clay : Blocks.glowstone, r == 3 ? 14 : 0);
-                out.put(x, deck + 3, z, Blocks.stained_glass, 9);
-            }
             return;
         }
-        if (r == RossTerrain.WATER_EDGE) {
-            for (int h = deck - 4; h < deck; h++) out.put(x, h, z, Blocks.quartz_block, 0);
-            if (!axis) out.put(x, deck + 1, z, Blocks.iron_bars, 0);
-        }
-        boolean rim = r == 80 || r == 92;
+        boolean light = r == RossTerrain.WATER_EDGE || seam == 0;
         out.put(
             x,
             deck,
             z,
-            rim && along % 6 == 0 ? Blocks.glowstone : rim || r == 83 ? Blocks.quartz_block : Blocks.stonebrick,
+            light ? Blocks.glowstone : r == RossTerrain.BANK_EDGE ? Blocks.stonebrick : Blocks.quartz_block,
             0);
-        if (r == 89 && along % 24 == 0 && along >= 24) {
-            for (int h = 1; h <= 6; h++) out.put(x, deck + h, z, Blocks.quartz_block, 2);
-            out.put(x, deck + 7, z, Blocks.glowstone, 0);
-            out.put(x, deck + 8, z, Blocks.iron_block, 0);
-        }
+        if (light) out.put(x, deck + 1, z, Blocks.stained_glass, 9);
     }
 
     // Reconstruct every intersecting crown from its world-space cell, including across chunk seams.
-    private static void forest(Stamper out, int baseX, int baseZ) {
+    private static void forest(Stamper out, int baseX, int baseZ, TokyoLift lift) {
         for (int cx = Math.floorDiv(baseX, 12); cx <= Math.floorDiv(baseX + 15, 12); cx++) {
             for (int cz = Math.floorDiv(baseZ, 12); cz <= Math.floorDiv(baseZ + 15, 12); cz++) {
                 long hash = RossTerrain.mix(out.seed, cx, cz, 1761);
                 int x = cx * 12 + 4 + (int) (hash & 3);
                 int z = cz * 12 + 4 + (int) (hash >> 2 & 3);
+                if (lift != null && lift.state == TokyoLift.State.FALLEN && lift.radius(x, z) <= 21) continue;
                 if (Math.hypot(x, z) >= 2010 || Math.max(Math.abs(x), Math.abs(z)) < 249
                     || z < 0 && Math.abs(x) <= 24
-                    || RossTerrain.cisternRadius(x, z) <= 116
+                    || RossTerrain.cisternRadius(x, z) <= RossTerrain.RING_EDGE + 6
                     || x >= -438 && x < -240 && Math.abs(z) <= 22) continue;
                 double density = RossTerrain.woodland(out.seed, x, z);
                 if ((hash >>> 8 & 255) >= Math.max(0, (density - 0.27) * 530)) continue;
                 Column root = RossTerrain.geoFront(out.seed, x, z);
                 int ground = root.floor;
                 if (ground <= root.waterLevel + 1 || root.roof < ground + 17) continue;
+                // Bare snags on the forest fringe; taller conifers in the deepest groves.
+                if (density < 0.48 && (hash & 64) != 0) {
+                    int tip = ground + 4 + (int) (hash >> 20 & 3);
+                    int dir = (hash & 32) == 0 ? 1 : -1;
+                    for (int y = ground + 1; y <= tip; y++) out.put(x, y, z, Blocks.log, 1);
+                    out.put(x + dir, tip - 2, z, Blocks.log, 5);
+                    out.put(x + dir, tip - 1, z, Blocks.log, 1);
+                    out.put(x, tip - 3, z - dir, Blocks.log, 9);
+                    continue;
+                }
+                boolean spruce = density > 0.61 && (hash & 128) != 0;
                 boolean birch = (hash & 48) == 0;
-                int species = birch ? 2 : 0;
-                int height = (birch ? 8 : 6) + (int) (hash >> 18 & 3);
+                int species = spruce ? 1 : birch ? 2 : 0;
+                int height = (spruce ? 11 : birch ? 8 : 6) + (int) (hash >> 18 & 3);
                 int top = ground + height;
                 out.put(x, ground, z, Blocks.dirt, 0);
                 for (int h = ground + 1; h <= top; h++) out.put(x, h, z, Blocks.log, species);
-                for (int h = -3; h <= 2; h++) {
-                    int width = (birch ? 3 : 4) - Math.max(0, Math.abs(h + 1) - 1);
+                for (int h = spruce ? -7 : -3; h <= 2; h++) {
+                    int width = spruce ? (2 - h) / 3 + (h & 1) : (birch ? 3 : 4) - Math.max(0, Math.abs(h + 1) - 1);
                     for (int dx = -width; dx <= width; dx++) {
                         for (int dz = -width; dz <= width; dz++) {
                             int distance = dx * dx + dz * dz;
@@ -205,34 +206,6 @@ public final class RossGeoFront {
             out.put(x, y + 10, z, Blocks.glowstone, 0);
             out.put(x, y + 11, z, Blocks.iron_block, 0);
         }
-    }
-
-    // A whole building shares its cap elevation, while each shaft reaches its own local roof column.
-    private static void suspendedCity(Stamper out, Column c, int x, int z) {
-        int dx = Math.floorMod(x, 48) - 24, dz = Math.floorMod(z, 48) - 24;
-        int edge = Math.max(Math.abs(dx), Math.abs(dz));
-        if (edge > 12) return;
-        int cx = x - dx, cz = z - dz;
-        if (Math.max(Math.abs(cx), Math.abs(cz)) < 264 || (cz < 0 && Math.abs(cx) < 48)) return;
-        if (cx * cx + cz * cz > 1540 * 1540) return;
-        int type = (int) (RossTerrain.mix(out.seed, cx, cz, 1751) & 15);
-        if (type < 4) return;
-        int roof = RossTerrain.geoFront(out.seed, cx, cz).roof;
-        int bottom = Math.max(62, roof - 40 - (type - 4) * 8);
-        int panel = Math.abs(dx) + Math.abs(dz);
-        if (edge <= 9) {
-            tower(out, x, z, bottom, c.roof - 1, edge, panel, bottom, type);
-            if (edge == 9 && panel == 18) {
-                out.put(x, bottom - 1, z, Blocks.glowstone, 0);
-                out.put(x, bottom - 2, z, Blocks.stained_glass, 14);
-            }
-        }
-        // Cantilevered docking frame, with a pair of continuous light strips around the socket.
-        int lip = roof - 12;
-        for (int y = lip; y < c.roof; y++) {
-            if (edge >= 9) out.put(x, y, z, edge == 12 ? Blocks.stonebrick : Blocks.quartz_block, 0);
-        }
-        if (edge == 10 && panel % 6 != 0) out.put(x, lip, z, Blocks.glowstone, 0);
     }
 
     // Legacy 12322 only: paired surface towers and the old overland approach.

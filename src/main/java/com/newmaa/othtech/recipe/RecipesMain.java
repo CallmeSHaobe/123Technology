@@ -26,7 +26,6 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
-import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.dreammaster.item.NHItemList;
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.ItemAndBlockHandler;
@@ -38,6 +37,7 @@ import com.newmaa.othtech.common.materials.BWLiquids;
 import com.newmaa.othtech.common.materials.BWMaterials;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.utils.ExternalRecipeItems;
+import com.newmaa.othtech.utils.ModsEnum;
 import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;
 
@@ -1708,12 +1708,19 @@ public class RecipesMain implements IRecipePool {
             .duration(120)
             .addTo(AssemblyLine);
         // TST Burger
-        GTValues.RA.stdBuilder()
-            .itemInputsUnsafe(GTCMItemList.ProofOfHeroes.get(1), new ItemStack(Items.bread, 2))
-            .itemOutputs(OTHItemList.itemTST.get(1))
-            .duration(123 * SECONDS)
-            .eut(RECIPE_UXV)
-            .addTo(RecipeMaps.neutroniumCompressorRecipes);
+        ItemStack proof = ModsEnum.TwistSpaceTechnology.isModLoaded()
+            ? getModItem(ModsEnum.TwistSpaceTechnology.ID, "ProofOfHeroes", 1, 0)
+            : OTHItemList.LeekBox.get(1);
+        if (proof != null) {
+            GTValues.RA.stdBuilder()
+                .itemInputsUnsafe(proof, new ItemStack(Items.bread, 2))
+                .itemOutputs(OTHItemList.itemTST.get(1))
+                .duration(123 * SECONDS)
+                .eut(RECIPE_UXV)
+                .addTo(RecipeMaps.neutroniumCompressorRecipes);
+        } else {
+            OTHTechnology.LOG.warn("Skipping TST burger: missing ProofOfHeroes");
+        }
         // SnAs Dust
         GTValues.RA.stdBuilder()
             .itemInputsUnsafe(Materials.Tin.getDust(1), Materials.Arsenic.getDust(1))

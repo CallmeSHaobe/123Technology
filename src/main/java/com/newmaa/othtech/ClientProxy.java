@@ -96,6 +96,9 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
+        if (OTHMaterials.OTHAxonium != null) {
+            OTHMaterials.OTHAxonium.renderer = new gregtech.common.render.items.InfinityRenderer();
+        }
         com.newmaa.othtech.common.dimensions.corona.CoronaLoader.clientInit();
         com.newmaa.othtech.client.effects.MachineEffects.init();
         BlackSunPresentation.registerFronts();

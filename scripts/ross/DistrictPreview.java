@@ -25,7 +25,9 @@ public final class DistrictPreview {
             case "stonebrick" -> meta == 2 ? 0x554e4e : 0x888990;
             case "stone" -> 0x51535c;
             case "grass" -> 0x767e55;
-            case "leaves" -> 0x42593f;
+            case "leaves" -> (meta&3)==1 ? 0x245849 : (meta&3)==2 ? 0x75984a : 0x487343;
+            case "sand" -> 0xd4ca9e;
+            case "gravel", "cobblestone" -> 0x77777d;
             case "water" -> 0x258795;
             case "glowstone" -> LAMP;
             case "chest" -> 0xe79632;

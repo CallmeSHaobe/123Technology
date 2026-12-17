@@ -10,7 +10,7 @@
 ***
 release内自带了音乐包(唱片用) 与 谷歌生草机包(hyw用).
 
-添加了一些额外内容有关GTNH的 , 含有梗内容 .
+添加了一些额外内容有关GTNH的 , 含有梗内容 . 可单Mod运行 .
 
 欢迎老登们提出新想法 憋憋.
 
@@ -30,7 +30,7 @@ release内自带了音乐包(唱片用) 与 谷歌生草机包(hyw用).
 
 ModID 仍为123technology .
 
-需求TwistSpaceTechnology作为该mod的前置 .
+与 TwistSpaceTechnology 和 ScienceNotLeisure 有联动内容 .
 
 包含部分AI生成内容 .
 
@@ -100,11 +100,11 @@ Strata-su & czqwq
 ### 关于模型
 
 ***
-原绫波丽模型 : BlockBench bbmodel文件存于src\main\resources\assets\123technology\models
+原绫波丽模型 : BlockBench bbmodel文件存于docs\
 
 作者 : NewMaa 2025-1-17
 
-原明日香模型 : BlockBench bbmodel文件存于src\main\resources\assets\123technology\models
+原明日香模型 : BlockBench bbmodel文件存于docs\
 
 作者 : HuimaoX 2025-2-4
 

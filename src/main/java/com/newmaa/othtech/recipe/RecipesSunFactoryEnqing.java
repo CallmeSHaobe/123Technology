@@ -55,6 +55,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.dreammaster.item.NHItemList;
+import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
@@ -425,20 +426,28 @@ public class RecipesSunFactoryEnqing implements IRecipePool {
             .duration(20 * 20 * 64)
             .eut(RECIPE_UHV)
             .addTo(PCB);
-        // TST PCB
-        RecipeBuilder.builder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(24),
-                Materials.CosmicNeutronium.getDust(32),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.SuperconductorUIVBase, 1), 176),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.SuperconductorUMVBase, 1), 176))
-            .fluidInputs(Materials.SpaceTime.getMolten(32 * 667))
-            .itemOutputs(
-                setStackSize(GTModHandler.getModItem(ModsEnum.TwistSpaceTechnology.ID, "MetaItem01", 1, 30), 2048 * a))
-
-            .duration(22 * 20 * 32)
-            .eut(TierEU.RECIPE_UEV)
-            .addTo(PCB);
+        if (ModsEnum.TwistSpaceTechnology.isModLoaded()) {
+            ItemStack board = GTModHandler.getModItem(ModsEnum.TwistSpaceTechnology.ID, "MetaItem01", 1, 30);
+            if (board == null) {
+                OTHTechnology.LOG.warn("Skipping TST PCB: missing MetaItem01:30");
+            } else {
+                RecipeBuilder.builder()
+                    .itemInputs(
+                        GTUtility.getIntegratedCircuit(24),
+                        Materials.CosmicNeutronium.getDust(32),
+                        setStackSize(
+                            GTOreDictUnificator.get(OrePrefixes.dust, Materials.SuperconductorUIVBase, 1),
+                            176),
+                        setStackSize(
+                            GTOreDictUnificator.get(OrePrefixes.dust, Materials.SuperconductorUMVBase, 1),
+                            176))
+                    .fluidInputs(Materials.SpaceTime.getMolten(32 * 667))
+                    .itemOutputs(setStackSize(board, 2048 * a))
+                    .duration(22 * 20 * 32)
+                    .eut(TierEU.RECIPE_UEV)
+                    .addTo(PCB);
+            }
+        }
         // SMD
         // Yellow
         RecipeBuilder.builder()

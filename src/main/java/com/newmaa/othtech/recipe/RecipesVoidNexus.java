@@ -11,7 +11,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
-import com.Nxer.TwistSpaceTechnology.common.material.MaterialsTST;
 import com.gtnewhorizons.aspectrecipeindex.ModItems;
 import com.gtnewhorizons.aspectrecipeindex.common.items.ItemAspect;
 import com.newmaa.othtech.OTHTechnology;
@@ -21,6 +20,7 @@ import com.newmaa.othtech.common.compat.thaumcraft.VoidNexusFuelProfiles;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.machine.machineclass.voidnexus.VoidNexusCalculator;
+import com.newmaa.othtech.utils.ModsEnum;
 import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;
 
@@ -256,16 +256,16 @@ public class RecipesVoidNexus implements IRecipePool {
                 .addTo(Recipemaps.PSIONIC_MANIFESTATION);
         }
 
-        ItemStack axonium = MaterialsTST.Axonium == null ? null
-            : GTOreDictUnificator.get(OrePrefixes.ingot, MaterialsTST.Axonium, 1);
-        if (axonium != null) axonium = setStackSize(axonium, 256);
+        ItemStack feedstock = ModsEnum.TwistSpaceTechnology.isModLoaded() ? GTOreDictUnificator.get("ingotAxonium", 1)
+            : GTOreDictUnificator.get("ingotOTHAxonium", 1);
+        if (feedstock != null) feedstock = setStackSize(feedstock, 256);
         ItemStack magmatterNanite = Materials.MagMatter.getNanite(1);
         ItemStack exquisiteAmalgatite = GTOreDictUnificator.get(OrePrefixes.gemExquisite, Materials.Amalgatite, 1);
         ItemStack potential = OTHItemList.VoidPotential.get(1);
-        if (!containsNullInputs(axonium, magmatterNanite, exquisiteAmalgatite, potential)
+        if (!containsNullInputs(feedstock, magmatterNanite, exquisiteAmalgatite, potential)
             && !GTUtility.isStackInvalid(output)) {
             GTValues.RA.stdBuilder()
-                .itemInputsUnsafe(axonium, magmatterNanite, exquisiteAmalgatite, potential)
+                .itemInputsUnsafe(feedstock, magmatterNanite, exquisiteAmalgatite, potential)
                 .fluidInputs(Materials.RawStarMatter.getFluid(1_000))
                 .itemOutputs(setStackSize(output, 256))
                 .duration(1_200)

@@ -197,6 +197,10 @@ public class RecipesAbstractSanctum implements IRecipePool {
         WAND_AUGMENTATION_RUNTIME_RECIPES.clear();
         ENCHANTMENT_RUNTIME_RECIPES.clear();
         ALTERNATIVE_RUNTIME_RECIPES.clear();
+        if (AbstractSanctumContent.getManaFluid() == null) {
+            OTHTechnology.LOG.error("Skipping Abstract Sanctum recipes: liquid mana is unavailable");
+            return;
+        }
         loadBotaniaRecipes();
         loadThaumcraftRecipes();
         loadBloodMagicRecipes();

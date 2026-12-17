@@ -7,6 +7,10 @@ public final class OTHFluidMaterials {
 
     private OTHFluidMaterials() {}
 
+    public static MaterialRegistrar liquidMana() {
+        return fluid("OTHLiquidMana", "Liquid Mana (OTH)", "Ma", 0x56CBE8);
+    }
+
     public static MaterialRegistrar galaxy() {
         return fluid("Galaxy", "Molten Galaxy", "☆", 0x1250A1);
     }

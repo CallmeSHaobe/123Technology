@@ -6,12 +6,15 @@ import net.minecraft.util.EnumChatFormatting;
 
 import com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler;
 import com.newmaa.othtech.common.OTHItemList;
+import com.newmaa.othtech.common.materials.AxoniumMaterials;
 import com.newmaa.othtech.machine.hatch.OTEEssentiaStockingInputBusME;
 import com.newmaa.othtech.machine.hatch.OTEHatchRack;
+import com.newmaa.othtech.machine.hatch.OTEManaHatch;
 import com.newmaa.othtech.machine.hatch.OTERocketSchematicHatch;
 import com.newmaa.othtech.machine.hatch.OTEWTFHatch;
 import com.newmaa.othtech.machine.single.OTESpeakingStone;
 import com.newmaa.othtech.utils.AuthorAnimation;
+import com.newmaa.othtech.utils.ModsEnum;
 
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.TierEU;
@@ -212,6 +215,10 @@ public class MachineLoader {
 
         OTHItemList.AbstractSanctum
             .set(new OTEAbstractSanctum(IDs + 65, "AbstractSanctum", translateToLocal("ote.tn.abstract_sanctum")));
+        if (!ModsEnum.TwistSpaceTechnology.isModLoaded()) {
+            OTHItemList.ManaHatch.set(new OTEManaHatch(IDs + 84, "OTHManaHatch", translateToLocal("ote.tn.mnh")));
+            AxoniumMaterials.registerForms(IDs + 85); // 23605-23610
+        }
 
         OTHItemList.LargeQuHub.set(new OTELargeQuHub(IDs + 69, "LargeQuHub", translateToLocal("ote.tn.quhub")));
         OTHItemList.DroneLaunchPlatform.set(

@@ -8,9 +8,10 @@ out = Path('build/ross-preview')
 out.mkdir(parents=True, exist_ok=True)
 package = 'com.newmaa.othtech.common.dimensions.structure.ross123b'
 source = Path('src/main/java') / package.replace('.', '/')
-files = [source / (name + '.java') for name in ('RossTerrain', 'RossCity', 'TokyoDistrict', 'TokyoLift', 'RossGeoFront')]
+files = [source / (name + '.java') for name in ('RossTerrain', 'RossCity', 'TokyoDistrict', 'TokyoLift', 'TokyoLiftTower', 'RossGeoFront')]
 files.extend([source / 'RossRim.java', source / 'NorthGate.java', source.parents[1] / 'geofront/NorthPassage.java'])
 files.extend([source.parents[1] / 'geofront/NorthTransit.java', source.parents[1] / 'dogma/CentralDogmaTransit.java'])
+files.extend([source / 'NervHeadquarters.java', source.parents[1] / 'dogma/CentralDogmaPassage.java'])
 files.extend(Path(__file__).with_name(name) for name in ('DistrictPreview.java', 'LiftAtlas.java', 'GateCheck.java'))
 # Inert block tokens; no FML bootstrap, tile entities or neighbour updates.
 names = sorted(set(re.findall(r'\bBlocks\.(\w+)', '\n'.join(f.read_text(encoding='utf8') for f in files))))
@@ -28,12 +29,9 @@ stub('net.minecraft.block', 'Block', '''public String name; public Block(String 
 stub('net.minecraft.init', 'Blocks', ''.join(f'public static Block {n}=new Block("{n}");' for n in names))
 stub('com.newmaa.othtech.common.blocks.antimonia', 'AntimoniaBlocks', 'public static Block antimoniaBlockSand=new Block("sand");')
 stub('cpw.mods.fml.common.registry', 'GameRegistry', 'public static Block findBlock(String m,String n){return null;}')
-hq = (source / 'NervHeadquarters.java').read_text(encoding='utf8')
-logo = re.search(r'private static final String\[\] EMBLEM = .*?;', hq, re.S).group()
-pixel = re.search(r'static boolean emblemAt\(.*?\n    }', hq, re.S).group()
-stub(package, 'NervHeadquarters', logo + pixel + '''static void stampGeoFront(Object... args){}
-    static boolean intersects(int x,int z){throw new AssertionError();}
-    static void stamp(Object... args){throw new AssertionError();}''')
+stub('gregtech.api', 'GregTechAPI', 'public static Block sBlockCasings2;')
+stub('com.newmaa.othtech.common.blocks.fluids', 'RossFluids', 'public static Block BlockLCL;')
+stub(package, 'TacticalCommandRoom', 'static void stamp(Object... args){}')
 subprocess.run(['javac', '-encoding', 'UTF-8', '-d', out, *files], check=True)
 if sys.argv[1:] == ['--gate']:
     subprocess.run(['java', '-Xmx1g', '-cp', out, package + '.GateCheck'], check=True)

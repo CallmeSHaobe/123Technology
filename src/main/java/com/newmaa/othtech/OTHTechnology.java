@@ -88,7 +88,7 @@ import gtnhintergalactic.recipe.SpacePumpingRecipes;
         + "required-after:dreamcraft;"
         + "required-after:gregtech;"
         + "required-after:Thaumcraft;"
-        + "required-before:TwistSpaceTechnology;"
+        + "before:TwistSpaceTechnology;"
         + "after:cropsnh;"
         + "after:etfuturum;"
         + "required-after:GalaxySpace;",
@@ -230,7 +230,6 @@ public class OTHTechnology {
         LOG.info("We can never repay NewMaa's kindness!");
 
         MachineLoader.loadMachinePostInit();
-        /* TSTMegaSpaceStationCompat.registerMissingController(); */
         ThaumcraftResearchCompat.register();
         SpacePumpingRecipes.RECIPES.put(Pair.of(2, 3), FluidRegistry.getFluidStack("cryotheum", 1792000));
         SpacePumpingRecipes.RECIPES.put(Pair.of(2, 4), FluidRegistry.getFluidStack("pyrotheum", 1792000));

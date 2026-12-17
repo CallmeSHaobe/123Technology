@@ -74,6 +74,10 @@ public class ItemAdder extends ItemAdder_Basic {
         super.registerIcons(iconRegister);
         this.itemIcon = iconRegister.registerIcon("123technology:MetaItem/0");
         for (int meta : MetaSet) {
+            if (meta >= 66 && meta <= 70) {
+                ItemStaticDataClientOnly.iconsMap01.put(meta, iconRegister.registerIcon("minecraft:paper"));
+                continue;
+            }
             String texture = meta == ItemRegister.PRIMITIVE_RARE_EARTH_CATALYST_META
                 ? "miscutils:science/general/MetaItem1/22"
                 : "123technology:MetaItem/" + meta;

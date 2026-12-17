@@ -7,6 +7,7 @@ import static com.newmaa.othtech.utils.TextHandler.texter;
 import net.minecraft.item.Item;
 
 import com.newmaa.othtech.common.OTHItemList;
+import com.newmaa.othtech.utils.ModsEnum;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 
@@ -72,6 +73,14 @@ public class ItemRegister {
             .set(initItem("antimoniaPlanetDust", 64, new String[] { texter("antimoniaPlanetDust", "tt.ani") }));
         OTHItemList.PrimitiveRareEarthCatalyst
             .set(initItem("Primitive Rare Earth Catalyst", PRIMITIVE_RARE_EARTH_CATALYST_META));
+        // Reserved identities only: no ore dictionary aliases or production recipes.
+        if (!ModsEnum.TwistSpaceTechnology.isModLoaded()) {
+            OTHItemList.PlaceholderNeuron.set(initItem("Placeholder Neuron", 66));
+            OTHItemList.PlaceholderBoard.set(initItem("Placeholder Board", 67));
+            OTHItemList.PlaceholderSail.set(initItem("Placeholder Sail", 68));
+            OTHItemList.PlaceholderFrame.set(initItem("Placeholder Frame", 69));
+            OTHItemList.PlaceholderProof.set(initItem("Placeholder Proof", 70));
+        }
 
     }
 }

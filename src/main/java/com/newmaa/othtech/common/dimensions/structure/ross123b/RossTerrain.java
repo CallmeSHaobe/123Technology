@@ -8,12 +8,17 @@ public final class RossTerrain {
     public static final int SURFACE_SEA = 63;
     static final int VAULT_RADIUS = 2048;
     static final int NEW_HQ_HALF = 192;
-    static final int CISTERN = 352;
-    static final int WATER_EDGE = 80;
-    static final int DECK = 20;
+    static final int WATER_EDGE = 152;
+    static final int BANK_EDGE = WATER_EDGE + 12;
+    static final int RING_EDGE = BANK_EDGE + 17;
+
+    // Reflect around the corner between columns, giving four exactly equal quadrants.
+    static int cornerDistance(int delta) {
+        return delta < 0 ? -delta - 1 : delta;
+    }
 
     static int cisternRadius(int x, int z) {
-        return Math.max(Math.abs(x - CISTERN), Math.abs(z - CISTERN));
+        return Math.max(cornerDistance(x - NEW_HQ_HALF), cornerDistance(z - NEW_HQ_HALF));
     }
 
     static int jettyY(int x) {
@@ -166,9 +171,8 @@ public final class RossTerrain {
             floor = (int) Math.round(blend(floor, Math.min(floor, jettyY(x)), approach));
         }
         int tank = cisternRadius(x, z);
-        if (tank < 112) {
-            double apron = Math.min(DECK, HQ_FLOOR + (112 - tank) / 5);
-            floor = (int) Math.round(blend(apron, floor, fade(92, 112, tank) * fade(5, 16, Math.abs(x - z))));
+        if (tank < RING_EDGE + 20) {
+            floor = (int) Math.round(blend(HQ_FLOOR, floor, fade(RING_EDGE, RING_EDGE + 20, tank)));
         }
         double arch = Math.max(0, (radius - 360) / (VAULT_RADIUS - 360));
         double ceiling = 16 + (230 + detail * 4 + edge * broad * 6) * Math.sqrt(1 - arch * arch);

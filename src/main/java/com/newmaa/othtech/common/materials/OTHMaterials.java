@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.materials;
 
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.utils.ModsEnum;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
@@ -27,6 +28,9 @@ public final class OTHMaterials {
     public static Materials Solaron;
     public static Materials SolarCoreCrystal;
     public static Materials StellarRock;
+    public static Materials OTHLiquidMana;
+    public static Materials OTHAxonisAlloy;
+    public static Materials OTHAxonium;
 
     private static boolean installed;
 
@@ -64,6 +68,11 @@ public final class OTHMaterials {
         Materials.add(SolarMaterials.solaron());
         Materials.add(SolarMaterials.crystal());
         Materials.add(SolarMaterials.stellarRock());
+        if (!ModsEnum.TwistSpaceTechnology.isModLoaded()) {
+            Materials.add(OTHFluidMaterials.liquidMana());
+            Materials.add(AxoniumMaterials.axonisAlloy());
+            Materials.add(AxoniumMaterials.axonium());
+        }
     }
 
     static void assign(String name, Materials material) {
@@ -88,6 +97,7 @@ public final class OTHMaterials {
             case "Solaron" -> Solaron = material;
             case "SolarCoreCrystal" -> SolarCoreCrystal = material;
             case "StellarRock" -> StellarRock = material;
+            case "OTHLiquidMana" -> OTHLiquidMana = material;
             default -> OTHTechnology.LOG.error("Unknown 123 Technology material {}", name);
         }
     }

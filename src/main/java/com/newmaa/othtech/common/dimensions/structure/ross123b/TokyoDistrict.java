@@ -104,6 +104,24 @@ final class TokyoDistrict {
         int s = abs(u) - 28, t = abs(v) - 28;
         if (lift != null && lift.lot == lot) {
             shutter(s, t);
+            int edge = TokyoLift.inset(abs(s), abs(t));
+            if (lift.exposed > 0 && edge >= 0) {
+                // Keep the shutter as a solid floor; the split is visual, not a transit trigger.
+                for (int h = 1; h <= lift.exposed; h++) {
+                    if (h == lift.exposed || (lift.exposed - h) % 5 == 0) put(80 + h, Blocks.stonebrick, 0);
+                    else if (edge == 0) {
+                        if (lift.state == TokyoLift.State.JAMMED && h <= 2)
+                            put(80 + h, Blocks.stained_hardened_clay, ((s + t) & 4) == 0 ? 1 : 15);
+                        else if ((abs(s) == 13 ? t : s) % 6 == 0) put(80 + h, Blocks.quartz_block, 0);
+                        else put(80 + h, Blocks.stained_glass, lift.glass());
+                    }
+                }
+            }
+            if ((lift.state == TokyoLift.State.BROKEN || lift.state == TokyoLift.State.FALLEN) && abs(s) <= 14
+                && abs(t) <= 14
+                && abs(s + t / 2) <= (lift.state == TokyoLift.State.FALLEN ? 4 : 1)) {
+                put(81, grit < 128 ? Blocks.cobblestone : Blocks.iron_bars, 0);
+            }
             // Red centreline and twin lights distinguish a retracted building from a service cover.
             if (s == 0 && abs(t) <= 17) {
                 if (abs(t) == 16) put(TokyoLift.STREET, Blocks.glowstone, 0);
@@ -217,6 +235,14 @@ final class TokyoDistrict {
         if (edge >= 0) {
             // Continue on the podium roof, retaining the shared lobby below.
             floors(s, t, edge, 95, u < 0 ? 140 : 110, 6, Room.TOWER);
+        }
+        // East-facing ceramic signs on the paired towers; read right to left along world Z.
+        if ((u == 40 || u == -8) && t >= -16 && t < 16) {
+            int top = u < 0 ? 231 : 201;
+            for (int row = 0; row < 29; row++) {
+                boolean red = NervHeadquarters.emblemAt(15 - t, row);
+                put(top - row, red ? Blocks.stained_hardened_clay : Blocks.quartz_block, red ? 14 : 0);
+            }
         }
         if (abs(u) <= 9 && abs(t) <= 4) {
             for (int y = 150; y <= 155; y++) {

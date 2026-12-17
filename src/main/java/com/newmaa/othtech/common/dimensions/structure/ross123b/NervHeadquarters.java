@@ -118,7 +118,9 @@ public final class NervHeadquarters {
         }
         // Finish the slope last so the gate lining and interior supports cannot show through the white skin.
         if (z < 0 && ax <= 6 && top < 25) return;
-        boolean emblem = z < 0 && v >= u && emblemPixel(x, top - FLOOR_Y, half);
+        // Rotate the artwork only. The bridge and entrance still meet the north slope.
+        boolean emblem = standalone ? x >= 0 && u >= v && emblemPixel(z, top - FLOOR_Y, half)
+            : z < 0 && v >= u && emblemPixel(x, top - FLOOR_Y, half);
         put(top, emblem ? Blocks.redstone_block : Blocks.quartz_block, 0);
     }
 
