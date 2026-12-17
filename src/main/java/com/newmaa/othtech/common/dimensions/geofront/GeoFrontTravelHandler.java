@@ -31,11 +31,6 @@ public final class GeoFrontTravelHandler {
         tracks.remove(player);
     }
 
-    public void loggedIn(EntityPlayerMP player) {
-        reset(player);
-        tell(player, EXIT);
-    }
-
     public void tick(MinecraftServer server, EntityPlayerMP player, boolean lower) {
         NorthTransit track = tracks.computeIfAbsent(player, ignored -> new NorthTransit());
         Action action = track.sample(lower, player.posX, player.posY, player.posZ, player.isSneaking(), enabled);
@@ -64,6 +59,5 @@ public final class GeoFrontTravelHandler {
         }
         transfer(server, player, target, x, y, z);
         reset(player);
-        if (!lower) tell(player, EXIT);
     }
 }

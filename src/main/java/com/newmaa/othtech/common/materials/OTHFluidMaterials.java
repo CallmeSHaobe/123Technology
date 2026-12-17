@@ -27,6 +27,10 @@ public final class OTHFluidMaterials {
         return fluid("LCL", "L.C.L", "L.C.L", 0xFA6F2A);
     }
 
+    public static MaterialRegistrar rawLcl() {
+        return fluid("RawLCL", "Raw L.C.L", "L.C.L?", 0xC51A23);
+    }
+
     public static MaterialRegistrar fuela() {
         return fluid("FUELA", "FUELA", "化学能的尽头", 0x9AF948);
     }

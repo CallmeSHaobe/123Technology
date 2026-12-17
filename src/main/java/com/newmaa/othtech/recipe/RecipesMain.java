@@ -672,6 +672,12 @@ public class RecipesMain implements IRecipePool {
             .addTo(RecipeMaps.laserEngraverRecipes);
         // LCL
         GTValues.RA.stdBuilder()
+            .fluidInputs(OTHMaterials.RawLCL.getFluid(1000))
+            .fluidOutputs(OTHMaterials.LCL.getFluid(1000))
+            .eut(480)
+            .duration(10 * 20)
+            .addTo(centrifugeRecipes);
+        GTValues.RA.stdBuilder()
             .itemInputsUnsafe(
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Carbon, 16),
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Phosphorus, 7))

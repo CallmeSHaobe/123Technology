@@ -12,6 +12,7 @@ public final class OTHMaterials {
     public static Materials VoidEntropy;
     public static Materials Stars;
     public static Materials LCL;
+    public static Materials RawLCL;
     public static Materials FUELA;
     public static Materials FUELA_DE;
     public static Materials PromoterZPM;
@@ -73,6 +74,7 @@ public final class OTHMaterials {
             Materials.add(AxoniumMaterials.axonisAlloy());
             Materials.add(AxoniumMaterials.axonium());
         }
+        Materials.add(OTHFluidMaterials.rawLcl());
     }
 
     static void assign(String name, Materials material) {
@@ -81,6 +83,7 @@ public final class OTHMaterials {
             case "VoidEntropy" -> VoidEntropy = material;
             case "Stars" -> Stars = material;
             case "LCL" -> LCL = material;
+            case "RawLCL" -> RawLCL = material;
             case "FUELA" -> FUELA = material;
             case "FUELA_DE" -> FUELA_DE = material;
             case "PromoterZPM" -> PromoterZPM = material;

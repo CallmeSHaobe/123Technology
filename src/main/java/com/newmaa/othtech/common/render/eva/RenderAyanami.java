@@ -73,11 +73,11 @@ public class RenderAyanami extends TileEntitySpecialRenderer {
             else if (orientation == 3) GL11.glRotatef(180, 0, 1, 0);
             if (statue.getWorldObj() == null) renderItem();
             else draw(
-                statue.getAction(),
+                AyanamiAction.STANDING,
                 Math.max(
                     0L,
                     statue.getWorldObj()
-                        .getTotalWorldTime() - statue.getActionStartTick())
+                        .getTotalWorldTime())
                     % 100 + partialTickTime);
         } finally {
             GL11.glPopMatrix();

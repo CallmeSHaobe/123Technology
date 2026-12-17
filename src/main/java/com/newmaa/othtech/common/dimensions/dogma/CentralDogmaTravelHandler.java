@@ -49,11 +49,7 @@ public final class CentralDogmaTravelHandler {
 
     @SubscribeEvent
     public void loggedIn(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.player instanceof EntityPlayerMP player) {
-            reset(player);
-            if (owns(player.worldObj, ID)) tell(player, EXIT);
-            if (owns(player.worldObj, GEOFRONT_ID)) north.loggedIn(player);
-        }
+        if (event.player instanceof EntityPlayerMP player) reset(player);
     }
 
     @SubscribeEvent
@@ -134,6 +130,5 @@ public final class CentralDogmaTravelHandler {
         }
         transfer(server, player, target, x, y, z);
         reset(player);
-        if (!lower) tell(player, EXIT);
     }
 }

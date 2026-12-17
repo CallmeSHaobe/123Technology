@@ -53,12 +53,12 @@ public final class CentralDogmaPassage {
                 int dx = Math.abs(x - EXIT_X), dz = Math.abs(z - Z);
                 int index = ((x - baseX) * 16 + z - baseZ) * 256;
                 boolean pad = dx <= 1 && Math.abs(z - EXIT_Z) <= 1;
-                boolean stripe = (dx == 0 && z < Z && z >= EXIT_Z) || (dz == 0 && x >= EXIT_X);
+                boolean stripe = (dx == 0 && z < Z && z >= EXIT_Z) || dz == 0;
                 blocks[index + BOTTOM - 1] = pad ? Blocks.lapis_block
                     : stripe ? Blocks.quartz_block : Blocks.stonebrick;
                 boolean edge = dx == 23 || dz == 22;
                 boolean column = dx == 15 && dz == 13;
-                boolean door = x == WEST - 1 && dz < 5;
+                boolean door = dx == 23 && dz < 5;
                 for (int h = 0; h <= 10; h++) {
                     Block block = null;
                     if ((edge && (!door || h >= 6)) || column || h == 10) {

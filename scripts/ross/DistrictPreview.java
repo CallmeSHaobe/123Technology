@@ -11,13 +11,28 @@ import net.minecraft.init.Blocks;
 
 /** Offline voxel views, with illustrative colours. All geometry comes from RossCity.stamp. */
 public final class DistrictPreview {
-    static final int[] volume = new int[512 * 512 * 256];
+    public static final int[] volume = new int[512 * 512 * 256];
     static final RossCity.Terrain terrain = new RossCity.Terrain(Blocks.water, (byte)0, Blocks.stone, (byte)0,
         Blocks.dirt, (byte)0, Blocks.grass, (byte)0, 63);
     static final int LAMP = 0xffca64;
 
-    static int colour(Block block, int meta) {
+    public static int colour(Block block, int meta) {
         return switch (block.name) {
+            case "factoryblock" -> switch (meta) {
+                case 6 -> 0xdca529;
+                case 13 -> 0x68717a;
+                case 14 -> 0x855542;
+                case 15 -> 0x444950;
+                default -> throw new AssertionError(meta);
+            };
+            case "factoryblock2" -> 0x282c30;
+            case "laboratoryblock" -> switch (meta) {
+                case 0 -> 0xe0e5e6;
+                case 7 -> 0xbac3ca;
+                case 11 -> 0x818993;
+                case 15 -> 0x396678;
+                default -> throw new AssertionError(meta);
+            };
             case "stained_glass" -> new int[]{0x365269,0x456887,0x387780,0x26374a}[meta == 7 ? 0 : meta == 11 ? 1 : meta == 9 ? 2 : 3];
             case "quartz_block", "stone_slab" -> 0xe1ded1;
             case "iron_block" -> 0xb4bec3;
@@ -169,7 +184,7 @@ public final class DistrictPreview {
         return sky;
     }
 
-    static void render(String name,int width,int height,double yaw,double pitch,double span,double x,double y,double z,boolean ortho) throws Exception {
+    public static void render(String name,int width,int height,double yaw,double pitch,double span,double x,double y,double z,boolean ortho) throws Exception {
         BufferedImage img = new BufferedImage(width,height,BufferedImage.TYPE_INT_RGB);
         double s=sin(yaw),c=cos(yaw),h=cos(pitch),v=sin(pitch);
         IntStream.range(0,height).parallel().forEach(j->{

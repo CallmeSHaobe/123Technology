@@ -178,6 +178,7 @@ public class OTHTechnology {
         API.hideItem(new ItemStack(DeepSeikoBlocks.dsHolo));
         API.hideItem(new ItemStack(AntimoniaFluids.BlockAquaRegia));
         API.hideItem(new ItemStack(RossFluids.BlockLCL));
+        API.hideItem(new ItemStack(RossFluids.BlockRawLCL));
         API.hideItem(new ItemStack(new BlockRocketRender()));
     }
 
@@ -235,7 +236,7 @@ public class OTHTechnology {
         SpacePumpingRecipes.RECIPES.put(Pair.of(2, 4), FluidRegistry.getFluidStack("pyrotheum", 1792000));
         SpacePumpingRecipes.RECIPES.put(Pair.of(2, 5), FluidRegistry.getFluidStack("liquiddna", 1792000));
         SpacePumpingRecipes.RECIPES.put(Pair.of(2, 6), FluidRegistry.getFluidStack("chlorine", 1230000));
-        SpacePumpingRecipes.RECIPES.put(Pair.of(2, 2), FluidRegistry.getFluidStack("lcl", 1230000));
+        SpacePumpingRecipes.RECIPES.put(Pair.of(2, 2), OTHMaterials.RawLCL.getFluid(1230000));
         API.addRecipeCatalyst(
             SpaceElevatorModulePumpT4.getInternalStack_unsafe(),
             "gtnhintergalactic.nei.SpacePumpModuleRecipeHandler");

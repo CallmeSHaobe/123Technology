@@ -15,6 +15,7 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
+import com.newmaa.othtech.common.dimensions.dogma.CentralDogmaTransit;
 import com.newmaa.othtech.common.dimensions.dogma.WorldProviderCentralDogma;
 import com.newmaa.othtech.common.dimensions.geofront.NorthPassage;
 import com.newmaa.othtech.common.dimensions.geofront.NorthTransit;
@@ -43,11 +44,27 @@ public class RossFogHandler {
     @SubscribeEvent
     public void onTunnelCurtain(RenderWorldLastEvent event) {
         EntityLivingBase view = Minecraft.getMinecraft().renderViewEntity;
-        if (!inNorthTunnel(view)) return;
-        boolean lower = view.worldObj.provider instanceof WorldProviderGeoFront;
-        int z = NorthPassage.curtainZ(lower);
-        int x = lower ? 0 : NorthTransit.SURFACE_X;
-        int y = NorthPassage.road(lower, z) + 1;
+        if (view == null || view.worldObj == null) return;
+        boolean vault = view.worldObj.provider instanceof WorldProviderGeoFront;
+        if (inNorthTunnel(view)) {
+            int z = NorthPassage.curtainZ(vault);
+            int x = vault ? 0 : NorthTransit.SURFACE_X;
+            drawCurtain(x - 10, NorthPassage.road(vault, z) + 1, z, 21, 0, 12);
+            return;
+        }
+        boolean deep = view.worldObj.provider instanceof WorldProviderCentralDogma;
+        if ((vault || deep) && CentralDogmaTransit.insideTunnel(deep, view.posX, view.boundingBox.minY, view.posZ)) {
+            drawCurtain(
+                CentralDogmaTransit.curtainX(deep),
+                CentralDogmaTransit.feet(deep),
+                CentralDogmaTransit.MIN_Z,
+                0,
+                CentralDogmaTransit.MAX_Z_EXCLUSIVE - CentralDogmaTransit.MIN_Z,
+                CentralDogmaTransit.CLEARANCE);
+        }
+    }
+
+    private static void drawCurtain(int x, int y, int z, int dx, int dz, int height) {
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_DEPTH_BUFFER_BIT);
         GL11.glPushMatrix();
         try {
@@ -61,10 +78,10 @@ public class RossFogHandler {
             GL11.glDepthMask(false);
             GL11.glColor4f(0, 0, 0, 1);
             GL11.glBegin(GL11.GL_QUADS);
-            GL11.glVertex3i(-10, 0, 0);
-            GL11.glVertex3i(11, 0, 0);
-            GL11.glVertex3i(11, 12, 0);
-            GL11.glVertex3i(-10, 12, 0);
+            GL11.glVertex3i(0, 0, 0);
+            GL11.glVertex3i(dx, 0, dz);
+            GL11.glVertex3i(dx, height, dz);
+            GL11.glVertex3i(0, height, 0);
             GL11.glEnd();
         } finally {
             GL11.glPopMatrix();
@@ -100,9 +117,9 @@ public class RossFogHandler {
         if (!deep && !vault && !(w.provider instanceof WorldProviderRoss123b)) return 0;
         double y = camera.boundingBox.minY;
         if (!deep && camera.posZ < -400) return NorthPassage.fog(vault, camera.posX, y, camera.posZ);
-        double level = deep ? 240 : 12;
-        if ((!vault && !deep) || y < level || y >= level + 6 || camera.posZ < 28 || camera.posZ >= 37) return 0;
-        double distance = Math.min(Math.abs(camera.posX + 76), Math.abs(camera.posX + 60));
+        if ((!vault && !deep) || !CentralDogmaTransit.insideTunnel(deep, camera.posX, y, camera.posZ)) return 0;
+        double distance = Math
+            .min(Math.abs(camera.posX - CentralDogmaTransit.DOWN), Math.abs(camera.posX - CentralDogmaTransit.UP));
         return smooth((8 - distance) / 5);
     }
 

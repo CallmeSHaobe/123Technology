@@ -5,7 +5,6 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
@@ -22,7 +21,6 @@ public class BlockModelAyanami extends BaseBlockContainer implements IRegistry<B
         super(Material.iron);
         this.setHardness(2.0f);
         this.setResistance(10.0F);
-
         this.setBlockName("modelAyanami");
     }
 
@@ -57,20 +55,7 @@ public class BlockModelAyanami extends BaseBlockContainer implements IRegistry<B
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
         float hitY, float hitZ) {
-        if (!player.isSneaking() || player.getHeldItem() != null) return false;
-        if (world.isRemote) return true;
-
-        TileEntity tile = world.getTileEntity(x, y, z);
-        if (!(tile instanceof OTEModelAyanami ayanami)) return false;
-
-        ayanami.cycleAction();
-        player.addChatMessage(
-            new ChatComponentTranslation(
-                "oth.ayanami.action.selected",
-                new ChatComponentTranslation(
-                    "oth.ayanami.action." + ayanami.getAction()
-                        .getId())));
-        return true;
+        return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
     }
 
     @Override

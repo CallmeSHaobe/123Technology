@@ -12,7 +12,29 @@ public final class CentralDogmaTransitCheck {
         checks++;
     }
 
+    private static void checkCurtain(boolean lower) {
+        int y = feet(lower), x = curtainX(lower);
+        if (x != (lower ? -59 : -77) || !insideTunnel(lower, x, y, 28)
+            || !insideTunnel(lower, x, y + 5.99, 36.99)
+            || insideTunnel(lower, x, y + 6, Z)
+            || insideTunnel(lower, x, y - 0.01, Z)
+            || insideTunnel(lower, x, y, 27.99)
+            || insideTunnel(lower, x, y, 37)
+            || insideTunnel(lower, WEST - 0.01, y, Z)
+            || insideTunnel(lower, EAST + 1, y, Z)
+            || insideTunnel(lower, EXIT_X, BOTTOM, EXIT_Z)) throw new AssertionError("Curtain bounds");
+        int direction = lower ? 1 : -1;
+        int line = lower ? UP : DOWN;
+        if ((x - line) * direction <= 0 || (line - curtainX(!lower)) * direction <= 0)
+            throw new AssertionError("Curtain across arrival route");
+        CentralDogmaTransit route = new CentralDogmaTransit();
+        expect(NONE, route.sample(lower, line - direction * 0.01, y, Z, false, true));
+        expect(lower ? ASCEND : DESCEND, route.sample(lower, line, y, Z, false, true));
+    }
+
     public static void main(String[] args) {
+        checkCurtain(false);
+        checkCurtain(true);
         for (double y = 12; y <= 16; y += 0.125) {
             double other = mapHeight(y, false);
             if (other != y + 228 || mapHeight(other, true) != y) throw new AssertionError("Mapping");

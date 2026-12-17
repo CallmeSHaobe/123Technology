@@ -75,6 +75,7 @@ final class TokyoDistrict {
         int bx = x - u, bz = z - v;
         int p = abs(u), q = abs(v);
         put(80, damage > 35 && grit < damage ? Blocks.cobblestone : Blocks.stonebrick, damage > 50 ? 2 : 0);
+        if (EvaLaunch.distance(x, z) <= 23) return;
         if (bx == 72 && bz == 72) {
             gardens(p, q);
             return;

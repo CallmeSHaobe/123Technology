@@ -179,7 +179,7 @@ public class ClientProxy extends CommonProxy {
     @SubscribeEvent
     public void registerLclFluidIcons(TextureStitchEvent.Pre event) {
         if (event.map.getTextureType() != 0) return;
-        // GT/NEI multiply these grayscale sprites by the fluid color; the world block uses precolored sprites.
+        // GT/NEI and the raw ocean use grayscale sprites; the original orange block is precolored.
         lclFluidStillIcon = event.map.registerIcon("123technology:antimonia/stillLCLTintable");
         lclFluidFlowingIcon = event.map.registerIcon("123technology:antimonia/flowingLCLTintable");
     }
@@ -188,6 +188,7 @@ public class ClientProxy extends CommonProxy {
     public void applyLclFluidIcons(TextureStitchEvent.Post event) {
         if (event.map.getTextureType() != 0 || OTHMaterials.LCL == null || OTHMaterials.LCL.mFluid == null) return;
         OTHMaterials.LCL.mFluid.setIcons(lclFluidStillIcon, lclFluidFlowingIcon);
+        OTHMaterials.RawLCL.mFluid.setIcons(lclFluidStillIcon, lclFluidFlowingIcon);
     }
 
     @Override

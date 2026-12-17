@@ -5,6 +5,8 @@ import net.minecraft.block.material.Material;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 
+import com.newmaa.othtech.common.materials.OTHMaterials;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 
 public class RossFluids {
@@ -14,6 +16,7 @@ public class RossFluids {
 
     public static Fluid LCL;
     public static Block BlockLCL;
+    public static Block BlockRawLCL;
 
     public RossFluids() {}
 
@@ -28,6 +31,8 @@ public class RossFluids {
             .setViscosity(300));
         LCL = FluidRegistry.getFluid("lcl");
         GameRegistry.registerBlock(BlockLCL = (new FluidLCL(LCL, Material.water)).setBlockName("LCL"), "LCL");
+        BlockRawLCL = new FluidLCL(OTHMaterials.RawLCL.mFluid, Material.water, true).setBlockName("RawLCL");
+        GameRegistry.registerBlock(BlockRawLCL, "RawLCL");
     }
 
 }

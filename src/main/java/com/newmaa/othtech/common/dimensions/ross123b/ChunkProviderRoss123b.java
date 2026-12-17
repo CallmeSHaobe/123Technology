@@ -219,7 +219,7 @@ public class ChunkProviderRoss123b extends ChunkProviderSpaceLakes {
 
     @Override
     protected BlockMetaPair getWaterBlock() {
-        return new BlockMetaPair(RossFluids.BlockLCL, (byte) 0);
+        return new BlockMetaPair(RossFluids.BlockRawLCL, (byte) 0);
     }
 
     @Override

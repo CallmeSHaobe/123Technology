@@ -715,7 +715,7 @@ public class RecipesCircuit implements IRecipePool {
                 OTHCircuitComponent.ALEPH_RESOLVER_CORE.getFakeStack(1),
                 CircuitComponent.ProcessedSuperconductorUEV.getFakeStack(4),
                 OTHCircuitComponent.METASTABLE_OGANESSON_BOLT.getFakeStack(4) },
-            Materials.DTEC.getFluid(50),
+            Materials.DTEC.getFluid(20),
             Materials.Kevlar.getMolten(288));
         alephCircuit(
             OTHCircuitComponent.EXOTIC_PROCESSOR,
@@ -725,7 +725,7 @@ public class RecipesCircuit implements IRecipePool {
                 OTHCircuitComponent.ALEPH_RESOLVER_CORE.getFakeStack(1),
                 CircuitComponent.ProcessedSuperconductorUIV.getFakeStack(1),
                 OTHCircuitComponent.METASTABLE_OGANESSON_BOLT.getFakeStack(2) },
-            Materials.DTEC.getFluid(50),
+            Materials.DTEC.getFluid(20),
             Materials.Kevlar.getMolten(288));
         alephCircuit(
             OTHCircuitComponent.EXOTIC_ASSEMBLY,
@@ -736,7 +736,7 @@ public class RecipesCircuit implements IRecipePool {
                 CircuitComponent.ProcessedSuperconductorUIV.getFakeStack(1),
                 CircuitComponent.ProcessedWireInfinity.getFakeStack(2),
                 OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(8) },
-            Materials.ExcitedDTEC.getFluid(50),
+            Materials.ExcitedDTEC.getFluid(40),
             Materials.SuperCoolant.getFluid(10000),
             GGMaterial.metastableOganesson.getMolten(50),
             MaterialsElements.STANDALONE.HYPOGEN.getFluidStack(144));
@@ -841,7 +841,7 @@ public class RecipesCircuit implements IRecipePool {
                 CircuitComponent.ProcessedOpticalSMDDiode.getFakeStack(12),
                 CircuitComponent.ProcessedSuperconductorUEV.getFakeStack(8),
                 OTHCircuitComponent.METASTABLE_OGANESSON_BOLT.getFakeStack(8))
-            .fluidInputs(Materials.DTEC.getFluid(50), Materials.Kevlar.getMolten(288))
+            .fluidInputs(Materials.DTEC.getFluid(25), Materials.Kevlar.getMolten(288))
             .addTo(nanochipAssemblyMatrixRecipes);
 
         // As for Optical circuits, the Matrix needs two lower-tier circuits instead of four.
@@ -857,7 +857,7 @@ public class RecipesCircuit implements IRecipePool {
                 CircuitComponent.ProcessedWireInfinity.getFakeStack(3),
                 OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(16))
             .fluidInputs(
-                Materials.ExcitedDTEC.getFluid(100),
+                Materials.ExcitedDTEC.getFluid(50),
                 Materials.SuperCoolant.getFluid(20000),
                 GGMaterial.metastableOganesson.getMolten(100))
             .addTo(nanochipAssemblyMatrixRecipes);
@@ -875,7 +875,7 @@ public class RecipesCircuit implements IRecipePool {
                 CircuitComponent.ProcessedWireInfinity.getFakeStack(4),
                 OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(24))
             .fluidInputs(
-                Materials.ExcitedDTEC.getFluid(150),
+                Materials.ExcitedDTEC.getFluid(75),
                 Materials.SuperCoolant.getFluid(40000),
                 GGMaterial.metastableOganesson.getMolten(400))
             .addTo(nanochipAssemblyMatrixRecipes);
@@ -897,7 +897,7 @@ public class RecipesCircuit implements IRecipePool {
                 CircuitComponent.ProcessedBoltTranscendentMetal.getFakeStack(32),
                 OTHCircuitComponent.ASTRAL_TITANIUM_BOLT.getFakeStack(32))
             .fluidInputs(
-                Materials.ExcitedDTEC.getFluid(200),
+                Materials.ExcitedDTEC.getFluid(100),
                 GGMaterial.preciousMetalAlloy.getMolten(1152),
                 Materials.UUMatter.getFluid(8000),
                 GGMaterial.metastableOganesson.getMolten(800))

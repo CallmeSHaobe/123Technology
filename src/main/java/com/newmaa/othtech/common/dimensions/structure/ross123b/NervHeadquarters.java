@@ -19,7 +19,6 @@ public final class NervHeadquarters {
     public static final int MACHINE_Y = FLOOR_Y + 1;
     public static final int TOP_Y = RossTerrain.HQ_TOP;
     private static final int HALF = RossTerrain.HQ_HALF;
-    private static final int TEMPLATE_FLOOR = 64;
 
     // Redstone pixels from nervvvv.schematic, north elevation as seen from the approach (east on the left).
     private static final String[] EMBLEM = { "......................##........", "...............############.....",
@@ -90,7 +89,7 @@ public final class NervHeadquarters {
         if (top >= FLOOR_Y + 2) put(top - 1, Blocks.stonebrick, 0);
         if (radius <= 94) {
             deck(x, z, ax, az, radius);
-            if (radius <= 48) command(x, z, ax, az, radius);
+            if (radius <= 48) atrium(x, z, ax, az, radius);
             if (ax >= 46 && ax <= 90) wings(x, z, ax, az);
             if (z >= 52 && z <= 88 && ax <= 39) archive(x, z, ax);
             if (x <= -48 && x >= -87 && z >= 47 && z <= 80) reservoir(x, z);
@@ -216,7 +215,7 @@ public final class NervHeadquarters {
         if (north && z == -141 && ax >= 12 && ax <= 20) put(29, Blocks.iron_bars, 0);
     }
 
-    // Keep the original command chamber, stair landings and observation bridge clear. Seal the
+    // Keep the atrium, stair landings and security bridge clear. Seal the
     // unused wedge outside the occupied floors with vertical walls, never with the sloping skin.
     private void encloseCore(int x, int z, int ax, int az, int r) {
         boolean hall = z <= -41 && z >= -88 && ax <= 36;
@@ -415,11 +414,11 @@ public final class NervHeadquarters {
         }
     }
 
-    // Lofted rings leave the old command room below and a light well in the middle.
+    // Lofted rings leave the atrium below and a light well in the middle.
     private void galleries(int x, int z, int ax, int radius) {
         if (z >= -58 && z <= -52 && ax <= 35 || ax >= 32 && ax <= 35 && z > -52 && z <= -33) {
             put(26, Blocks.stonebrick, 0);
-            // Two doorways under the existing Y=29 command balcony.
+            // Two doorways under the Y=29 transfer balcony.
             if (z == -40 && (ax == 33 || ax == 34)) fill(27, 28, null, 0);
             boolean railing = z == -58 || z == -52 && ax < 32 || ax == 32 && z > -52 && z < -34 || ax == 35;
             if (railing) put(27, Blocks.iron_bars, 0);
@@ -578,14 +577,21 @@ public final class NervHeadquarters {
         if (ax == 3 && z == 17) put(87, Blocks.stone_brick_stairs, 2);
     }
 
-    private void command(int x, int z, int ax, int az, int radius) {
-        // A glazed perimeter with four doors, high ring balcony and a suspended observation room.
+    private void atrium(int x, int z, int ax, int az, int radius) {
+        // The purple inlay turns west at the B1 ramp. Leave the central crossing clear.
+        if (x == 0 && z >= -40 && z <= CentralDogmaTransit.Z || z == CentralDogmaTransit.Z && x < 0 && x > -32) {
+            put(FLOOR_Y, Blocks.stained_hardened_clay, 10);
+        }
+        if (ax == 12 && (az >= 7 && az <= 13 || az >= 21 && az <= 27)) {
+            put(17, Blocks.stone_brick_stairs, x < 0 ? 1 : 0);
+        }
+        // A glazed perimeter with four doors, high ring balcony and a suspended security office.
         if (radius == 40 && ax > 6 && az > 6) wall(x, z, 29);
         if (radius >= 34 && radius <= 40) {
             put(29, (x + z) % 12 == 0 ? Blocks.glowstone : Blocks.stonebrick, 0);
             if ((radius == 34 || radius == 40) && !(x > 0 && z >= -4 && z <= 8)) put(30, Blocks.iron_bars, 0);
         }
-        if ((ax == 18 && az == 18) || (ax == 18 && z == 0) || (x == 0 && az == 18 && z < 0)) {
+        if ((ax == 18 && az == 18) || (ax == 18 && z == 0) || (ax == 10 && z == -18)) {
             fill(17, 36, Blocks.stonebrick, 0);
         }
         if (radius <= 21) {
@@ -595,6 +601,12 @@ public final class NervHeadquarters {
                 if ((x + z) % 7 != 0) fill(39, 44, Blocks.stained_glass, 8);
             }
             put(47, ax % 12 == 6 && az % 12 == 6 ? Blocks.glowstone : laboratory, 0);
+            if (x == 10 && az <= 6) {
+                put(38, factory, factoryMeta);
+                put(39, Blocks.stone_slab, 0);
+            }
+            if (x == 8 && az == 3) put(38, Blocks.stone_brick_stairs, 1);
+            if (x == -19 && az <= 14 && az % 6 != 0) fill(38, 40, Blocks.bookshelf, 0);
         }
         // Open floor under the second flight. Keep the main east-west route under its top landing.
         if (x >= 44 && x <= 48 && z >= -43 && z <= 4) {
@@ -612,8 +624,6 @@ public final class NervHeadquarters {
             put(y, x % 6 == 0 ? Blocks.glowstone : Blocks.stonebrick, 0);
             if (az == 4) put(y + 1, Blocks.iron_bars, 0);
         }
-        // These legacy templates only add their local Y (>=64) to column. Translate the index once.
-        TacticalCommandRoom.stamp(blocks, metadata, column + FLOOR_Y - TEMPLATE_FLOOR, x, z);
     }
 
     private void wings(int x, int z, int ax, int az) {
@@ -681,7 +691,8 @@ public final class NervHeadquarters {
             fill(floor, floor + 7, factory, factoryMeta);
             put(floor + 4, x % 3 == 0 ? Blocks.glowstone : Blocks.stained_hardened_clay, x % 3 == 0 ? 0 : 14);
         } else {
-            put(floor, Blocks.stonebrick, 0);
+            if (z == CentralDogmaTransit.Z) put(floor, Blocks.stained_hardened_clay, 10);
+            else put(floor, Blocks.stonebrick, 0);
             fill(floor + 1, floor + 6, null, 0);
             put(floor + 7, Blocks.stonebrick, 0);
         }

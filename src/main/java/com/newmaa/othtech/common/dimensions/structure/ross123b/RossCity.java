@@ -157,6 +157,7 @@ public final class RossCity {
         if (combined && (radius < RossTerrain.INNER_CITY || RossTerrain.northPass(chunkX, chunkZ))) return;
         if (!combined && RossTerrain.downtown(chunkX << 4, chunkZ << 4)) {
             TokyoDistrict.stamp(blocks, metadata, chunkX, chunkZ, seed);
+            EvaLaunch.surface(stamper);
             stampCrosses(stamper, chunkX, chunkZ, terrain);
             // -2048 belongs to the last city chunk, unlike +2048.
             if (chunkX == -128 || chunkZ == -128) RossRim.stamp(stamper);
@@ -797,6 +798,7 @@ public final class RossCity {
             if (centerX >= -90 && centerX <= 108 && centerZ >= -805 && centerZ <= -594
                 || Math.abs(centerX - 8) <= 40 && centerZ >= -670 && centerZ <= 44) return null;
             // The tilted cross may reach 36 blocks sideways. Keep the entire sealed lift clear.
+            if (EvaLaunch.distance(centerX, centerZ) <= 60) return null;
             for (int x = centerX - 56; x <= centerX + 56; x += 112) {
                 for (int z = centerZ - 56; z <= centerZ + 56; z += 112) {
                     TokyoLift lift = TokyoLift.at(seed, x, z);

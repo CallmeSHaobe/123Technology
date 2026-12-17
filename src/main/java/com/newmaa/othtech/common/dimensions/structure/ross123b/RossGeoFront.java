@@ -66,6 +66,8 @@ public final class RossGeoFront {
         }
         forest(out, chunkX << 4, chunkZ << 4, lift);
         NervHeadquarters.stampGeoFront(blocks, metadata, chunkX, chunkZ);
+        VaultWorks.stamp(out);
+        EvaLaunch.vault(out);
     }
 
     private static void landscape(Stamper out, Column c, int x, int z) {
