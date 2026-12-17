@@ -2,48 +2,10 @@ package com.newmaa.othtech.recipe;
 
 import static com.newmaa.othtech.Config.ENQING_MULTI;
 import static com.newmaa.othtech.utils.Utils.setStackSize;
-import static gregtech.api.enums.ItemList.Circuit_Chip_CPU;
-import static gregtech.api.enums.ItemList.Circuit_Chip_HPIC;
-import static gregtech.api.enums.ItemList.Circuit_Chip_ILC;
-import static gregtech.api.enums.ItemList.Circuit_Chip_LPIC;
-import static gregtech.api.enums.ItemList.Circuit_Chip_NAND;
-import static gregtech.api.enums.ItemList.Circuit_Chip_NOR;
-import static gregtech.api.enums.ItemList.Circuit_Chip_NPIC;
-import static gregtech.api.enums.ItemList.Circuit_Chip_NanoCPU;
-import static gregtech.api.enums.ItemList.Circuit_Chip_PIC;
-import static gregtech.api.enums.ItemList.Circuit_Chip_PPIC;
-import static gregtech.api.enums.ItemList.Circuit_Chip_QPIC;
-import static gregtech.api.enums.ItemList.Circuit_Chip_QuantumCPU;
-import static gregtech.api.enums.ItemList.Circuit_Chip_Ram;
-import static gregtech.api.enums.ItemList.Circuit_Chip_Simple_SoC;
-import static gregtech.api.enums.ItemList.Circuit_Chip_SoC;
-import static gregtech.api.enums.ItemList.Circuit_Chip_SoC2;
-import static gregtech.api.enums.ItemList.Circuit_Chip_UHPIC;
-import static gregtech.api.enums.ItemList.Circuit_Chip_ULPIC;
-import static gregtech.api.enums.ItemList.Circuit_Silicon_Wafer;
-import static gregtech.api.enums.ItemList.Circuit_Silicon_Wafer2;
 import static gregtech.api.enums.ItemList.Circuit_Silicon_Wafer3;
 import static gregtech.api.enums.ItemList.Circuit_Silicon_Wafer6;
 import static gregtech.api.enums.ItemList.Circuit_Silicon_Wafer7;
 import static gregtech.api.enums.ItemList.Circuit_Wafer_Bioware;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_CPU;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_HPIC;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_ILC;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_LPIC;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_NAND;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_NOR;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_NPIC;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_NanoCPU;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_PIC;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_PPIC;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_QPIC;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_QuantumCPU;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_Ram;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_Simple_SoC;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_SoC;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_SoC2;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_UHPIC;
-import static gregtech.api.enums.ItemList.Circuit_Wafer_ULPIC;
 import static gregtech.api.enums.Mods.*;
 import static gregtech.api.enums.TierEU.RECIPE_UEV;
 import static gregtech.api.enums.TierEU.RECIPE_UHV;
@@ -75,6 +37,7 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
+import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.common.items.MetaGeneratedItem01;
 import gregtech.common.items.MetaGeneratedItem03;
@@ -83,12 +46,36 @@ import gtPlusPlus.core.material.MaterialMisc;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.core.material.MaterialsElements.STANDALONE;
 import gtPlusPlus.core.material.Particle;
-import gtnhlanth.common.item.MaskList;
-import gtnhlanth.common.register.LanthItemList;
+import gtnhlanth.api.recipe.LanthanidesRecipeMaps;
+import gtnhlanth.common.item.ItemPhotolithographicMask;
 import gtnhlanth.common.register.WerkstoffMaterialPool;
 import ic2.core.init.InternalName;
 
 public class RecipesSunFactoryEnqing implements IRecipePool {
+
+    private static void loadTargetChamberWafers(RecipeMap<?> nmd) {
+        for (GTRecipe recipe : LanthanidesRecipeMaps.targetChamberRecipes.getAllRecipes()) {
+            if (!recipe.mEnabled || recipe.mFakeRecipe
+                || recipe.mInputs.length != 2
+                || recipe.mOutputs.length != 1
+                || recipe.mFluidInputs.length != 0
+                || recipe.mFluidOutputs.length != 0) continue;
+
+            ItemStack mask = recipe.mInputs[0];
+            ItemStack wafer = recipe.mInputs[1];
+            if (mask == null || !(mask.getItem() instanceof ItemPhotolithographicMask)
+                || !Circuit_Silicon_Wafer7.isStackEqual(wafer)
+                || recipe.mOutputs[0] == null) continue;
+
+            // A chamber batch already accounts for the full lifetime of one mask.
+            RecipeBuilder.builder()
+                .itemInputs(wafer.copy(), GTUtility.copyAmountUnsafe(1, mask))
+                .itemOutputs(recipe.mOutputs[0].copy())
+                .duration(recipe.mDuration)
+                .eut(recipe.mEUt)
+                .addTo(nmd);
+        }
+    }
 
     @Override
     public void loadRecipes() {
@@ -99,7 +86,6 @@ public class RecipesSunFactoryEnqing implements IRecipePool {
         RecipeMap<?> UNI = Recipemaps.SF4;
         Fluid sb = FluidRegistry.getFluid(RecipeFluids.gtppMoltenName(MaterialMisc.MUTATED_LIVING_SOLDER));
         Fluid water = FluidRegistry.getFluid(RecipeFluids.registryName(Materials.Grade8PurifiedWater.mFluid));
-        Fluid water2 = FluidRegistry.getFluid(FluidRegistry.WATER.getName());
         // PCB
         // T3
         RecipeBuilder.builder()
@@ -869,263 +855,13 @@ public class RecipesSunFactoryEnqing implements IRecipePool {
             .eut(7680)
             .addTo(NMD);
 
-        // Circuit Wafers
-        // CPU
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Wafer_CPU.get(1), 1024 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.CPU), 0)
-                    : null),
-                GTUtility.getIntegratedCircuit(1),
-                Circuit_Silicon_Wafer6.get(2))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
+        if (GTNHLanthanides.isModLoaded()) loadTargetChamberWafers(NMD);
 
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Chip_CPU.get(1), 1024 * 8 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.CPU), 0)
-                    : null),
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(24),
-                Circuit_Silicon_Wafer6.get(2))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-        // NAND
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Wafer_NAND.get(1), 1024 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.NAND), 0)
-                    : null),
-                GTUtility.getIntegratedCircuit(1),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Chip_NAND.get(1), 1024 * 32 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.NAND), 0)
-                    : null),
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(24),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-        // NOR
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Wafer_NOR.get(1), 1024 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.NOR), 0)
-                    : null),
-                GTUtility.getIntegratedCircuit(1),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Chip_NOR.get(1), 1024 * 16 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.NOR), 0)
-                    : null),
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(24),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-        // RAM
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Wafer_Ram.get(1), 1024 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.RAM), 0)
-                    : null),
-                GTUtility.getIntegratedCircuit(1),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Chip_Ram.get(1), 1024 * 32 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.RAM), 0)
-                    : null),
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(24),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-        // Logic
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Wafer_ILC.get(1), 1024 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.ILC), 0)
-                    : null),
-                GTUtility.getIntegratedCircuit(1),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Chip_ILC.get(1), 1024 * 8 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.ILC), 0)
-                    : null),
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(24),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-        // SoC
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Wafer_SoC.get(1), 1024 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.SOC), 0)
-                    : null),
-                GTUtility.getIntegratedCircuit(1),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Chip_SoC.get(1), 1024 * 6 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.SOC), 0)
-                    : null),
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(24),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-        // SSoC
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Wafer_Simple_SoC.get(1), 1024 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.SSOC), 0)
-                    : null),
-                GTUtility.getIntegratedCircuit(1),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Chip_Simple_SoC.get(1), 1024 * 6 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.SSOC), 0)
-                    : null),
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(24),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-        // ASoC
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Wafer_SoC2.get(1024 * 6 * a), 1024 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.ASOC), 0)
-                    : null),
-                GTUtility.getIntegratedCircuit(1),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Chip_SoC2.get(1024 * 6 * a), 1024 * 6 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.ASOC), 0)
-                    : null),
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(24),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(100 * 20)
-            .eut(1920)
-            .addTo(NMD);
-        // Nano CPU
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Wafer_NanoCPU.get(1), 1024 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.NCPU), 0)
-                    : null),
-                GTUtility.getIntegratedCircuit(1),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(60 * 20)
-            .eut(1920)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Chip_NanoCPU.get(1), 1024 * 8 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.NCPU), 0)
-                    : null),
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(24),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(60 * 20)
-            .eut(1920)
-            .addTo(NMD);
-        // Q CPU
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Wafer_QuantumCPU.get(1), 1024 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.QBIT), 0)
-                    : null),
-                GTUtility.getIntegratedCircuit(1),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(120 * 20)
-            .eut(7680)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemOutputs(setStackSize(Circuit_Chip_QuantumCPU.get(1), 1024 * 4 * a))
-            .itemInputs(
-                (GregTechAPI.sPreloadStarted && gregtech.api.enums.Mods.GTNHLanthanides.isModLoaded()
-                    ? RecipeStacks.exact(0, LanthItemList.maskMap.get(MaskList.QBIT), 0)
-                    : null),
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(24),
-                Circuit_Silicon_Wafer6.get(4))
-            .duration(120 * 20)
-            .eut(7680)
-            .addTo(NMD);
         // BIO
         RecipeBuilder.builder()
             .itemOutputs(setStackSize(Circuit_Wafer_Bioware.get(1), 1024 * a))
             .fluidInputs(Materials.BioMediumSterilized.getFluid(8000 * 1024))
             .itemInputs(
-                GTUtility.getIntegratedCircuit(14),
                 setStackSize(Circuit_Silicon_Wafer7.get(1), 256),
                 setStackSize(RecipeStacks.gtppComponent(1, STANDALONE.HYPOGEN, ComponentTypes.DUST), 1024))
             .duration(60 * 20)
@@ -1145,262 +881,11 @@ public class RecipesSunFactoryEnqing implements IRecipePool {
             .duration(5 * 64 * 20)
             .addTo(NMD);
 
-        // POWER IC
-        // UL Power IC
-        RecipeBuilder.builder()
-            .itemInputs(GTUtility.getIntegratedCircuit(2), setStackSize(Circuit_Silicon_Wafer2.get(1), 128))
-            .itemOutputs(setStackSize(Circuit_Wafer_ULPIC.get(1), 1024 * a))
-            .duration(10 * 20)
-            .eut(120)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemInputs(
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(18),
-                setStackSize(Circuit_Silicon_Wafer2.get(1), 128))
-            .itemOutputs(setStackSize(Circuit_Chip_ULPIC.get(1), 2048 * a))
-            .duration(10 * 20)
-            .eut(120)
-            .addTo(NMD);
-        // L Power IC
-        RecipeBuilder.builder()
-            .itemInputs(GTUtility.getIntegratedCircuit(3), setStackSize(Circuit_Silicon_Wafer.get(1), 256))
-            .itemOutputs(setStackSize(Circuit_Wafer_LPIC.get(1), 1024 * a))
-            .duration(10 * 20)
-            .eut(480)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemInputs(
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(17),
-                setStackSize(Circuit_Silicon_Wafer.get(1), 256))
-            .itemOutputs(setStackSize(Circuit_Chip_LPIC.get(1), 2048 * a))
-            .duration(10 * 20)
-            .eut(480)
-            .addTo(NMD);
-        // Power IC
-        RecipeBuilder.builder()
-            .itemInputs(GTUtility.getIntegratedCircuit(4), setStackSize(Circuit_Silicon_Wafer3.get(1), 256))
-            .fluidInputs(new FluidStack(water, 1440))
-            .fluidOutputs(new FluidStack(water2, 1440))
-            .itemOutputs(setStackSize(Circuit_Wafer_PIC.get(1), 1024 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.EV)
-            .addTo(NMD);
-        RecipeBuilder.builder()
-            .itemInputs(GTUtility.getIntegratedCircuit(4), setStackSize(Circuit_Silicon_Wafer6.get(1), 4))
-            .fluidOutputs(new FluidStack(water2, 1440))
-            .itemOutputs(setStackSize(Circuit_Wafer_PIC.get(1), 1024 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.EV)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemInputs(
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(16),
-                setStackSize(Circuit_Silicon_Wafer3.get(1), 256))
-            .fluidInputs(new FluidStack(water, 1440))
-            .fluidOutputs(new FluidStack(water2, 1440))
-            .itemOutputs(setStackSize(Circuit_Chip_PIC.get(1), 2048 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.EV)
-            .addTo(NMD);
-        RecipeBuilder.builder()
-            .itemInputs(
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(16),
-                setStackSize(Circuit_Silicon_Wafer6.get(1), 4))
-            .fluidOutputs(new FluidStack(water2, 1440))
-            .itemOutputs(setStackSize(Circuit_Chip_PIC.get(1), 2048 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.EV)
-            .addTo(NMD);
-        // Power IC High
-        RecipeBuilder.builder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(5),
-                setStackSize(Circuit_Silicon_Wafer3.get(1), 256),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.IndiumGalliumPhosphide, 1), 2048),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.VanadiumGallium, 1), 2048))
-            .fluidInputs(new FluidStack(water, 2880))
-            .fluidOutputs(new FluidStack(water2, 2880))
-            .itemOutputs(setStackSize(Circuit_Wafer_HPIC.get(1), 1024 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.LuV)
-            .addTo(NMD);
-        RecipeBuilder.builder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(5),
-                setStackSize(Circuit_Silicon_Wafer6.get(1), 8),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.IndiumGalliumPhosphide, 1), 2048),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.VanadiumGallium, 1), 2048))
-            .fluidOutputs(new FluidStack(water2, 2880))
-            .itemOutputs(setStackSize(Circuit_Wafer_HPIC.get(1), 1024 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.LuV)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemInputs(
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(23),
-                setStackSize(Circuit_Silicon_Wafer3.get(1), 256),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.IndiumGalliumPhosphide, 1), 2048),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.VanadiumGallium, 1), 2048))
-            .fluidInputs(new FluidStack(water, 2880))
-            .fluidOutputs(new FluidStack(water2, 2880))
-            .itemOutputs(setStackSize(Circuit_Chip_HPIC.get(1), 2048 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.LuV)
-            .addTo(NMD);
-        RecipeBuilder.builder()
-            .itemInputs(
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(23),
-                setStackSize(Circuit_Silicon_Wafer6.get(1), 8),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.IndiumGalliumPhosphide, 1), 2048),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.VanadiumGallium, 1), 2048))
-            .fluidOutputs(new FluidStack(water2, 2880))
-            .itemOutputs(setStackSize(Circuit_Chip_HPIC.get(1), 2048 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.LuV)
-            .addTo(NMD);
-        // Power IC SuperHigh
-        RecipeBuilder.builder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(6),
-                setStackSize(Circuit_Silicon_Wafer3.get(1), 256),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.IndiumGalliumPhosphide, 1), 10240),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.VanadiumGallium, 1), 2048),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Naquadah, 1), 4096))
-            .fluidInputs(new FluidStack(water, 4320))
-            .fluidOutputs(new FluidStack(water2, 4320))
-            .itemOutputs(setStackSize(Circuit_Wafer_UHPIC.get(1), 1024 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.ZPM)
-            .addTo(NMD);
-        RecipeBuilder.builder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(6),
-                setStackSize(Circuit_Silicon_Wafer6.get(1), 16),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.IndiumGalliumPhosphide, 1), 10240),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.VanadiumGallium, 1), 2048),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Naquadah, 1), 4096))
-            .fluidOutputs(new FluidStack(water2, 4320))
-            .itemOutputs(setStackSize(Circuit_Wafer_UHPIC.get(1), 1024 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.ZPM)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemInputs(
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(22),
-                setStackSize(Circuit_Silicon_Wafer3.get(1), 256),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.IndiumGalliumPhosphide, 1), 10240),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.VanadiumGallium, 1), 2048),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Naquadah, 1), 4096))
-            .fluidInputs(new FluidStack(water, 4320))
-            .fluidOutputs(new FluidStack(water2, 4320))
-            .itemOutputs(setStackSize(Circuit_Chip_UHPIC.get(1), 2048 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.ZPM)
-            .addTo(NMD);
-        RecipeBuilder.builder()
-            .itemInputs(
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(22),
-                setStackSize(Circuit_Silicon_Wafer6.get(1), 16),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.IndiumGalliumPhosphide, 1), 10240),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.VanadiumGallium, 1), 2048),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Naquadah, 1), 4096))
-            .fluidOutputs(new FluidStack(water2, 4320))
-            .itemOutputs(setStackSize(Circuit_Chip_UHPIC.get(1), 2048 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.ZPM)
-            .addTo(NMD);
-        // Power IC Pm
-        RecipeBuilder.builder()
-            .itemInputs(
-                GTUtility.getIntegratedCircuit(7),
-                setStackSize(Circuit_Silicon_Wafer7.get(1), 32),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.IndiumGalliumPhosphide, 1), 65536),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Sunnarium, 1), 10240))
-            .fluidOutputs(new FluidStack(water2, 5760))
-            .itemOutputs(setStackSize(Circuit_Wafer_PPIC.get(1), 1024 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.UV)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemInputs(
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(21),
-                setStackSize(Circuit_Silicon_Wafer7.get(1), 32),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.IndiumGalliumPhosphide, 1), 65536),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Sunnarium, 1), 10240))
-            .fluidOutputs(new FluidStack(water2, 5760))
-            .itemOutputs(setStackSize(Circuit_Chip_PPIC.get(1), 2048 * a))
-
-            .duration(60 * 64 * 20)
-            .eut(TierEU.UV)
-            .addTo(NMD);
-        // Nano Power IC
-        RecipeBuilder.builder()
-            .itemInputs(GTUtility.getIntegratedCircuit(8), setStackSize(Circuit_Silicon_Wafer6.get(1), 32))
-            .itemOutputs(setStackSize(Circuit_Wafer_NPIC.get(1), 1024 * a))
-            .duration(10 * 20)
-            .eut(120)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemInputs(
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(20),
-                setStackSize(Circuit_Silicon_Wafer6.get(1), 32))
-            .itemOutputs(setStackSize(Circuit_Chip_NPIC.get(1), 2048 * a))
-            .duration(10 * 20)
-            .eut(120)
-            .addTo(NMD);
-        // Quantum Power ic
-        RecipeBuilder.builder()
-            .itemInputs(GTUtility.getIntegratedCircuit(9), setStackSize(Circuit_Silicon_Wafer6.get(1), 32))
-            .itemOutputs(setStackSize(Circuit_Wafer_QPIC.get(1), 1024 * a))
-            .duration(10 * 20)
-            .eut(120)
-            .addTo(NMD);
-
-        RecipeBuilder.builder()
-            .itemInputs(
-                RecipeStacks.exact(0, ItemList.Shape_Slicer_Flat),
-                GTUtility.getIntegratedCircuit(19),
-                setStackSize(Circuit_Silicon_Wafer6.get(1), 32))
-            .itemOutputs(setStackSize(Circuit_Chip_QPIC.get(1), 2048 * a))
-            .duration(10 * 20)
-            .eut(120)
-            .addTo(NMD);
         // Adv Crystal
         RecipeBuilder.builder()
             .itemInputs(
                 setStackSize(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Olivine, 1), 1024),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Europium, 1), 144),
-                GTUtility.getIntegratedCircuit(4))
+                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Europium, 1), 144))
             .fluidInputs(new FluidStack(sb, 576))
             .itemOutputs(setStackSize(ItemList.Circuit_Chip_CrystalSoC2.get(1), 64 * 16 * a))
 
@@ -1410,8 +895,7 @@ public class RecipesSunFactoryEnqing implements IRecipePool {
         RecipeBuilder.builder()
             .itemInputs(
                 setStackSize(GTOreDictUnificator.get(OrePrefixes.plate, Materials.Emerald, 1), 1024),
-                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Europium, 1), 144),
-                GTUtility.getIntegratedCircuit(4))
+                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Europium, 1), 144))
             .fluidInputs(new FluidStack(sb, 576))
             .itemOutputs(setStackSize(ItemList.Circuit_Chip_CrystalSoC2.get(1), 64 * 16 * a))
 

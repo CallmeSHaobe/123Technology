@@ -332,7 +332,6 @@ public class OTEGraveDragon extends OTHMultiMachineBase<OTEGraveDragon> {
             .addOutputHatch(OTHLocalization.text("oth.hint.any_output_hatch"), 1)
             .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 2)
             .addMufflerHatch(OTHLocalization.text("oth.hint.any_muffler_hatch"), 1)
-            .addInfo("§b§l" + OTHLocalization.text("oth.tooltip.author") + OTHLocalization.text("ote.tm.gd.9"))
             .addSeparator()
             .addInfo("§a123Technology - §c§lDragonGrave")
             .toolTipFinisher();

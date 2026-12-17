@@ -692,7 +692,6 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
             .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.18"))
             .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.20"))
             .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.21"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.19"))
             .addSeparator()
             .addInfo("§a123Technology - AbstractSanctum")
 

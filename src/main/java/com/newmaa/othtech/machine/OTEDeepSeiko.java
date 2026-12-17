@@ -503,7 +503,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             .addInfo(TOOLTIP.text("perf"))
             .addInfo(TOOLTIP.text("perf2"))
             .addInfo(TOOLTIP.text("6"))
-            .addInfo(TOOLTIP.text("7"))
             .addSeparator()
             .addInfo(EnumChatFormatting.RED + "123Technology - The TERMINATOR of BEC && AL. ")
             .beginStructureBlock(33, 23, 60, false)

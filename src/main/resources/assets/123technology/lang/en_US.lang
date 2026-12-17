@@ -494,6 +494,8 @@ death.attack.Acid=Although this may be unscientific, %1$s was killed by Aqua Reg
 
 #Machine_ToolTips
 oth.tm.pollution=§cNote: If the machine shuts down with "Failed to output the pollution.", try installing more Muffler Hatches.
+oth.sttt=Structure By : 
+oth.stm=Author : 
 
 #Thaumonomicon
 tc.research_category.123technology=123Technology
@@ -559,23 +561,23 @@ ote.gui.isa.bb.host=ISA Forge
 ote.tn.nasa=Integrated Rocket Assembly Workshop (WIP)
 
 #Machine_Addition
-GT5U.gui.text.nowater=§4Insufficient Blazing Pyrotheum or furnace temperature
-GT5U.gui.text.HeatErr=§4Insufficient furnace temperature
-GT5U.gui.text.nolava=§4Insufficient Gelid Cryotheum
-GT5U.gui.text.noEnqing=§bInsufficient Enqing
-GT5U.gui.text.voltage=§bInsufficient Energy Hatch voltage
-GT5U.gui.text.nohatch=§4Wireless mode cannot run while an Energy Hatch is installed
-GT5U.gui.text.bin_tier_low=§4Structure tier too low. Recycler mode requires tier 2, AE Singularity mode requires tier 3, and Neutronium Compressor mode requires tier 4. Upgrade the structure first.
+GT5U.gui.text.recipe_result.nowater=§4Insufficient Blazing Pyrotheum or furnace temperature
+GT5U.gui.text.recipe_result.HeatErr=§4Insufficient furnace temperature
+GT5U.gui.text.recipe_result.nolava=§4Insufficient Gelid Cryotheum
+GT5U.gui.text.recipe_result.noEnqing=§bInsufficient Enqing
+GT5U.gui.text.recipe_result.voltage=§bInsufficient Energy Hatch voltage
+GT5U.gui.text.recipe_result.nohatch=§4Wireless mode cannot run while an Energy Hatch is installed
+GT5U.gui.text.recipe_result.bin_tier_low=§4Structure tier too low. Recycler mode requires tier 2, AE Singularity mode requires tier 3, and Neutronium Compressor mode requires tier 4. Upgrade the structure first.
 otht.recipe.bbpf=BBPF
 otht.recipe.EVACannon=§l§6EVA-Exclusive Modified Positron Cannon GT
 otht.evaCannon=%s was obliterated to ashes by the Positron Cannon
 otht.recipe.SINOPEC=§l§aSINOPEC
 otht.recipe.TSSF=§l§cTangshan Steelworks
 otht.recipe.MEEC=§l§4Soul Prison
-GT5U.gui.text.casingErr=§4Insufficient machine casing tier
-GT5U.gui.text.tierMill=§4The Grinder Complex tier is too low for this recipe
-GT5U.gui.text.glassErr=§4Insufficient glass tier
-GT5U.gui.text.nofb=§4Laodeng, insert a Star Matrix before using Space Assembly
+GT5U.gui.text.recipe_result.casingErr=§4Insufficient machine casing tier
+GT5U.gui.text.recipe_result.tierMill=§4The Grinder Complex tier is too low for this recipe
+GT5U.gui.text.recipe_result.glassErr=§4Insufficient glass tier
+GT5U.gui.text.recipe_result.nofb=§4Laodeng, insert a Star Matrix before using Space Assembly
 GT5U.gui.text.bee_needqueen=§4Only queens are accepted here; mate princesses with drones first
 otht.recipe.MegaPCB=§4§lMega PCB Factory
 otht.recipe.MegaPCB_A=§4§lSMD Workshop

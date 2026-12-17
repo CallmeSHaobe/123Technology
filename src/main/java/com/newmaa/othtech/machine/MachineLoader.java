@@ -31,8 +31,14 @@ public class MachineLoader {
         final int IDs = 23520;
 
         OTHItemList.NineInOne.set(new OTEMegaNineInOne(IDs, "Mega9in1", translateToLocal("ote.tn.mnio")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.NineInOne.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.MegaIsaForge.set(new OTEMegaIsaForge(IDs + 1, "MegaISAForge", translateToLocal("ote.tn.mifo")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.MegaIsaForge.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.MegaIsaForge.get(1), AuthorAnimation.getStructureTT("JulianChum"));
 
         OTHItemList.inf_WirelessHatch.set(
             new MTEHatchWirelessMulti(
@@ -66,30 +72,54 @@ public class MachineLoader {
 
         OTHItemList.inf_infWirelessHatch
             .set(new OTEWTFHatch(IDs + 5, "longlongHatch", translateToLocal("ote.tn.long"), 14));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.inf_infWirelessHatch.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.Mega_QFT.set(new OTEMegaQFT(IDs + 6, "OTEMegaQFT", translateToLocal("ote.tn.mqft")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.Mega_QFT.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.Mega_QFT.get(1), AuthorAnimation.getStructureTT("LyeeR , ShangLu"));
 
         OTHItemList.MEBFpp.set(new OTEMegaEBFGTpp(IDs + 7, "MegaEBFGTPP", translateToLocal("ote.tn.mebf")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.MEBFpp.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.MFREpp.set(new OTEMegaFreezerGTpp(IDs + 8, "MegaFreezerGTPP", translateToLocal("ote.tn.fz")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.MFREpp.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.SINOPECd.set(new OTESINOPEC(IDs + 13, "SINOPEC", translateToLocal("ote.tn.sinopec")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.SINOPECd.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.SINOPECd.get(1), AuthorAnimation.getStructureTT("LyeeR"));
 
         OTHItemList.Chem.set(new OTELaoBaChemicalReactor(IDs + 14, "CHEMOTH", translateToLocal("ote.tn.chem")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.Chem.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.Chem.get(1), AuthorAnimation.getStructureTT("LyeeR"));
 
         OTHItemList.SF
             .set(new OTETangShanSteelFactory(IDs + 15, "TangshanSteelFactory", translateToLocal("ote.tn.ts")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.SF.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.SF.get(1), AuthorAnimation.getStructureTT("LyeeR"));
 
         OTHItemList.MegaEEC.set(new OTEMegaEEC(IDs + 16, "MegaEEC", translateToLocal("ote.tn.eec")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.MegaEEC.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.MegaEEC.get(1), AuthorAnimation.getStructureTT("JulianChum"));
 
         OTHItemList.Sun.set(new OTESunFactory(IDs + 17, "SunFactory", translateToLocal("ote.tn.sf")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.Sun.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.Sun.get(1), AuthorAnimation.getStructureTT("JulianChum"));
 
         OTHItemList.LCA.set(new OTELargeCircuitAssembler(IDs + 18, "LCA", translateToLocal("ote.tn.lca")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.LCA.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.CoccOven.set(new OTEEpicCokeOven(IDs + 19, "CoccOven", translateToLocal("ote.tn.cocc")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.CoccOven.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.WoodFusion
             .set(new OTEWoodenFusionReactor(IDs + 20, "WoodFusionReactor", translateToLocal("ote.tn.wfr")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.WoodFusion.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.GTTEEnergyULV
             .set(new MTEHatchEnergyMulti(IDs + 21, "HVEnergy", translateToLocal("ote.en.hv"), 3, 1073741824));
@@ -98,26 +128,47 @@ public class MachineLoader {
             .set(new MTEHatchDynamoMulti(IDs + 22, "HVDynamo", translateToLocal("ote.dy.hv"), 3, 2147483647));
 
         OTHItemList.ImbaBlastFurnace.set(new OTEIMBABlastFurnace(IDs + 23, "IMBABlastFurnace"));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.ImbaBlastFurnace.get(1),
+            AuthorAnimation.getTooltipSupplierNormal("§4§l§m勃艮第大公,疯狂的富婆§4§l---§c§lSafariXiu☆"));
 
         OTHItemList.MISA.set(new OTEMegaIsaFactory(IDs + 24, "MISA", translateToLocal("ote.tn.misa")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.MISA.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.FooD.set(new OTEFoodGenerator(IDs + 25, "FOOD", translateToLocal("ote.tn.food")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.FooD.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.NQF
             .set(new OTENQFuelGeneratorUniversal(IDs + 26, "NaquadahFuelGenerator", translateToLocal("ote.tn.nfg")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.NQF.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.AF
             .set(new OTEMiniActiveTransformer(IDs + 27, "MiniActiveTransformer", translateToLocal("ote.tn.mat")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.AF.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.NQFF.set(new OTEMegaNQFuelFactory(IDs + 28, "MegaNQFuelFactory", translateToLocal("ote.tn.mnf")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.NQFF.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.MCA.set(new OTEMegaCircuitAssLine(IDs + 29, "MegaCircuitAssLine", translateToLocal("ote.tn.mca")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.MCA.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         OTHItemList.TP.set(new OTELargeBin(IDs - 1, "LargeBin", translateToLocal("ote.tn.lb")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.TP.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+
         OTHItemList.EIO.set(new OTEEIO(IDs - 2, "EIOM", translateToLocal("ote.tn.eio")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.EIO.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+
         OTHItemList.EXH.set(new OTEHeatExchanger(IDs - 3, "EXchanger", translateToLocal("ote.tn.exc")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.EXH.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+
         OTHItemList.OTEGraveDragon.set(new OTEGraveDragon(IDs - 4, "GraveDragon", translateToLocal("ote.tn.gd")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.OTEGraveDragon.get(1), AuthorAnimation.getTooltipSupplier("HuimaoX"));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.OTEGraveDragon.get(1), AuthorAnimation.getStructureTT("NewMaa"));
+
         OTHItemList.FISH.set(new OTEFishtorio(IDs - 5, "Fishtorio", translateToLocal("ote.tn.ft")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.FISH.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         // Lasers
 
@@ -190,7 +241,13 @@ public class MachineLoader {
 
         OTHItemList.SteamNeinInOne
             .set(new OTEMiniSteamNineInOne(IDs + 57, "SteamNineInOne", translateToLocal("ote.tn.s9in1")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.SteamNeinInOne.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+
         OTHItemList.Beeyonds.set(new OTEBeeyonds(IDs + 58, "IndustrialBeeHouse", translateToLocal("ote.tn.bee")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.Beeyonds.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+
         // Deprecated
         OTHItemList.OTEBBPlasmaForge
             .set(new OTEBBPlasmaForge(IDs + 59, "OTEBBPlasmaForge", translateToLocal("ote.tn.bbpf")));
@@ -198,65 +255,116 @@ public class MachineLoader {
         OTHItemList.OTEComputer.set(new OTEComputer(IDs + 60, "OTEComputer", translateToLocal("ote.computer.name")));
         AnimatedTooltipHandler
             .addItemTooltip(OTHItemList.OTEComputer.get(1), AuthorAnimation.getTooltipSupplier("czqwq"));
+
         OTHItemList.OTEHatchRack
             .set(new OTEHatchRack(IDs + 61, "OTEHatchRack", translateToLocal("ote.calc.rank"), 11).getStackForm(1L));
 
         // bug的元凶:没有run()
         OTEHatchRack.run();
         OTHItemList.NASA
-            .set(new OTEFireRocketAssembler(IDs + 62, "FireRocketAssembler", translateToLocal("ote.tn.nasa"))); // 模型错位,已无言
+            .set(new OTEFireRocketAssembler(IDs + 62, "FireRocketAssembler", translateToLocal("ote.tn.nasa")));
+        AnimatedTooltipHandler.addItemTooltip(OTHItemList.NASA.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+
         OTHItemList.RocketSchematicHatch.set(
             new OTERocketSchematicHatch(
                 IDs + 76,
                 "RocketSchematicHatch",
                 translateToLocal(OTERocketSchematicHatch.NAME_KEY)));
+
         OTHItemList.MegaThermalCentrifuge
             .set(new OTEMegaThermalCentrifuge(IDs + 64, "MegaThermalCentrifuge", translateToLocal("ote.tn.mtc")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.MegaThermalCentrifuge.get(1),
+            AuthorAnimation.getTooltipSupplier("LuoYangYuLi"));
 
         OTHItemList.AbstractSanctum
             .set(new OTEAbstractSanctum(IDs + 65, "AbstractSanctum", translateToLocal("ote.tn.abstract_sanctum")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.AbstractSanctum.get(1),
+            AuthorAnimation.getTooltipSupplierNormal("§z§l§bNMC终焉的神秘使 - 0g123451"));
+
         if (!ModsEnum.TwistSpaceTechnology.isModLoaded()) {
             OTHItemList.ManaHatch.set(new OTEManaHatch(IDs + 84, "OTHManaHatch", translateToLocal("ote.tn.mnh")));
             AxoniumMaterials.registerForms(IDs + 85); // 23605-23610
         }
 
         OTHItemList.LargeQuHub.set(new OTELargeQuHub(IDs + 69, "LargeQuHub", translateToLocal("ote.tn.quhub")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.LargeQuHub.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+
         OTHItemList.DroneLaunchPlatform.set(
             new OTEDroneLaunchPlatform(
                 IDs + 70,
                 "OTEDroneLaunchPlatform",
                 translateToLocal("ote.tn.drone_launch_platform")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.DroneLaunchPlatform.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+
         OTHItemList.VoidNexusMatrix
             .set(new OTEVoidNexusMatrix(IDs + 71, "VoidNexusMatrix", translateToLocal("ote.tn.vnm")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.VoidNexusMatrix.get(1),
+            AuthorAnimation.getTooltipSupplierNormal("§z§l§bNMC终焉的神秘使 - 0g123451"));
+
         OTHItemList.PsionicManifestationModule.set(
             new OTEPsionicManifestationModule(IDs + 72, "PsionicManifestationModule", translateToLocal("ote.tn.pmm")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.PsionicManifestationModule.get(1),
+            AuthorAnimation.getTooltipSupplierNormal("§z§l§bNMC终焉的神秘使 - 0g123451"));
+
         OTHItemList.VoidNexusEssentiaBus.set(
             new OTEEssentiaStockingInputBusME(IDs + 73, "VoidNexusEssentiaBusME", translateToLocal("ote.tn.esib")));
+
         OTHItemList.LargeEssentiaGenerator.set(
             new OTELargeEssentiaGenerator(
                 IDs + 74,
                 "OTHLargeEssentiaGenerator",
                 translateToLocal("ote.tn.essentia_generator")));
+
         OTHItemList.SpeakingStone
             .set(new OTESpeakingStone(IDs + 75, "OTESpeakingStone", translateToLocal("ote.tn.speaking_stone")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.SpeakingStone.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+
         OTHItemList.DeepSeiko.set(new OTEDeepSeiko(IDs + 9, "DeepSeiko", translateToLocal("ote.tn.ds")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.DeepSeiko.get(1),
+            AuthorAnimation.getTooltipSupplierNormal("§bLokisidus §d&& §9§zDeepSeek 41F"));
+
         OTHItemList.BBPlasmaForgeModule.set(
             new OTEBBPlasmaForgeModule(
                 IDs + 79,
                 "OTEBBPlasmaForgeModule",
                 EnumChatFormatting.BOLD + translateToLocal("ote.tn.bbpm")));
-        AnimatedTooltipHandler.addItemTooltip(
-            OTHItemList.BBPlasmaForgeModule.get(1),
-            AuthorAnimation.getTooltipSupplier("czqwq & NewMaa"));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.BBPlasmaForgeModule.get(1), AuthorAnimation.getTooltipSupplier("czqwq"));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.BBPlasmaForgeModule.get(1), AuthorAnimation.getStructureTT("NewMaa"));
 
         OTHItemList.StellarSiphon
             .set(new OTEStellarSiphon(IDs + 80, "OTEStellarSiphon", translateToLocal("oth.blacksun.machine.0")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.StellarSiphon.get(1),
+            AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));
+
         OTHItemList.AntimatterBreeder.set(
             new OTEAntimatterBreeder(IDs + 81, "OTEAntimatterBreeder", translateToLocal("oth.blacksun.machine.1")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.AntimatterBreeder.get(1),
+            AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));
+
         OTHItemList.LagrangeAnnihilator.set(
             new OTELagrangeAnnihilator(IDs + 82, "OTELagrangeAnnihilator", translateToLocal("oth.blacksun.machine.2")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.LagrangeAnnihilator.get(1),
+            AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));
+
         OTHItemList.VacuumPolarizer
             .set(new OTEVacuumPolarizer(IDs + 83, "OTEVacuumPolarizer", translateToLocal("oth.blacksun.machine.3")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.VacuumPolarizer.get(1),
+            AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));
+
         addExternalMachineCredits();
 
     }
@@ -309,16 +417,28 @@ public class MachineLoader {
 
         OTHItemList.SpaceElevatorModulePumpT4
             .set(new OTETileEntityModulePumpT4.ModulePumpT4(IDs + 56, "ModulePumpT4", translateToLocal("ote.tn.pump")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.SpaceElevatorModulePumpT4.get(1),
+            AuthorAnimation.getTooltipSupplierNormal("§l憋憋大师--HuimaoX"));
+
         OTHItemList.OrbitalEntanglementLaunchModule.set(
             new OTEOrbitalEntanglementLaunchModule(
                 IDs + 77,
                 "OrbitalEntanglementLaunchModule",
                 translateToLocal("ote.entanglement.launcher")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.OrbitalEntanglementLaunchModule.get(1),
+            AuthorAnimation.getTooltipSupplier("NewMaa"));
+
         OTHItemList.ExoticEntanglementResolverModule.set(
             new OTEExoticEntanglementResolverModule(
                 IDs + 78,
                 "ExoticEntanglementResolverModule",
                 translateToLocal("ote.entanglement.resolver")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.ExoticEntanglementResolverModule.get(1),
+            AuthorAnimation.getTooltipSupplier("NewMaa"));
+
     }
 
 }
