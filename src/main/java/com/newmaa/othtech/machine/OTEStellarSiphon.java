@@ -2,27 +2,40 @@ package com.newmaa.othtech.machine;
 
 import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
 import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.*;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
+import static net.minecraft.util.StatCollector.canTranslate;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
 
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.newmaa.othtech.common.blocks.solar.SolarCasing;
+import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
 import com.newmaa.othtech.common.world.BlackSunProgress;
 import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunConsole.State;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunPresentation;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFrame.UpgradeProbe;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure.Layout;
 
+import bartworks.common.loaders.ItemRegistry;
+import goodgenerator.loader.Loaders;
+import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.common.misc.spaceprojects.SpaceProjectManager;
 
@@ -31,14 +44,15 @@ public final class OTEStellarSiphon extends OTHBlackSunMachineBase<OTEStellarSip
 
     // ===================== Tuning Constants =====================
 
-    private static final Layout LAYOUT = Layout.SIPHON;
     private static final int CYCLE_TICKS = 20;
     private static final long MAX_ORDER = 39321600000L;
+    private static final String BASE = "SiphonUMV";
+    private static final String UXV = "SiphonUXV";
     private static final BlackSunStructure<OTEStellarSiphon> STRUCTURE = new BlackSunStructure<>(
         OTEStellarSiphon.class,
-        LAYOUT,
-        "SiphonUMV",
-        "SiphonUXV");
+        Layout.SIPHON,
+        new String[] { BASE },
+        new String[] { BASE, UXV });
 
     private int parallelLog, exactParallel;
     private boolean boostEnabled, orderMode;
@@ -106,7 +120,17 @@ public final class OTEStellarSiphon extends OTHBlackSunMachineBase<OTEStellarSip
         return true;
     }
 
-    public boolean selectSource(String name, boolean order, long litres) {
+    @Override
+    public boolean applyConsoleControl(int key, String value) {
+        // 3:<registry name or empty> selects a source; 5:<litres>:<name> edits an order.
+        if (key == 3) return selectSource(value, false, 0);
+        if (key != 5) return super.applyConsoleControl(key, value);
+        int separator = value.indexOf(':');
+        if (separator <= 0) return false;
+        return selectSource(value.substring(separator + 1), true, parseNumber(value.substring(0, separator)));
+    }
+
+    private boolean selectSource(String name, boolean order, long litres) {
         if (litres < 0 || litres > MAX_ORDER) return false;
         if (order || !name.isEmpty()) {
             Fluid fluid = FluidRegistry.getFluid(name);
@@ -127,7 +151,7 @@ public final class OTEStellarSiphon extends OTHBlackSunMachineBase<OTEStellarSip
     }
 
     @Override
-    public void fillConsole(State state) {
+    public void fillConsole(State state, NBTTagCompound data) {
         state.target = target;
         state.numbers[1] = parallelLimit();
         state.numbers[5] = requested(target);
@@ -146,6 +170,15 @@ public final class OTEStellarSiphon extends OTHBlackSunMachineBase<OTEStellarSip
             if (state.paid) state.outputs[i] = delivered(name);
             i++;
         }
+    }
+
+    @Override
+    protected void appendMachineInfo(List<String> tip, NBTTagCompound data, NBTTagCompound batch, boolean detail) {
+        boolean show = batch.hasKey("a");
+        long a = batch.getLong("a");
+        long b = batch.getLong("b");
+        if (show)
+            tip.add("§b" + batchFluid(batch) + " §f" + number(a) + " L" + (b > 1 ? "  §7" + b + tr("hud.fluids") : ""));
     }
 
     // ===================== Processing Logic =====================
@@ -289,15 +322,84 @@ public final class OTEStellarSiphon extends OTHBlackSunMachineBase<OTEStellarSip
     // ===================== Structure =====================
 
     @Override
+    public boolean requiresInputHatch() {
+        return false;
+    }
+
+    @Override
+    public int checkUpgrade(UpgradeProbe scan, List<StructureError> errors) {
+        if (tier() == 1) return scan.required(1) ? 1 : -1;
+        return !scan.partial() && scan.probe(1) ? 1 : 0;
+    }
+
+    @Override
     public IStructureDefinition<OTEStellarSiphon> getStructureDefinition() {
-        return STRUCTURE.definition();
+        return STRUCTURE.definition(() -> {
+            Casings stellar = Casings.StellarEnergySiphonCasing;
+            Casings heliocast = Casings.HeliocastReinforcementCasing;
+            return StructureDefinition.<OTEStellarSiphon>builder()
+                .addShape(BASE, STRUCTURE.load(BASE))
+                .addShape(UXV, STRUCTURE.load(UXV))
+                .addElement('A', STRUCTURE.block(Loaders.gravityStabilizationCasing, 0))
+                .addElement('B', STRUCTURE.block(Loaders.magneticFluxCasing, 0))
+                .addElement('C', STRUCTURE.block(ItemRegistry.bw_realglas, 8))
+                .addElement('D', STRUCTURE.block(Loaders.antimatterContainmentCasing, 0))
+                .addElement('E', STRUCTURE.block(stellar.getBlock(), stellar.getBlockMeta()))
+                .addElement('F', STRUCTURE.block(GregTechAPI.sBlockCasingsBEC, 0))
+                .addElement('G', STRUCTURE.block(heliocast.getBlock(), heliocast.getBlockMeta()))
+                .addElement('H', STRUCTURE.block(GregTechAPI.sBlockCasings8, 2))
+                .addElement('I', STRUCTURE.block(Casings.FusionMachineCasingMKIV.getBlock(), 0))
+                .addElement('J', STRUCTURE.solar(SolarCasing.SOLARON_FLUX_YOKE))
+                .addElement('K', STRUCTURE.solar(SolarCasing.SOLARON_FLOW_CONDUIT))
+                .addElement('L', STRUCTURE.block(SolarMachineBlockLoader.window, 0))
+                .addElement('M', STRUCTURE.solar(SolarCasing.SOLAR_PHASE_SEPARATOR))
+                .addElement('a', STRUCTURE.hatch('a', stellar.getBlock(), stellar.getBlockMeta()))
+                .build();
+        });
+    }
+
+    private static List<String> structureHints() {
+        List<String> hints = new ArrayList<>();
+        String key = "ote.cm.sdmsa.";
+        for (int i = 0; canTranslate(key + i); i++) hints.add(text(key + i));
+        hints.add(text("oth.hint.blacksun.tier_lock"));
+        hints.add(text("oth.hint.blacksun.ports"));
+        return hints;
+    }
+
+    @Override
+    public String[] getStructureDescription(ItemStack trigger) {
+        List<String> lines = new ArrayList<>();
+        lines.add("§b" + text("otht.con") + ": " + text("ote.tn.sdmsa"));
+        lines.addAll(structureHints());
+        lines.add(text("ote.cm.sdmsa.build"));
+        return lines.toArray(new String[0]);
     }
 
     // ===================== Tooltip =====================
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return BlackSunPresentation.tooltip(LAYOUT, 21, 53, 41, 21);
+        final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
+        tt.addMachineType(text("ote.tm.sdmsa.0"));
+        String key = "ote.tm.sdmsa.";
+        for (int i = 1; canTranslate(key + i); i++) {
+            String line = text(key + i);
+            if ("---".equals(line)) tt.addSeparator();
+            else tt.addInfo(line);
+        }
+        tt.addSeparator()
+            .addInfo(text("oth.hint.blacksun.wireless"))
+            .addSeparator()
+            .addInfo("§a123Technology - §7§lProject Black Sun")
+            .beginVariableStructureBlock(21, 53, 41, 41, 21, 21, false)
+            .addController(text("ote.tn.sdmsa"));
+        for (String hint : structureHints()) tt.addStructureInfo(hint);
+        tt.addInputHatch(text("ote.cm.sdmsa.input"), 1)
+            .addOutputHatch(text("oth.hint.blacksun.output"), 1)
+            .addStructureInfo(text("oth.hint.blacksun.debug"))
+            .toolTipFinisher();
+        return tt;
     }
 
     // ===================== Standard Overrides =====================

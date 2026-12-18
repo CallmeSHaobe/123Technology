@@ -19,7 +19,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class LagrangeAnnihilatorPage extends BlackSunDisplay {
 
     LagrangeAnnihilatorPage(BlackSunBoard board, BlackSunConsole.State state) {
-        super(board, state);
+        super(board, state, "sclac");
     }
 
     @Override

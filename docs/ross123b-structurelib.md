@@ -49,7 +49,7 @@ StructureLib 的核心是**形状 + 元素规则 + 局部坐标变换**。它不
 
 **首选：完全离线。** 用脚本按尺寸生成门框、机械臂、座席或 MAGI 外壳，或者直接编辑小型 JSON 原稿。校验分层、锚点和字符后，以 UTF-8 JSON → GZIP 写成 `.shape.gz`，放入 `src/main/resources/assets/123technology/structures/ross123b/`（拟用目录）。形状只保存字符；调色板、锚点、朝向规则和特殊机位由配套定义提供。首批模块无需玩家搭建。
 
-现有 [ShapeLoader](../src/main/java/com/newmaa/othtech/utils/ShapeLoader.java) 要求资源路径以 `/assets/123technology/structures/` 开头、以 `.shape.gz` 结尾，解压上限 64 MiB。保留空行、行尾空格和不齐行，不自动转置。缓存解压结果，但每次调用复制数组，因此应在模块初始化时读取一次，不要每个区块重读。可参考 [BlackSun 的分件注册](../src/main/java/com/newmaa/othtech/machine/machineclass/blacksun/BlackSunStructure.java:169)和[离线资源检查](../scripts/blacksun/verify_structures.py)。
+现有 [ShapeLoader](../src/main/java/com/newmaa/othtech/utils/ShapeLoader.java) 要求资源路径以 `/assets/123technology/structures/` 开头、以 `.shape.gz` 结尾，解压上限 64 MiB。保留空行、行尾空格和不齐行，不自动转置。缓存解压结果，但每次调用复制数组，因此应在模块初始化时读取一次，不要每个区块重读。可参考 [BlackSun 的分件注册](../src/main/java/com/newmaa/othtech/machine/machineclass/blacksun/BlackSunStructure.java:169)和[离线资源检查](../src/regression/blacksun/verify_structures.py)。
 
 **备选：扫描实物。** `StructureUtility.getPseudoJavaCode()` 在已加载测试区内按给定范围扫描，先收集方块及 `getDamageValue`、方块实体类型或分类，再输出映射草稿、偏移和 `String[][]` 伪代码。GT5U 的调试结构写入器 `MTEDebugStructureWriter` 另走 `DebugWriterHelper`，不要假定两种输出完全相同。
 

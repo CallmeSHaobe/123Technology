@@ -3,6 +3,7 @@ package com.newmaa.othtech.machine.machineclass;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.ObjIntConsumer;
 
 import net.minecraft.entity.player.EntityPlayerMP;
@@ -12,6 +13,8 @@ import net.minecraft.tileentity.TileEntity;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
+import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizon.structurelib.alignment.IAlignmentLimits;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
@@ -23,18 +26,21 @@ import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFrame;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFrame.UpgradeProbe;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunIO;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunPresentation;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunReadout;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.api.GregTechAPI;
+import gregtech.api.enums.Textures;
 import gregtech.api.interfaces.ITexture;
+import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.recipe.check.CheckRecipeResult;
 import gregtech.api.recipe.check.CheckRecipeResultRegistry;
+import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
+import gregtech.client.iconContainers.blocks.GTCustomAlphaBlockIconContainer;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -215,10 +221,6 @@ public abstract class OTHBlackSunMachineBase<T extends OTHBlackSunMachineBase<T>
         return frame.hasDebugPower();
     }
 
-    protected final Runnable ignitionSeed() {
-        return frame.ignitionSeed();
-    }
-
     // ===================== Processing Logic =====================
 
     @Override
@@ -313,15 +315,18 @@ public abstract class OTHBlackSunMachineBase<T extends OTHBlackSunMachineBase<T>
 
     // ===================== Structure =====================
 
-    /** Additive towers and rings must retain all previously verified sections. */
-    public int checkUpgrade(UpgradeProbe scan, List<StructureError> errors) {
-        int candidate = tier();
-        for (int i = 1; i <= candidate; i++) {
-            if (!scan.required(i)) return -1;
-        }
-        if (scan.partial()) return candidate;
-        while (candidate < frame.highestTier() && scan.probe(candidate + 1)) candidate++;
-        return candidate;
+    public abstract int checkUpgrade(UpgradeProbe scan, List<StructureError> errors);
+
+    public boolean acceptsHatch(IMetaTileEntity hatch) {
+        return BlackSunStructure.accepts(hatch);
+    }
+
+    public boolean requiresInputHatch() {
+        return true;
+    }
+
+    public boolean keepsServiceInputs() {
+        return false;
     }
 
     public ItemStack upgradeItem() {
@@ -332,11 +337,6 @@ public abstract class OTHBlackSunMachineBase<T extends OTHBlackSunMachineBase<T>
         if (stack == null || stack.stackSize <= 0) return false;
         ItemStack expected = upgradeItem();
         return expected != null && stack.isItemEqual(expected);
-    }
-
-    @Override
-    public String[] getStructureDescription(ItemStack trigger) {
-        return BlackSunPresentation.structureDescription(frame.layout());
     }
 
     @Override
@@ -377,6 +377,9 @@ public abstract class OTHBlackSunMachineBase<T extends OTHBlackSunMachineBase<T>
 
     // ===================== GUI and Readout =====================
 
+    private static final String READOUT_KEY = "oth.blackSun.readout";
+    private static final String[] TIERS = { "§dUMV", "§bUXV", "§cMAX" };
+
     @Override
     protected MTEMultiBlockBaseGui<?> getGui() {
         return new BlackSunGui(this);
@@ -386,7 +389,7 @@ public abstract class OTHBlackSunMachineBase<T extends OTHBlackSunMachineBase<T>
     public String[] getInfoData() {
         List<String> lines = new ArrayList<>();
         lines.add(super.getInfoData()[0]);
-        BlackSunReadout.append(lines, readout(), true);
+        appendInfo(lines, readout(), true);
         return lines.toArray(new String[0]);
     }
 
@@ -398,17 +401,17 @@ public abstract class OTHBlackSunMachineBase<T extends OTHBlackSunMachineBase<T>
         tag.removeTag("energyUsage");
         tag.removeTag("maxParallelRecipes");
         tag.removeTag("powerPanelMaxParallel");
-        tag.setTag(BlackSunReadout.KEY, readout());
+        tag.setTag(READOUT_KEY, readout());
     }
 
     @Override
     public void getWailaBody(ItemStack stack, List<String> tip, IWailaDataAccessor accessor,
         IWailaConfigHandler config) {
         super.getWailaBody(stack, tip, accessor, config);
-        BlackSunReadout.append(
+        appendInfo(
             tip,
             accessor.getNBTData()
-                .getCompoundTag(BlackSunReadout.KEY),
+                .getCompoundTag(READOUT_KEY),
             accessor.getPlayer() != null && accessor.getPlayer()
                 .isSneaking());
     }
@@ -439,12 +442,78 @@ public abstract class OTHBlackSunMachineBase<T extends OTHBlackSunMachineBase<T>
 
     protected void appendReadout(NBTTagCompound data, boolean running) {}
 
+    protected static String tr(String key) {
+        return OTHLocalization.text("oth.blacksun." + key);
+    }
+
+    protected static String number(long value) {
+        return String.format(Locale.ROOT, "%,d", value);
+    }
+
+    private static String voltage(String signed, boolean debugPower) {
+        if (!signed.matches("-?[0-9]{1,64}")) return "";
+        BigInteger power = new BigInteger(signed);
+        if (power.signum() == 0) return "";
+        String draw = debugPower ? "hud.debugDraw" : "hud.draw";
+        return (power.signum() > 0 ? "§a" + tr("hud.produce") : "§e" + tr(draw)) + " §f"
+            + String.format(Locale.ROOT, "%,d", power.abs())
+            + " §7EU/t";
+    }
+
+    protected static String batchFluid(NBTTagCompound batch) {
+        String key = batch.getString("fluid");
+        if (key.isEmpty()) return tr("hud.total");
+        Fluid f = FluidRegistry.getFluid(key);
+        return f == null ? tr("hud.total") : f.getLocalizedName(new FluidStack(f, 1));
+    }
+
+    protected final void appendInfo(List<String> tip, NBTTagCompound data, boolean detail) {
+        if (!data.hasKey("tier")) return;
+        int tier = Math.min(2, Math.max(0, data.getInteger("tier")));
+        String status = data.getString("status");
+        String state = TIERS[tier] + " §7· " + ("running".equals(status) ? "§a" : "§e") + tr("status." + status);
+        NBTTagCompound batch = data.getCompoundTag("batch");
+
+        boolean show = batch.hasKey("a");
+        int n = data.getInteger("parallel");
+        if (show && n > 0) state += parallelInfo(n);
+        if (show && batch.getBoolean("boost")) state += " §6" + tr("hud.boost");
+        tip.add(state);
+        String power = voltage(data.getString("power"), batch.getBoolean("debugPower"));
+        if (!power.isEmpty()) tip.add(power);
+        appendMachineInfo(tip, data, batch, detail);
+        long backlog = data.getLong("backlog");
+        if (backlog > 0) tip.add("§e" + tr("buffer") + " §f" + number(backlog) + " L");
+    }
+
+    protected String parallelInfo(int parallel) {
+        return "  §b" + tr("parallel") + " " + parallel + "×";
+    }
+
+    protected abstract void appendMachineInfo(List<String> tip, NBTTagCompound data, NBTTagCompound batch,
+        boolean detail);
+
     public abstract void sampleInputs(long[] inventory);
 
-    public abstract void fillConsole(State state);
+    public abstract void fillConsole(State state, NBTTagCompound data);
 
     /** A detached copy in the original nine-slot NBT and console format. */
     public abstract int[] controlSnapshot();
+
+    public boolean applyConsoleControl(int key, String value) {
+        return applyControl(key, parseNumber(value));
+    }
+
+    protected static long parseNumber(String text) {
+        if (text.isEmpty() || text.length() > 13) return -1;
+        long value = 0;
+        for (int i = 0; i < text.length(); i++) {
+            int digit = text.charAt(i) - '0';
+            if (digit < 0 || digit > 9) return -1;
+            value = 10 * value + digit;
+        }
+        return value;
+    }
 
     public final boolean applyControl(int key, long value) {
         if (key < 0 || key > 9 || value < 0) return false;
@@ -478,10 +547,37 @@ public abstract class OTHBlackSunMachineBase<T extends OTHBlackSunMachineBase<T>
 
     // ===================== Textures and Effects =====================
 
+    private static final ITexture[] IDLE_FRONTS = new ITexture[BlackSunStructure.Layout.values().length];
+    private static final ITexture[] ACTIVE_FRONTS = new ITexture[IDLE_FRONTS.length];
+    private static final ITexture[] ACTIVE_GLOWS = new ITexture[IDLE_FRONTS.length];
+
+    @SideOnly(Side.CLIENT)
+    public static void registerFronts() {
+        for (BlackSunStructure.Layout layout : BlackSunStructure.Layout.values()) {
+            int index = layout.index();
+            String prefix = "blacksun/front" + index;
+            IDLE_FRONTS[index] = front(prefix + "_0", false);
+            ACTIVE_FRONTS[index] = front(prefix + "_1", false);
+            ACTIVE_GLOWS[index] = front(prefix + "_1_glow", true);
+        }
+    }
+
+    @SideOnly(Side.CLIENT)
+    private static ITexture front(String icon, boolean glow) {
+        var texture = TextureFactory.builder()
+            .addIcon(GTCustomAlphaBlockIconContainer.create("123technology", icon))
+            .extFacing();
+        return (glow ? texture.glow() : texture).build();
+    }
+
     @Override
     public ITexture[] getTexture(IGregTechTileEntity base, ForgeDirection side, ForgeDirection facing, int color,
         boolean active, boolean redstone) {
-        return BlackSunPresentation.texture(kind(), side, facing, active);
+        ITexture casing = Textures.BlockIcons.getCasingTextureForId(BlackSunStructure.controllerTexture());
+        if (side != facing) return new ITexture[] { casing };
+        int index = kind();
+        return active ? new ITexture[] { casing, ACTIVE_FRONTS[index], ACTIVE_GLOWS[index] }
+            : new ITexture[] { casing, IDLE_FRONTS[index] };
     }
 
     @Override

@@ -223,7 +223,16 @@ public enum OTHItemList {
     LagrangeAnnihilator,
     VacuumPolarizer,
     LagrangePhaseLocker,
-    EventHorizonConfluenceValve;
+    EventHorizonConfluenceValve,
+
+    // Black Sun components
+    SolarCrystalMote,
+    SolarCrystalChipped,
+    SolarCrystalFlawed,
+    SolarCrystal,
+    SolarCrystalFlawless,
+    SolarCrystalExquisite,
+    PhaseConjugateCore;
 
     private boolean mHasNotBeenSet;
     private boolean mDeprecated;

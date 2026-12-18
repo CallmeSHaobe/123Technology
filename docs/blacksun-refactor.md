@@ -70,7 +70,7 @@
 
 1. 按上表逐台迁移内部 Process 的字段、默认值、边界校验和 `runCycle()`。控制器直接实现加工与维护方法，计算层只返回计划，不写世界。
 2. 公共 NBT 负责批次和 IO，各控制器只写自己的业务字段。读取旧的全量存档时忽略其他机器的冗余字段，保留旧键、单位、索引和缺字段默认值。覆盖未设置精确并行、旧种子目标、冻结库存、混合相位和小数余额。
-3. `BlackSunConsole` 和 `BlackSunReadout` 通过具名访问方法读取状态。保留服务端权限与范围校验、快照缓存和 ME 采样间隔；显示层不得直接修改业务字段。最后移除 `BlackSunProcess` 和内部 Process。
+3. `BlackSunConsole` 复用 `readout()` 的快照，各机用 `fillConsole()` 和 `appendMachineInfo()` 输出本机数据。原 `BlackSunReadout` 的公共格式化并入基类，专属读数回到控制器。保留服务端权限与范围校验、快照缓存和 ME 采样间隔；显示层不得直接修改业务字段。
 
 验收：用四台旧控制器分别执行“旧档读取 → 保存 → 再加载 → 继续一批”，比较实际物料、电量和状态。新档不再写入其他机器的专属字段；不得因为重构改变已结算批次或清空预扣和积压。
 
@@ -80,12 +80,12 @@
 
 | 机器 | 升级规则与蓝图数量 |
 | --- | --- |
-| 虹吸阵列 | 基类检查累加分片。1 主塔，2 追加两侧副塔。 |
+| 虹吸阵列 | 控制器检查累加分片。1 主塔，2 追加两侧副塔。 |
 | 增殖阵列 | 控制器检查相位共轭核心，升档后缺核心报错。两档共用结构，2 只预览升级槽，不自动装入核心。 |
-| 湮灭核心 | 基类逐级检查已锁定分片，不跳过中间结构。1 / 2 / 3 依次为 UMV / UXV / MAX。 |
+| 湮灭核心 | 控制器逐级检查已锁定分片，不跳过中间结构。1 / 2 / 3 依次为 UMV / UXV / MAX。点火种子和损坏时的维护输入资格由本机决定。 |
 | 再生器 | 控制器检查同位替换核心，不要求新旧核心共存。1 / 2 选择 UMV / UXV 核心，先移除原核心再建造。 |
 
-`BlackSunStructure` 统一创意和生存建造顺序。`BlackSunPresentation` 按当前语言生成 Tooltip 和建造提示。`BlackSunFluids.initialize()` 在组件注册后、太阳核心初始化前注册七种流体；`ClientProxy` 在纹理拼接时调用流体类注册图标。未增加结构材料或修改 TST 互斥规则。
+四台 OTE 在本机声明每档的建造清单，`getStructureDefinition()` 只绑定实际使用的方块与仓位。`BlackSunStructure` 缓存偏移，`BlackSunFrame` 按同一清单执行创意和生存建造。`createTooltip()` 和 `getStructureDescription()` 在本机声明尺寸、仓位和升级提示。`OTHBlackSunMachineBase` 共用正面贴图注册与运行态选择。`BlackSunFluids.initialize()` 在组件注册后、太阳核心初始化前注册七种流体；`ClientProxy` 在纹理拼接时调用流体类注册图标。未增加结构材料或修改 TST 互斥规则。
 
 ### 第五阶段：终端与业务页
 
@@ -102,14 +102,14 @@
 - 上表的 MTE ID 和同名内部注册名，见 [MachineLoader](../src/main/java/com/newmaa/othtech/machine/MachineLoader.java)。`Layout` 的 0 至 3 仍供结构凭证、翻译、预览和渲染使用。
 - `oth.blackSun.process` 及其 `controls`、`remaining`、`retry`、`paused`、`batchPower`、`batchParallel`、`lastBatch`、`lastFlows`、`pending`、`reserved`、`effects`、`tier` 和各机专有键。`batchPower` 继续存有符号十进制字符串，不缩成 `long`。
 - `oth.blackSun.verifiedFrame`、`oth.blackSun.verifiedPorts`、`oth.blackSun.serviceBinding` 仅属于世界中的机器。掉落控制器可携带档位和加工状态，不携带成形凭证；NEI 虚拟世界不写入真实机器的掉落状态。
-- `oth_black_sun_team_v1` 和团队首产位、`blackSunComponents` 的 meta、流体注册名、语言键与结构资源路径。首产记录不随控制器交易转移。
+- `oth_black_sun_team_v1` 和团队首产位、`blackSunComponents` 的 meta、流体注册名与结构资源路径。首产记录不随控制器交易转移。四台主机语言键已单独迁移到[传统 OTE 短代号](blacksun.md#机器提示与贴图)。
 
 ## 单独跟踪的问题
 
 | 证据 | 结论与处理 |
 | --- | --- |
 | 已用编译后的 `SiphonLoad` 复算 | 仅订购 1,000 L/s 元始物质，电力和仓容充足时，两档都是普通和强化各需 1 并行、产量及 EU 相同。开启强化且有足量极化液时，`preferBoost` 平局选强化，控制器仍请求 10 / 40 L。先记录现状，是否改为平局优先纯电另行决定。 |
-| 源码与语言资源对照 | 第四阶段已补正中文 `oth.blacksun.tip.0.3` 的“每个团队”。专用状态能显示缺料等原因，GT 通用结果仍只区分成功与 `NONE`。 |
+| 源码与语言资源对照 | 第四阶段已补正中文 `ote.tm.sdmsa.4` 的“每个团队”。专用状态能显示缺料等原因，GT 通用结果仍只区分成功与 `NONE`。 |
 | 独立服务端日志 | `RecipesBlackSun` 加载期间 GT 记录 `EUt > Practical Voltage`，例如 134,217,728 对 125,829,120 EU/t。加载器继续执行到 `BlackSunPreview` 并完成启动。未逐条核实配方可用性；本轮不改配方电压或平衡。 |
 | 待实测 | `BlackSunFrame` 每 100 tick 错峰强制复查。增殖器和 MAX 湮灭核心分别为 42,263 和 42,645 个结构单元（含控制器）。先测服务端耗时；结构规模本身不能证明 TPS 下降，也不能据此移除复查。 |
 
@@ -119,13 +119,13 @@
 
 ```powershell
 .\gradlew.bat --offline blackSunCheck blackSunNbtCheck compileJava reobfJar
-python scripts/blacksun/verify_structures.py
+python src/regression/blacksun/verify_structures.py
 ```
 
 评估基线通过编译、原有数学和动画回归及仓库内结构检查。重构后重复检查，并新增以下覆盖：
 
 - `blackSunCheck`：20 / 100 tick 周期首、中、末及边界暂停恢复，失败重试与停机维护，缺少付款标志时的旧倒计时，虹吸小订单强化平局。检查对象是生产代码中的 `CycleClock` 与计算类，未模拟仓室或电网。
-- [blackSunNbtCheck](../scripts/blacksun/nbt/BlackSunNbtCheck.java)：在单独 JVM 用测试父类替代需要 Forge 启动环境的 `OTHMultiMachineBase`，加载实际编译的黑日基类、四台 OTE、IO 和 Minecraft NBT。用合成的旧全量标签执行读取、写出、再加载，核对本机键、九位控制值、缺字段默认值、有符号大功率、预扣与积压、结构凭证不随掉落物转移及部分指令边界。测试父类仅在该任务的类路径生效，不加入模组源码集。
+- [blackSunNbtCheck](../src/regression/blacksun/nbt/BlackSunNbtCheck.java)：在单独 JVM 用测试父类替代需要 Forge 启动环境的 `OTHMultiMachineBase`，加载实际编译的黑日基类、四台 OTE、IO 和 Minecraft NBT。用合成的旧全量标签执行读取、写出、再加载，核对本机键、九位控制值、缺字段默认值、有符号大功率、预扣与积压、结构凭证不随掉落物转移及部分指令边界。测试父类仅在该任务的类路径生效，不加入模组源码集。
 - 扩展 `blackSunNbtCheck`：16 组升级路径覆盖分片缺失、未完整加载、核心移除和同位替换；检查候选档位不提前写回、动态列表和大数反序列化、长度不一致及截断快照回退。
 - `verify_structures.py`：检查仓库内七份结构资源、升级关系、中英文提示编号连续性和公共按钮键。未传 `--workspace`，未与外部 GTStructure 工程逐格比较。
 

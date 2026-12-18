@@ -13,14 +13,14 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class AntimatterBreederPage extends BlackSunDisplay {
 
     AntimatterBreederPage(BlackSunBoard board, BlackSunConsole.State state) {
-        super(board, state);
+        super(board, state, "saba");
     }
 
     @Override
     void drawPage() {
         int channels = clamp((int) s.numbers[8], 16);
         int ratio = s.tier == 0 ? 0 : cfg[2];
-        String mode = tr("mode." + cfg[1]);
+        String mode = machineText("mode." + cfg[1]);
         button(8, TOP, null, false);
         for (int i = 0; i < 4; i++) {
             rect(11 + 6 * (i % 2), TOP + 3 + 6 * (i / 2), 5, 5, i == cfg[1] ? 0xffdb84 : 0x283340);

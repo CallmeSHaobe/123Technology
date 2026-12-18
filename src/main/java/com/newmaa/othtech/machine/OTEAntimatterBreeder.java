@@ -2,8 +2,11 @@ package com.newmaa.othtech.machine;
 
 import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
 import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.*;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
+import static net.minecraft.util.StatCollector.canTranslate;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -13,15 +16,20 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.Fluid;
 
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.newmaa.othtech.common.OTHItemList;
+import com.newmaa.othtech.common.blocks.solar.SolarCasing;
+import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
 import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
-import com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent;
 import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunConsole.State;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFrame.UpgradeProbe;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunPresentation;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure.Layout;
 
+import goodgenerator.loader.Loaders;
+import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.structure.error.StructureError;
@@ -33,12 +41,13 @@ public final class OTEAntimatterBreeder extends OTHBlackSunMachineBase<OTEAntima
 
     // ===================== Tuning Constants =====================
 
-    private static final Layout LAYOUT = Layout.BREEDER;
     private static final int CYCLE_TICKS = 20;
+    private static final String BASE = "Breeder";
     private static final BlackSunStructure<OTEAntimatterBreeder> STRUCTURE = new BlackSunStructure<>(
         OTEAntimatterBreeder.class,
-        LAYOUT,
-        "Breeder");
+        Layout.BREEDER,
+        new String[] { BASE },
+        new String[] { BASE });
 
     private int breedingMode, stableRatio, selectedMedium;
     private int excitationLog = 2; // New arrays start at 4x.
@@ -148,7 +157,16 @@ public final class OTEAntimatterBreeder extends OTHBlackSunMachineBase<OTEAntima
     }
 
     @Override
-    public void fillConsole(State state) {
+    public void fillConsole(State state, NBTTagCompound data) {
+        state.stock = data.getLong("stock");
+        state.active = data.getLong("live");
+        state.fatigue = data.getLong("fatigue");
+        if (state.paid) {
+            NBTTagCompound batch = data.getCompoundTag("batch");
+            state.retain = batch.getLong("retain");
+            state.medium = batch.getInteger("medium");
+            state.mediumCost = batch.getLong("mediumCost");
+        }
         state.numbers[5] = seedGoal();
         state.numbers[6] = activeLimit;
         state.numbers[7] = rateLimit;
@@ -161,6 +179,27 @@ public final class OTEAntimatterBreeder extends OTHBlackSunMachineBase<OTEAntima
         data.setLong("live", active);
         data.setLong("fatigue", Math.round(fatigue));
         data.setLong("backlog", data.getLong("backlog") + reflux);
+    }
+
+    @Override
+    protected String parallelInfo(int parallel) {
+        return "  §b" + text("ote.tm.saba.setting.4") + " " + parallel + "×";
+    }
+
+    @Override
+    protected void appendMachineInfo(List<String> tip, NBTTagCompound data, NBTTagCompound batch, boolean detail) {
+        boolean show = batch.hasKey("a");
+        long a = batch.getLong("a");
+        long b = batch.getLong("b");
+        tip.add(
+            "§7" + tr("seed") + " §f" + number(data.getLong("live")) + " / " + number(data.getLong("stock")) + " L");
+        if (show)
+            tip.add("§b" + tr("hud.half") + " §f" + number(a) + " L   §d" + tr("hud.full") + " §f" + number(b) + " L");
+        if (detail) tip.add(
+            "§7" + tr("fatigue")
+                + " §f"
+                + number(data.getLong("fatigue"))
+                + (show ? "  §7" + tr("hud.retain") + " §f" + number(batch.getLong("retain")) + " L" : ""));
     }
 
     // ===================== Processing Logic =====================
@@ -314,14 +353,14 @@ public final class OTEAntimatterBreeder extends OTHBlackSunMachineBase<OTEAntima
 
     @Override
     public ItemStack upgradeItem() {
-        return ItemBlackSunComponent.part(11, 1);
+        return OTHItemList.PhaseConjugateCore.get(1);
     }
 
     @Override
     public int checkUpgrade(UpgradeProbe scan, List<StructureError> errors) {
         boolean core = scan.hasCore();
         if (tier() > 0 && !core) {
-            errors.add(StructureErrors.of("oth.blacksun.missing_core"));
+            errors.add(StructureErrors.of("ote.cm.saba.missing_core"));
             return -1;
         }
         return core && !scan.partial() ? 1 : tier();
@@ -329,14 +368,65 @@ public final class OTEAntimatterBreeder extends OTHBlackSunMachineBase<OTEAntima
 
     @Override
     public IStructureDefinition<OTEAntimatterBreeder> getStructureDefinition() {
-        return STRUCTURE.definition();
+        return STRUCTURE.definition(() -> {
+            return StructureDefinition.<OTEAntimatterBreeder>builder()
+                .addShape(BASE, STRUCTURE.load(BASE))
+                .addElement('B', STRUCTURE.block(Loaders.magneticFluxCasing, 0))
+                .addElement('D', STRUCTURE.block(Loaders.antimatterContainmentCasing, 0))
+                .addElement('F', STRUCTURE.block(GregTechAPI.sBlockCasingsBEC, 0))
+                .addElement('I', STRUCTURE.block(Casings.FusionMachineCasingMKIV.getBlock(), 0))
+                .addElement('J', STRUCTURE.solar(SolarCasing.SOLARON_FLUX_YOKE))
+                .addElement('L', STRUCTURE.block(SolarMachineBlockLoader.window, 0))
+                .addElement('N', STRUCTURE.solar(SolarCasing.ANTIMATTER_CELL))
+                .addElement('O', STRUCTURE.solar(SolarCasing.PHASE_CONJUGATE))
+                .addElement('P', STRUCTURE.solar(SolarCasing.CRYSTAL_LIGHTGUIDE))
+                .addElement('b', STRUCTURE.hatch('b', Casings.FusionMachineCasingMKIV.getBlock(), 0))
+                .build();
+        });
+    }
+
+    private static List<String> structureHints() {
+        List<String> hints = new ArrayList<>();
+        String key = "ote.cm.saba.";
+        for (int i = 0; canTranslate(key + i); i++) hints.add(text(key + i));
+        hints.add(text("oth.hint.blacksun.tier_lock"));
+        hints.add(text("oth.hint.blacksun.ports"));
+        return hints;
+    }
+
+    @Override
+    public String[] getStructureDescription(ItemStack trigger) {
+        List<String> lines = new ArrayList<>();
+        lines.add("§b" + text("otht.con") + ": " + text("ote.tn.saba"));
+        lines.addAll(structureHints());
+        lines.add(text("oth.hint.blacksun.build"));
+        return lines.toArray(new String[0]);
     }
 
     // ===================== Tooltip =====================
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return BlackSunPresentation.tooltip(LAYOUT, 67, 67, 92, 75);
+        final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
+        tt.addMachineType(text("ote.tm.saba.0"));
+        String key = "ote.tm.saba.";
+        for (int i = 1; canTranslate(key + i); i++) {
+            String line = text(key + i);
+            if ("---".equals(line)) tt.addSeparator();
+            else tt.addInfo(line);
+        }
+        tt.addSeparator()
+            .addInfo(text("oth.hint.blacksun.wireless"))
+            .addSeparator()
+            .addInfo("§a123Technology - §7§lProject Black Sun")
+            .beginStructureBlock(67, 92, 75, false)
+            .addController(text("ote.tn.saba"));
+        for (String hint : structureHints()) tt.addStructureInfo(hint);
+        tt.addInputHatch(text("oth.hint.blacksun.input"), 1)
+            .addOutputHatch(text("oth.hint.blacksun.output"), 1)
+            .addStructureInfo(text("oth.hint.blacksun.debug"))
+            .toolTipFinisher();
+        return tt;
     }
 
     // ===================== Standard Overrides =====================

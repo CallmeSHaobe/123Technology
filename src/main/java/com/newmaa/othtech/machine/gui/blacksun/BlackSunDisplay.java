@@ -9,7 +9,6 @@ import java.util.Locale;
 import java.util.function.IntConsumer;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
@@ -19,6 +18,7 @@ import com.cleanroommc.modularui.drawable.UITexture;
 import com.cleanroommc.modularui.utils.GlStateManager;
 import com.newmaa.othtech.machine.gui.blacksun.BlackSunBoard.Region;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunConsole;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -37,18 +37,20 @@ abstract class BlackSunDisplay {
     final BlackSunConsole.State s;
     final int[] cfg;
     private final int kind;
+    private final String machineId;
     final String tier;
 
-    BlackSunDisplay(BlackSunBoard board, BlackSunConsole.State state) {
+    BlackSunDisplay(BlackSunBoard board, BlackSunConsole.State state, String machineId) {
         b = board;
         s = state;
+        this.machineId = machineId;
         kind = b.kind;
         cfg = s.settings;
         tier = TIERS[s.tier];
     }
 
     static String tr(String key) {
-        return StatCollector.translateToLocal("oth.blacksun." + key);
+        return OTHLocalization.text("oth.blacksun." + key);
     }
 
     static String ui(String key) {
@@ -86,8 +88,12 @@ abstract class BlackSunDisplay {
         return Math.max(0, Math.min(value, high));
     }
 
+    String machineText(String suffix) {
+        return OTHLocalization.text("ote.tm." + machineId + "." + suffix);
+    }
+
     String setting(int key) {
-        return tr("setting." + kind + "." + key);
+        return machineText("setting." + key);
     }
 
     static void rect(int x, int y, int w, int h, int color) {
@@ -237,7 +243,7 @@ abstract class BlackSunDisplay {
 
     private void summary() {
         rect(5, 81, 188, 1, 0x453535);
-        String title = tr("machine." + kind);
+        String title = OTHLocalization.text("ote.tn." + machineId);
         String status = !s.formed ? ui("structure") : !s.enabled && !s.paid ? ui("stopped") : tr("status." + s.status);
         String shortStatus = switch (s.status) {
             case "source", "sample", "blocked", "fuel", "occupied", "power", "tier", "seed", "ignite", "dimension", "paused", "target", "demand" -> ui(
@@ -247,7 +253,13 @@ abstract class BlackSunDisplay {
         String state = s.formed && (s.enabled || s.paid) ? shortStatus : status;
         int right = Math.min(65, width(state));
         int space = 171 - right;
-        text(10, 13, width(title) > space ? ui("title." + kind) : title, WHITE, space, 0);
+        text(
+            10,
+            13,
+            width(title) > space ? OTHLocalization.text("ote.tn." + machineId + ".short") : title,
+            WHITE,
+            space,
+            0);
         boolean running = s.running && s.enabled && s.formed;
         text(188, 13, state, running ? MINT : RED, right, 1);
         b.region(

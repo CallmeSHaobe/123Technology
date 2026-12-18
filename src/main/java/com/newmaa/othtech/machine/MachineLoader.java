@@ -342,25 +342,25 @@ public class MachineLoader {
             .addItemTooltip(OTHItemList.BBPlasmaForgeModule.get(1), AuthorAnimation.getStructureTT("NewMaa"));
 
         OTHItemList.StellarSiphon
-            .set(new OTEStellarSiphon(IDs + 80, "OTEStellarSiphon", translateToLocal("oth.blacksun.machine.0")));
+            .set(new OTEStellarSiphon(IDs + 80, "OTEStellarSiphon", translateToLocal("ote.tn.sdmsa")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.StellarSiphon.get(1),
             AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));
 
-        OTHItemList.AntimatterBreeder.set(
-            new OTEAntimatterBreeder(IDs + 81, "OTEAntimatterBreeder", translateToLocal("oth.blacksun.machine.1")));
+        OTHItemList.AntimatterBreeder
+            .set(new OTEAntimatterBreeder(IDs + 81, "OTEAntimatterBreeder", translateToLocal("ote.tn.saba")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.AntimatterBreeder.get(1),
             AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));
 
-        OTHItemList.LagrangeAnnihilator.set(
-            new OTELagrangeAnnihilator(IDs + 82, "OTELagrangeAnnihilator", translateToLocal("oth.blacksun.machine.2")));
+        OTHItemList.LagrangeAnnihilator
+            .set(new OTELagrangeAnnihilator(IDs + 82, "OTELagrangeAnnihilator", translateToLocal("ote.tn.sclac")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.LagrangeAnnihilator.get(1),
             AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));
 
         OTHItemList.VacuumPolarizer
-            .set(new OTEVacuumPolarizer(IDs + 83, "OTEVacuumPolarizer", translateToLocal("oth.blacksun.machine.3")));
+            .set(new OTEVacuumPolarizer(IDs + 83, "OTEVacuumPolarizer", translateToLocal("ote.tn.vpr")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.VacuumPolarizer.get(1),
             AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));

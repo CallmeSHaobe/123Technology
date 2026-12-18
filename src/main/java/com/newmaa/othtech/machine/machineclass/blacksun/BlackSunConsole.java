@@ -4,7 +4,6 @@ import net.minecraft.nbt.NBTTagCompound;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonParseException;
-import com.newmaa.othtech.machine.OTEStellarSiphon;
 import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
 
 /** One open console. The client receives state, but can send only individual absolute control values. */
@@ -106,8 +105,9 @@ public final class BlackSunConsole {
         state.tier = host.tier();
         state.settings = host.controlSnapshot();
         state.available = inventory;
-        readBatch(state, host.readout());
-        host.fillConsole(state);
+        NBTTagCompound data = host.readout();
+        readBatch(state, data);
+        host.fillConsole(state, data);
         lastPoll = now;
         cached = JSON.toJson(state);
         return cached;
@@ -118,24 +118,15 @@ public final class BlackSunConsole {
         state.running = "running".equals(state.status);
         state.power = data.getString("power");
         state.backlog = data.getLong("backlog");
-        state.stock = data.getLong("stock");
-        state.active = data.getLong("live");
-        state.fatigue = data.getLong("fatigue");
-        state.mass = data.getDouble("mass");
-        state.upkeep = data.getDouble("upkeep");
-        state.halfV = data.getLong("halfV");
         state.paid = data.hasKey("batch");
         if (!state.paid) return;
         state.parallel = data.getInteger("parallel");
         NBTTagCompound batch = data.getCompoundTag("batch");
         state.primary = batch.getLong("a");
         state.secondary = batch.getLong("b");
-        state.retain = batch.getLong("retain");
         state.fluid = batch.getString("fluid");
         state.boost = batch.getBoolean("boost");
         state.debugPower = batch.getBoolean("debugPower");
-        state.medium = batch.getInteger("medium");
-        state.mediumCost = batch.getLong("mediumCost");
     }
 
     // Wire and save limits. Each controller also checks current tier and progression on edits.
@@ -166,7 +157,7 @@ public final class BlackSunConsole {
         };
     }
 
-    // C2S: key:value, except 3:<registry name or empty> and 5:<litres>:<name> on a siphon.
+    // C2S: key:value. The controller validates the payload before the cache is invalidated.
     public void accept(String raw) {
         var tile = host.getBaseMetaTileEntity();
         if (tile == null || !tile.isServerSide()
@@ -176,38 +167,9 @@ public final class BlackSunConsole {
             || raw.charAt(1) != ':') return;
         int key = raw.charAt(0) - '0';
         if (key < 0 || key > 9) return;
-        String value = raw.substring(2);
-        if (host instanceof OTEStellarSiphon && (key == 3 || key == 5)) {
-            if (!selectSource(key, value)) return;
-        } else {
-            long number = parseNumber(value);
-            if (number < 0 || !host.applyControl(key, number)) return;
-        }
+        if (!host.applyConsoleControl(key, raw.substring(2))) return;
         cached = null;
         tile.markDirty();
     }
 
-    private static long parseNumber(String text) {
-        if (text.isEmpty() || text.length() > 13) return -1;
-        long value = 0;
-        for (int i = 0; i < text.length(); i++) {
-            int digit = text.charAt(i) - '0';
-            if (digit < 0 || digit > 9) return -1;
-            value = 10 * value + digit;
-        }
-        return value;
-    }
-
-    private boolean selectSource(int key, String value) {
-        long litres = 0;
-        String name = value;
-        if (key == 5) {
-            int separator = value.indexOf(':');
-            if (separator <= 0) return false;
-            litres = parseNumber(value.substring(0, separator));
-            if (litres < 0) return false;
-            name = value.substring(separator + 1);
-        }
-        return ((OTEStellarSiphon) host).selectSource(name, key == 5, litres);
-    }
 }

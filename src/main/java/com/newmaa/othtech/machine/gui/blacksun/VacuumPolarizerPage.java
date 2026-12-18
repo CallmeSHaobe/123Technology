@@ -15,7 +15,7 @@ import cpw.mods.fml.relauncher.SideOnly;
 final class VacuumPolarizerPage extends BlackSunDisplay {
 
     VacuumPolarizerPage(BlackSunBoard board, BlackSunConsole.State state) {
-        super(board, state);
+        super(board, state, "vpr");
     }
 
     private static String points(long half) {

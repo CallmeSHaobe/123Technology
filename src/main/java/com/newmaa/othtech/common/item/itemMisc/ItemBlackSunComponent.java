@@ -12,6 +12,7 @@ import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 
+import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
 import com.newmaa.othtech.common.item.itemsHelper.BlackSunTooltips;
 import com.newmaa.othtech.common.materials.OTHMaterials;
@@ -29,7 +30,7 @@ public final class ItemBlackSunComponent extends Item {
     private static final String[] NAMES = { "solaronDust", "solaronIngot", "crystalMote", "chipped", "flawed",
         "crystal", "flawless", "exquisite", "crystalDust", "crushed", "purified", "conjugate", "solaronCrushed",
         "solaronPurified", "solaronPlate", "solaronFrame" };
-    private static ItemBlackSunComponent instance;
+    private final OTHItemList[] components = new OTHItemList[NAMES.length];
     @SideOnly(Side.CLIENT)
     private IIcon[] icons;
 
@@ -40,16 +41,23 @@ public final class ItemBlackSunComponent extends Item {
     }
 
     public static void init() {
-        instance = new ItemBlackSunComponent();
+        ItemBlackSunComponent instance = new ItemBlackSunComponent();
         GameRegistry.registerItem(instance, "blackSunComponents");
+        instance.bind(2, OTHItemList.SolarCrystalMote);
+        instance.bind(3, OTHItemList.SolarCrystalChipped);
+        instance.bind(4, OTHItemList.SolarCrystalFlawed);
+        instance.bind(5, OTHItemList.SolarCrystal);
+        instance.bind(6, OTHItemList.SolarCrystalFlawless);
+        instance.bind(7, OTHItemList.SolarCrystalExquisite);
+        instance.bind(11, OTHItemList.PhaseConjugateCore);
     }
 
-    private static boolean isLocalPart(int meta) {
-        return (meta >= 2 && meta <= 7) || meta == 11;
+    private void bind(int meta, OTHItemList entry) {
+        components[meta] = entry.set(new ItemStack(this, 1, meta));
     }
 
     // Registering even a GT association for a legacy stack makes NEI list it as a recipe alternative.
-    private static ItemStack generatedForm(int meta) {
+    private static ItemStack legacyReplacement(int meta) {
         return switch (meta) {
             case 0 -> GTOreDictUnificator.get(OrePrefixes.dust, OTHMaterials.Solaron, 1);
             case 1 -> GTOreDictUnificator.get(OrePrefixes.ingot, OTHMaterials.Solaron, 1);
@@ -63,22 +71,17 @@ public final class ItemBlackSunComponent extends Item {
         };
     }
 
-    public static ItemStack part(int meta, int count) {
-        if (isLocalPart(meta)) return new ItemStack(instance, count, meta);
-        if (meta < 0 || meta >= 15) throw new IllegalArgumentException("Invalid Black Sun component " + meta);
-        ItemStack form = generatedForm(meta);
-        if (!GTUtility.isStackValid(form)) throw new IllegalStateException("Missing GT form for " + NAMES[meta]);
-        return GTUtility.copyAmount(count, form);
-    }
-
     @Override
     public void onUpdate(ItemStack stack, World world, Entity entity, int slot, boolean held) {
-        if (world.isRemote || isLocalPart(stack.getItemDamage())
+        int meta = stack.getItemDamage();
+        if (world.isRemote || meta < 0
+            || meta >= components.length
+            || components[meta] != null
             || !(entity instanceof EntityPlayer player)
             || slot < 0
             || slot >= player.inventory.mainInventory.length
             || player.inventory.mainInventory[slot] != stack) return;
-        ItemStack form = generatedForm(stack.getItemDamage());
+        ItemStack form = legacyReplacement(meta);
         if (!GTUtility.isStackValid(form)) return;
         form.stackSize = stack.stackSize;
         if (stack.hasTagCompound()) form.setTagCompound(
@@ -118,8 +121,8 @@ public final class ItemBlackSunComponent extends Item {
     @SideOnly(Side.CLIENT)
     @SuppressWarnings({ "rawtypes", "unchecked" })
     public void getSubItems(Item item, CreativeTabs tab, List items) {
-        for (int i = 0; i < NAMES.length; i++) {
-            if (isLocalPart(i)) items.add(part(i, 1));
+        for (OTHItemList component : components) {
+            if (component != null) items.add(component.get(1));
         }
     }
 }

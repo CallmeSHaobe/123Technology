@@ -25,7 +25,6 @@ import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure.Port;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.HatchElement;
-import gregtech.api.enums.ItemList;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEHatchEnergyDebug;
 import gregtech.api.metatileentity.implementations.MTEHatchInput;
@@ -94,10 +93,6 @@ public final class BlackSunFrame<T extends OTHBlackSunMachineBase<T>> {
         return structure.layout();
     }
 
-    public int highestTier() {
-        return structure.highestTier();
-    }
-
     public int tier() {
         return tier;
     }
@@ -132,30 +127,6 @@ public final class BlackSunFrame<T extends OTHBlackSunMachineBase<T>> {
         return false;
     }
 
-    private static boolean isSeed(ItemStack stack) {
-        return stack != null && stack.stackSize > 0 && ItemList.Black_Hole_Opener.isStackEqual(stack, false, true);
-    }
-
-    /** Select now, consume only when the fluid and energy transaction succeeds in this same tick. */
-    public Runnable ignitionSeed() {
-        if (isSeed(machine.getControllerSlot()))
-            return () -> machine.decrStackSize(machine.getControllerSlotIndex(), 1);
-        for (MTEHatchInputBus bus : machine.mInputBusses) {
-            if (!bus.isValid() || !bus.getBaseMetaTileEntity()
-                .isAllowedToWork()) continue;
-            boolean debug = bus instanceof MTEHatchInputBusDebug;
-            int slots = bus.getSizeInventory() - (debug ? 1 : 0);
-            for (int i = 0; i < slots; i++) {
-                if (!debug && !bus.isValidSlot(i)) continue;
-                if (!isSeed(bus.getStackInSlot(i))) continue;
-                if (debug) return () -> {};
-                int slot = i;
-                return () -> bus.decrStackSize(slot, 1);
-            }
-        }
-        return null;
-    }
-
     public void onPreTick(IGregTechTileEntity base, long tick) {
         if (!base.isServerSide()) return;
         // Disconnected islands do not necessarily propagate GT block updates to the controller.
@@ -166,15 +137,15 @@ public final class BlackSunFrame<T extends OTHBlackSunMachineBase<T>> {
     }
 
     public void checkMachine(IGregTechTileEntity base, List<StructureError> errors) {
+        machine.getStructureDefinition();
         lastSlottedCore = hasSlottedCore();
         boolean preview = GregTechAPI.isDummyWorld(base.getWorld());
         Inspection scan = new Inspection(base, errors, !preview && verifiedFrame.equals(frameKey(base)));
-        int candidate = scan.matches(structure.piece(0), false) ? machine.checkUpgrade(scan, errors) : -1;
+        int candidate = scan.matches(structure.basePiece(), false) ? machine.checkUpgrade(scan, errors) : -1;
         if (candidate < 0) {
             if (errors.isEmpty()) errors.add(StructureErrorRegistry.UNKNOWN_STRUCTURE_ERROR);
         } else {
-            if (!scan.has(INPUT) && structure.layout()
-                .requiresInput()) {
+            if (!scan.has(INPUT) && machine.requiresInputHatch()) {
                 errors.add(StructureErrors.missingHatch(HatchElement.InputHatch));
             }
             if (!scan.has(OUTPUT)) errors.add(StructureErrors.missingHatch(HatchElement.OutputHatch));
@@ -201,7 +172,7 @@ public final class BlackSunFrame<T extends OTHBlackSunMachineBase<T>> {
                 base.markDirty();
             }
         }
-        if (structure.layout() == Layout.ANNIHILATOR && !preview) {
+        if (machine.keepsServiceInputs() && !preview) {
             Map<String, WeakReference<MTEHatchInput>> current = scan.unloadedInputs;
             for (InstalledPort port : scan.ports) {
                 if (port.base.getMetaTileEntity() instanceof MTEHatchInput input) {
@@ -304,7 +275,7 @@ public final class BlackSunFrame<T extends OTHBlackSunMachineBase<T>> {
 
         private boolean matches(Piece piece, boolean upgrade) {
             StructureChecker<T> check = upgrade ? new StructureChecker<>(machine, false, null) : this;
-            structure.definition()
+            machine.getStructureDefinition()
                 .iterate(
                     piece.name,
                     base.getWorld(),
@@ -342,7 +313,7 @@ public final class BlackSunFrame<T extends OTHBlackSunMachineBase<T>> {
                     if (verified) {
                         partial = true;
                         roles[i] = verifiedPorts[i];
-                        if (roles[i] == INPUT && structure.layout() == Layout.ANNIHILATOR) {
+                        if (roles[i] == INPUT && machine.keepsServiceInputs()) {
                             String prefix = positionKey(world, x, y, z);
                             for (String key : serviceInputs.keySet()) {
                                 if (key.startsWith(prefix)) unloadedInputs.put(key, null);
@@ -353,13 +324,13 @@ public final class BlackSunFrame<T extends OTHBlackSunMachineBase<T>> {
                 }
                 TileEntity tile = world.getTileEntity(x, y, z);
                 if (!(tile instanceof IGregTechTileEntity hatch) || hatch.isDead()
-                    || !structure.accepts(hatch.getMetaTileEntity())) continue;
+                    || !machine.acceptsHatch(hatch.getMetaTileEntity())) continue;
                 ports.add(new InstalledPort(hatch, port.texture));
                 var meta = hatch.getMetaTileEntity();
                 if (meta instanceof MTEHatchInput) roles[i] = INPUT;
                 else if (meta instanceof MTEHatchOutput) roles[i] = OUTPUT;
-                else if (structure.layout() == Layout.BREEDER && meta instanceof MTEHatchInputBusDebug bus
-                    && debugCore(bus)) roles[i] = DEBUG_CORE;
+                else if (meta instanceof MTEHatchInputBusDebug bus && machine.upgradeItem() != null && debugCore(bus))
+                    roles[i] = DEBUG_CORE;
             }
         }
     }
@@ -383,7 +354,7 @@ public final class BlackSunFrame<T extends OTHBlackSunMachineBase<T>> {
     }
 
     private void restoreServiceHatches(List<InstalledPort> ports) {
-        if (structure.layout() != Layout.ANNIHILATOR || serviceInputs.isEmpty()) return;
+        if (!machine.keepsServiceInputs() || serviceInputs.isEmpty()) return;
         // GT clears hatch lists before every check. A damaged core may maintain itself only from previously
         // paired, still installed inputs. Never rediscover arbitrary neighbouring inventories on a failed check.
         for (InstalledPort port : ports) {
@@ -407,7 +378,7 @@ public final class BlackSunFrame<T extends OTHBlackSunMachineBase<T>> {
     public final int describeBlueprints(ObjIntConsumer<ItemStack> upgrade) {
         ItemStack item = machine.upgradeItem();
         if (item != null) upgrade.accept(item, 2);
-        else structure.describeUpgrades(upgrade);
+        else structure.describeUpgrades(machine.getStructureDefinition(), upgrade);
         return structure.highestTier() + 1;
     }
 
@@ -430,8 +401,9 @@ public final class BlackSunFrame<T extends OTHBlackSunMachineBase<T>> {
     }
 
     public void construct(ItemStack trigger, boolean hintsOnly, CreativeBuilder builder) {
+        machine.getStructureDefinition();
         int selected = selectedTier(trigger);
-        for (int i = 0; i <= structure.lastBuildStep(selected); i++) {
+        for (int i = 0; i < structure.buildSteps(selected); i++) {
             Piece p = structure.buildStep(i, selected);
             builder.build(p.name, trigger, hintsOnly, p.a, p.b, p.c);
         }
@@ -450,8 +422,9 @@ public final class BlackSunFrame<T extends OTHBlackSunMachineBase<T>> {
             }
             return -1;
         }
+        machine.getStructureDefinition();
         int selected = selectedTier(trigger);
-        for (int i = 0; i <= structure.lastBuildStep(selected); i++) {
+        for (int i = 0; i < structure.buildSteps(selected); i++) {
             Piece p = structure.buildStep(i, selected);
             int built = survival.build(p.name, trigger, p.a, p.b, p.c, elementBudget, env, false, true);
             if (built >= 0) return built;

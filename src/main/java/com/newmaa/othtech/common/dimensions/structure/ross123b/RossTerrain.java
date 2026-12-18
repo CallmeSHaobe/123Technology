@@ -301,7 +301,7 @@ public final class RossTerrain {
         return ridge * ridge * (3.0 - 2.0 * ridge);
     }
 
-    private static double octave(long seed, int x, int z, int scale, int salt) {
+    static double octave(long seed, int x, int z, int scale, int salt) {
         int gridX = Math.floorDiv(x, scale);
         int gridZ = Math.floorDiv(z, scale);
         double fracX = (x - gridX * scale) / (double) scale;

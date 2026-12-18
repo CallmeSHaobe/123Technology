@@ -6,10 +6,9 @@ import net.minecraft.item.ItemStack;
 import com.Nxer.TwistSpaceTechnology.common.api.giver.ItemStacksGiver;
 import com.Nxer.TwistSpaceTechnology.system.OreProcess.logic.OP_Logic;
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
-import com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent;
 import com.newmaa.othtech.common.materials.OTHMaterials;
-import com.newmaa.othtech.recipe.solar.RecipesSolarCrystal;
 
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
@@ -27,8 +26,8 @@ public final class TSTSolarOreCompat {
             factory,
             SolarCoreLoader.CRYSTAL_ORE,
             OTHMaterials.SolarCoreCrystal,
-            ItemBlackSunComponent.part(RecipesSolarCrystal.CHIPPED, 4),
-            ItemBlackSunComponent.part(RecipesSolarCrystal.FLAWED, 2));
+            OTHItemList.SolarCrystalChipped.get(4),
+            OTHItemList.SolarCrystalFlawed.get(2));
     }
 
     private static void add(OP_Logic factory, Block block, Materials material, ItemStack... outputs) {

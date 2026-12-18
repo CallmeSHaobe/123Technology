@@ -19,7 +19,7 @@ final class StellarSiphonPage extends BlackSunDisplay {
     private static final int PAGE_SIZE = 24;
 
     StellarSiphonPage(BlackSunBoard board, BlackSunConsole.State state) {
-        super(board, state);
+        super(board, state, "sdmsa");
     }
 
     @Override
@@ -35,10 +35,10 @@ final class StellarSiphonPage extends BlackSunDisplay {
         long amount = count > 0 && !unavailable ? s.outputs[index] : 0;
         long request = count > 0 && !unavailable ? s.demands[index] : 0;
         long max = s.tier == 0 ? 64 : 1024, p = Math.max(1, s.numbers[1]);
-        String[] modes = { tr("all"), ui("single"), tr("ordered") };
+        String[] modes = { machineText("mode.0"), machineText("mode.1"), machineText("mode.2") };
         for (int i = 0; i < 3; i++) {
             int x = 8 + 21 * i, choice = i;
-            key(x, TOP, null, mode == i, modes[i] + "\n" + ui("mode" + i), () -> {
+            key(x, TOP, null, mode == i, modes[i] + "\n" + machineText("mode." + i + ".hint"), () -> {
                 b.focus = id;
                 b.picker = -1;
                 if (choice == 2) b.send(4, 1);
@@ -103,7 +103,7 @@ final class StellarSiphonPage extends BlackSunDisplay {
         slot(142, BOTTOM, polar(), cfg[2] == 1, false);
         b.region(142, BOTTOM, 18, 18, boost, () -> b.send(2, 1 - cfg[2]));
         if (reading()) {
-            line(0, tier + "  " + ui("mode"), modes[mode], AMBER);
+            line(0, tier + "  " + machineText("mode"), modes[mode], AMBER);
             line(1, ui("view"), name(f), unavailable ? RED : WHITE);
             line(2, ui("itemRate"), rate(amount), WHITE);
             line(3, tr("parallel"), s.parallel + " / " + num(p) + (s.boost ? "  ×1.2" : ""), WHITE);

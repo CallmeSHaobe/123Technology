@@ -10,24 +10,52 @@
 
 | 类 | 职责 |
 | --- | --- |
-| `item/itemMisc/ItemBlackSunComponent` | 组件注册、meta 和物品形态映射。 |
+| `OTHItemList` | 微屑、五级凝晶和相位共轭核心的统一入口。配方、掉落、机器和 TST 兼容按名称取用，不传数字 Meta。 |
+| `item/itemMisc/ItemBlackSunComponent` | 保留 `blackSunComponents` 注册名，绑定微屑 2、五级凝晶 3 至 7、核心 11。旧材料仅在服务端玩家主背包中转为 GT 物品，保留数量和 NBT；废弃框架 15 不转换。 |
+| `materials/SolarMaterials` | 日耀素、日核凝晶和恒星岩的 GT 材料定义。标准形态直接从材料或 GT 矿辞取用；五级凝晶不注册 `gem*` 前缀，避免自动加工绕过升阶。 |
 | `blocks/fluids/BlackSunFluids` | 注册七种系列流体和日耀素材料映射，处理客户端图标，按维度和档位计算虹吸来源及流量。 |
 | `item/itemsHelper/BlackSunTooltips` | 为组件及关联的 GT 物品补充提示。 |
 | `world/BlackSunProgress` | 按 GT 无线团队保存跨维度生产解锁记录，供生产钩子写入、控制台读取。 |
+
+## 结构与读数：`machine/`
+
+查结构先看对应 OTE 的 `STRUCTURE` 和 `getStructureDefinition()`。每档的数组按建造顺序列出分片；首件是基础结构，`checkUpgrade()` 通过 `required` 或 `probe` 检查目标档的末件。虹吸阵列追加副塔，湮灭核心逐层叠加；增殖阵列两档共用同一壳体，升级物在槽内；再生器从原形状提取唯一的 `U` 坐标，两档各装一个核心。
+
+`OTHBlackSunMachineBase.readout()` 生成数值快照，各机按需用 `appendReadout()` 补充字段。`appendInfo()` 处理状态、功率和积压，四台 OTE 的 `appendMachineInfo()` 负责扫描器及 WAILA 专属行。控制台通过 `fillConsole()` 读取同一份快照，虹吸订单的字符串格式由虹吸阵列的 `applyConsoleControl()` 解析。
 
 ## 机器逻辑：`machine/machineclass/blacksun/`
 
 | 类 | 职责 |
 | --- | --- |
 | `BlackSunBlueprintHost` | 控制器向结构预览提供蓝图升级信息和预览槽物品的接口。 |
-| `BlackSunStructure` | 读取形状资源，定义结构分片、核心、仓室类型和建造顺序。 |
+| `BlackSunStructure` | 延迟构建并缓存结构，读取压缩形状和相对偏移，提供仓位、方块放置及蓝图材料索引工具。 |
 | `BlackSunFrame` | 扫描世界和仓位，向控制器的 `checkUpgrade` 提供 `UpgradeProbe`；校验通过后才写入档位和凭证。负责建造与蓝图预览。 |
-| `BlackSunPresentation` | 按当前语言生成机器说明与建造提示，注册正面贴图。 |
 | `BlackSunMath` | 产量、能耗、衰变和容量分配等独立计算。 |
 | `BlackSunIO` | 操作仓室、ME 和无线电网，处理预扣、结算及积压。 |
 | `BlackSunOutputPlan` | 预检并分配输出空间，避免多种流体重复占用同一容量。 |
 | `BlackSunConsole` | 解析协议、缓存快照、定时采样。由控制器校验档位和业务条件，界面不直接写加工字段。 |
-| `BlackSunReadout` | 将控制器 `readout()` 提供的数值和注册名格式化为机器信息和 WAILA 文本。 |
+
+## 机器提示与贴图
+
+主机分层、物品色板审计和恒星岩层的矿种对照见[像素材质审计与制图约定](pixel-art.md)。
+
+四台 OTE 在各自的 `createTooltip()` 里构建普通页与结构页，`getStructureDescription()` 提供建造提示。两处共享本机的 `structureHints()`，按当前语言查表，不缓存译文。增殖器中英文正文行数与分隔位置不同，不能按固定行数读取。虹吸机的输入仓可选，只有湮灭器支持普通种子总线。
+
+资源包按 [传统 OTE 语言键](vibe.md#传统-ote-语言键) 迁移。原机器索引 0、1、2、3 分别对应虹吸阵列 `sdmsa`、增殖阵列 `saba`、湮灭核心 `sclac`、再生器 `vpr`。下表旧键省略 `oth.blacksun.` 前缀；新键直接替换旧键，不保留双份译文。
+
+| 原键 | 新键 |
+| --- | --- |
+| `machine.<i>`、`gui.title.<i>` | `ote.tn.<id>`、`ote.tn.<id>.short`，主机名同时用于结构页控制器标签 |
+| `tip.<i>.type`、`tip.<i>.quote`、`tip.<i>.<n>` | `ote.tm.<id>.0`、`ote.tm.<id>.1`、`ote.tm.<id>.<n+1>`，分隔行也计入编号 |
+| `panel.<i>`、`tip.<i>.structure.<n>` | `ote.cm.<id>.0`、`ote.cm.<id>.<n>`，第 0 行说明控制器位置 |
+| `setting.<i>.<n>`、增殖器 `mode.<n>` | `ote.tm.<id>.setting.<n>`、`ote.tm.saba.mode.<n>`，沿用实际索引 |
+| 虹吸 `all`、`gui.single`、`ordered`、`gui.mode<n>` | `ote.tm.sdmsa.mode.0` 至 `.2`，说明用 `ote.tm.sdmsa.mode.<n>.hint` |
+
+共用建造提示使用 `oth.hint.blacksun.*`；终端公共文字、状态、HUD、NEI 和组件说明仍使用原系列键。语言短代号不参与 MTE 注册、NBT、流体名或通信协议。
+
+`ClientProxy.init()` 调用 `OTHBlackSunMachineBase.registerFronts()`，按 `Layout.index()` 注册 `textures/blocks/blacksun/` 下四组 16×16 正面贴图。`front<i>_0` 为待机面板，`front<i>_1` 为完整运行面板，`front<i>_1_glow` 只提取运行图中需要自发光的像素。基类 `getTexture()` 在日耀素磁轭上叠加对应面板，仅运行时追加辉光层；关闭 GT 辉光也必须能看见运行面板。非正面只显示机壳。
+
+绘制时保留透明外缘，金属沿用磁轭的冷灰色阶，各机用一组强调色。按索引依次为虹吸汇流管与流量表、增殖双仓与交换通道、湮灭核心吸积盘监视屏、极化电极与电弧。检查待机和运行时的轮廓差异，辉光不得覆盖金属框或填满观察窗。
 
 ## 操作界面：`machine/gui/blacksun/`
 
@@ -43,4 +71,6 @@
 
 ## 配方与外部入口
 
-`recipe/blacksun/BlackSunPreview` 只注册 NEI 示例，不参与实际扣料。系列合成配方看 `recipe/RecipesBlackSun`。世界内特效在 `client/effects/`，外部模组接入在 `mixin/BlackSun*Mixin`。`gradlew.bat blackSunCheck blackSunNbtCheck` 分别执行公式、周期与动画回归，以及隔离的控制器 NBT 兼容检查。
+`recipe/blacksun/BlackSunPreview` 只注册 NEI 示例，不参与实际扣料。系列合成配方看 `recipe/RecipesBlackSun`，凝晶升阶看 `recipe/solar/RecipesSolarCrystal`。普通凝晶制凝聚液需要 256 个，微屑压缩需要 16,777,216 个，两处都用 `OTHItemList.get` 配合 `itemInputsUnsafe`，不能经过会把数量截到 64 的 `GTUtility.copyAmount`。
+
+世界内特效在 `client/effects/`，外部模组接入在 `mixin/BlackSun*Mixin`。`gradlew.bat blackSunCheck blackSunNbtCheck` 分别执行公式、周期与动画回归，以及隔离的组件绑定、超大堆叠和控制器 NBT 兼容检查。

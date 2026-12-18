@@ -15,21 +15,6 @@ jobs:
     uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/release-tags.yml@master
     secrets: inherit
 
-  release-static-file:
-    needs: release-tags
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Publish Static File to Release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: gh release upload "$RELEASE_TAG" libs/123Technology_Musics.zip --clobber
-
   release-google-chaos-pack:
     needs: release-tags
     # GITHUB_TOKEN-created releases do not trigger a second Actions run, so upload in

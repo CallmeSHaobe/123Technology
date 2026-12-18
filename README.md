@@ -8,7 +8,10 @@
 ***
 ## 关于此Mod
 ***
-release内自带了音乐包(唱片用) 与 谷歌生草机包(hyw用).
+Release 提供谷歌生草语言包，不再附带唱片音乐包。唱片音频可由玩家通过资源包自行配置。
+
+项目代码采用 [GPLv3](LICENSE)。开发包、正式包和源码包中的 `META-INF/licenses/` 收录许可证全文及[第三方来源与素材说明](src/main/resources/META-INF/licenses/OTHT-NOTICE.txt)。
+维护者请参阅[许可证、第三方来源与发版检查](docs/license-compliance.md)。
 
 添加了一些额外内容有关GTNH的 , 含有梗内容 . 可单Mod运行 .
 

@@ -15,7 +15,7 @@ import net.minecraftforge.common.util.FakePlayer;
 
 import com.kuba6000.mobsinfo.api.IMobInfoProvider;
 import com.kuba6000.mobsinfo.api.MobDrop;
-import com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent;
+import com.newmaa.othtech.common.OTHItemList;
 
 public final class EntitySolarWisp extends EntityFlying implements IMob, IMobInfoProvider {
 
@@ -164,13 +164,13 @@ public final class EntitySolarWisp extends EntityFlying implements IMob, IMobInf
 
     @Override
     protected void dropFewItems(boolean playerKill, int looting) {
-        entityDropItem(ItemBlackSunComponent.part(2, 1 + rand.nextInt(Math.max(0, looting) + 1)), 0F);
+        entityDropItem(OTHItemList.SolarCrystalMote.get(1 + rand.nextInt(Math.max(0, looting) + 1)), 0F);
     }
 
     @Override
     public void provideDropsInformation(ArrayList<MobDrop> drops) {
         drops.add(
-            MobDrop.create(ItemBlackSunComponent.part(2, 1))
+            MobDrop.create(OTHItemList.SolarCrystalMote.get(1))
                 .withChance(10000)
                 .withLooting());
     }

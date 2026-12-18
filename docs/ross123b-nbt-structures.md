@@ -63,7 +63,7 @@ meta = Data[i] & 0xff
 
 ## 4. 可复用的本地先例：第七研究所
 
-[离线编译器](../scripts/corona/compile_institute.py) 将两份 256×101×224 原稿转换为注册名调色板、224 份区块局部数据及事故前后的差异。运行时 [InstituteTemplate](../src/main/java/com/newmaa/othtech/common/dimensions/corona/InstituteTemplate.java) 读取 `institute.bin.gz`，按区块选择对应记录，写入 `Block[]` 和 `byte[]`。已有[独立校验脚本](../scripts/corona/verify_institute.py)。
+[离线编译器](../src/regression/corona/compile_institute.py) 将两份 256×101×224 原稿转换为注册名调色板、224 份区块局部数据及事故前后的差异。运行时 [InstituteTemplate](../src/main/java/com/newmaa/othtech/common/dimensions/corona/InstituteTemplate.java) 读取 `institute.bin.gz`，按区块选择对应记录，写入 `Block[]` 和 `byte[]`。已有[独立校验脚本](../src/regression/corona/verify_institute.py)。
 
 **复用思路，不原样复制解析器。** 该工具固定尺寸，要求 `SchematicaMapping`，拒绝实体、方块实体及 `AddBlocks`，也只解析部分标签类型，不能直接处理 `nervvvv.schematic`。研究所两态都为空时跳过该格；中央教条区默认是石头，需要额外挖空规则。研究所事故时间线也不应移植到静态废墟。
 

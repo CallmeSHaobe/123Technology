@@ -35,12 +35,14 @@ import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
+import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
-import com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent;
+import com.newmaa.othtech.common.materials.OTHMaterials;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
+import gregtech.api.util.GTUtility;
 
 public final class SolarCoreBlockLoader {
 
@@ -292,12 +294,20 @@ public final class SolarCoreBlockLoader {
         public ArrayList<ItemStack> getDrops(World world, int x, int y, int z, int meta, int fortune) {
             ArrayList<ItemStack> drops = new ArrayList<>();
             if (stage >= 0) {
-                drops.add(ItemBlackSunComponent.part(3 + Math.min(2, stage), stage == 3 ? 4 : 1));
+                OTHItemList crystal = switch (stage) {
+                    case 0 -> OTHItemList.SolarCrystalChipped;
+                    case 1 -> OTHItemList.SolarCrystalFlawed;
+                    default -> OTHItemList.SolarCrystal;
+                };
+                drops.add(crystal.get(stage == 3 ? 4 : 1));
             } else {
-                drops.add(ItemBlackSunComponent.part(5, 8 + world.rand.nextInt(9)));
-                if (world.rand.nextBoolean()) drops.add(ItemBlackSunComponent.part(6, 1 + world.rand.nextInt(2)));
-                if (world.rand.nextInt(20) == 0) drops.add(ItemBlackSunComponent.part(7, 1));
-                drops.add(ItemBlackSunComponent.part(8, 4 + world.rand.nextInt(5)));
+                drops.add(OTHItemList.SolarCrystal.get(8 + world.rand.nextInt(9)));
+                if (world.rand.nextBoolean())
+                    drops.add(OTHItemList.SolarCrystalFlawless.get(1 + world.rand.nextInt(2)));
+                if (world.rand.nextInt(20) == 0) drops.add(OTHItemList.SolarCrystalExquisite.get(1));
+                ItemStack dust = OTHMaterials.SolarCoreCrystal.getDust(4 + world.rand.nextInt(5));
+                if (!GTUtility.isStackValid(dust)) throw new IllegalStateException("Missing GT form for crystalDust");
+                drops.add(dust);
             }
             return drops;
         }

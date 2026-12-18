@@ -14,9 +14,32 @@ final class TokyoDistrict {
     private final byte[] meta;
     private final long seed;
     private final TokyoLift lift;
+    private final Zone zone;
+    private final TokyoFort.Site site;
+    private final TokyoCivic civic;
     private final int impactX, impactZ;
     private int base, damage, grit, stairFacing;
     private long salvage;
+
+    enum Zone {
+
+        RESEARCH,
+        CIVIC,
+        HOUSING,
+        OLD,
+        CENTRE,
+        RAIL,
+        RUINS,
+        MILITARY,
+        INDUSTRY;
+
+        static Zone at(int x, int z) {
+            int i = (x >> 7) * 128 + 72, j = (z >> 7) * 128 + 72;
+            if (j < -504) return i < -504 ? RESEARCH : i > 520 ? HOUSING : CIVIC;
+            if (j > 520) return i < -504 ? RUINS : i > 520 ? INDUSTRY : MILITARY;
+            return i < -504 ? OLD : i > 520 ? RAIL : CENTRE;
+        }
+    }
 
     private enum Room {
         LOBBY,
@@ -32,6 +55,9 @@ final class TokyoDistrict {
         this.meta = meta;
         this.seed = seed;
         lift = TokyoLift.at(seed, cx << 4, cz << 4);
+        zone = Zone.at(cx << 4, cz << 4);
+        site = TokyoFort.at(cx << 4, cz << 4, lift);
+        civic = TokyoCivic.at(seed, cx << 4, cz << 4);
         // Keep the original blast at the centre. Outer impacts stay inside their 512-block cells.
         int gx = Math.floorDiv(cx + 16, 32), gz = Math.floorDiv(cz + 16, 32);
         long epicentre = RossTerrain.mix(seed, gx, gz, 5800);
@@ -46,6 +72,10 @@ final class TokyoDistrict {
             district.base = i << 8;
             district.column(cx * 16 + i / 16, cz * 16 + i % 16);
         }
+        RossCity.Stamper out = new RossCity.Stamper(blocks, meta, cx, cz, seed);
+        TokyoFort.stamp(out, district.site);
+        if (district.civic != null) district.civic.stamp(out);
+        TokyoStreet.stamp(out);
     }
 
     private void put(int y, Block block, int data) {
@@ -60,6 +90,10 @@ final class TokyoDistrict {
         int shear = dz + dx / 2;
         int fracture = (int) RossTerrain.mix(seed, x >> 2, z >> 2, 5802) & 15;
         damage = max(0, 109 - (int) Math.sqrt(dx * dx + 2 * shear * shear) + fracture - 8);
+        if (zone == Zone.RUINS) {
+            int scar = TokyoImpact.distance(x, z);
+            damage = max(damage, max(28 + fracture, 115 - scar / 2 + fracture));
+        }
         int u = Math.floorMod(x - 8, 128) - 64, v = Math.floorMod(z - 8, 128) - 64;
         int a = 64 - abs(u), b = 64 - abs(v);
         int wx = abs(Math.floorMod(x + 248, 512) - 256) <= 12 ? 12 : 8;
@@ -75,7 +109,9 @@ final class TokyoDistrict {
         int bx = x - u, bz = z - v;
         int p = abs(u), q = abs(v);
         put(80, damage > 35 && grit < damage ? Blocks.cobblestone : Blocks.stonebrick, damage > 50 ? 2 : 0);
-        if (EvaLaunch.distance(x, z) <= 23) return;
+        if (site != null && site.owns(x, z)) return;
+        if (civic != null) return;
+        if (max(abs(x), abs(z)) >= 2036 && min(abs(x + 12), abs(z + 12)) <= 6) return;
         if (bx == 72 && bz == 72) {
             gardens(p, q);
             return;
@@ -130,6 +166,42 @@ final class TokyoDistrict {
             }
             return;
         }
+        // Retain the core landmarks and paired lift lots, then specialise the remaining footprints.
+        if (zone == Zone.HOUSING) kind = kind == 0 || kind == 1 ? 2 : 3;
+        if (zone == Zone.CENTRE && kind == 3 && (style & 1) == 0) kind = 0;
+        if (zone == Zone.OLD) {
+            int shop = abs(s) - 11;
+            int edge = min(8 - abs(shop), 16 - abs(t));
+            if (edge >= 0) tower(shop, t, edge, 10 + 5 * (style % 3), style, Room.SHOP);
+            return;
+        }
+        if (zone == Zone.INDUSTRY && (style & 3) < 2) {
+            plant(s, t, style);
+            return;
+        }
+        if (zone == Zone.INDUSTRY || zone == Zone.MILITARY && kind != 2 || zone == Zone.RAIL && kind >= 2) {
+            shed(s, t, style);
+            return;
+        }
+        if (zone == Zone.CIVIC || zone == Zone.RESEARCH) {
+            int edge = min(21 - abs(s), 15 - abs(t));
+            int h = 20 + 5 * (style % (zone == Zone.CIVIC ? 4 : 8));
+            if (edge >= 0) {
+                tower(s, t, edge, h, zone == Zone.CIVIC ? 4 : 6, Room.OFFICE);
+                if (zone == Zone.RESEARCH && damage < 15) {
+                    int r = s * s + t * t;
+                    if (r <= 81) put(81 + h + (int) Math.sqrt(81 - r), Blocks.quartz_block, 0);
+                    if (r == 0) {
+                        for (int y = 91 + h; y < 105 + h; y++) put(y, Blocks.iron_bars, 0);
+                        put(105 + h, Blocks.glowstone, 0);
+                    }
+                }
+            } else if (zone == Zone.CIVIC && t == 19 && s % 5 == 0 && abs(s) <= 20 && s != 0) {
+                for (int y = 81; y <= 90; y++) put(y, Blocks.quartz_block, 2);
+            }
+            if (zone == Zone.CIVIC && t >= 16 && t <= 20 && abs(s) <= 21) put(91, Blocks.quartz_block, 0);
+            return;
+        }
         switch (kind) {
             case 0 -> {
                 if ((style & 3) == 0) parking(s, t);
@@ -172,6 +244,74 @@ final class TokyoDistrict {
         }
     }
 
+    private void plant(int s, int t, int style) {
+        if (max(abs(s), abs(t)) > 21) return;
+        if ((style & 1) == 0) {
+            int dx = abs(s) - 10, dz = abs(t) - 10, r = dx * dx + dz * dz;
+            if (r <= 64) {
+                int top = 92 + ((style >> 2) & 3) * 3;
+                for (int y = 81; y <= top; y++) {
+                    if (y == top || r >= 49) {
+                        if (y == top - 3) put(y, Blocks.stained_hardened_clay, 9);
+                        else put(y, Blocks.iron_block, 0);
+                    }
+                }
+                if (r >= 49) put(top + 1, Blocks.iron_bars, 0);
+                if (r <= 2) put(top + 1, Blocks.stonebrick, 0);
+            } else if (s == 0 || t == 0) {
+                put(88, Blocks.iron_block, 0);
+                if ((s + t) % 10 == 0) for (int y = 81; y < 88; y++) put(y, Blocks.iron_bars, 0);
+            }
+            return;
+        }
+        int r = s * s + t * t;
+        if (r > 400) return;
+        int height = 40 + (style % 5) * 6;
+        for (int h = 1; h <= height; h++) {
+            int waist = h * 40 / height - 28;
+            int radius = 12 + waist * waist / 100;
+            if (r > radius * radius || r <= (radius - 2) * (radius - 2)) continue;
+            if (h < 6 && (s + t) % 3 != 0) continue;
+            if (h >= height - 2) put(80 + h, Blocks.stained_hardened_clay, 14);
+            else put(80 + h, Blocks.stonebrick, 0);
+        }
+    }
+
+    private void shed(int s, int t, int style) {
+        int a = abs(s), b = abs(t);
+        if (a > 21 || b > 21) return;
+        boolean depot = zone == Zone.RAIL;
+        boolean factory = zone == Zone.INDUSTRY;
+        int stripe = factory ? 1 : depot ? 9 : 14;
+        int roof = 94 + (21 - a) / 3;
+        boolean rib = t % 7 == 0;
+        if (a == 21 || b == 21 && min(abs(s - 9), abs(s + 9)) > 3) {
+            for (int y = 81; y < roof; y++) {
+                if (y == 90) put(y, Blocks.stained_hardened_clay, stripe);
+                else if (y > 90 && !rib && zone != Zone.MILITARY) put(y, Blocks.stained_glass, 9);
+                else put(y, rib ? Blocks.iron_block : Blocks.stonebrick, 0);
+            }
+        }
+        if (damage < 52 || grit > damage) put(roof, rib ? Blocks.quartz_block : Blocks.iron_block, 0);
+        if (depot && abs(a - 9) == 2) {
+            put(80, Blocks.planks, 0);
+            put(81, Blocks.rail, (stairFacing <= 1) ? 1 : 0);
+        }
+        if (rib && a < 21) put(92, a == 5 ? Blocks.glowstone : Blocks.iron_block, 0);
+        if (factory) {
+            int r = (s + 12) * (s + 12) + (t + 12) * (t + 12);
+            if (r <= 12) {
+                int top = 124 + style % 32;
+                for (int y = 81; y <= top; y++) {
+                    if (r < 5) put(y, null, 0);
+                    else if (y > 110 && (y / 5 & 1) == 0) put(y, Blocks.stained_hardened_clay, 14);
+                    else put(y, Blocks.quartz_block, 0);
+                }
+                if (r == 9) put(top + 1, Blocks.glowstone, 0);
+            }
+        }
+    }
+
     private void avenue(int y, int d, int width, int along, int other, int crossing) {
         int lane = width - d;
         boolean clear = other > crossing;
@@ -180,6 +320,18 @@ final class TokyoDistrict {
         if (damage > 20 && grit < damage * 2) put(y, Blocks.stonebrick, 2);
         else if (clear && d == 0 && width == 12) put(y, Blocks.stained_hardened_clay, 1);
         else put(y, paint ? Blocks.quartz_block : lane < 2 && clear ? Blocks.stonebrick : Blocks.stone, 0);
+        // Blast gates straddle the arterial roads. Leave the centre open for evacuation.
+        if (width == 12 && abs(abs(along - 8) - 1584) <= 2) {
+            if (d >= 9) {
+                for (int h = 1; h <= 16; h++) put(y + h, Blocks.iron_block, 0);
+                put(y + 3, Blocks.stained_hardened_clay, 14);
+                put(y + 12, Blocks.glowstone, 0);
+            } else {
+                int bottom = along > 0 ? 6 : 11;
+                for (int h = bottom; h <= 15; h++) put(y + h, Blocks.stonebrick, 0);
+                put(y + bottom, Blocks.stained_hardened_clay, (d & 2) == 0 ? 1 : 15);
+            }
+        }
         if (lane == 0 && other > crossing + 5 && (along & 31) == 0) {
             int pole = damage > 45 ? 2 : 7;
             for (int h = 1; h <= pole; h++) put(y + h, Blocks.iron_bars, 0);

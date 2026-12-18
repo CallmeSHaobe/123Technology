@@ -2,21 +2,37 @@ package com.newmaa.othtech.machine;
 
 import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
 import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.*;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
+import static net.minecraft.util.StatCollector.canTranslate;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
 
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.Fluid;
 
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.newmaa.othtech.common.blocks.solar.SolarCasing;
+import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
 import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunConsole.State;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunPresentation;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFrame.UpgradeProbe;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure.Layout;
 
+import goodgenerator.loader.Loaders;
+import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
+import gregtech.api.enums.ItemList;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.metatileentity.implementations.MTEHatchInputBus;
+import gregtech.api.metatileentity.implementations.MTEHatchInputBusDebug;
+import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
 
 @IMetaTileEntity.SkipGenerateDescription
@@ -24,14 +40,16 @@ public final class OTELagrangeAnnihilator extends OTHBlackSunMachineBase<OTELagr
 
     // ===================== Tuning Constants =====================
 
-    private static final Layout LAYOUT = Layout.ANNIHILATOR;
     private static final int CYCLE_TICKS = 100;
+    private static final String BASE = "AnnihilatorUMV";
+    private static final String UXV = "AnnihilatorUXV";
+    private static final String MAX = "AnnihilatorMAX";
     private static final BlackSunStructure<OTELagrangeAnnihilator> STRUCTURE = new BlackSunStructure<>(
         OTELagrangeAnnihilator.class,
-        LAYOUT,
-        "AnnihilatorUMV",
-        "AnnihilatorUXV",
-        "AnnihilatorMAX");
+        Layout.ANNIHILATOR,
+        new String[] { BASE },
+        new String[] { BASE, UXV },
+        new String[] { BASE, UXV, MAX });
 
     private boolean useStableFuel;
     private final int[] ports = new int[3];
@@ -117,7 +135,9 @@ public final class OTELagrangeAnnihilator extends OTHBlackSunMachineBase<OTELagr
     }
 
     @Override
-    public void fillConsole(State state) {
+    public void fillConsole(State state, NBTTagCompound data) {
+        state.mass = data.getDouble("mass");
+        state.upkeep = data.getDouble("upkeep");
         state.life = (long) life(state.mass);
         if (state.paid) {
             for (int i = 0; i < state.used.length; i++) {
@@ -133,7 +153,73 @@ public final class OTELagrangeAnnihilator extends OTHBlackSunMachineBase<OTELagr
         data.setDouble("upkeep", running ? lastBatch().getDouble("upkeep") : mass * 10);
     }
 
+    @Override
+    protected String parallelInfo(int parallel) {
+        return "";
+    }
+
+    private static String time(double mass) {
+        long s = (long) life(mass);
+        return String.format(Locale.ROOT, "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
+    }
+
+    @Override
+    protected void appendMachineInfo(List<String> tip, NBTTagCompound data, NBTTagCompound batch, boolean detail) {
+        boolean show = batch.hasKey("a");
+        long a = batch.getLong("a");
+        long b = batch.getLong("b");
+        String status = data.getString("status");
+        double mass = data.getDouble("mass");
+        tip.add(
+            "§6" + tr("hud.mass")
+                + " §f"
+                + String.format(Locale.ROOT, "%.5f", mass)
+                + "   §7"
+                + tr("hud.life")
+                + " §f"
+                + time(mass));
+        if (show) tip.add(
+            "§7" + tr("hud.batch")
+                + " §f"
+                + batchFluid(batch)
+                + " "
+                + number(a)
+                + " L  §7→ §d"
+                + tr("hud.void")
+                + " §f"
+                + number(b)
+                + " L");
+        double upkeep = data.getDouble("upkeep");
+        if ("running".equals(status) && upkeep > 0)
+            tip.add("§7" + tr("hud.demand") + " §f" + String.format(Locale.ROOT, "%,.2f", upkeep) + " L/s");
+        if (detail && mass > 0)
+            tip.add("§7" + tr("hud.upkeep") + " §f" + String.format(Locale.ROOT, "%,.2f", mass * 10) + " L/s");
+    }
+
     // ===================== Processing Logic =====================
+
+    private static boolean isSeed(ItemStack stack) {
+        return stack != null && stack.stackSize > 0 && ItemList.Black_Hole_Opener.isStackEqual(stack, false, true);
+    }
+
+    /** Select now, consume only when the fluid and energy transaction succeeds in this same tick. */
+    private Runnable ignitionSeed() {
+        if (isSeed(getControllerSlot())) return () -> decrStackSize(getControllerSlotIndex(), 1);
+        for (MTEHatchInputBus bus : mInputBusses) {
+            if (!bus.isValid() || !bus.getBaseMetaTileEntity()
+                .isAllowedToWork()) continue;
+            boolean debug = bus instanceof MTEHatchInputBusDebug;
+            int slots = bus.getSizeInventory() - (debug ? 1 : 0);
+            for (int i = 0; i < slots; i++) {
+                if (!debug && !bus.isValidSlot(i)) continue;
+                if (!isSeed(bus.getStackInSlot(i))) continue;
+                if (debug) return () -> {};
+                int slot = i;
+                return () -> bus.decrStackSize(slot, 1);
+            }
+        }
+        return null;
+    }
 
     @Override
     protected double reactorMass() {
@@ -243,15 +329,96 @@ public final class OTELagrangeAnnihilator extends OTHBlackSunMachineBase<OTELagr
     // ===================== Structure =====================
 
     @Override
+    public boolean acceptsHatch(IMetaTileEntity hatch) {
+        return (hatch != null && hatch.getClass() == MTEHatchInputBus.class) || super.acceptsHatch(hatch);
+    }
+
+    @Override
+    public boolean keepsServiceInputs() {
+        return true;
+    }
+
+    @Override
+    public int checkUpgrade(UpgradeProbe scan, List<StructureError> errors) {
+        // MAX adds to UXV, so it can never bypass a missing lower ring.
+        int candidate = tier();
+        for (int i = 1; i <= candidate; i++) {
+            if (!scan.required(i)) return -1;
+        }
+        if (scan.partial()) return candidate;
+        while (candidate < STRUCTURE.highestTier() && scan.probe(candidate + 1)) candidate++;
+        return candidate;
+    }
+
+    @Override
     public IStructureDefinition<OTELagrangeAnnihilator> getStructureDefinition() {
-        return STRUCTURE.definition();
+        return STRUCTURE.definition(() -> {
+            return StructureDefinition.<OTELagrangeAnnihilator>builder()
+                .addShape(BASE, STRUCTURE.load(BASE))
+                .addShape(UXV, STRUCTURE.load(UXV))
+                .addShape(MAX, STRUCTURE.load(MAX))
+                .addElement('B', STRUCTURE.block(Loaders.magneticFluxCasing, 0))
+                .addElement('D', STRUCTURE.block(Loaders.antimatterContainmentCasing, 0))
+                .addElement('F', STRUCTURE.block(GregTechAPI.sBlockCasingsBEC, 0))
+                .addElement('I', STRUCTURE.block(Casings.FusionMachineCasingMKIV.getBlock(), 0))
+                .addElement('J', STRUCTURE.solar(SolarCasing.SOLARON_FLUX_YOKE))
+                .addElement('P', STRUCTURE.solar(SolarCasing.CRYSTAL_LIGHTGUIDE))
+                .addElement('Q', STRUCTURE.solar(SolarCasing.SINGULARITY_CONTAINMENT))
+                .addElement('R', STRUCTURE.solar(SolarCasing.GRAVITATIONAL_LENS))
+                .addElement('S', STRUCTURE.solar(SolarCasing.LAGRANGE_STABILIZER))
+                .addElement('W', STRUCTURE.solar(SolarCasing.LAGRANGE_PHASE_LOCKER))
+                .addElement('X', STRUCTURE.solar(SolarCasing.EVENT_HORIZON_CONFLUENCE_VALVE))
+                .addElement(
+                    'c',
+                    STRUCTURE.hatch('c', SolarMachineBlockLoader.casing, SolarCasing.SOLARON_FLUX_YOKE.meta))
+                .build();
+        });
+    }
+
+    private static List<String> structureHints() {
+        List<String> hints = new ArrayList<>();
+        String key = "ote.cm.sclac.";
+        for (int i = 0; canTranslate(key + i); i++) hints.add(text(key + i));
+        hints.add(text("oth.hint.blacksun.tier_lock"));
+        hints.add(text("oth.hint.blacksun.ports"));
+        return hints;
+    }
+
+    @Override
+    public String[] getStructureDescription(ItemStack trigger) {
+        List<String> lines = new ArrayList<>();
+        lines.add("§b" + text("otht.con") + ": " + text("ote.tn.sclac"));
+        lines.addAll(structureHints());
+        lines.add(text("oth.hint.blacksun.build"));
+        lines.add(text("ote.cm.sclac.seed_bus"));
+        return lines.toArray(new String[0]);
     }
 
     // ===================== Tooltip =====================
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return BlackSunPresentation.tooltip(LAYOUT, 115, 115, 59, 97);
+        final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
+        tt.addMachineType(text("ote.tm.sclac.0"));
+        String key = "ote.tm.sclac.";
+        for (int i = 1; canTranslate(key + i); i++) {
+            String line = text(key + i);
+            if ("---".equals(line)) tt.addSeparator();
+            else tt.addInfo(line);
+        }
+        tt.addSeparator()
+            .addInfo(text("oth.hint.blacksun.wireless"))
+            .addSeparator()
+            .addInfo("§a123Technology - §7§lProject Black Sun")
+            .beginStructureBlock(115, 59, 97, false)
+            .addController(text("ote.tn.sclac"));
+        for (String hint : structureHints()) tt.addStructureInfo(hint);
+        tt.addInputHatch(text("oth.hint.blacksun.input"), 1)
+            .addOutputHatch(text("oth.hint.blacksun.output"), 1)
+            .addInputBus(text("ote.cm.sclac.seed_bus"), 1)
+            .addStructureInfo(text("oth.hint.blacksun.debug"))
+            .toolTipFinisher();
+        return tt;
     }
 
     // ===================== Standard Overrides =====================

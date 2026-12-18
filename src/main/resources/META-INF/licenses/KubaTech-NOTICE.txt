@@ -1,0 +1,16 @@
+KubaTech - Gregtech Addon
+Copyright (C) 2022 - 2024 kuba6000
+
+Upstream reference: https://github.com/GTNewHorizons/GT5-Unofficial/tree/5.09.54.265/src/main/java/kubatech
+Original license: GNU LGPL version 3 or later (LGPL-3.0-or-later).
+
+Modifications by 123Technology contributors:
+  2025-03-02 and 2026-12-15: loaders/MobHandlerLoader.java was adapted as
+  OTHMobHandlerLoader for Mega EEC recipes, custom entities and MobsInfo
+  registration. The original copyright and warranty notice is retained there.
+  2026-12-18: OTEGraveDragon includes adaptations of the fusion machine
+  implementation in tileentity/gregtech/multiblock/MTEDEFusionCrafter.java.
+
+The modified OTHT code is distributed under GNU GPL version 3, without the
+additional LGPL permissions for those modifications. This does not change
+the license of the original upstream code. See GPL-3.0.txt and LGPL-3.0.txt.

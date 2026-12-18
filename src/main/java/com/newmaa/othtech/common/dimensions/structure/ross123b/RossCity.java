@@ -157,7 +157,9 @@ public final class RossCity {
         if (combined && (radius < RossTerrain.INNER_CITY || RossTerrain.northPass(chunkX, chunkZ))) return;
         if (!combined && RossTerrain.downtown(chunkX << 4, chunkZ << 4)) {
             TokyoDistrict.stamp(blocks, metadata, chunkX, chunkZ, seed);
+            TokyoImpact.stamp(stamper, terrain);
             EvaLaunch.surface(stamper);
+            TokyoRail.stamp(stamper);
             stampCrosses(stamper, chunkX, chunkZ, terrain);
             // -2048 belongs to the last city chunk, unlike +2048.
             if (chunkX == -128 || chunkZ == -128) RossRim.stamp(stamper);
@@ -165,6 +167,20 @@ public final class RossCity {
         }
 
         if (radius > 750) stampCaves(stamper, chunkX, chunkZ, terrain);
+        if (!combined) {
+            // Finish downtown crosses on both sides of the stepped city boundary.
+            if (radius < 2300) stampCrosses(stamper, chunkX, chunkZ, terrain);
+            if (radius > 2035 && radius < 2700) RossRim.stamp(stamper);
+            if (radius > 2760) {
+                City city = cityFor(
+                    seed,
+                    terrain.seaLevel,
+                    Math.floorDiv(chunkX, CITY_CELL),
+                    Math.floorDiv(chunkZ, CITY_CELL));
+                RossOutskirts.stamp(stamper, terrain, city);
+            }
+            return;
+        }
         int mask = roadMask(chunkX, chunkZ, seed, terrain.seaLevel);
         if (mask != 0) {
             stampRoad(stamper, chunkX, chunkZ, mask, terrain);
@@ -179,7 +195,6 @@ public final class RossCity {
         stampDeadTrees(stamper, chunkX, chunkZ, terrain, TREE_CHANCE);
         stampAngelBones(stamper, chunkX, chunkZ, terrain);
         stampVillage(stamper, chunkX, chunkZ, terrain);
-        if (!combined && radius > 2035 && radius < 2700) RossRim.stamp(stamper);
     }
 
     /** 临街地块: 一栋楼, 或者只剩残骸的空地。 */
@@ -222,7 +237,7 @@ public final class RossCity {
     }
 
     /** 一座城: 中心的区块坐标与半径(区块), 以及它是哪张网格上的候选点(用于校验缓存)。 */
-    private static final class City {
+    static final class City {
 
         final long seed;
         final int cellX;
@@ -230,14 +245,16 @@ public final class RossCity {
         final int centerChunkX;
         final int centerChunkZ;
         final int radius;
+        final int grade;
 
-        City(long seed, int cellX, int cellZ, int centerChunkX, int centerChunkZ, int radius) {
+        City(long seed, int cellX, int cellZ, int centerChunkX, int centerChunkZ, int radius, int grade) {
             this.seed = seed;
             this.cellX = cellX;
             this.cellZ = cellZ;
             this.centerChunkX = centerChunkX;
             this.centerChunkZ = centerChunkZ;
             this.radius = radius;
+            this.grade = grade;
         }
 
         /** 区块是否落在城内(按区块的方形范围, 正好对齐路网)。 */
@@ -306,7 +323,7 @@ public final class RossCity {
         if (CITY_CACHE.size() > 8192) {
             CITY_CACHE.clear(); // 走得太远就清一次, 反正重建只是花点时间
         }
-        CITY_CACHE.put(key, city == null ? new City(seed, cellX, cellZ, 0, 0, 0) : city);
+        CITY_CACHE.put(key, city == null ? new City(seed, cellX, cellZ, 0, 0, 0, 0) : city);
         return city;
     }
 
@@ -348,7 +365,7 @@ public final class RossCity {
         if (within * 100 < count * CITY_FLAT_PERCENT) {
             return null;
         }
-        return new City(seed, cellX, cellZ, centerChunkX, centerChunkZ, radius);
+        return new City(seed, cellX, cellZ, centerChunkX, centerChunkZ, radius, median);
     }
 
     static int roadMask(int chunkX, int chunkZ, long seed, int seaLevel) {
@@ -795,10 +812,13 @@ public final class RossCity {
         int centerX = cellX * cellSize + 32 + rnd(seed, cellX, cellZ, 702) % (cellSize - 64);
         int centerZ = cellZ * cellSize + 32 + rnd(seed, cellX, cellZ, 703) % (cellSize - 64);
         if (terrain.seaLevel == RossTerrain.SURFACE_SEA) {
+            if (!RossTerrain.downtown(centerX, centerZ)) return null;
             if (centerX >= -90 && centerX <= 108 && centerZ >= -805 && centerZ <= -594
                 || Math.abs(centerX - 8) <= 40 && centerZ >= -670 && centerZ <= 44) return null;
             // The tilted cross may reach 36 blocks sideways. Keep the entire sealed lift clear.
-            if (EvaLaunch.distance(centerX, centerZ) <= 60) return null;
+            if (TokyoImpact.nearScar(centerX, centerZ) || TokyoRail.protectedArea(centerX, centerZ)
+                || TokyoFort.nearSite(seed, centerX, centerZ)
+                || TokyoCivic.nearSite(seed, centerX, centerZ)) return null;
             for (int x = centerX - 56; x <= centerX + 56; x += 112) {
                 for (int z = centerZ - 56; z <= centerZ + 56; z += 112) {
                     TokyoLift lift = TokyoLift.at(seed, x, z);
@@ -819,7 +839,7 @@ public final class RossCity {
     }
 
     /** 一根巨大、倾斜的十字架。 */
-    private static final class Cross {
+    static final class Cross {
 
         final int centerX;
         final int centerZ;

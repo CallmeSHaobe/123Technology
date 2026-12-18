@@ -208,7 +208,7 @@ val blackSunCheck = tasks.register<JavaExec>("blackSunCheck") {
 // Only this forked JVM shadows the GT parent. Keep the fixture outside all mod source sets.
 val blackSunNbtClasspath = sourceSets.main.get().let { it.output.classesDirs + it.compileClasspath }
 val compileBlackSunNbtCheck = tasks.register<JavaCompile>("compileBlackSunNbtCheck") {
-    source(fileTree("scripts/blacksun/nbt") { include("**/*.java") })
+    source(fileTree("src/regression/blacksun/nbt") { include("**/*.java") })
     // This fixture is plain Java 8. Do not discover Jabel without the main compiler's plugin dependencies.
     classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
     destinationDirectory.set(layout.buildDirectory.dir("blackSunNbtCheck/classes"))
@@ -251,6 +251,20 @@ tasks.named("check") {
     dependsOn(blackSunCheck)
     dependsOn(northTransitCheck, dogmaTransitCheck, rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
         ayanamiKeyVaultCheck, assemblyItemAllocationCheck, angelicaStartupCheck)
+}
+
+// Keep the GPL text in sync with the repository and ship the same notices in source archives.
+tasks.named<ProcessResources>("processResources") {
+    from("LICENSE") {
+        into("META-INF/licenses")
+        rename { "GPL-3.0.txt" }
+    }
+}
+tasks.named<Jar>("sourcesJar") {
+    from(tasks.named("processResources")) {
+        include("META-INF/licenses/**")
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
 }
 
 // Isolate only the Java 8 AAC decoder; do not install JAAD's global Java Sound providers.

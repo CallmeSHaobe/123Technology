@@ -2,23 +2,32 @@ package com.newmaa.othtech.machine;
 
 import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
 import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.*;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
+import static net.minecraft.util.StatCollector.canTranslate;
 
 import java.math.BigInteger;
+import java.util.ArrayList;
 import java.util.List;
 
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.Fluid;
 
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
+import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.newmaa.othtech.common.blocks.solar.SolarCasing;
+import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
 import com.newmaa.othtech.common.dimensions.RegisterDimensions;
 import com.newmaa.othtech.common.world.BlackSunProgress;
 import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunConsole.State;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFrame.UpgradeProbe;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunPresentation;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure;
 import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunStructure.Layout;
 
+import goodgenerator.loader.Loaders;
+import gregtech.api.GregTechAPI;
+import gregtech.api.casing.Casings;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.structure.error.StructureError;
@@ -29,12 +38,15 @@ public final class OTEVacuumPolarizer extends OTHBlackSunMachineBase<OTEVacuumPo
 
     // ===================== Tuning Constants =====================
 
-    private static final Layout LAYOUT = Layout.POLARIZER;
     private static final int CYCLE_TICKS = 20;
+    private static final String BASE = "RegeneratorUMV";
+    private static final String CORE_UMV = "CoreUMV";
+    private static final String CORE_UXV = "CoreUXV";
     private static final BlackSunStructure<OTEVacuumPolarizer> STRUCTURE = new BlackSunStructure<>(
         OTEVacuumPolarizer.class,
-        LAYOUT,
-        "RegeneratorUMV");
+        Layout.POLARIZER,
+        new String[] { BASE, CORE_UMV },
+        new String[] { BASE, CORE_UXV });
 
     // Polarization is stored in half-volts, not litres or whole volts.
     private long halfV;
@@ -97,7 +109,8 @@ public final class OTEVacuumPolarizer extends OTHBlackSunMachineBase<OTEVacuumPo
     }
 
     @Override
-    public void fillConsole(State state) {
+    public void fillConsole(State state, NBTTagCompound data) {
+        state.halfV = data.getLong("halfV");
         state.depth = depth(state.halfV, tier());
         if (tier() == 0) state.settings[2] = Math.min(5, state.settings[2]);
         for (int i = 0; i < state.unlocked.length; i++) state.unlocked[i] = unlocked(i);
@@ -106,6 +119,21 @@ public final class OTEVacuumPolarizer extends OTHBlackSunMachineBase<OTEVacuumPo
     @Override
     protected void appendReadout(NBTTagCompound data, boolean running) {
         data.setLong("halfV", halfV);
+    }
+
+    private static String points(long v) {
+        return number(v / 2) + (v % 2 == 0 ? "" : ".5") + " V";
+    }
+
+    @Override
+    protected void appendMachineInfo(List<String> tip, NBTTagCompound data, NBTTagCompound batch, boolean detail) {
+        boolean show = batch.hasKey("a");
+        long a = batch.getLong("a");
+        long b = batch.getLong("b");
+        int tier = Math.min(2, Math.max(0, data.getInteger("tier")));
+        long halfV = data.getLong("halfV");
+        tip.add("§b" + tr("hud.depth") + " §f" + depth(halfV, tier) + "  §7" + points(halfV));
+        if (show) tip.add("§7" + points(b) + " → §b" + batchFluid(batch) + " §f" + number(a) + " L");
     }
 
     // ===================== Processing Logic =====================
@@ -174,14 +202,90 @@ public final class OTEVacuumPolarizer extends OTHBlackSunMachineBase<OTEVacuumPo
 
     @Override
     public IStructureDefinition<OTEVacuumPolarizer> getStructureDefinition() {
-        return STRUCTURE.definition();
+        return STRUCTURE.definition(() -> {
+            String[][] shell = STRUCTURE.load(BASE);
+            extractCore(shell);
+            return StructureDefinition.<OTEVacuumPolarizer>builder()
+                .addShape(BASE, shell)
+                .addShape(CORE_UMV, new String[][] { { "U" } })
+                .addShape(CORE_UXV, new String[][] { { "V" } })
+                .addElement('B', STRUCTURE.block(Loaders.magneticFluxCasing, 0))
+                .addElement('F', STRUCTURE.block(GregTechAPI.sBlockCasingsBEC, 0))
+                .addElement('I', STRUCTURE.block(Casings.FusionMachineCasingMKIV.getBlock(), 0))
+                .addElement('J', STRUCTURE.solar(SolarCasing.SOLARON_FLUX_YOKE))
+                .addElement('L', STRUCTURE.block(SolarMachineBlockLoader.window, 0))
+                .addElement('O', STRUCTURE.solar(SolarCasing.PHASE_CONJUGATE))
+                .addElement('P', STRUCTURE.solar(SolarCasing.CRYSTAL_LIGHTGUIDE))
+                .addElement('T', STRUCTURE.solar(SolarCasing.POLARIZATION_GRILLE))
+                .addElement('U', STRUCTURE.solar(SolarCasing.POLARIZATION_CORE_UMV))
+                .addElement('V', STRUCTURE.solar(SolarCasing.POLARIZATION_CORE_UXV))
+                .addElement(
+                    'c',
+                    STRUCTURE.hatch('c', SolarMachineBlockLoader.casing, SolarCasing.SOLARON_FLUX_YOKE.meta))
+                .build();
+        });
+    }
+
+    // The two blueprints share the shell and differ only at the original U position.
+    private static void extractCore(String[][] shell) {
+        boolean found = false;
+        for (int c = 0; c < shell.length; c++) {
+            for (int b = 0; b < shell[c].length; b++) {
+                String row = shell[c][b];
+                int a = row.indexOf('U');
+                if (a < 0) continue;
+                if (found || a != row.lastIndexOf('U')) throw new IllegalStateException("Multiple polarizer cores");
+                shell[c][b] = row.replace('U', ' ');
+                STRUCTURE.atBaseOffset(CORE_UMV, a, b, c);
+                STRUCTURE.atBaseOffset(CORE_UXV, a, b, c);
+                found = true;
+            }
+        }
+        if (!found) throw new IllegalStateException("Missing polarizer core");
+    }
+
+    private static List<String> structureHints() {
+        List<String> hints = new ArrayList<>();
+        String key = "ote.cm.vpr.";
+        for (int i = 0; canTranslate(key + i); i++) hints.add(text(key + i));
+        hints.add(text("oth.hint.blacksun.tier_lock"));
+        hints.add(text("oth.hint.blacksun.ports"));
+        return hints;
+    }
+
+    @Override
+    public String[] getStructureDescription(ItemStack trigger) {
+        List<String> lines = new ArrayList<>();
+        lines.add("§b" + text("otht.con") + ": " + text("ote.tn.vpr"));
+        lines.addAll(structureHints());
+        lines.add(text("oth.hint.blacksun.build"));
+        return lines.toArray(new String[0]);
     }
 
     // ===================== Tooltip =====================
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return BlackSunPresentation.tooltip(LAYOUT, 65, 65, 41, 23);
+        final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
+        tt.addMachineType(text("ote.tm.vpr.0"));
+        String key = "ote.tm.vpr.";
+        for (int i = 1; canTranslate(key + i); i++) {
+            String line = text(key + i);
+            if ("---".equals(line)) tt.addSeparator();
+            else tt.addInfo(line);
+        }
+        tt.addSeparator()
+            .addInfo(text("oth.hint.blacksun.wireless"))
+            .addSeparator()
+            .addInfo("§a123Technology - §7§lProject Black Sun")
+            .beginStructureBlock(65, 41, 23, false)
+            .addController(text("ote.tn.vpr"));
+        for (String hint : structureHints()) tt.addStructureInfo(hint);
+        tt.addInputHatch(text("oth.hint.blacksun.input"), 1)
+            .addOutputHatch(text("oth.hint.blacksun.output"), 1)
+            .addStructureInfo(text("oth.hint.blacksun.debug"))
+            .toolTipFinisher();
+        return tt;
     }
 
     // ===================== Standard Overrides =====================

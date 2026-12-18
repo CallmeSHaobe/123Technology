@@ -85,6 +85,19 @@ public final class NervMachineSite {
         hangar(-416, Bank.CLEANING, Bank.COOLANT);
         hangar(-256, Bank.SHAFTS, Bank.MOTORS);
         hangar(-96, Bank.WELDING, Bank.CABLES);
+        laboratory(132, Bank.CLEANING, Bank.COOLANT, Bank.RECOVERY, Bank.SHAFTS, Bank.PLATES, Bank.WELDING);
+        laboratory(180, Bank.CIRCUITS, Bank.CABLES, Bank.MOTORS, Bank.CIRCUITS, Bank.CABLES, Bank.MOTORS);
+        Bank[] pumps = { Bank.RECOVERY, Bank.CLEANING, Bank.COOLANT, Bank.CASTING, Bank.MOTORS, Bank.CABLES };
+        for (int row = 0; row < pumps.length; row++) {
+            for (int x = -168; x <= -24; x += 16) bank(RegisterCentralDogma.ID, x, 6, -152 + row * 16, pumps[row]);
+        }
+    }
+
+    private static void laboratory(int y, Bank... columns) {
+        // One three-machine bench per floor and chunk, aligned with lab.py.
+        for (int column = 0; column < columns.length; column++) {
+            for (int z = 56; z <= 104; z += 16) bank(RegisterCentralDogma.ID, 8 + column * 16, y, z, columns[column]);
+        }
     }
 
     private static void hangar(int axis, Bank west, Bank east) {

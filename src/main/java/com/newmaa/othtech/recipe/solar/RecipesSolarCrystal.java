@@ -1,12 +1,18 @@
 package com.newmaa.othtech.recipe.solar;
 
-import static com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent.part;
+import static com.newmaa.othtech.common.OTHItemList.SolarCrystal;
+import static com.newmaa.othtech.common.OTHItemList.SolarCrystalChipped;
+import static com.newmaa.othtech.common.OTHItemList.SolarCrystalExquisite;
+import static com.newmaa.othtech.common.OTHItemList.SolarCrystalFlawed;
+import static com.newmaa.othtech.common.OTHItemList.SolarCrystalFlawless;
+import static com.newmaa.othtech.common.OTHItemList.SolarCrystalMote;
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 
@@ -22,13 +28,6 @@ import gregtech.api.util.GTUtility;
 /** Keep the five grades off the automatic GT gem, laser and implosion recipe paths. */
 public final class RecipesSolarCrystal {
 
-    private static final int MOTE = 2;
-    public static final int CHIPPED = 3;
-    public static final int FLAWED = 4;
-    private static final int NORMAL = 5;
-    private static final int FLAWLESS = 6;
-    private static final int EXQUISITE = 7;
-
     private RecipesSolarCrystal() {}
 
     public static void load() {
@@ -42,20 +41,26 @@ public final class RecipesSolarCrystal {
         if (GTUtility.isStackValid(dust) && dust.stackSize == 1) {
             sift(GTOreDictUnificator.get(OrePrefixes.crushedPurified, crystal, 1), dust);
             // GT gem masses are 1/4, 1/2, 1, 2 and 4 dusts. Batch the smaller grades into whole dusts.
-            grind(CHIPPED, 4, dust, 1);
-            grind(FLAWED, 2, dust, 1);
-            grind(NORMAL, 1, dust, 1);
-            grind(FLAWLESS, 1, dust, 2);
-            grind(EXQUISITE, 1, dust, 4);
+            grind(SolarCrystalChipped, 4, dust, 1);
+            grind(SolarCrystalFlawed, 2, dust, 1);
+            grind(SolarCrystal, 1, dust, 1);
+            grind(SolarCrystalFlawless, 1, dust, 2);
+            grind(SolarCrystalExquisite, 1, dust, 4);
         } else {
             OTHTechnology.LOG.error("Skipping solar crystal sifting and grinding: missing dustSolarCoreCrystal");
         }
 
         compressMotes();
-        upgrade(CHIPPED, FLAWED, 16, Materials.DTR.getFluid(1024), TierEU.RECIPE_UIV, 10);
-        upgrade(FLAWED, NORMAL, 16, Materials.Protomatter.getFluid(1024), TierEU.RECIPE_UMV, 20);
-        upgrade(NORMAL, FLAWLESS, 8, Materials.SpaceTime.getMolten(4096), TierEU.RECIPE_UMV, 30);
-        upgrade(FLAWLESS, EXQUISITE, 4, Materials.PrimordialMatter.getFluid(4096), TierEU.RECIPE_UXV, 60);
+        upgrade(SolarCrystalChipped, SolarCrystalFlawed, 16, Materials.DTR.getFluid(1024), TierEU.RECIPE_UIV, 10);
+        upgrade(SolarCrystalFlawed, SolarCrystal, 16, Materials.Protomatter.getFluid(1024), TierEU.RECIPE_UMV, 20);
+        upgrade(SolarCrystal, SolarCrystalFlawless, 8, Materials.SpaceTime.getMolten(4096), TierEU.RECIPE_UMV, 30);
+        upgrade(
+            SolarCrystalFlawless,
+            SolarCrystalExquisite,
+            4,
+            Materials.PrimordialMatter.getFluid(4096),
+            TierEU.RECIPE_UXV,
+            60);
     }
 
     private static void sift(ItemStack purified, ItemStack dust) {
@@ -66,11 +71,11 @@ public final class RecipesSolarCrystal {
         GTValues.RA.stdBuilder()
             .itemInputs(purified)
             .itemOutputs(
-                part(EXQUISITE, 1),
-                part(FLAWLESS, 1),
-                part(NORMAL, 1),
-                part(FLAWED, 1),
-                part(CHIPPED, 1),
+                SolarCrystalExquisite.get(1),
+                SolarCrystalFlawless.get(1),
+                SolarCrystal.get(1),
+                SolarCrystalFlawed.get(1),
+                SolarCrystalChipped.get(1),
                 dust)
             .outputChances(100, 400, 1500, 2000, 4000, 5000)
             .duration(40 * SECONDS)
@@ -78,9 +83,9 @@ public final class RecipesSolarCrystal {
             .addTo(RecipeMaps.sifterRecipes);
     }
 
-    private static void grind(int grade, int count, ItemStack dust, int dustCount) {
+    private static void grind(OTHItemList grade, int count, ItemStack dust, int dustCount) {
         GTValues.RA.stdBuilder()
-            .itemInputs(part(grade, count))
+            .itemInputs(grade.get(count))
             .itemOutputs(GTUtility.copyAmount(dustCount, dust))
             .duration(20 * SECONDS)
             .eut(2)
@@ -95,8 +100,8 @@ public final class RecipesSolarCrystal {
         }
         // Capture the actual recipe stored by GT so only its single-recipe lock uses long totals.
         var added = GTValues.RA.stdBuilder()
-            .itemInputsUnsafe(part(MOTE, 16_777_216), catalyst)
-            .itemOutputs(part(CHIPPED, 1))
+            .itemInputsUnsafe(SolarCrystalMote.get(16_777_216), catalyst)
+            .itemOutputs(SolarCrystalChipped.get(1))
             .duration(10 * SECONDS)
             .eut(TierEU.RECIPE_UIV)
             .addTo(RecipeMaps.neutroniumCompressorRecipes);
@@ -109,16 +114,16 @@ public final class RecipesSolarCrystal {
         }
     }
 
-    private static void upgrade(int from, int to, int count, FluidStack fluid, long eut, int seconds) {
+    private static void upgrade(OTHItemList from, OTHItemList to, int count, FluidStack fluid, long eut, int seconds) {
         if (fluid == null || fluid.getFluid() == null || fluid.amount <= 0) {
             OTHTechnology.LOG.error("Skipping solar crystal upgrade {} -> {}: missing process fluid", from, to);
             return;
         }
         // The ordinary implosion map also emits a one-tick electric copy. Use the fluid-capable map directly.
         GTValues.RA.stdBuilder()
-            .itemInputs(part(from, 64))
+            .itemInputs(from.get(64))
             .fluidInputs(fluid)
-            .itemOutputs(part(to, count))
+            .itemOutputs(to.get(count))
             .duration(seconds * SECONDS)
             .eut(eut)
             .addTo(BartWorksRecipeMaps.electricImplosionCompressorRecipes);

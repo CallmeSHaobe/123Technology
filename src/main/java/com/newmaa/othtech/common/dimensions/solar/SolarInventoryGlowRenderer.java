@@ -11,7 +11,7 @@ import net.minecraftforge.client.MinecraftForgeClient;
 import org.lwjgl.opengl.GL11;
 
 import com.newmaa.othtech.OTHTechnology;
-import com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent;
+import com.newmaa.othtech.common.OTHItemList;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -25,7 +25,6 @@ final class SolarInventoryGlowRenderer implements IItemRenderer {
     private static final IIcon[] HALOS = new IIcon[GRADES.length];
     private static IIcon flower;
     private static IIcon star;
-    private static final int FIRST_GEM = 3;
     private final double flowerY;
 
     private SolarInventoryGlowRenderer(double flowerY) {
@@ -33,10 +32,8 @@ final class SolarInventoryGlowRenderer implements IItemRenderer {
     }
 
     static void register() {
-        MinecraftForgeClient.registerItemRenderer(
-            ItemBlackSunComponent.part(FIRST_GEM, 1)
-                .getItem(),
-            new SolarInventoryGlowRenderer(0));
+        MinecraftForgeClient
+            .registerItemRenderer(OTHItemList.SolarCrystalChipped.getItem(), new SolarInventoryGlowRenderer(0));
         MinecraftForgeClient
             .registerItemRenderer(Item.getItemFromBlock(SolarCoreLoader.FLORA[0]), new SolarInventoryGlowRenderer(6.5));
         MinecraftForgeClient
@@ -61,7 +58,7 @@ final class SolarInventoryGlowRenderer implements IItemRenderer {
         if (type != ItemRenderType.INVENTORY) return false;
         int meta = stack.getItemDamage();
         if (flowerY > 0) return meta == 0 && flower != null;
-        int grade = meta - FIRST_GEM;
+        int grade = meta - OTHItemList.SolarCrystalChipped.getMeta();
         return grade >= 0 && grade < GRADES.length && HALOS[grade] != null;
     }
 
@@ -79,7 +76,7 @@ final class SolarInventoryGlowRenderer implements IItemRenderer {
                 .getAnimationRenderTicks(),
             160);
         double pulse = Math.sin(tick * Math.PI / 40);
-        int grade = stack.getItemDamage() - FIRST_GEM;
+        int grade = stack.getItemDamage() - OTHItemList.SolarCrystalChipped.getMeta();
         GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT);
         try {
             GL11.glEnable(GL11.GL_BLEND);

@@ -8,6 +8,7 @@ import java.util.zip.GZIPInputStream;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 
+import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.dimensions.geofront.NervMachineSite;
 
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -18,7 +19,10 @@ final class CommandFloor {
     private static final Block[] BLOCK = new Block[128];
     private static final byte[] META = new byte[128];
     private static final byte[] COMMAND = new byte[10 * 17 * 256 * 56];
-    private static final byte[] SHAFT = new byte[8 * 5 * 256 * 110];
+    private static final byte[] SHAFT = new byte[8 * 5 * 256 * 206];
+    private static final byte[] LAB = new byte[10 * 9 * 256 * 174];
+    private static final byte[] RESEARCH = new byte[20 * 11 * 256 * 88];
+    private static final byte[] TERMINAL = new byte[20 * 28 * 256 * 129];
     private static final byte[] LINK = new byte[24 * 256 * 56];
     private static final byte[] BAY = new byte[8 * 12 * 256 * 144];
     private static final byte[][] BAY_PALETTE = new byte[3][128];
@@ -34,6 +38,7 @@ final class CommandFloor {
         material('V', Blocks.stained_hardened_clay, 5);
         material('Y', Blocks.stained_hardened_clay, 4);
         material('C', Blocks.stained_hardened_clay, 9);
+        material('O', Blocks.stained_hardened_clay, 1);
         material('G', Blocks.stained_glass, 9);
         material('B', Blocks.iron_bars, 0);
         material('N', Blocks.stone_brick_stairs, 3);
@@ -45,6 +50,7 @@ final class CommandFloor {
         material('r', Blocks.wool, 14);
         material('p', Blocks.wool, 10);
         material('w', Blocks.water, 0);
+        material('l', RossFluids.BlockLCL, 0);
         material('i', Blocks.glass, 0);
         screen('a', 10); // lime
         screen('b', 12); // light blue
@@ -66,6 +72,9 @@ final class CommandFloor {
         chisel('E', "factoryblock2", 1, 'K'); // vents
         read("cd01", 0x43443031, COMMAND);
         read("cd02", 0x43443032, SHAFT);
+        read("cd03", 0x43443033, LAB);
+        read("td01", 0x54443031, RESEARCH);
+        read("td02", 0x54443032, TERMINAL);
         read("link", 0x4C494E4B, LINK);
         for (int bay = 0; bay < BAY_PALETTE.length; bay++) {
             byte[] palette = BAY_PALETTE[bay];
@@ -134,7 +143,13 @@ final class CommandFloor {
         if (cx >= -18 && cx <= -9 && cz >= -2 && cz <= 14)
             stampSlice(blocks, metadata, COMMAND, (cx + 18) * 17 + cz + 2, 192, 56);
         if (cx >= -11 && cx <= -4 && cz >= 7 && cz <= 11)
-            stampSlice(blocks, metadata, SHAFT, (cx + 11) * 5 + cz - 7, 130, 110);
+            stampSlice(blocks, metadata, SHAFT, (cx + 11) * 5 + cz - 7, 34, 206);
+        if (cx >= -3 && cx <= 6 && cz >= 3 && cz <= 11)
+            stampSlice(blocks, metadata, LAB, (cx + 3) * 9 + cz - 3, 34, 174);
+        if (cx >= -16 && cx <= 3 && cz >= 1 && cz <= 11)
+            stampSlice(blocks, metadata, RESEARCH, (cx + 16) * 11 + cz - 1, 36, 88);
+        if (cx >= -16 && cx <= 3 && cz >= -26 && cz <= 1)
+            stampSlice(blocks, metadata, TERMINAL, (cx + 16) * 28 + cz + 26, 3, 129);
         if (cx >= -28 && cx <= -5 && cz == 12) stampSlice(blocks, metadata, LINK, cx + 28, 131, 56);
         if (cx >= -30 && cx <= -3 && cz >= 13 && cz <= 24) {
             // Eight chunks of structure, then two untouched chunks of rock.

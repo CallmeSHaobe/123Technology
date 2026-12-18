@@ -83,7 +83,7 @@
 
 [双塔首层切片](ross-phase1/lobby.png)：东接待台后 `(-52,81,-50)` 有固定箱位，其余按世界种子与方块坐标选取，每个候选楼体只选择一层，避开严重破损区。沿用 [RossCityLoot](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossCityLoot.java) 的 2–4 次抽取。离线检查按两个方块净空、楼梯允许高差一格的网格，从中央路口搜索至连廊与箱旁，种子 12322、20261215、EVA-X 分别可达 22、21、15 个箱子。此检查不模拟楼梯碰撞形状、GT 物品注册、开箱或存档重载。
 
-在仓库根目录运行 `python scripts/ross/preview.py`，以方块替身运行地表生成器，检查三组种子的高度范围、主路地面及连廊中线，向 `build/ross-preview` 输出种子 12322 的[总览](ross-phase1/district.png)、[双塔](ross-phase1/skyline.png)、[街景](ross-phase1/avenue.png)和[平面图](ross-phase1/plan.png)。颜色、雾、光照与玻璃遮挡为离线近似。游戏内仍需检查街区边缘、照明和整合包后处理。
+在仓库根目录运行 `python src/regression/ross/preview.py`，以方块替身运行地表生成器，检查三组种子的高度范围、主路地面及连廊中线，向 `build/ross-preview` 输出种子 12322 的[总览](ross-phase1/district.png)、[双塔](ross-phase1/skyline.png)、[街景](ross-phase1/avenue.png)和[平面图](ross-phase1/plan.png)。颜色、雾、光照与玻璃遮挡为离线近似。游戏内仍需检查街区边缘、照明和整合包后处理。
 
 按整个 512×512 样区最高方块统计，种子 12322 高于基准街面至少 12 / 40 格的比例为 25.32% / 14.84%，20261215 为 25.12% / 13.59%，EVA-X 种子为 26.72% / 14.64%。三者最高 Y248。窗口不同，不与前文 1024×640 数据直接计算增幅。
 
@@ -93,7 +93,7 @@
 
 地表 12322 按原点半径 2048 的穹顶投影选取相交的完整 128×128 街坊，共 856 个、54,784 区块。街面统一 Y80，主干道每 512 格一条，外围山环向外移，半径 2760 以外恢复原自然地形。北车库与通道保留优先权，新研究所选址避开市中心。只影响新区块，旧存档已生成街区或已落地的研究所仍可能和规划图不符，尤其新旧山地边缘会有断层。
 
-[全城配对图](ross-phase1/lift-atlas.png) ｜ [种子 12322 的 307 个楼位](ross-phase1/lifts-12322.csv)。青圈为穹顶，黄框为旧样区，橙点为下潜预留。使用 `python scripts/ross/preview.py <世界种子>` 在 `build/ross-preview` 生成该种子的地图和 CSV。图为地表生成器高度抽样，不包括北线后处理、既有存档覆盖、游戏光照和材质。无参数运行还会检查核心样区与另两组种子。
+[全城配对图](ross-phase1/lift-atlas.png) ｜ [种子 12322 的 307 个楼位](ross-phase1/lifts-12322.csv)。青圈为穹顶，黄框为旧样区，橙点为下潜预留。使用 `python src/regression/ross/preview.py <世界种子>` 在 `build/ross-preview` 生成该种子的地图和 CSV。图为地表生成器高度抽样，不包括北线后处理、既有存档覆盖、游戏光照和材质。无参数运行还会检查核心样区与另两组种子。
 
 - 两端调用 [TokyoLift.at](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/TokyoLift.java)，同种子同 X/Z，不生成或加载另一个维度。街坊索引 `floorDiv(x,128),floorDiv(z,128)`；参考中心为索引乘 128 加 72。由 lot 两位分别选 ±28，旋转街坊用 `(-v,u)` 还原偏移。楼位以 `(block_x,block_z,lot)` 标识。面积 X/Z 均为中心 ±20，含端点。
 - 地表 Y80 收纳装甲有红色中缝和两盏灯；普通检修盖不对应下潜。地下 12324 顶面嵌入铁框与灯，取消旧 48 格网倒挂楼。样板街坊 `(-3,-2)` 完全收纳，`(-284,80,-212)` 对应 `(-284,234,-212)`，向下至 Y105。不是玩家传送坐标。其他楼位参见[灾后状态与密度](ross123b-three-worlds.md#71-天井都市从预留框到实体楼)。
