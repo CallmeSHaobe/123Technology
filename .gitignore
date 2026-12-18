@@ -56,3 +56,5 @@ layout.json
 !/generate/ayanami/Ayanami-MC-layers.bbmodel
 /resourcepacks/
 /generate/
+/scripts/
+/src/regression/**/__pycache__/

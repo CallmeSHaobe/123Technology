@@ -15,7 +15,7 @@ import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
 import net.minecraft.world.chunk.storage.AnvilChunkLoader;
 
-import com.newmaa.othtech.common.dimensions.corona.CoronaData.Site;
+import com.newmaa.othtech.common.dimensions.corona.CoronaSavedData.Site;
 import com.newmaa.othtech.common.dimensions.ross123b.WorldProviderRoss123b;
 import com.newmaa.othtech.common.dimensions.structure.ross123b.RossCity;
 
@@ -44,7 +44,8 @@ public final class CoronaSites {
 
     /** Reserve overhead clearance for the separate creative test platform as well. */
     public static boolean nearCreativeLanding(int x, int z, int reach) {
-        return Math.abs(x - Landing.CREATIVE_X) <= reach + 6 && Math.abs(z - Landing.CREATIVE_Z) <= reach + 6;
+        return Math.abs(x - InstituteLanding.CREATIVE_X) <= reach + 6
+            && Math.abs(z - InstituteLanding.CREATIVE_Z) <= reach + 6;
     }
 
     /** The stillness biome and starter resources stay independent of the new scenery layer. */
@@ -151,6 +152,8 @@ public final class CoronaSites {
             // to the region axes. NERV at the origin occupies only chunks -13 through 12.
             int cx = rx * 512 + 22 + rand.nextInt(468);
             int cz = rz * 512 + 22 + rand.nextInt(468);
+            // Even a fallback must not replace a paired lift site. Persisted sites still take precedence.
+            if (RossCity.overlapsDowntown(cx, cz)) continue;
             int score = 0;
             for (int x = -128; x <= 128; x += 128) {
                 for (int z = -112; z <= 112; z += 112) {
@@ -170,7 +173,7 @@ public final class CoronaSites {
         return fallback;
     }
 
-    private static Plan plan(CoronaData data, long seed, int rx, int rz) {
+    private static Plan plan(CoronaSavedData data, long seed, int rx, int rz) {
         long id = key(rx, rz);
         Site site = data.sites.get(id);
         if (site != null) return site.plan;
@@ -196,7 +199,7 @@ public final class CoronaSites {
         return false;
     }
 
-    private static Site reserve(CoronaData data, WorldServer world, Plan plan) {
+    private static Site reserve(CoronaSavedData data, WorldServer world, Plan plan) {
         // Legacy terrain can cover part of the best campus. Try the rest of this same region
         // before retiring it. The locator and generator must commit to the very same alternate.
         Plan chosen = occupied(world, plan)
@@ -211,7 +214,7 @@ public final class CoronaSites {
 
     public static boolean stamp(World world, Block[] blocks, byte[] metadata, int chunkX, int chunkZ) {
         if (!(world instanceof WorldServer server) || world.isRemote) return false;
-        CoronaData data = CoronaData.get(world);
+        CoronaSavedData data = CoronaSavedData.get(world);
         Plan plan = plan(data, world.getSeed(), Math.floorDiv(chunkX, 512), Math.floorDiv(chunkZ, 512));
         if (plan == null) return false;
         int slot = plan.slot(chunkX, chunkZ);
@@ -221,19 +224,19 @@ public final class CoronaSites {
         if (site.retired) return false;
         slot = site.plan.slot(chunkX, chunkZ);
         if (slot < 0) return false;
-        InstituteTemplate.stamp(blocks, metadata, site, slot, site.age(CoronaData.now(world)));
+        InstituteTemplate.stamp(blocks, metadata, site, slot, site.age(CoronaSavedData.now(world)));
         data.markDirty();
         return true;
     }
 
     static void locate(WorldServer world, EntityPlayer player, ItemStack item) {
         if (!(world.provider instanceof WorldProviderRoss123b)) {
-            Corona.say(player, "ross_only");
+            CoronaLoader.say(player, "ross_only");
             return;
         }
         int x = MathHelper.floor_double(player.posX);
         int z = MathHelper.floor_double(player.posZ);
-        CoronaData data = CoronaData.get(world);
+        CoronaSavedData data = CoronaSavedData.get(world);
         NBTTagCompound tag = item.hasTagCompound() ? item.getTagCompound() : new NBTTagCompound();
         boolean next = player.isSneaking() && tag.hasKey("LastTower");
         Site previous = next ? data.sites.get(tag.getLong("LastTower")) : null;
@@ -241,7 +244,7 @@ public final class CoronaSites {
         Plan tower = nearestAfter(world, data, x, z, after);
         if (tower == null && after != null) tower = nearestAfter(world, data, x, z, null);
         if (tower == null) {
-            Corona.say(player, "no_signal");
+            CoronaLoader.say(player, "no_signal");
             return;
         }
         tag.setLong("LastTower", tower.id());
@@ -249,10 +252,10 @@ public final class CoronaSites {
         tag.setInteger("SignalZ", tower.towerZ());
         item.setTagCompound(tag);
         player.inventory.markDirty();
-        Corona.say(player, "signal", tower.towerX(), tower.towerZ(), (int) Math.sqrt(tower.distance(x, z)));
+        CoronaLoader.say(player, "signal", tower.towerX(), tower.towerZ(), (int) Math.sqrt(tower.distance(x, z)));
     }
 
-    private static Plan nearestAfter(WorldServer world, CoronaData data, int x, int z, Plan after) {
+    private static Plan nearestAfter(WorldServer world, CoronaSavedData data, int x, int z, Plan after) {
         int rx = Math.floorDiv(x, REGION);
         int rz = Math.floorDiv(z, REGION);
         Comparator<Plan> order = Comparator.comparingLong((Plan p) -> p.distance(x, z))

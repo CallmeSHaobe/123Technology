@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.gtnewhorizon.gtnhlib.util.CoordinatePacker;
-import com.newmaa.othtech.machine.blacksun.BlackSunFrame;
+import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunBlueprintHost;
 
 import blockrenderer6343.client.renderer.WorldSceneRenderer;
 import blockrenderer6343.client.utils.BRUtil;
@@ -28,7 +28,7 @@ public abstract class BlackSunPreviewMaterialsMixin {
         CallbackInfoReturnable<List<ItemStack>> result) {
         if (renderer.world
             .getTileEntity(MB_PLACE_POS.x, MB_PLACE_POS.y, MB_PLACE_POS.z) instanceof IGregTechTileEntity tile
-            && tile.getMetaTileEntity() instanceof BlackSunFrame frame
+            && tile.getMetaTileEntity() instanceof BlackSunBlueprintHost frame
             && renderer.renderedBlocks
                 .contains(CoordinatePacker.pack(MB_PLACE_POS.x, MB_PLACE_POS.y, MB_PLACE_POS.z))) {
             ItemStack upgrade = frame.getPreviewSlotItem();

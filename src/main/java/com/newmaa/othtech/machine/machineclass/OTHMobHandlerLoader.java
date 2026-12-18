@@ -15,6 +15,12 @@
  *
  * You should have received a copy of the GNU Lesser General Public License
  * along with this library. If not, see <https://www.gnu.org/licenses/>.
+ *
+ * 123Technology modifications to kubatech/loaders/MobHandlerLoader.java:
+ * 2025-03-02: Adapted mob recipes for the Mega EEC.
+ * 2026-12-15: Updated custom mob registration and MobsInfo event handling.
+ * The original notice above is retained. This modified version is distributed
+ * under GNU GPL version 3. See META-INF/licenses/KubaTech-NOTICE.txt.
  * spotless:on
  */
 

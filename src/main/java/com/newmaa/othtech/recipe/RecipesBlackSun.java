@@ -15,9 +15,8 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.OTHItemList;
-import com.newmaa.othtech.common.blacksun.BlackSunItems;
-import com.newmaa.othtech.common.dimensions.corona.Corona;
-import com.newmaa.othtech.common.dimensions.solar.SolarWorld;
+import com.newmaa.othtech.common.dimensions.corona.CoronaLoader;
+import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.utils.RecipeStacks;
 
@@ -33,8 +32,8 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.recipe.Scanning;
 
-/** Black Sun construction and singularity growth medium. Metal shaping is registered by SolaronProcessing. */
-final class RecipesBlackSun implements IRecipePool {
+/** Black Sun construction and singularity growth medium. Metal shaping is registered by RecipesSolaron. */
+public final class RecipesBlackSun implements IRecipePool {
 
     @Override
     public void loadRecipes() {
@@ -43,9 +42,9 @@ final class RecipesBlackSun implements IRecipePool {
         casings();
         fieldComponents();
         annihilatorUpgrades();
-        condensate("普通", 5, 256);
-        condensate("无瑕", 6, 64);
-        condensate("传奇", 7, 4);
+        condensate("普通", OTHItemList.SolarCrystal, 256);
+        condensate("无瑕", OTHItemList.SolarCrystalFlawless, 64);
+        condensate("传奇", OTHItemList.SolarCrystalExquisite, 4);
     }
 
     private static void exploration() {
@@ -62,7 +61,7 @@ final class RecipesBlackSun implements IRecipePool {
                     ore(OrePrefixes.foil, Materials.TengamAttuned, 8),
                     ore(OrePrefixes.screw, Materials.TengamAttuned, 4))
                 .fluidInputs(fluid("molten.mutatedlivingsolder", 288))
-                .itemOutputs(checked(new ItemStack(Corona.LOCATOR)))
+                .itemOutputs(checked(new ItemStack(CoronaLoader.LOCATOR)))
                 .duration(20 * SECONDS)
                 .eut(TierEU.UEV)
                 .addTo(RecipeMaps.assemblerRecipes));
@@ -89,7 +88,7 @@ final class RecipesBlackSun implements IRecipePool {
                     fluid("dimensionallytranscendentresidue", 4_000),
                     fluid("molten.infinity", 1_152),
                     fluid("molten.hypogen", 576))
-                .itemOutputs(checked(new ItemStack(Corona.GATE)))
+                .itemOutputs(checked(new ItemStack(CoronaLoader.GATE)))
                 .duration(120 * SECONDS)
                 .eut(TierEU.UMV)
                 .addTo(AssemblyLine));
@@ -107,7 +106,7 @@ final class RecipesBlackSun implements IRecipePool {
                     part(ItemList.Sensor_UMV, 2),
                     circuit(Materials.UMV, 4),
                     ore(OrePrefixes.plate, OTHMaterials.Solaron, 16),
-                    BlackSunItems.part(5, 4),
+                    part(OTHItemList.SolarCrystal, 4),
                     external("bartworks", "BW_TieredGlass", 8, 4),
                     part(ItemList.SuperconductorComposite, 32),
                     ore(OrePrefixes.screw, Materials.TengamAttuned, 32),
@@ -118,7 +117,7 @@ final class RecipesBlackSun implements IRecipePool {
                     fluid("molten.tengampurified", 2_304),
                     fluid("molten.superconductoruivbase", 2_304),
                     fluid("oth.blacksun.solaron", 1_152))
-                .itemOutputs(checked(new ItemStack(SolarWorld.FIELD_GENERATOR)))
+                .itemOutputs(checked(new ItemStack(SolarCoreLoader.FIELD_GENERATOR)))
                 .duration(90 * SECONDS)
                 .eut(TierEU.UMV)
                 .addTo(AssemblyLine));
@@ -142,7 +141,7 @@ final class RecipesBlackSun implements IRecipePool {
                     part(ItemList.Field_Generator_UMV, 2),
                     circuit(Materials.UMV, 4),
                     ore(OrePrefixes.plate, OTHMaterials.Solaron, 16),
-                    BlackSunItems.part(5, 4),
+                    part(OTHItemList.SolarCrystal, 4),
                     ore(OrePrefixes.rotor, Materials.StellarAlloy, 8),
                     part(ItemList.SuperconductorComposite, 32),
                     ore(OrePrefixes.screw, Materials.StellarAlloy, 32),
@@ -175,7 +174,7 @@ final class RecipesBlackSun implements IRecipePool {
                     part(ItemList.Electric_Pump_UMV, 4),
                     circuit(Materials.UMV, 8),
                     ore(OrePrefixes.plateDouble, OTHMaterials.Solaron, 8),
-                    BlackSunItems.part(6, 4),
+                    part(OTHItemList.SolarCrystalFlawless, 4),
                     part(ItemList.EnergisedTesseract, 4),
                     part(ItemList.SuperconductorComposite, 32),
                     ore(OrePrefixes.bolt, OTHMaterials.Solaron, 32),
@@ -206,7 +205,7 @@ final class RecipesBlackSun implements IRecipePool {
                     part(ItemList.Sensor_UMV, 3),
                     circuit(Materials.UMV, 8),
                     ore(OrePrefixes.plateDouble, OTHMaterials.Solaron, 12),
-                    BlackSunItems.part(6, 6),
+                    part(OTHItemList.SolarCrystalFlawless, 6),
                     part(ItemList.EnergisedTesseract, 6),
                     part(ItemList.SuperconductorComposite, 48),
                     ore(OrePrefixes.screw, Materials.SpaceTime, 24),
@@ -238,7 +237,7 @@ final class RecipesBlackSun implements IRecipePool {
                     part(ItemList.Field_Generator_UMV, 3),
                     circuit(Materials.UMV, 6),
                     ore(OrePrefixes.plate, OTHMaterials.Solaron, 24),
-                    BlackSunItems.part(6, 3),
+                    part(OTHItemList.SolarCrystalFlawless, 3),
                     ore(OrePrefixes.rotor, Materials.Infinity, 6),
                     part(ItemList.SuperconductorComposite, 32),
                     ore(OrePrefixes.bolt, OTHMaterials.Solaron, 24),
@@ -317,7 +316,7 @@ final class RecipesBlackSun implements IRecipePool {
                     part(ItemList.Electric_Motor_UMV, 4),
                     part(ItemList.Robot_Arm_UMV, 1),
                     part(ItemList.Sensor_UMV, 1),
-                    BlackSunItems.part(6, 1),
+                    part(OTHItemList.SolarCrystalFlawless, 1),
                     ore(OrePrefixes.circuit, Materials.UMV, 1),
                     ore(OrePrefixes.plate, OTHMaterials.Solaron, 6),
                     part(ItemList.MetaMaterial_Shielding2, 1),
@@ -367,7 +366,7 @@ final class RecipesBlackSun implements IRecipePool {
                     ore(OrePrefixes.plate, OTHMaterials.Solaron, 32),
                     ore(OrePrefixes.stickLong, OTHMaterials.Solaron, 16),
                     ore(OrePrefixes.bolt, OTHMaterials.Solaron, 32),
-                    BlackSunItems.part(8, 16),
+                    ore(OrePrefixes.dust, OTHMaterials.SolarCoreCrystal, 16),
                     part(ItemList.Emitter_UIV, 2),
                     part(ItemList.Sensor_UIV, 2),
                     part(ItemList.SuperconductorComposite, 16),
@@ -391,8 +390,8 @@ final class RecipesBlackSun implements IRecipePool {
                     external("gregtech", "gt.blockmachines", 15470, 16),
                     external("dreamcraft", "RadoxPolymerLens", 0, 8),
                     part(ItemList.Circuit_Silicon_Wafer7, 4),
-                    BlackSunItems.part(5, 8),
-                    BlackSunItems.part(6, 4),
+                    part(OTHItemList.SolarCrystal, 8),
+                    part(OTHItemList.SolarCrystalFlawless, 4),
                     part(ItemList.Circuit_Parts_DiodeXSMD, 32),
                     part(ItemList.Emitter_UMV, 4),
                     part(ItemList.Sensor_UMV, 4))
@@ -441,7 +440,7 @@ final class RecipesBlackSun implements IRecipePool {
                     external("tectech", "tile.spatiallyTranscendentGravitationalLens", 0, 4),
                     part(OTHItemList.SolarCrystalLightGuide, 4),
                     ore(OrePrefixes.ring, Materials.TranscendentMetal, 8),
-                    BlackSunItems.part(6, 4),
+                    part(OTHItemList.SolarCrystalFlawless, 4),
                     external("miscutils", "itemFoilChromaticGlass", 0, 24),
                     ore(OrePrefixes.foil, Materials.TranscendentMetal, 16),
                     part(ItemList.Sensor_UMV, 2),
@@ -531,7 +530,7 @@ final class RecipesBlackSun implements IRecipePool {
                     part(ItemList.Emitter_UMV, 4),
                     part(ItemList.Electric_Pump_UMV, 4),
                     circuit(Materials.UMV, 4),
-                    BlackSunItems.part(6, 4),
+                    part(OTHItemList.SolarCrystalFlawless, 4),
                     ore(OrePrefixes.plateDouble, OTHMaterials.Solaron, 8),
                     part(ItemList.EnergisedTesseract, 4),
                     part(ItemList.SuperconductorComposite, 32),
@@ -561,7 +560,7 @@ final class RecipesBlackSun implements IRecipePool {
                     part(ItemList.Emitter_UXV, 4),
                     part(ItemList.Electric_Pump_UXV, 4),
                     circuit(Materials.UXV, 4),
-                    BlackSunItems.part(7, 2),
+                    part(OTHItemList.SolarCrystalExquisite, 2),
                     ore(OrePrefixes.plateDouble, OTHMaterials.Solaron, 16),
                     part(ItemList.EnergisedTesseract, 8),
                     part(ItemList.SuperconductorComposite, 64),
@@ -581,7 +580,7 @@ final class RecipesBlackSun implements IRecipePool {
         register(
             "20 日核凝晶观察窗",
             () -> GTValues.RA.stdBuilder()
-                .itemInputs(external("bartworks", "BW_TieredGlass", 8, 4), BlackSunItems.part(5, 4))
+                .itemInputs(external("bartworks", "BW_TieredGlass", 8, 4), part(OTHItemList.SolarCrystal, 4))
                 .fluidInputs(fluid("oth.blacksun.solaron", 1_152))
                 .itemOutputs(part(OTHItemList.SolarCrystalWindow, 4))
                 .duration(10 * SECONDS)
@@ -602,7 +601,7 @@ final class RecipesBlackSun implements IRecipePool {
                     part(ItemList.Emitter_UXV, 4),
                     part(ItemList.Robot_Arm_UXV, 4),
                     circuit(Materials.UXV, 4),
-                    BlackSunItems.part(7, 4),
+                    part(OTHItemList.SolarCrystalExquisite, 4),
                     ore(OrePrefixes.plateDouble, OTHMaterials.Solaron, 16),
                     part(ItemList.EnergisedTesseract, 8),
                     part(ItemList.SuperconductorComposite, 64),
@@ -614,7 +613,7 @@ final class RecipesBlackSun implements IRecipePool {
                     fluid("protomatter", 32_000),
                     fluid("molten.superconductorumvbase", 4_608),
                     fluid("molten.shirabon", 1_152))
-                .itemOutputs(checked(BlackSunItems.part(11, 1)))
+                .itemOutputs(part(OTHItemList.PhaseConjugateCore, 1))
                 .duration(240 * SECONDS)
                 .eut(TierEU.UXV)
                 .addTo(AssemblyLine));
@@ -634,7 +633,7 @@ final class RecipesBlackSun implements IRecipePool {
                     part(ItemList.Sensor_UXV, 2),
                     part(ItemList.Emitter_UXV, 2),
                     circuit(Materials.UXV, 2),
-                    BlackSunItems.part(6, 4),
+                    part(OTHItemList.SolarCrystalFlawless, 4),
                     ore(OrePrefixes.stickLong, OTHMaterials.Solaron, 8),
                     ore(OrePrefixes.ring, Materials.SpaceTime, 8),
                     part(ItemList.EnergisedTesseract, 4),
@@ -664,7 +663,7 @@ final class RecipesBlackSun implements IRecipePool {
                     part(ItemList.Emitter_UXV, 2),
                     circuit(Materials.MAX, 2),
                     ore(OrePrefixes.plate, Materials.MHDCSM, 8),
-                    BlackSunItems.part(7, 2),
+                    part(OTHItemList.SolarCrystalExquisite, 2),
                     ore(OrePrefixes.plateDouble, OTHMaterials.Solaron, 12),
                     ore(OrePrefixes.ring, Materials.SpaceTime, 8),
                     ore(OrePrefixes.screw, Materials.SpaceTime, 24),
@@ -680,14 +679,12 @@ final class RecipesBlackSun implements IRecipePool {
                 .addTo(AssemblyLine));
     }
 
-    private static void condensate(String grade, int meta, int count) {
-        // Separate recipes prevent mixing grades. The normal grade costs four full stacks.
+    private static void condensate(String grade, OTHItemList crystal, int count) {
+        // Keep grades separate. RecipeStacks.exact caps the normal grade's 256 crystals at 64.
         register(
             "31 日核简并凝聚液 · " + grade,
             () -> GTValues.RA.stdBuilder()
-                .itemInputsUnsafe(
-                    checked(BlackSunItems.part(meta, count)),
-                    ore(OrePrefixes.dust, Materials.SpaceTime, 4))
+                .itemInputsUnsafe(checked(crystal.get(count)), ore(OrePrefixes.dust, Materials.SpaceTime, 4))
                 .fluidInputs(
                     fluid("molten.cosmicneutronium", 576),
                     fluid("molten.transcendentmetal", 288),

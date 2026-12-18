@@ -64,11 +64,13 @@ dependencies {
     add(regressionSources.implementationConfigurationName, "com.paulscode:soundsystem:20120107")
 }
 val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTaskName) {
-    source("src/main/java/com/newmaa/othtech/machine/blacksun/BlackSunMath.java")
-    source("src/main/java/com/newmaa/othtech/client/BlackSunAnimation.java")
+    source("src/main/java/com/newmaa/othtech/machine/machineclass/blacksun/BlackSunMath.java")
+    source("src/main/java/com/newmaa/othtech/client/effects/BlackSunAnimation.java")
     source("src/main/java/com/newmaa/othtech/client/StartupShaderReload.java")
     source("src/main/java/com/newmaa/othtech/common/dimensions/antimonia/farlands/AntimoniaFarLands.java")
     source("src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossTerrain.java")
+    source("src/main/java/com/newmaa/othtech/common/dimensions/dogma/CentralDogmaTransit.java")
+    source("src/main/java/com/newmaa/othtech/common/dimensions/geofront/NorthTransit.java")
     source("src/main/java/com/newmaa/othtech/common/entity/droneclass/FlightDynamics.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiAction.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBlink.java")
@@ -87,13 +89,10 @@ val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTa
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiSearchContext.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiSearchRouter.java")
     source("src/main/java/com/newmaa/othtech/common/dialogue/AyanamiWebSearch.java")
-    source("src/main/java/com/newmaa/othtech/common/render/eva/RenderAyanamiRig.java")
-    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiQuiet.java")
-    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiPortrait.java")
-    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiExpression.java")
+    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiModel.java")
+    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiPose.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiWalk.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiRecovery.java")
-    source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiSkirt.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBounds.java")
     source("src/main/java/com/newmaa/othtech/common/recipemap/AssemblyItemAllocation.java")
     source("src/main/java/com/newmaa/othtech/utils/ShapeLoader.java")
@@ -140,7 +139,7 @@ val angelicaStartupCheck = tasks.register<JavaExec>("angelicaStartupCheck") {
 }
 val ayanamiRigCheck = tasks.register<JavaExec>("ayanamiRigCheck") {
     group = "verification"
-    description = "Verify Ayanami OBJ bindings and animation keyframe sampling offline."
+    description = "Verify Ayanami bindings and animation keyframe sampling offline."
     dependsOn(compileRegression)
     classpath = regressionSources.runtimeClasspath + files("src/main/resources")
     mainClass.set("com.newmaa.othtech.common.render.AyanamiRigCheck")
@@ -150,7 +149,7 @@ val vboSources = sourceSets.create("vboCheck") {
     val main = sourceSets.main.get()
     // GTNH's runtime may substitute LWJGL 3; Pbuffer belongs to the LWJGL 2 compile API.
     compileClasspath = main.output + main.compileClasspath.filter {
-        it.name.startsWith("lwjgl-") || it.name.startsWith("log4j-")
+        it.name.startsWith("lwjgl-") || it.name.startsWith("log4j-") || it.name.startsWith("gson-")
     }
     runtimeClasspath = output + compileClasspath
 }
@@ -169,14 +168,14 @@ tasks.register<JavaExec>("ayanamiVboCheck") {
 }
 tasks.register<JavaExec>("ayanamiPortraitGlCheck") {
     group = "verification"
-    description = "Render PX40 from the shipped client streams and verify iris and lip visibility."
+    description = "Render the Ayanami model and verify blink visibility."
     val natives = tasks.named("extractNatives2")
     dependsOn(natives, vboSources.classesTaskName)
     javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(8)) })
     classpath = vboSources.runtimeClasspath
     systemProperty("java.library.path", natives.get().outputs.files.singleFile.absolutePath)
     mainClass.set("com.newmaa.othtech.common.render.eva.AyanamiPortraitGlCheck")
-    args(layout.buildDirectory.file("reports/ayanami/PX40-game.png").get().asFile.absolutePath)
+    args(layout.buildDirectory.file("reports/ayanami/Ayanami-game.png").get().asFile.absolutePath)
 }
 val ayanamiDialogueCheck = tasks.register<JavaExec>("ayanamiDialogueCheck") {
     group = "verification"
@@ -204,7 +203,23 @@ val blackSunCheck = tasks.register<JavaExec>("blackSunCheck") {
     description = "Verify Black Sun mass, life, wireless energy, breeding and polarization boundaries."
     dependsOn(compileRegression)
     classpath = regressionSources.runtimeClasspath
-    mainClass.set("com.newmaa.othtech.machine.blacksun.BlackSunCheck")
+    mainClass.set("com.newmaa.othtech.machine.machineclass.blacksun.BlackSunCheck")
+}
+// Only this forked JVM shadows the GT parent. Keep the fixture outside all mod source sets.
+val blackSunNbtClasspath = sourceSets.main.get().let { it.output.classesDirs + it.compileClasspath }
+val compileBlackSunNbtCheck = tasks.register<JavaCompile>("compileBlackSunNbtCheck") {
+    source(fileTree("src/regression/blacksun/nbt") { include("**/*.java") })
+    // This fixture is plain Java 8. Do not discover Jabel without the main compiler's plugin dependencies.
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("blackSunNbtCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+tasks.register<JavaExec>("blackSunNbtCheck") {
+    group = "verification"
+    description = "Round-trip legacy Black Sun NBT with an isolated replacement for the GT superclass."
+    classpath = files(compileBlackSunNbtCheck) + blackSunNbtClasspath
+    mainClass.set("BlackSunNbtCheck")
 }
 val antimoniaFarLandsCheck = tasks.register<JavaExec>("antimoniaFarLandsCheck") {
     group = "verification"
@@ -220,10 +235,36 @@ val rossTerrainCheck = tasks.register<JavaExec>("rossTerrainCheck") {
     mainClass.set("com.newmaa.othtech.common.dimensions.structure.ross123b.RossTerrainCheck")
     args(layout.buildDirectory.file("reports/ross123b/terrain.png").get().asFile.absolutePath)
 }
+val northTransitCheck = tasks.register<JavaExec>("northTransitCheck") {
+    group = "verification"
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.dimensions.geofront.NorthTransitCheck")
+}
+val dogmaTransitCheck = tasks.register<JavaExec>("dogmaTransitCheck") {
+    group = "verification"
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.dimensions.dogma.CentralDogmaTransitCheck")
+}
 tasks.named("check") {
     dependsOn(blackSunCheck)
-    dependsOn(rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
+    dependsOn(northTransitCheck, dogmaTransitCheck, rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
         ayanamiKeyVaultCheck, assemblyItemAllocationCheck, angelicaStartupCheck)
+}
+
+// Keep the GPL text in sync with the repository and ship the same notices in source archives.
+tasks.named<ProcessResources>("processResources") {
+    from("LICENSE") {
+        into("META-INF/licenses")
+        rename { "GPL-3.0.txt" }
+    }
+}
+tasks.named<Jar>("sourcesJar") {
+    from(tasks.named("processResources")) {
+        include("META-INF/licenses/**")
+        duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    }
 }
 
 // Isolate only the Java 8 AAC decoder; do not install JAAD's global Java Sound providers.

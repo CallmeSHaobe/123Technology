@@ -27,15 +27,15 @@ final class SolarTerrain {
         int dz = z - gateZ;
         if (dx == 0 && dz == 0) return;
 
-        long salt = SolarBiomes.mix(seed ^ SALT, gx, gz);
+        long salt = WorldChunkManagerSolarCore.mix(seed ^ SALT, gx, gz);
         Random random = new Random(salt);
-        int kind = SolarBiomes.at(seed, x, z).index;
+        int kind = WorldChunkManagerSolarCore.at(seed, x, z).index;
         boolean approach = Math.abs(dx) + Math.abs(dz) == 64;
         if (!approach && random.nextInt(100) >= DENSITY[kind]) return;
 
         // Two upper and two lower shelves flank each landing, with one small ruin on a lower shelf.
         int direction = dx > 0 ? 0 : dz > 0 ? 1 : dx < 0 ? 2 : 3;
-        int turn = (int) SolarBiomes.mix(seed ^ SALT, gateX, gateZ) & 3;
+        int turn = (int) WorldChunkManagerSolarCore.mix(seed ^ SALT, gateX, gateZ) & 3;
         boolean ruin = approach ? direction == turn : random.nextInt(32) == 0;
         boolean upper = approach ? ((direction + turn) & 1) != 0 : !ruin && random.nextBoolean();
         if (CoronaSites.nearCreativeLanding(x, z, 31)) upper = false;
@@ -56,7 +56,18 @@ final class SolarTerrain {
                 int i = swap ? v - cz : u - cx;
                 int j = swap ? u - cx : v - cz;
                 int base = ((u & 15) << 12) | ((v & 15) << 8);
-                column(blocks, metadata, base, i, j, cy, radius, kind, phase, SolarBiomes.mix(salt, u, v), ruin);
+                column(
+                    blocks,
+                    metadata,
+                    base,
+                    i,
+                    j,
+                    cy,
+                    radius,
+                    kind,
+                    phase,
+                    WorldChunkManagerSolarCore.mix(salt, u, v),
+                    ruin);
             }
         }
         if (ruin) SolarRemnants.draw(blocks, metadata, startX, startZ, cx, cy, cz, salt);
@@ -78,7 +89,7 @@ final class SolarTerrain {
                     int d = Math.abs(u - cx) + Math.abs(v - cz);
                     if (d > radius) continue;
                     int base = ((u & 15) << 12) | ((v & 15) << 8);
-                    fill(blocks, base, cy - (radius - d), cy + (radius - d) / 2, SolarWorld.ROCK);
+                    fill(blocks, base, cy - (radius - d), cy + (radius - d) / 2, SolarCoreLoader.ROCK);
                 }
             }
         }
@@ -96,7 +107,7 @@ final class SolarTerrain {
             + (noise & 7) * 0.012;
         if (ruin) {
             if (edge > 0 || (Math.abs(i) <= 5 && Math.abs(j) <= 5)) {
-                fill(blocks, base, cy - 2 - (int) (4 * Math.max(0, edge)), cy, SolarWorld.ROCK);
+                fill(blocks, base, cy - 2 - (int) (4 * Math.max(0, edge)), cy, SolarCoreLoader.ROCK);
             }
             return;
         }
@@ -105,13 +116,13 @@ final class SolarTerrain {
         int depth = 1 + (int) (edge * radius * 0.18);
         int bottom = cy - depth;
         int top = cy + depth / 2;
-        Block stone = SolarWorld.ROCK;
+        Block stone = SolarCoreLoader.ROCK;
         switch (kind) {
             case 1 -> {
                 // Inverted basalt fingers with hot tips.
                 double peak = Math.max(0, Math.cos(11 * u + phase) * Math.cos(12 * v));
                 bottom -= (int) (edge * (4 + 13 * peak));
-                fill(blocks, base, bottom, bottom + 2, SolarWorld.HOT_ROCK);
+                fill(blocks, base, bottom, bottom + 2, SolarCoreLoader.HOT_ROCK);
             }
             case 2 -> {
                 // Curved ribs with a narrow slot between the two banks.
@@ -123,7 +134,7 @@ final class SolarTerrain {
                 int step = 3 * (int) Math.floor(2 * u + v);
                 bottom += step - depth;
                 top += step;
-                fill(blocks, base, cy + step - 1, cy + step - 1, SolarWorld.HOT_ROCK);
+                fill(blocks, base, cy + step - 1, cy + step - 1, SolarCoreLoader.HOT_ROCK);
             }
             case 4 -> {
                 // Amber glass tips give the spires depth without generating extra harvestable large clusters.
@@ -131,7 +142,7 @@ final class SolarTerrain {
                 double facet = Math.abs(Math.sin(8 * u + phase)) + Math.abs(Math.sin(9 * v));
                 top += (int) (edge * Math.max(0, 15 - 13 * facet));
                 if (top > cy + 3) {
-                    stone = SolarWorld.HOT_ROCK;
+                    stone = SolarCoreLoader.HOT_ROCK;
                     for (int y = top - 1; y <= top; y++) {
                         if (blocks[base + y] != null) continue;
                         blocks[base + y] = Blocks.stained_glass;
@@ -143,7 +154,7 @@ final class SolarTerrain {
                 if (edge > 0.48) return;
                 bottom = cy + (int) (5 * u);
                 top = bottom + 1;
-                stone = SolarWorld.HOT_ROCK;
+                stone = SolarCoreLoader.HOT_ROCK;
             }
             default -> {
                 int tilt = (int) (3 * u + 2 * v);
@@ -155,7 +166,7 @@ final class SolarTerrain {
         if ((kind == 2 || kind == 4) && (noise & 0x7F00) == 0
             && blocks[base + top + 1] == null
             && blocks[base + top] == stone) {
-            blocks[base + top + 1] = SolarWorld.FLORA[kind == 2 ? 3 : 4];
+            blocks[base + top + 1] = SolarCoreLoader.FLORA[kind == 2 ? 3 : 4];
         }
     }
 

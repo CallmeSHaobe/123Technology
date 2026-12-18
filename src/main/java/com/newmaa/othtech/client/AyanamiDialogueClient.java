@@ -157,48 +157,33 @@ public final class AyanamiDialogueClient {
     }
 
     public static String speechFor(EntityAyanami entity) {
-        Speech line = visibleSpeechFor(entity);
-        return line == null ? "" : line.text;
-    }
-
-    /** The same visibility decision drives both the bubble and the mouth, including ambient lines. */
-    public static Speech visibleSpeechFor(EntityAyanami entity) {
         EntityPlayer viewer = Minecraft.getMinecraft().thePlayer;
         double range = AyanamiDialogueNetwork.BUBBLE_RANGE;
         if (!entity.isEntityAlive() || viewer == null
             || viewer.worldObj != entity.worldObj
             || speechWorld != entity.worldObj
-            || viewer.getDistanceSqToEntity(entity) > range * range) return null;
+            || viewer.getDistanceSqToEntity(entity) > range * range) return "";
         long now = System.nanoTime();
         Speech line = DIALOGUE.get(entity.getEntityId());
-        if (visible(line, entity, now)) return line;
+        if (visible(line, entity, now)) return line.text;
         line = !entity.isInDialogue() ? AMBIENT.get(entity.getEntityId()) : null;
-        return visible(line, entity, now) ? line : null;
+        return visible(line, entity, now) ? line.text : "";
     }
 
     private static boolean visible(Speech line, EntityAyanami entity, long now) {
         return line != null && line.speaker == entity && now - line.until < 0;
     }
 
-    public static final class Speech {
+    private static final class Speech {
 
         private final EntityAyanami speaker;
         public final String text;
         private final long until;
-        private final int startTick, speakingTicks;
 
         Speech(EntityAyanami speaker, String text, long until) {
             this.speaker = speaker;
             this.text = text;
             this.until = until;
-            startTick = speaker.ticksExisted;
-            // One authored phrase per ~12 characters. Keep short replies from talking for the entire reading time.
-            speakingTicks = Math.max(1, (text.codePointCount(0, text.length()) + 11) / 12) * 44;
-        }
-
-        public float speechTick(float partialTick) {
-            float age = (speaker.ticksExisted - startTick) + partialTick;
-            return age >= 0 && age < speakingTicks ? age : -1;
         }
     }
 

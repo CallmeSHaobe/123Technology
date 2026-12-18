@@ -12,41 +12,39 @@ import com.newmaa.othtech.common.dimensions.ResourcesDimensions;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import galaxyspace.core.render.sky.SkyProviderBase;
-import micdoodle8.mods.galacticraft.api.galaxies.Planet;
 
 @SideOnly(Side.CLIENT)
-public class SkyProviderAntimonia extends SkyProviderBase implements ResourcesDimensions {
+public class SkyProviderAntimonia extends ShaderAwareSky implements ResourcesDimensions {
 
-    private static final AntimoniaBlackHole BLACK_HOLE = new AntimoniaBlackHole();
+    static final AntimoniaBlackHoleRenderer BLACK_HOLE = new AntimoniaBlackHoleRenderer();
     // 美术半径，单位与星图 unScaledDistance 一致。锑星轨道 0.5，暗影视直径约 57°。
-    private static final double SHADOW_RADIUS = 0.27;
-    private static final double ROSS_RADIUS = 0.145;
+    static final double SHADOW_RADIUS = 0.27;
+    private static final double ROSS_HALF_SIZE = 0.145;
+    // 123b 的 64 像素贴图中星体占 58 像素；星图中月面与行星直径为 29:158，不计红晕。
+    private static final double ROSS_DISC_FRACTION = 58.0 / 64;
+    private static final double MOON_RATIO = 29.0 / 158;
     private static final double SKY_DEPTH = 20;
 
-    private static double phase(Planet planet, double ticks) {
-        // 与 GC 星图相同的相位公式；改用世界时钟，关闭星图后仍继续公转。
-        return planet.getPhaseShift() + ticks / (200.0 * planet.getRelativeOrbitTime());
+    private void drawRoss(Minecraft mc, long ticks, float partialTicks, double innerOrbit) {
+        // 共转系中锑罗斯在锑洞的反方位，月轨沿视线指向锑星，月面始终在前。
+        double outerOrbit = RegisterDimensions.planetRoss123b.getRelativeDistanceFromCenter().unScaledDistance;
+        double size = ROSS_HALF_SIZE * SKY_DEPTH / (outerOrbit - innerOrbit);
+        GL11.glRotatef(20, 1, 0, 0);
+        GL11.glPushMatrix();
+        try {
+            drawPlanet(mc, size);
+        } finally {
+            GL11.glPopMatrix();
+        }
+        if (shaderPass) bindSolid(mc);
+        double scale = size * ROSS_DISC_FRACTION * MOON_RATIO / BlackMoonRenderer.RADIUS;
+        GL11.glScaled(scale, scale, SKY_DEPTH / BlackMoonRenderer.DEPTH);
+        BlackMoonRenderer.draw(ticks, partialTicks, shaderPass);
+        GL11.glDisable(GL11.GL_TEXTURE_2D);
     }
 
-    private static void drawRoss(Minecraft mc, double time, double innerOrbit) {
-        Planet ross = RegisterDimensions.planetRoss123b;
-        double outerOrbit = ross.getRelativeDistanceFromCenter().unScaledDistance;
-        double delta = phase(ross, time) - phase(RegisterDimensions.planetAntimonia, time);
-        // 以锑星指向锑洞为零方位，在随内轨道旋转的参考系里求相对位置。
-        double inward = innerOrbit - outerOrbit * Math.cos(delta);
-        double across = outerOrbit * Math.sin(delta);
-        double distance = Math.hypot(inward, across);
-        if (distance < 1.0E-6) return;
-        double bearing = Math.atan2(across, inward);
-        double size = ROSS_RADIUS * SKY_DEPTH / distance;
-        double altitude = Math.toRadians(30 + 10 * Math.cos(bearing));
-        GL11.glRotated(180 - Math.toDegrees(bearing), 0, 1, 0);
-        GL11.glRotated(Math.toDegrees(altitude), 1, 0, 0);
-        // 把锑洞方向投影到贴图平面，原图受光侧在左上角。
-        double lightX = -Math.sin(bearing);
-        double lightY = Math.tan(Math.toRadians(40)) * Math.cos(altitude) - Math.sin(altitude) * Math.cos(bearing);
-        GL11.glRotated(Math.toDegrees(Math.atan2(lightY, lightX)) - 135, 0, 0, 1);
+    private static void drawPlanet(Minecraft mc, double size) {
+        GL11.glRotatef(-45, 0, 0, 1);
         GL11.glEnable(GL11.GL_TEXTURE_2D);
         GL11.glColor4f(1, 1, 1, 1);
         mc.getTextureManager()
@@ -95,11 +93,11 @@ public class SkyProviderAntimonia extends SkyProviderBase implements ResourcesDi
             GL11.glDisable(GL11.GL_TEXTURE_2D);
             GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
 
-            // 外轨道先画，合相时锑罗斯会被前景黑洞遮住。
+            long ticks = world.getTotalWorldTime();
             double orbit = RegisterDimensions.planetAntimonia.getRelativeDistanceFromCenter().unScaledDistance;
             GL11.glPushMatrix();
             try {
-                drawRoss(mc, world.getTotalWorldTime() + (double) partialTicks, orbit);
+                drawRoss(mc, ticks, partialTicks, orbit);
             } finally {
                 GL11.glPopMatrix();
             }
@@ -110,7 +108,7 @@ public class SkyProviderAntimonia extends SkyProviderBase implements ResourcesDi
                 GL11.glRotatef(-8.0F, 0, 0, 1);
                 double radius = SKY_DEPTH * SHADOW_RADIUS / orbit;
                 GL11.glScaled(radius, radius, SKY_DEPTH);
-                BLACK_HOLE.draw(mc, world.getTotalWorldTime(), partialTicks);
+                BLACK_HOLE.draw(mc, ticks, partialTicks, shaderPass);
             } finally {
                 GL11.glPopMatrix();
             }

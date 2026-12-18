@@ -11,6 +11,8 @@ import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.client.model.IModelCustom;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
 
 import com.newmaa.othtech.client.AngelicaStartupReload;
 import com.newmaa.othtech.client.AyanamiDialogueClient;
@@ -19,9 +21,12 @@ import com.newmaa.othtech.client.OTEMaterialRenderEffects;
 import com.newmaa.othtech.client.OTEVoidNexusClientEffects;
 import com.newmaa.othtech.client.PoweredElytraSpeedHud;
 import com.newmaa.othtech.client.PoweredElytraTrail;
+import com.newmaa.othtech.client.RossTheme;
 import com.newmaa.othtech.client.SpeakingStoneClient;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.deepseiko.TEDeepSeikoHolo;
+import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
+import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
 import com.newmaa.othtech.common.dimensions.sky.RossFogHandler;
 import com.newmaa.othtech.common.dimensions.sky.SkyProviderHandler;
@@ -56,6 +61,7 @@ import com.newmaa.othtech.common.render.misc.RenderPlayer;
 import com.newmaa.othtech.common.render.misc.RenderRiceBowl;
 import com.newmaa.othtech.common.render.misc.RenderRocketRenderOTH;
 import com.newmaa.othtech.common.render.misc.RenderSuicideDrone;
+import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.client.registry.RenderingRegistry;
@@ -87,15 +93,19 @@ public class ClientProxy extends CommonProxy {
         SkyProviderHandler sky = new SkyProviderHandler();
         this.register_event(sky);
         this.register_event(new RossFogHandler());
+        this.register_event(new RossTheme());
         MinecraftForge.EVENT_BUS.register(this);
     }
 
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
-        com.newmaa.othtech.common.dimensions.corona.Corona.clientInit();
-        com.newmaa.othtech.client.MachineEffects.init();
-        com.newmaa.othtech.machine.blacksun.OTEBlackSun.registerFronts();
+        if (OTHMaterials.OTHAxonium != null) {
+            OTHMaterials.OTHAxonium.renderer = new gregtech.common.render.items.InfinityRenderer();
+        }
+        com.newmaa.othtech.common.dimensions.corona.CoronaLoader.clientInit();
+        com.newmaa.othtech.client.effects.MachineEffects.init();
+        OTHBlackSunMachineBase.registerFronts();
         new RenderRocketRenderOTH();
 
         new ItemModelAyanamiRender();
@@ -152,12 +162,9 @@ public class ClientProxy extends CommonProxy {
     public void onBlackSunFluidStitch(TextureStitchEvent.Pre event) {
         if (event.map.getTextureType() == 1) OTEMaterialRenderEffects.registerIcons(event.map);
         if (event.map.getTextureType() != 0) return;
-        com.newmaa.othtech.client.ShaderPackStatus.invalidate();
-        com.newmaa.othtech.client.BlackSunEffects.invalidate();
-        for (String name : com.newmaa.othtech.common.blacksun.BlackSunItems.FLUIDS) {
-            var f = net.minecraftforge.fluids.FluidRegistry.getFluid("oth.blacksun." + name);
-            if (f != null) f.setIcons(event.map.registerIcon("123technology:blacksun/fluid_" + name));
-        }
+        com.newmaa.othtech.client.effects.ShaderPackStatus.invalidate();
+        com.newmaa.othtech.client.effects.BlackSunClientEffects.invalidate();
+        BlackSunFluids.registerIcons(event.map);
     }
 
     @SubscribeEvent
@@ -173,15 +180,23 @@ public class ClientProxy extends CommonProxy {
     @SubscribeEvent
     public void registerLclFluidIcons(TextureStitchEvent.Pre event) {
         if (event.map.getTextureType() != 0) return;
-        // GT/NEI multiply these grayscale sprites by the fluid color; the world block uses precolored sprites.
+        // GT/NEI and the raw ocean use grayscale sprites; the original orange block is precolored.
         lclFluidStillIcon = event.map.registerIcon("123technology:antimonia/stillLCLTintable");
         lclFluidFlowingIcon = event.map.registerIcon("123technology:antimonia/flowingLCLTintable");
     }
 
     @SubscribeEvent
     public void applyLclFluidIcons(TextureStitchEvent.Post event) {
-        if (event.map.getTextureType() != 0 || OTHMaterials.LCL == null || OTHMaterials.LCL.mFluid == null) return;
-        OTHMaterials.LCL.mFluid.setIcons(lclFluidStillIcon, lclFluidFlowingIcon);
+        if (event.map.getTextureType() != 0) return;
+        // Bind both providers before world sync, and refresh the current default on resource reload.
+        bindLclIcons(RossFluids.legacyLCL);
+        bindLclIcons(FluidRegistry.getFluid("lcl"));
+        if (OTHMaterials.LCL != null) bindLclIcons(OTHMaterials.LCL.mFluid);
+        if (OTHMaterials.RawLCL != null) bindLclIcons(OTHMaterials.RawLCL.mFluid);
+    }
+
+    private void bindLclIcons(Fluid fluid) {
+        if (fluid != null) fluid.setIcons(lclFluidStillIcon, lclFluidFlowingIcon);
     }
 
     @Override

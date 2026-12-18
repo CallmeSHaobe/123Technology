@@ -1,23 +1,22 @@
 package com.newmaa.othtech.recipe;
 
-import static com.Nxer.TwistSpaceTechnology.util.TSTUtils.setStackSize;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_LuV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UHV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UXV;
-import static com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_ZPM;
 import static com.google.common.math.LongMath.pow;
 import static com.newmaa.othtech.common.recipemap.Recipemaps.DeepSeikoAL;
 import static com.newmaa.othtech.common.recipemap.Recipemaps.DeepSeikoBEC;
 import static com.newmaa.othtech.utils.Utils.hasNullItem;
+import static com.newmaa.othtech.utils.Utils.setStackSize;
 import static gregtech.api.enums.ItemList.DysonSwarmModule;
-import static gregtech.api.enums.Mods.GTPlusPlus;
 import static gregtech.api.enums.Mods.GoodGenerator;
 import static gregtech.api.enums.Mods.GraviSuite;
 import static gregtech.api.enums.Mods.GregTech;
 import static gregtech.api.enums.Mods.PamsHarvestCraft;
 import static gregtech.api.enums.Mods.SuperSolarPanels;
+import static gregtech.api.enums.TierEU.RECIPE_LuV;
+import static gregtech.api.enums.TierEU.RECIPE_UHV;
 import static gregtech.api.enums.TierEU.RECIPE_UMV;
+import static gregtech.api.enums.TierEU.RECIPE_UV;
+import static gregtech.api.enums.TierEU.RECIPE_UXV;
+import static gregtech.api.enums.TierEU.RECIPE_ZPM;
 import static gregtech.api.util.GTModHandler.getModItem;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
 import static gregtech.api.util.GTRecipeBuilder.MINUTES;
@@ -65,9 +64,6 @@ import net.minecraftforge.oredict.OreDictionary;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
-import com.Nxer.TwistSpaceTechnology.common.api.ModItemHandler.ModItem;
-import com.Nxer.TwistSpaceTechnology.util.recipes.TST_RecipeBuilder;
 import com.dreammaster.block.BlockList;
 import com.dreammaster.item.NHItemList;
 import com.newmaa.othtech.OTHTechnology;
@@ -78,6 +74,8 @@ import com.newmaa.othtech.common.item.ItemLoader;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.machine.OTEDeepSeiko;
 import com.newmaa.othtech.utils.ExternalRecipeItems;
+import com.newmaa.othtech.utils.ModsEnum;
+import com.newmaa.othtech.utils.RecipeBuilder;
 import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;
 
@@ -864,7 +862,7 @@ public class RecipesDeepSeiko implements IRecipePool {
         int imported = specialRecipes.size();
         int copied = copyVisualAssemblyLine(specialOutputs);
         AL_LOG.info(
-            "DeepSeikoAL recipe pool filled with {} visual and {} TST special assembly line recipes",
+            "DeepSeikoAL recipe pool filled with {} visual and {} special assembly line recipes",
             copied,
             imported);
     }
@@ -998,7 +996,7 @@ public class RecipesDeepSeiko implements IRecipePool {
         final Fluid ic2coolant = FluidRegistry.getFluid(RecipeFluids.ic2FluidName(InternalName.fluidCoolant));
 
         {
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .fluidInputs(
                     Materials.SolderingAlloy.getMolten(8000),
                     Materials.Gold.getMolten(2000),
@@ -1016,7 +1014,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(TierEU.RECIPE_LuV)
                 .addTo(MASL);
 
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .fluidInputs(
                     Materials.SolderingAlloy.getMolten(8000),
                     Materials.Gold.getMolten(2000),
@@ -1033,7 +1031,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(TierEU.RECIPE_LuV)
                 .addTo(MASL);
 
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .fluidInputs(
                     Materials.SolderingAlloy.getMolten(64 * INGOTS),
                     Materials.Argon.getGas(1_000),
@@ -1055,7 +1053,7 @@ public class RecipesDeepSeiko implements IRecipePool {
 
         {
 
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 2),
@@ -1076,7 +1074,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(300000)
                 .duration(20 * 100)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 2),
@@ -1097,7 +1095,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(300000)
                 .duration(20 * 100)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 2),
@@ -1118,7 +1116,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(300000)
                 .duration(20 * 100)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 2),
@@ -1139,7 +1137,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(300000)
                 .duration(20 * 100)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 2),
@@ -1160,7 +1158,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(300000)
                 .duration(20 * 100)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 2),
@@ -1181,7 +1179,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(300000)
                 .duration(20 * 100)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 2),
@@ -1202,7 +1200,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(300000)
                 .duration(20 * 100)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 2),
@@ -1223,7 +1221,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(300000)
                 .duration(20 * 100)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 2),
@@ -1244,7 +1242,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(300000)
                 .duration(20 * 100)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 2),
@@ -1266,7 +1264,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .duration(20 * 100)
                 .addTo(MASL);
 
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     ItemList.Circuit_Board_Bio_Ultra.get(2),
@@ -1287,7 +1285,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(491520)
                 .duration(20 * 200)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     ItemList.Circuit_Board_Bio_Ultra.get(2),
@@ -1308,7 +1306,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(491520)
                 .duration(20 * 200)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     ItemList.Circuit_Board_Bio_Ultra.get(2),
@@ -1329,7 +1327,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(491520)
                 .duration(20 * 200)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     ItemList.Circuit_Board_Bio_Ultra.get(2),
@@ -1351,7 +1349,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .duration(20 * 200)
                 .addTo(MASL);
 
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 4),
@@ -1373,7 +1371,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(1966080)
                 .duration(20 * 300)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 4),
@@ -1395,7 +1393,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(1966080)
                 .duration(20 * 300)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 4),
@@ -1417,7 +1415,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(1966080)
                 .duration(20 * 300)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 4),
@@ -1439,7 +1437,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(1966080)
                 .duration(20 * 300)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 4),
@@ -1461,7 +1459,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(1966080)
                 .duration(20 * 300)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 4),
@@ -1483,7 +1481,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(1966080)
                 .duration(20 * 300)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 4),
@@ -1505,7 +1503,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(1966080)
                 .duration(20 * 300)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 4),
@@ -1527,7 +1525,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(1966080)
                 .duration(20 * 300)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 4),
@@ -1549,7 +1547,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(1966080)
                 .duration(20 * 300)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 4),
@@ -1571,7 +1569,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(1966080)
                 .duration(20 * 300)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 4),
@@ -1593,7 +1591,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(1966080)
                 .duration(20 * 300)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Tritanium, 4),
@@ -1619,23 +1617,32 @@ public class RecipesDeepSeiko implements IRecipePool {
         }
 
         {
-            TST_RecipeBuilder.builder()
-                .itemInputs(
-                    GTCMItemList.SolarSail.get(16),
-                    GTCMItemList.StellarConstructionFrameMaterial.get(4),
-                    GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UIV, 24),
-                    ItemList.Circuit_Wafer_QPIC.get(32),
-                    ItemList.Emitter_UMV.get(4),
-                    ItemList.Sensor_UMV.get(4))
-                .fluidInputs(new FluidStack(solderUEV, 144 * 256))
-                .itemOutputs(setStackSize(DysonSwarmModule.get(1), 16384))
-                .eut(100000000)
-                .duration(20 * 50)
-                .addTo(MASL);
+            boolean tst = ModsEnum.TwistSpaceTechnology.isModLoaded();
+            ItemStack sails = tst ? getModItem(ModsEnum.TwistSpaceTechnology.ID, "MetaItem01", 16, 9)
+                : OTHItemList.dustLookNEIM.get(16);
+            ItemStack frames = tst ? getModItem(ModsEnum.TwistSpaceTechnology.ID, "MetaItem01", 4, 17)
+                : OTHItemList.dustIrOsSmM.get(4);
+            if (hasNullItem(sails, frames)) {
+                AL_LOG.warn("Skipping Dyson swarm modules: missing solar sails or frame material");
+            } else {
+                RecipeBuilder.builder()
+                    .itemInputs(
+                        sails,
+                        frames,
+                        GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UIV, 24),
+                        ItemList.Circuit_Wafer_QPIC.get(32),
+                        ItemList.Emitter_UMV.get(4),
+                        ItemList.Sensor_UMV.get(4))
+                    .fluidInputs(new FluidStack(solderUEV, 144 * 256))
+                    .itemOutputs(setStackSize(DysonSwarmModule.get(1), 16384))
+                    .eut(100000000)
+                    .duration(20 * 50)
+                    .addTo(MASL);
+            }
         }
 
         {
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(24),
                     Materials.Neutronium.getNanite(1),
@@ -1651,7 +1658,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(RECIPE_UXV)
                 .duration(20 * 10)
                 .addTo(MASL);
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(10),
                     ItemRefer.Radiation_Protection_Plate.get(2),
@@ -1670,7 +1677,7 @@ public class RecipesDeepSeiko implements IRecipePool {
 
         {
 
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 64),
                     GTUtility.copyAmountUnsafe(6144, ItemList.Circuit_Parts_Crystal_Chip_Master.get(1)),
@@ -1689,7 +1696,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .duration(20 * 128)
                 .addTo(MASL);
 
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Infinity, 64),
                     GTUtility.copyAmountUnsafe(48912, ItemList.Circuit_Parts_Crystal_Chip_Master.get(1)),
@@ -1708,7 +1715,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .duration(20 * 256)
                 .addTo(MASL);
 
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     MaterialsElements.STANDALONE.HYPOGEN.getPlateDense(64),
                     GTUtility.copyAmountUnsafe(391296, ItemList.Circuit_Parts_Crystal_Chip_Master.get(1)),
@@ -1727,7 +1734,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .duration(20 * 512)
                 .addTo(MASL);
 
-            TST_RecipeBuilder.builder()
+            RecipeBuilder.builder()
                 .itemInputs(
                     MaterialsElements.STANDALONE.DRAGON_METAL.getBlock(64),
                     GTUtility.copyAmountUnsafe(3130368, ItemList.Circuit_Parts_Crystal_Chip_Master.get(1)),
@@ -1757,7 +1764,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                     GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Ledox, 1),
                     GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.CallistoIce, 1),
                     ItemList.Reactor_Coolant_Sp_6.get(1L),
-                    ModItem.getModItem(GTPlusPlus.ID, "itemScrewLaurenium", 12, 0),
+                    MaterialsAlloy.LAURENIUM.getScrew(12),
                     new Object[] { OrePrefixes.circuit.get(Materials.IV), 2L },
                     GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUHV, 2),
                     ItemList.Super_Chest_IV.get(1),
@@ -1776,7 +1783,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(1),
                     GTOreDictUnificator.get(OrePrefixes.plate, Materials.Osmiridium, 6),
-                    ModItem.getModItem(GTPlusPlus.ID, "itemScrewLaurenium", 12, 0),
+                    MaterialsAlloy.LAURENIUM.getScrew(12),
                     ItemList.Reactor_Coolant_Sp_6.get(1L),
                     GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUHV, 1))
                 .fluidInputs(
@@ -1959,29 +1966,10 @@ public class RecipesDeepSeiko implements IRecipePool {
 
         }
 
-        {
-            final ItemStack ME_Singularity = ModItem
-                .getModItem("appliedenergistics2", "item.ItemExtremeStorageCell.Singularity", 1);
-
-            final ItemStack[] plateList = new ItemStack[] { GTOreDictUnificator.get("boltShirabon", 2),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.WhiteDwarfMatter, 2),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.WhiteDwarfMatter, 8),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.WhiteDwarfMatter, 32),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.BlackDwarfMatter, 2),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.BlackDwarfMatter, 8),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.BlackDwarfMatter, 32),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.MHDCSM, 2),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.MHDCSM, 8) };
-
-            final ItemStack[] boltList = new ItemStack[] { GTOreDictUnificator.get("boltShirabon", 2),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.WhiteDwarfMatter, 2),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.WhiteDwarfMatter, 8),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.WhiteDwarfMatter, 32),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.BlackDwarfMatter, 2),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.BlackDwarfMatter, 8),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.BlackDwarfMatter, 32),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.MHDCSM, 2),
-                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.MHDCSM, 8) };
+        ItemStack ME_Singularity = ExternalRecipeItems.aeItem(1, ExternalRecipeItems.AeItem.SINGULARITY_CELL);
+        if (ME_Singularity == null) {
+            AL_LOG.warn("Skipping spatial field tiers 0-8: missing AE2 singularity cell");
+        } else {
             GTValues.RA.stdBuilder()
                 .itemInputs(
                     GTUtility.getIntegratedCircuit(1),
@@ -2000,7 +1988,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                     Materials.Space.getMolten(144 * 10),
                     Materials.SpaceTime.getMolten(144 * 10))
                 .itemOutputs(SpacetimeCompressionFieldGeneratorTier0.get(1))
-                .eut(com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV)
+                .eut(RECIPE_UMV)
                 .duration(20 * 4000)
                 .addTo(MASL);
 
@@ -2022,7 +2010,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                     Materials.Space.getMolten(144 * 20),
                     Materials.SpaceTime.getMolten(144 * 10))
                 .itemOutputs(SpacetimeCompressionFieldGeneratorTier1.get(1))
-                .eut(com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV)
+                .eut(RECIPE_UMV)
                 .duration(20 * 4000 * 2)
                 .addTo(MASL);
 
@@ -2044,7 +2032,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                     Materials.Space.getMolten(144 * 30),
                     Materials.SpaceTime.getMolten(144 * 10))
                 .itemOutputs(SpacetimeCompressionFieldGeneratorTier2.get(1))
-                .eut(com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV)
+                .eut(RECIPE_UMV)
                 .duration(20 * 4000 * 3)
                 .addTo(MASL);
 
@@ -2066,7 +2054,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                     Materials.Space.getMolten(144 * 40),
                     Materials.SpaceTime.getMolten(144 * 10))
                 .itemOutputs(SpacetimeCompressionFieldGeneratorTier3.get(1))
-                .eut(com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV)
+                .eut(RECIPE_UMV)
                 .duration(20 * 4000 * 4)
                 .addTo(MASL);
 
@@ -2088,7 +2076,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                     Materials.Space.getMolten(144 * 50),
                     Materials.SpaceTime.getMolten(144 * 10))
                 .itemOutputs(SpacetimeCompressionFieldGeneratorTier4.get(1))
-                .eut(com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV)
+                .eut(RECIPE_UMV)
                 .duration(20 * 4000 * 5)
                 .addTo(MASL);
 
@@ -2110,7 +2098,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                     Materials.Space.getMolten(144 * 60),
                     Materials.SpaceTime.getMolten(144 * 10))
                 .itemOutputs(SpacetimeCompressionFieldGeneratorTier5.get(1))
-                .eut(com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV)
+                .eut(RECIPE_UMV)
                 .duration(20 * 4000 * 6)
                 .addTo(MASL);
 
@@ -2132,7 +2120,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                     Materials.Space.getMolten(144 * 70),
                     Materials.SpaceTime.getMolten(144 * 10))
                 .itemOutputs(SpacetimeCompressionFieldGeneratorTier6.get(1))
-                .eut(com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV)
+                .eut(RECIPE_UMV)
                 .duration(20 * 4000 * 7)
                 .addTo(MASL);
 
@@ -2154,7 +2142,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                     Materials.Space.getMolten(144 * 80),
                     Materials.SpaceTime.getMolten(144 * 10))
                 .itemOutputs(SpacetimeCompressionFieldGeneratorTier7.get(1))
-                .eut(com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV)
+                .eut(RECIPE_UMV)
                 .duration(20 * 4000 * 8)
                 .addTo(MASL);
 
@@ -2176,9 +2164,31 @@ public class RecipesDeepSeiko implements IRecipePool {
                     Materials.Space.getMolten(144 * 90),
                     Materials.SpaceTime.getMolten(144 * 10))
                 .itemOutputs(SpacetimeCompressionFieldGeneratorTier8.get(1))
-                .eut(com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV)
+                .eut(RECIPE_UMV)
                 .duration(20 * 4000 * 9)
                 .addTo(MASL);
+        }
+
+        {
+            final ItemStack[] plateList = new ItemStack[] { GTOreDictUnificator.get("boltShirabon", 2),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.WhiteDwarfMatter, 2),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.WhiteDwarfMatter, 8),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.WhiteDwarfMatter, 32),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.BlackDwarfMatter, 2),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.BlackDwarfMatter, 8),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.BlackDwarfMatter, 32),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.MHDCSM, 2),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.MHDCSM, 8) };
+
+            final ItemStack[] boltList = new ItemStack[] { GTOreDictUnificator.get("boltShirabon", 2),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.WhiteDwarfMatter, 2),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.WhiteDwarfMatter, 8),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.WhiteDwarfMatter, 32),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.BlackDwarfMatter, 2),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.BlackDwarfMatter, 8),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.BlackDwarfMatter, 32),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.MHDCSM, 2),
+                GTOreDictUnificator.get(OrePrefixes.bolt, Materials.MHDCSM, 8) };
 
             {
                 final ItemStack baseCasing = tectech.thing.CustomItemList.EOH_Reinforced_Temporal_Casing.get(1);
@@ -2186,20 +2196,20 @@ public class RecipesDeepSeiko implements IRecipePool {
                 final ItemStack[] fusionReactors = new ItemStack[] { ItemList.FusionComputer_ZPMV.get(1),
                     ItemList.FusionComputer_ZPMV.get(2), ItemList.FusionComputer_ZPMV.get(3),
                     ItemList.FusionComputer_UV.get(1), ItemList.FusionComputer_UV.get(2),
-                    ItemList.FusionComputer_UV.get(3), ModItem.getModItem(GregTech.ID, "gt.blockmachines", 1, 965),
-                    ModItem.getModItem(GregTech.ID, "gt.blockmachines", 2, 965),
-                    ModItem.getModItem(GregTech.ID, "gt.blockmachines", 3, 965) };
+                    ItemList.FusionComputer_UV.get(3), getModItem(GregTech.ID, "gt.blockmachines", 1, 965),
+                    getModItem(GregTech.ID, "gt.blockmachines", 2, 965),
+                    getModItem(GregTech.ID, "gt.blockmachines", 3, 965) };
 
                 final ItemStack[] fusionCoils = new ItemStack[] {
-                    ModItem.getModItem(GoodGenerator.ID, "compactFusionCoil", 1, 1),
-                    ModItem.getModItem(GoodGenerator.ID, "compactFusionCoil", 2, 1),
-                    ModItem.getModItem(GoodGenerator.ID, "compactFusionCoil", 3, 1),
-                    ModItem.getModItem(GoodGenerator.ID, "compactFusionCoil", 1, 2),
-                    ModItem.getModItem(GoodGenerator.ID, "compactFusionCoil", 2, 2),
-                    ModItem.getModItem(GoodGenerator.ID, "compactFusionCoil", 3, 2),
-                    ModItem.getModItem(GoodGenerator.ID, "compactFusionCoil", 1, 3),
-                    ModItem.getModItem(GoodGenerator.ID, "compactFusionCoil", 2, 3),
-                    ModItem.getModItem(GoodGenerator.ID, "compactFusionCoil", 3, 3) };
+                    getModItem(GoodGenerator.ID, "compactFusionCoil", 1, 1),
+                    getModItem(GoodGenerator.ID, "compactFusionCoil", 2, 1),
+                    getModItem(GoodGenerator.ID, "compactFusionCoil", 3, 1),
+                    getModItem(GoodGenerator.ID, "compactFusionCoil", 1, 2),
+                    getModItem(GoodGenerator.ID, "compactFusionCoil", 2, 2),
+                    getModItem(GoodGenerator.ID, "compactFusionCoil", 3, 2),
+                    getModItem(GoodGenerator.ID, "compactFusionCoil", 1, 3),
+                    getModItem(GoodGenerator.ID, "compactFusionCoil", 2, 3),
+                    getModItem(GoodGenerator.ID, "compactFusionCoil", 3, 3) };
 
                 final ItemStack[] researchStuff = new ItemStack[] { baseCasing,
                     TimeAccelerationFieldGeneratorTier0.get(1), TimeAccelerationFieldGeneratorTier1.get(1),
@@ -2209,11 +2219,17 @@ public class RecipesDeepSeiko implements IRecipePool {
                     TimeAccelerationFieldGeneratorTier8.get(1) };
 
                 final ItemStack[] spectralComponents = new ItemStack[] {
-                    ModItem.getModItem(SuperSolarPanels.ID, "redcomponent", 64),
-                    ModItem.getModItem(SuperSolarPanels.ID, "greencomponent", 64),
-                    ModItem.getModItem(SuperSolarPanels.ID, "bluecomponent", 64) };
+                    getModItem(SuperSolarPanels.ID, "redcomponent", 64),
+                    getModItem(SuperSolarPanels.ID, "greencomponent", 64),
+                    getModItem(SuperSolarPanels.ID, "bluecomponent", 64) };
 
                 for (int absoluteTier = 0; absoluteTier < 9; absoluteTier++) {
+                    if (hasNullItem(fusionReactors[absoluteTier], fusionCoils[absoluteTier], spectralComponents)) {
+                        AL_LOG.warn(
+                            "Skipping time field tier {}: missing reactor, coil or spectral component",
+                            absoluteTier);
+                        continue;
+                    }
                     GTValues.RA.stdBuilder()
                         .itemInputs(
                             GTUtility.getIntegratedCircuit(absoluteTier + 1),
@@ -2243,7 +2259,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                             Materials.Time.getMolten(1_440 * (absoluteTier + 1)),
                             Materials.SpaceTime.getMolten(144 * 10))
                         .itemOutputs(researchStuff[absoluteTier + 1])
-                        .eut(com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV)
+                        .eut(RECIPE_UMV)
                         .duration((absoluteTier + 1) * 4_000 * 20)
                         .addTo(MASL);
                 }
@@ -2326,7 +2342,7 @@ public class RecipesDeepSeiko implements IRecipePool {
                             Materials.Space.getMolten(1_440 * (absoluteTier + 1)),
                             Materials.SpaceTime.getMolten(144 * 10))
                         .itemOutputs(researchStuff[absoluteTier + 1])
-                        .eut(com.Nxer.TwistSpaceTechnology.util.enums.TierEU.RECIPE_UMV)
+                        .eut(RECIPE_UMV)
                         .duration((absoluteTier + 1) * 4_000 * 20)
                         .addTo(MASL);
                 }

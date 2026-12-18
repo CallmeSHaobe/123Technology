@@ -184,7 +184,7 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
             @Override
             protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
                 if (mode == 0 && recipe.mSpecialValue > glassTier) {
-                    return SimpleCheckRecipeResult.ofFailure("casingErr");
+                    return SimpleCheckRecipeResult.ofFailure("glassErr");
                 }
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }

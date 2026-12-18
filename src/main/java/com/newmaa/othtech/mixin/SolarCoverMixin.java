@@ -11,9 +11,9 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
+import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
 import com.newmaa.othtech.common.dimensions.solar.SolarCoverOwner;
 import com.newmaa.othtech.common.dimensions.solar.SolarPower;
-import com.newmaa.othtech.common.dimensions.solar.SolarWorld;
 
 import gregtech.api.covers.CoverContext;
 import gregtech.api.interfaces.tileentity.ICoverable;
@@ -57,7 +57,7 @@ public abstract class SolarCoverMixin extends Cover implements SolarCoverOwner {
             target = "Lgregtech/api/interfaces/tileentity/ICoverable;injectEnergyUnits(Lnet/minecraftforge/common/util/ForgeDirection;JJ)J"),
         require = 1)
     private long oth$coverPremium(ICoverable tile, ForgeDirection side, long voltage, long amps) {
-        if (SolarWorld.isCore(tile.getWorld())) {
+        if (SolarCoreLoader.isCore(tile.getWorld())) {
             if (!tile.getSkyAtSide(ForgeDirection.UP)) return 0;
             if (!tile.getWorld().isRemote && tile.getCoverAtSide(ForgeDirection.UP) == this) {
                 if (tile instanceof BaseMetaPipeEntity) SolarPower.credit(oth$solarInstaller, voltage);

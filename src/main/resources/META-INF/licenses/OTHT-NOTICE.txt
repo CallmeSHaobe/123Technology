@@ -1,0 +1,23 @@
+123Technology (OTHT) - distribution notices
+
+123Technology contributors distribute the project code under the GNU General
+Public License, version 3. See GPL-3.0.txt for the terms and warranty disclaimer.
+LGPL-3.0.txt contains the additional permissions of the GNU Lesser General
+Public License, version 3, and is read together with GPL-3.0.txt.
+
+Source and build scripts: https://github.com/CallmeSHaobe/123Technology
+For tagged builds, use the matching tag's source archive on the release page:
+https://github.com/CallmeSHaobe/123Technology/releases
+The sources JAR alone does not include the complete Gradle project.
+
+This is a modified work, not an upstream release. The accompanying notices
+identify upstream code, relevant changes by 123Technology contributors and
+the licenses of the original components:
+
+  GT5U-NOTICE.txt     GregTech, GT++, TecTech and related code
+  KubaTech-NOTICE.txt Mega EEC and fusion crafting adaptations
+  TST-NOTICE.txt      Twist Space Technology recipes and machine code
+  JAADec-NOTICE.txt   Relocated AAC decoder
+  ASSETS-NOTICE.txt   Models, textures and audio
+
+Upstream names identify their respective projects and do not imply endorsement.

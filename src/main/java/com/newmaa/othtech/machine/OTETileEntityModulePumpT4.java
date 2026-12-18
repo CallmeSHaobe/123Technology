@@ -179,7 +179,6 @@ public abstract class OTETileEntityModulePumpT4 extends TileEntityModuleBase imp
                 .beginStructureBlock(1, 5, 2, false)
                 .addCasingInfoRange(OTHLocalization.text("ote.tm.pump.9"), 0, 9, false)
                 .addOutputHatch(OTHLocalization.text("ote.tm.pump.10"), 1)
-                .addInfo(OTHLocalization.text("ote.tm.pump.11"))
                 .addSeparator()
                 .addInfo("§a123Technology - SpacePump")
                 .toolTipFinisher();

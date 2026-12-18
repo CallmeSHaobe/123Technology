@@ -6,7 +6,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.machine.OTEMiniSteamNineInOne;
-import com.newmaa.othtech.machine.blacksun.BlackSunPreview;
+import com.newmaa.othtech.recipe.blacksun.BlackSunPreview;
 import com.newmaa.othtech.utils.ModsEnum;
 import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;
@@ -36,8 +36,13 @@ public class RecipeLoader {
             new RecipesTangshanSteelFactory(), new RecipesSunFactoryEnqing(), new RecipesEpicCokeOvenFake(),
             new RecipesWoodenFusionReactor(), new RecipesMISA(), new RecipesNaquadah(), new RecipesEIO(),
             new RecipesEXH(), new RecipesNewWetware(), new RecipesAntimonia(), new RecipesNASA(), new RecipesOTHOre(),
-            new RecipesAbstractSanctum(), new RecipesDeepSeiko(), new RecipesTSTPatch(), new RecipesVoidNexus(),
-            new RecipesBBPF(), new RecipesBlackSun(), new BlackSunPreview() };
+            new RecipesAbstractSanctum(), new RecipesDeepSeiko(), new RecipesVoidNexus(), new RecipesBBPF(),
+            new RecipesBlackSun(), new BlackSunPreview() };
+        if (!ModsEnum.TwistSpaceTechnology.isModLoaded()) {
+            new RecipesAxonium().loadRecipes();
+            new RecipesMana().loadRecipes();
+            new RecipesTSTPatch().loadRecipes();
+        }
         OTHTechnology.LOG.info("RecipeLoader: Loading OTEMiniSteamNineInOne recipes...");
         OTEMiniSteamNineInOne.loadRecipes();
         OTHTechnology.LOG.info("RecipeLoader: OTEMiniSteamNineInOne done.");

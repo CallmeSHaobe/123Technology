@@ -139,47 +139,34 @@ public class OTEEIO extends OTHMultiMachineBase<OTEEIO> {
     @NotNull
     public CheckRecipeResult checkProcessing() {
 
+        // Use GT's actual recipe result for both machine startup and the terminal status.
+        if (!mode) return super.checkProcessing();
+
         setupProcessingLogic(processingLogic);
+        mEUt = 114;
+        mMaxProgresstime = 100;
 
-        if (!mode) {
-            CheckRecipeResult result = doCheckRecipe();
-            result = postCheckRecipe(result, processingLogic);
-            updateSlots();
-            if (!result.wasSuccessful()) return result;
+        List<ItemStack> storedInputs = getAllStoredInputs();
+        ItemStack soulVessel = EIOSpawnerBinding.findSoulVessel(storedInputs);
+        ItemStack brokenSpawner = EIOSpawnerBinding.findBrokenSpawner(storedInputs);
 
-            mEfficiency = 10000;
-            mEfficiencyIncrease = 10000;
-            mMaxProgresstime = processingLogic.getDuration();
-            mOutputItems = processingLogic.getOutputItems();
-            mOutputFluids = processingLogic.getOutputFluids();
-            setEnergyUsage(processingLogic);
-        } else {
-            mEUt = 114;
-            mMaxProgresstime = 100;
-
-            List<ItemStack> storedInputs = getAllStoredInputs();
-            ItemStack soulVessel = EIOSpawnerBinding.findSoulVessel(storedInputs);
-            ItemStack brokenSpawner = EIOSpawnerBinding.findBrokenSpawner(storedInputs);
-
-            if (soulVessel == null || brokenSpawner == null) {
-                return CheckRecipeResultRegistry.NO_RECIPE;
-            }
-
-            String mobType = EnderIO.itemSoulVessel.getMobTypeFromStack(soulVessel);
-            if (mobType == null || mobType.isEmpty()) {
-                return CheckRecipeResultRegistry.NO_RECIPE;
-            }
-
-            ItemStack outputItem = EIOSpawnerBinding.createBoundSpawner(brokenSpawner, mobType);
-
-            mOutputItems = new ItemStack[] { outputItem, new ItemStack(EnderIO.itemSoulVessel) };
-            soulVessel.stackSize--;
-            brokenSpawner.stackSize--;
-
-            updateSlots();
-            return CheckRecipeResultRegistry.SUCCESSFUL;
+        if (soulVessel == null || brokenSpawner == null) {
+            return CheckRecipeResultRegistry.NO_RECIPE;
         }
-        return CheckRecipeResultRegistry.NO_RECIPE;
+
+        String mobType = EnderIO.itemSoulVessel.getMobTypeFromStack(soulVessel);
+        if (mobType == null || mobType.isEmpty()) {
+            return CheckRecipeResultRegistry.NO_RECIPE;
+        }
+
+        ItemStack outputItem = EIOSpawnerBinding.createBoundSpawner(brokenSpawner, mobType);
+
+        mOutputItems = new ItemStack[] { outputItem, new ItemStack(EnderIO.itemSoulVessel) };
+        soulVessel.stackSize--;
+        brokenSpawner.stackSize--;
+
+        updateSlots();
+        return CheckRecipeResultRegistry.SUCCESSFUL;
     }
 
     // ===================== Structure =====================

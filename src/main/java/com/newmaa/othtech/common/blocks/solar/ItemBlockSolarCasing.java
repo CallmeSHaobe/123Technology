@@ -7,7 +7,7 @@ import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 
-import com.newmaa.othtech.common.blacksun.BlackSunTooltips;
+import com.newmaa.othtech.common.item.itemsHelper.BlackSunTooltips;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;

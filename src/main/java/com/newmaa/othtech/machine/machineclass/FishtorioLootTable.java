@@ -14,7 +14,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 
 import com.newmaa.othtech.Config;
-import com.newmaa.othtech.common.blocks.solar.SolarBlocks;
+import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
 import com.newmaa.othtech.common.materials.SolarMaterials;
 import com.newmaa.othtech.utils.ModsEnum;
 
@@ -108,8 +108,8 @@ public final class FishtorioLootTable {
     /** 按注册名/未本地化名判断物品是否被全物品池屏蔽, 名单见 {@link Config#fishtorioFullPoolItemBlacklist} */
     private static boolean isFullPoolBlacklisted(Item item) {
         // The full pool samples metadata zero even for blocks with no survival recipe.
-        if (item == Item.getItemFromBlock(SolarBlocks.casing) || item == Item.getItemFromBlock(SolarBlocks.window))
-            return true;
+        if (item == Item.getItemFromBlock(SolarMachineBlockLoader.casing)
+            || item == Item.getItemFromBlock(SolarMachineBlockLoader.window)) return true;
         String registryName = registryName(item);
         if (registryName != null
             && (registryName.startsWith("123technology:solarworld_") || registryName.startsWith("123technology:corona_")

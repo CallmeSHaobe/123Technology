@@ -8,7 +8,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPLauncher;
 import com.Nxer.TwistSpaceTechnology.system.DysonSphereProgram.machines.TST_DSPReceiver;
-import com.newmaa.othtech.common.dimensions.solar.SolarWorld;
+import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
 
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
@@ -23,14 +23,14 @@ public abstract class SolarDysonMixin {
     private void oth$denyDysonStart(CallbackInfoReturnable<CheckRecipeResult> result) {
         MTEMultiBlockBase machine = (MTEMultiBlockBase) (Object) this;
         IGregTechTileEntity tile = machine.getBaseMetaTileEntity();
-        if (tile != null && SolarWorld.blocksDyson(tile.getWorld())) {
+        if (tile != null && SolarCoreLoader.blocksDyson(tile.getWorld())) {
             result.setReturnValue(SimpleCheckRecipeResult.ofFailure("oth_solar_dyson"));
         }
     }
 
     @Inject(method = "onPreTick", at = @At("HEAD"), require = 1)
     private void oth$stopExistingRun(IGregTechTileEntity tile, long tick, CallbackInfo ci) {
-        if (!tile.isServerSide() || !SolarWorld.blocksDyson(tile.getWorld())) return;
+        if (!tile.isServerSide() || !SolarCoreLoader.blocksDyson(tile.getWorld())) return;
         MTEMultiBlockBase machine = (MTEMultiBlockBase) (Object) this;
         if (machine.mMaxProgresstime > 0 || machine.mProgresstime > 0) {
             machine.stopMachine(ShutDownReasonRegistry.NONE);

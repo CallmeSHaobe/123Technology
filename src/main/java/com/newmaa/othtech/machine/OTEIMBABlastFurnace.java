@@ -188,7 +188,6 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
             .addOutputHatch(OTHLocalization.text("oth.hint.fluid_outputs_bottom"))
             .addOutputHatch(OTHLocalization.text("oth.hint.pollution_gases_top"), 1)
             .addStructureInfo(OTHLocalization.text("oth.hint.pollution_scales_muffler"))
-            .addInfo("§7§l" + OTHLocalization.text("oth.tooltip.author") + OTHLocalization.text("ote.tm.imba.12"))
             .addSeparator()
             .addInfo("§4§l123Technology - IMBA")
             .toolTipFinisher();

@@ -8,9 +8,12 @@
 
 ## About the Mod
 
-[GitHub Releases](../../releases) include a music pack for in-game records and a Google machine-translation pack for deliberately garbled Chinese.
+[GitHub Releases](../../releases) include the deliberately garbled Chinese translation pack. Record audio is no longer distributed as a music pack. Players can supply their own tracks through a resource pack.
 
-Adds extra content to GTNH, including some references and jokes.
+The project code is licensed under [GPLv3](LICENSE). Development, release and source JARs include the license texts and [third-party and asset notices](src/main/resources/META-INF/licenses/OTHT-NOTICE.txt) under `META-INF/licenses/`.
+See the [license inventory and release checklist (Chinese)](docs/license-compliance.md) for maintenance and verification.
+
+123Technology adds new content to GTNH, including memes and in-jokes. It can run without the optional add-ons listed below.
 
 Ideas and suggestions are welcome. Please report bugs in Issues.
 
@@ -26,13 +29,13 @@ To avoid bugs caused by the mod's name, the mod file is usually named OTHTechnol
 
 The ModID remains `123technology`.
 
-TwistSpaceTechnology is required as a dependency.
+123Technology integrates with both TwistSpaceTechnology and ScienceNotLeisure.
 
 Includes some AI-generated content.
 
 ### Optional integration: GT Not Leisure (GTNL)
 
-With [GTNL](https://github.com/GTNotLeisure/GT-Not-Leisure) installed, the Mini Steam Nine-in-One accepts one steam input: the standard Steam Input Hatch, the Large Steam Input Hatch, the Pipeless Steam Hatch, or the Pipeless Jetstream Hatch. Breel Steam Input and Output Buses work as item buses; wireless steam vents cannot supply steam. The machine draws from the hatch's buffer using GTNL's steam-type multipliers.
+With [GTNL](https://github.com/GTNotLeisure/GT-Not-Leisure) installed, the Mini Steam Nine-in-One accepts any one of four hatches in its original steam input slot: the standard Steam Input Hatch, the Large Steam Input Hatch, the Pipeless Steam Hatch, or the Pipeless Jetstream Hatch. Breel Steam Input and Output Buses work as item buses; wireless steam vents cannot supply steam. The machine draws from the hatch's buffer using GTNL's steam-type multipliers.
 
 The standard hatch still works without GTNL. For development, run `./gradlew runClient25 -PwithGtnl=true` (use `gradlew.bat` on Windows) to load the integration dependencies. This flag does not change the published dependencies.
 
@@ -97,11 +100,11 @@ The task starts an interactive client and does not automatically run space stati
 ### Models
 ***
 
-Rei Ayanami model: BlockBench `.bbmodel` file in `src/main/resources/assets/123technology/models`.
+Original Rei Ayanami model: [Blockbench source file](docs/Ayanami.bbmodel).
 
 Author: NewMaa 2025-1-17
 
-Asuka model: BlockBench `.bbmodel` file in `src/main/resources/assets/123technology/models`.
+Original Asuka model: [Blockbench source file](docs/Asuka.bbmodel).
 
 Author: HuimaoX 2025-2-4
 

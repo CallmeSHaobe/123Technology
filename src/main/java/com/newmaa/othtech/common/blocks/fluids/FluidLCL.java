@@ -18,13 +18,32 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 public class FluidLCL extends BlockFluidClassic {
 
+    private final boolean tint;
+
     @SideOnly(Side.CLIENT)
     protected IIcon stillIcon;
     @SideOnly(Side.CLIENT)
     protected IIcon flowingIcon;
 
     public FluidLCL(Fluid fluid, Material material) {
+        this(fluid, material, false);
+    }
+
+    FluidLCL(Fluid fluid, Material material, boolean tint) {
         super(fluid, material);
+        this.tint = tint;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int getRenderColor(int meta) {
+        return tint ? getFluid().getColor() : 0xFFFFFF;
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public int colorMultiplier(IBlockAccess world, int x, int y, int z) {
+        return getRenderColor(0);
     }
 
     @SideOnly(Side.CLIENT)
@@ -38,8 +57,9 @@ public class FluidLCL extends BlockFluidClassic {
 
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
-        this.stillIcon = register.registerIcon("123technology:antimonia/stillLCL");
-        this.flowingIcon = register.registerIcon("123technology:antimonia/flowingLCL");
+        String suffix = tint ? "Tintable" : "";
+        this.stillIcon = register.registerIcon("123technology:antimonia/stillLCL" + suffix);
+        this.flowingIcon = register.registerIcon("123technology:antimonia/flowingLCL" + suffix);
     }
 
     @Override

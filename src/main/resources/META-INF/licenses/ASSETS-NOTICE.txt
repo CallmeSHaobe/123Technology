@@ -1,0 +1,22 @@
+123Technology - selected asset credits
+
+Original model work credited in the project README:
+  NewMaa (2025-01-17): Rei Ayanami model
+  HuimaoX (2025-02-04): Asuka model
+  NSO_VOID (2026-11): Positron Cannon, drones and Spear of Longinus models
+
+The character and setting references are unofficial fan work. The modeling
+credits do not claim ownership of the underlying Evangelion characters,
+designs or marks. No endorsement by their rights holders is implied.
+
+The texture models/error_block_0.png matches Angelica 2.2.43's
+assets/angelica/textures/blocks/error_block_0.png.
+Upstream: https://github.com/GTNewHorizons/Angelica
+
+Record audio is supplied separately by players. The mod also includes
+machine sounds and background audio, including Enqing.ogg (Attack) and
+music/komm_susser_tod.ogg (Komm, suesser Tod - Note Block Cover III).
+
+The project code license does not grant rights to third-party artwork,
+compositions, recordings or trademarks. These credits identify sources;
+they do not constitute permission to redistribute third-party material.

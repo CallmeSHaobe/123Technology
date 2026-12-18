@@ -18,6 +18,7 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.item.OTHCircuitComponent;
 import com.newmaa.othtech.common.materials.BWLiquids;
@@ -25,7 +26,7 @@ import com.newmaa.othtech.common.materials.OTHEntangled;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.recipemap.EntanglementPointCostKey;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
-import com.newmaa.othtech.utils.ModsEnum;
+import com.newmaa.othtech.common.world.EntanglementPoints;
 import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;
 
@@ -612,7 +613,7 @@ public class RecipesCircuit implements IRecipePool {
             researchComputationPerTick,
             researchVoltage,
             researchAmperage,
-            new Object[] { ItemList.Circuit_Board_Exotic.get(1), ItemList.Circuit_ExoticProcessor.get(4),
+            new Object[] { ItemList.Circuit_Board_Exotic.get(1), ItemList.Circuit_ExoticProcessor.get(2),
                 ItemList.Circuit_Parts_InductorXSMD.get(48), ItemList.Circuit_Parts_CapacitorXSMD.get(60),
                 ItemList.Circuit_Parts_ResistorXSMD.get(60),
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUIV, 1),
@@ -632,7 +633,7 @@ public class RecipesCircuit implements IRecipePool {
             researchComputationPerTick,
             researchVoltage,
             researchAmperage,
-            new Object[] { ItemList.Circuit_Board_Exotic.get(2), ItemList.Circuit_ExoticAssembly.get(4),
+            new Object[] { ItemList.Circuit_Board_Exotic.get(2), ItemList.Circuit_ExoticAssembly.get(2),
                 ItemList.Circuit_Parts_TransistorXSMD.get(60), ItemList.Circuit_Parts_CapacitorXSMD.get(60),
                 ItemList.Circuit_Parts_ResistorXSMD.get(60), ItemList.Circuit_Parts_DiodeXSMD.get(60),
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUIV, 1),
@@ -653,7 +654,7 @@ public class RecipesCircuit implements IRecipePool {
             researchVoltage,
             researchAmperage,
             new Object[] { MaterialsElements.STANDALONE.CELESTIAL_TUNGSTEN.getFrameBox(8),
-                ItemList.Circuit_ExoticComputer.get(4), ItemList.Circuit_Parts_TransistorXSMD.get(64),
+                ItemList.Circuit_ExoticComputer.get(2), ItemList.Circuit_Parts_TransistorXSMD.get(64),
                 ItemList.Circuit_Parts_CapacitorXSMD.get(64), ItemList.Circuit_Parts_ResistorXSMD.get(64),
                 ItemList.Circuit_Parts_InductorXSMD.get(64), ItemList.Circuit_Parts_DiodeXSMD.get(64),
                 GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUIV, 4),
@@ -671,73 +672,137 @@ public class RecipesCircuit implements IRecipePool {
         exoticNanochipRecipes();
     }
 
-    private static void exoticNanochipRecipes() {
-        // TST Compact
-        if (ModsEnum.TwistSpaceTechnology.isModLoaded()) {
-            exoticMatrixRecipe(OTHCircuitComponent.EXOTIC_PROCESSOR, 20 * SECONDS)
-                .itemInputs(
-                    OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(1),
-                    OTHCircuitComponent.SILICON_NEURON.getFakeStack(1),
-                    OTHCircuitComponent.EXOTIC_RESOLVER_ARRAY.getFakeStack(3),
-                    CircuitComponent.ProcessedSuperconductorUEV.getFakeStack(4),
-                    OTHCircuitComponent.METASTABLE_OGANESSON_BOLT.getFakeStack(4))
-                .fluidInputs(Materials.DTEC.getFluid(50), Materials.Kevlar.getMolten(288))
-                .addTo(nanochipAssemblyMatrixRecipes);
-            exoticMatrixRecipe(OTHCircuitComponent.EXOTIC_PROCESSOR, 20 * SECONDS)
-                .itemInputs(
-                    OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(1),
-                    OTHCircuitComponent.SILICON_NEURON.getFakeStack(1),
-                    OTHCircuitComponent.EXOTIC_RESOLVER_ARRAY.getFakeStack(1),
-                    CircuitComponent.ProcessedSuperconductorUIV.getFakeStack(1),
-                    OTHCircuitComponent.METASTABLE_OGANESSON_BOLT.getFakeStack(2))
-                .fluidInputs(Materials.DTEC.getFluid(50), Materials.Kevlar.getMolten(288))
-                .addTo(nanochipAssemblyMatrixRecipes);
-            exoticMatrixRecipe(OTHCircuitComponent.EXOTIC_ASSEMBLY, 50 * SECONDS)
-                .itemInputs(
-                    OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(1),
-                    OTHCircuitComponent.SILICON_NEURON.getFakeStack(2),
-                    OTHCircuitComponent.EXOTIC_RESOLVER_ARRAY.getFakeStack(2),
-                    CircuitComponent.ProcessedSuperconductorUIV.getFakeStack(2),
-                    CircuitComponent.ProcessedWireInfinity.getFakeStack(3),
-                    OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(16))
-                .fluidInputs(
-                    Materials.ExcitedDTEC.getFluid(100),
-                    Materials.SuperCoolant.getFluid(20000),
-                    GGMaterial.metastableOganesson.getMolten(100))
-                .addTo(nanochipAssemblyMatrixRecipes);
+    // ===================== Aleph Exotic Circuits =====================
 
-            exoticMatrixRecipe(OTHCircuitComponent.EXOTIC_COMPUTER, 100 * SECONDS)
-                .itemInputs(
-                    OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(2),
-                    OTHCircuitComponent.EXOTIC_ASSEMBLY.getFakeStack(2),
-                    OTHCircuitComponent.SILICON_NEURON.getFakeStack(6),
-                    CircuitComponent.ProcessedSuperconductorUMV.getFakeStack(1),
-                    CircuitComponent.ProcessedWireInfinity.getFakeStack(4),
-                    OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(24))
-                .fluidInputs(
-                    Materials.ExcitedDTEC.getFluid(125),
-                    Materials.SuperCoolant.getFluid(40000),
-                    GGMaterial.metastableOganesson.getMolten(320))
-                .addTo(nanochipAssemblyMatrixRecipes);
+    private static void alephRecipes() {
+        ItemStack[] matrix = { ItemList.ComputationalMatrixNanochipCasing.get(1),
+            GTUtility.copyAmount(4, OTHCircuitComponent.SILICON_NEURON.realStack.get()),
+            ItemList.MetaMaterial_EnergyConduit1.get(1), ItemList.MetaMaterial_ElectrograviticValve1.get(1),
+            GregtechItemList.Laser_Lens_Special.get(8),
+            GTOreDictUnificator.get(OrePrefixes.wireGt01, Materials.SuperconductorUMVBase, 4),
+            GTOreDictUnificator.get(OrePrefixes.plate, Materials.Hexanite, 8),
+            GGMaterial.shirabon.get(OrePrefixes.frameGt, 1) };
+        FluidStack catalyst = Materials.ExcitedDTEC.getFluid(288);
+        if (!hasAlephInputs("computation matrix", matrix, catalyst)) return;
+        GTValues.RA.stdBuilder()
+            .itemInputs(matrix)
+            .fluidInputs(catalyst)
+            .itemOutputs(OTHItemList.AlephExoticComputationMatrix.get(4))
+            .metadata(IGRecipeMaps.MODULE_TIER, 2)
+            .duration(150 * SECONDS)
+            .eut(TierEU.RECIPE_UMV)
+            .addTo(IGRecipeMaps.spaceAssemblerRecipes);
 
-            exoticMatrixRecipe(OTHCircuitComponent.EXOTIC_MAINFRAME, 200 * SECONDS)
-                .itemInputs(
-                    OTHCircuitComponent.EXOTIC_MAINFRAME_CASING.getFakeStack(1),
-                    OTHCircuitComponent.EXOTIC_COMPUTER.getFakeStack(2),
-                    OTHCircuitComponent.SILICON_NEURON.getFakeStack(8),
-                    CircuitComponent.ProcessedSuperconductorUMV.getFakeStack(2),
-                    CircuitComponent.ProcessedChipAttoPIC.getFakeStack(4),
-                    OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(32),
-                    CircuitComponent.ProcessedFoilRadoxPolymer.getFakeStack(16),
-                    CircuitComponent.ProcessedBoltTranscendentMetal.getFakeStack(24),
-                    OTHCircuitComponent.ASTRAL_TITANIUM_BOLT.getFakeStack(16))
-                .fluidInputs(
-                    Materials.ExcitedDTEC.getFluid(150),
-                    GGMaterial.preciousMetalAlloy.getMolten(1152),
-                    Materials.UUMatter.getFluid(8000),
-                    GGMaterial.metastableOganesson.getMolten(480))
-                .addTo(nanochipAssemblyMatrixRecipes);
+        // A matrix must be present even when the shared points came from ordinary satellites.
+        ItemStack[] resolver = { MaterialsElements.STANDALONE.HYPOGEN.getPlate(4),
+            GTOreDictUnificator.get(OrePrefixes.wireGt02, Materials.SuperconductorUEV, 4), ItemList.Sensor_UV.get(1),
+            OTHItemList.AlephExoticComputationMatrix.get(0) };
+        if (!hasAlephInputs("resolver core", resolver)) return;
+        GTValues.RA.stdBuilder()
+            .itemInputs(resolver)
+            .itemOutputs(OTHItemList.AlephExoticResolverCore.get(1))
+            .metadata(EntanglementPointCostKey.INSTANCE, EntanglementPoints.ALEPH_CORE_COST)
+            .duration(5 * SECONDS)
+            .eut(TierEU.UEV)
+            .addTo(Recipemaps.ExoticEntanglementResolver);
+
+        // NAC quantities are component counts, not the inputs used to preprocess them.
+        alephCircuit(
+            OTHCircuitComponent.EXOTIC_PROCESSOR,
+            2,
+            20 * SECONDS,
+            new ItemStack[] { OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(1),
+                OTHCircuitComponent.ALEPH_RESOLVER_CORE.getFakeStack(1),
+                CircuitComponent.ProcessedSuperconductorUEV.getFakeStack(4),
+                OTHCircuitComponent.METASTABLE_OGANESSON_BOLT.getFakeStack(4) },
+            Materials.DTEC.getFluid(20),
+            Materials.Kevlar.getMolten(288));
+        alephCircuit(
+            OTHCircuitComponent.EXOTIC_PROCESSOR,
+            3,
+            20 * SECONDS,
+            new ItemStack[] { OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(1),
+                OTHCircuitComponent.ALEPH_RESOLVER_CORE.getFakeStack(1),
+                CircuitComponent.ProcessedSuperconductorUIV.getFakeStack(1),
+                OTHCircuitComponent.METASTABLE_OGANESSON_BOLT.getFakeStack(2) },
+            Materials.DTEC.getFluid(20),
+            Materials.Kevlar.getMolten(288));
+        alephCircuit(
+            OTHCircuitComponent.EXOTIC_ASSEMBLY,
+            1,
+            50 * SECONDS,
+            new ItemStack[] { OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(1),
+                OTHCircuitComponent.ALEPH_RESOLVER_CORE.getFakeStack(1),
+                CircuitComponent.ProcessedSuperconductorUIV.getFakeStack(1),
+                CircuitComponent.ProcessedWireInfinity.getFakeStack(2),
+                OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(8) },
+            Materials.ExcitedDTEC.getFluid(40),
+            Materials.SuperCoolant.getFluid(10000),
+            GGMaterial.metastableOganesson.getMolten(50),
+            MaterialsElements.STANDALONE.HYPOGEN.getFluidStack(144));
+        // Use a matrix for both upgrades so UHV and UEV batches can consume every core in shared inputs.
+        /*
+         * alephCircuit(
+         * OTHCircuitComponent.EXOTIC_COMPUTER,
+         * 1,
+         * 100 * SECONDS,
+         * new ItemStack[] { OTHCircuitComponent.PROCESSED_EXOTIC_BOARD.getFakeStack(1),
+         * OTHCircuitComponent.EXOTIC_ASSEMBLY.getFakeStack(2),
+         * CircuitComponent.ProcessedSuperconductorUMV.getFakeStack(1),
+         * CircuitComponent.ProcessedWireInfinity.getFakeStack(2),
+         * OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(12),
+         * OTHCircuitComponent.ALEPH_COMPUTATION_MATRIX.getFakeStack(0) },
+         * Materials.ExcitedDTEC.getFluid(75),
+         * Materials.SuperCoolant.getFluid(20000),
+         * GGMaterial.metastableOganesson.getMolten(160));
+         * alephCircuit(
+         * OTHCircuitComponent.EXOTIC_MAINFRAME,
+         * 1,
+         * 200 * SECONDS,
+         * new ItemStack[] { OTHCircuitComponent.EXOTIC_MAINFRAME_CASING.getFakeStack(1),
+         * OTHCircuitComponent.EXOTIC_COMPUTER.getFakeStack(2),
+         * CircuitComponent.ProcessedSuperconductorUMV.getFakeStack(2),
+         * CircuitComponent.ProcessedChipAttoPIC.getFakeStack(4), OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(32),
+         * CircuitComponent.ProcessedFoilRadoxPolymer.getFakeStack(16),
+         * CircuitComponent.ProcessedBoltTranscendentMetal.getFakeStack(24),
+         * OTHCircuitComponent.ASTRAL_TITANIUM_BOLT.getFakeStack(16),
+         * OTHCircuitComponent.ALEPH_COMPUTATION_MATRIX.getFakeStack(0) },
+         * Materials.ExcitedDTEC.getFluid(150),
+         * GGMaterial.preciousMetalAlloy.getMolten(1152),
+         * Materials.UUMatter.getFluid(8000),
+         * GGMaterial.metastableOganesson.getMolten(480));
+         */
+    }
+
+    private static boolean hasAlephInputs(String recipe, ItemStack[] items, FluidStack... fluids) {
+        for (int i = 0; i < items.length; i++) {
+            ItemStack input = items[i];
+            if (!GTUtility.isStackValid(input)
+                || (input.stackSize == 0 && !input.isItemEqual(OTHItemList.AlephExoticComputationMatrix.get(1))
+                    && !input.isItemEqual(OTHCircuitComponent.ALEPH_COMPUTATION_MATRIX.getFakeStack(1)))) {
+                OTHTechnology.LOG.error("Skipping Aleph {}: missing item input {}", recipe, i + 1);
+                return false;
+            }
         }
+        for (int i = 0; i < fluids.length; i++) {
+            if (!GTUtility.isStackValid(fluids[i]) || fluids[i].amount <= 0) {
+                OTHTechnology.LOG.error("Skipping Aleph {}: missing fluid input {}", recipe, i + 1);
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static void alephCircuit(OTHCircuitComponent output, int count, int duration, ItemStack[] inputs,
+        FluidStack... fluids) {
+        if (!hasAlephInputs(output.nacName, inputs, fluids)) return;
+        exoticMatrixRecipe(output, duration, count).itemInputs(inputs)
+            .fluidInputs(fluids)
+            .addTo(nanochipAssemblyMatrixRecipes);
+    }
+
+    private static void exoticNanochipRecipes() {
+        alephRecipes();
         // Leave the three unassigned material slots empty (air).
         GTValues.RA.stdBuilder()
             .itemInputs(
@@ -776,7 +841,7 @@ public class RecipesCircuit implements IRecipePool {
                 CircuitComponent.ProcessedOpticalSMDDiode.getFakeStack(12),
                 CircuitComponent.ProcessedSuperconductorUEV.getFakeStack(8),
                 OTHCircuitComponent.METASTABLE_OGANESSON_BOLT.getFakeStack(8))
-            .fluidInputs(Materials.DTEC.getFluid(50), Materials.Kevlar.getMolten(288))
+            .fluidInputs(Materials.DTEC.getFluid(25), Materials.Kevlar.getMolten(288))
             .addTo(nanochipAssemblyMatrixRecipes);
 
         // As for Optical circuits, the Matrix needs two lower-tier circuits instead of four.
@@ -792,7 +857,7 @@ public class RecipesCircuit implements IRecipePool {
                 CircuitComponent.ProcessedWireInfinity.getFakeStack(3),
                 OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(16))
             .fluidInputs(
-                Materials.ExcitedDTEC.getFluid(100),
+                Materials.ExcitedDTEC.getFluid(50),
                 Materials.SuperCoolant.getFluid(20000),
                 GGMaterial.metastableOganesson.getMolten(100))
             .addTo(nanochipAssemblyMatrixRecipes);
@@ -810,7 +875,7 @@ public class RecipesCircuit implements IRecipePool {
                 CircuitComponent.ProcessedWireInfinity.getFakeStack(4),
                 OTHCircuitComponent.KEVLAR_FOIL.getFakeStack(24))
             .fluidInputs(
-                Materials.ExcitedDTEC.getFluid(150),
+                Materials.ExcitedDTEC.getFluid(75),
                 Materials.SuperCoolant.getFluid(40000),
                 GGMaterial.metastableOganesson.getMolten(400))
             .addTo(nanochipAssemblyMatrixRecipes);
@@ -832,7 +897,7 @@ public class RecipesCircuit implements IRecipePool {
                 CircuitComponent.ProcessedBoltTranscendentMetal.getFakeStack(32),
                 OTHCircuitComponent.ASTRAL_TITANIUM_BOLT.getFakeStack(32))
             .fluidInputs(
-                Materials.ExcitedDTEC.getFluid(200),
+                Materials.ExcitedDTEC.getFluid(100),
                 GGMaterial.preciousMetalAlloy.getMolten(1152),
                 Materials.UUMatter.getFluid(8000),
                 GGMaterial.metastableOganesson.getMolten(800))
@@ -840,10 +905,14 @@ public class RecipesCircuit implements IRecipePool {
     }
 
     private static GTRecipeBuilder exoticMatrixRecipe(OTHCircuitComponent output, int duration) {
+        return exoticMatrixRecipe(output, duration, 1);
+    }
+
+    private static GTRecipeBuilder exoticMatrixRecipe(OTHCircuitComponent output, int duration, int count) {
         return GTValues.RA.stdBuilder()
             .metadata(NanochipAssemblyMatrixTierKey.INSTANCE, VoltageIndex.UEV)
             .metadata(GTRecipeConstants.CIRCUIT_CALIBRATION_TYPE, output.calibration())
-            .itemOutputs(output.getFakeStack(1))
+            .itemOutputs(output.getFakeStack(count))
             .duration(duration)
             .eut(TierEU.RECIPE_UIV);
     }

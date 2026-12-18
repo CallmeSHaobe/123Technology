@@ -7,6 +7,10 @@ public final class OTHFluidMaterials {
 
     private OTHFluidMaterials() {}
 
+    public static MaterialRegistrar liquidMana() {
+        return fluid("OTHLiquidMana", "Liquid Mana (OTH)", "Ma", 0x56CBE8);
+    }
+
     public static MaterialRegistrar galaxy() {
         return fluid("Galaxy", "Molten Galaxy", "☆", 0x1250A1);
     }
@@ -21,6 +25,10 @@ public final class OTHFluidMaterials {
 
     public static MaterialRegistrar lcl() {
         return fluid("LCL", "L.C.L", "L.C.L", 0xFA6F2A);
+    }
+
+    public static MaterialRegistrar rawLcl() {
+        return fluid("RawLCL", "Raw L.C.L", "L.C.L?", 0xC51A23);
     }
 
     public static MaterialRegistrar fuela() {

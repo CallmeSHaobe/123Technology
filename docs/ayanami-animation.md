@@ -35,9 +35,9 @@ NPC、摆件和物品共用模型。站立时双脚微分。NPC 低速行走时�
 
 | 修改对象 | 本地作者文件 | 导出与约束 |
 | --- | --- | --- |
-| 静态外观、贴图、轴心与闭眼覆盖片 | `Ayanami-PX31A-Motion.blend` | [静态导出器](<../scripts/export_ayanami_px.py>)；以 F104 放松站姿为基准，沿用 `PX30A •`、`N30 \|`、`WN30 \|` 前缀 |
+| 静态外观、贴图、轴心与闭眼覆盖片 | `Ayanami-PX31A-Motion.blend` | 静态导出器（本地 `scripts/export_ayanami_px.py`）；以 F104 放松站姿为基准，沿用 `PX30A •`、`N30 \|`、`WN30 \|` 前缀 |
 | 九段常规动作轨道 | `Ayanami-MC-layers.bbmodel` | 静态导出器读取轨道，写入骨架；不从该文件重建外观 |
-| 三段 Quiet | `Ayanami-PX33A-Quiet.blend`，场景 `Ayanami • PX33A \| Quiet` | [Quiet 导出器](<../scripts/export_ayanami_quiet.py>)；继承 PX32A 工作区脸型，但只发布身体动画、头部矩阵与眼珠偏移，不替换游戏静态脸 |
+| 三段 Quiet | `Ayanami-PX33A-Quiet.blend`，场景 `Ayanami • PX33A \| Quiet` | Quiet 导出器（本地 `scripts/export_ayanami_quiet.py`）；继承 PX32A 工作区脸型，但只发布身体动画、头部矩阵与眼珠偏移，不替换游戏静态脸 |
 
 F104 是静态基准帧，不是抱膝起始帧。不要把 PX33A 工作区的脸直接当成游戏里已发布的脸。
 

@@ -15,7 +15,7 @@ import net.minecraftforge.common.util.FakePlayer;
 
 import com.kuba6000.mobsinfo.api.IMobInfoProvider;
 import com.kuba6000.mobsinfo.api.MobDrop;
-import com.newmaa.othtech.common.blacksun.BlackSunItems;
+import com.newmaa.othtech.common.OTHItemList;
 
 public final class EntitySolarWisp extends EntityFlying implements IMob, IMobInfoProvider {
 
@@ -82,8 +82,8 @@ public final class EntitySolarWisp extends EntityFlying implements IMob, IMobInf
                 if (!worldObj.blockExists(x + dx, y, z + dz)) continue;
                 for (int dy = -3; dy <= 1; dy++) {
                     Block block = worldObj.getBlock(x + dx, y + dy, z + dz);
-                    if (block == SolarWorld.CRYSTAL_ORE || block == SolarWorld.LARGE_CLUSTER
-                        || block == SolarWorld.MOTHER_ROCK) return true;
+                    if (block == SolarCoreLoader.CRYSTAL_ORE || block == SolarCoreLoader.LARGE_CLUSTER
+                        || block == SolarCoreLoader.MOTHER_ROCK) return true;
                 }
             }
         }
@@ -164,13 +164,13 @@ public final class EntitySolarWisp extends EntityFlying implements IMob, IMobInf
 
     @Override
     protected void dropFewItems(boolean playerKill, int looting) {
-        entityDropItem(BlackSunItems.part(2, 1 + rand.nextInt(Math.max(0, looting) + 1)), 0F);
+        entityDropItem(OTHItemList.SolarCrystalMote.get(1 + rand.nextInt(Math.max(0, looting) + 1)), 0F);
     }
 
     @Override
     public void provideDropsInformation(ArrayList<MobDrop> drops) {
         drops.add(
-            MobDrop.create(BlackSunItems.part(2, 1))
+            MobDrop.create(OTHItemList.SolarCrystalMote.get(1))
                 .withChance(10000)
                 .withLooting());
     }

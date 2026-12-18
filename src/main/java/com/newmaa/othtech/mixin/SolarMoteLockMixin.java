@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import com.google.common.collect.ImmutableMap;
-import com.newmaa.othtech.common.dimensions.solar.SolarMoteLock;
+import com.newmaa.othtech.recipe.solar.SolarMoteLock;
 
 import gregtech.api.recipe.check.SingleRecipeCheck;
 import gregtech.api.util.GTRecipe;

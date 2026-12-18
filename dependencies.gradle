@@ -60,8 +60,13 @@ dependencies {
         runtimeOnlyNonPublishable(gtnhDev("Postea"))
     }
 
-    compileOnly("com.github.Nxer:Twist-Space-Technology-Mod:0.8.0:dev") {transitive=false}
-    runtimeOnlyNonPublishable("com.github.Nxer:Twist-Space-Technology-Mod:0.8.0:dev") {transitive=false}
+    // Only the optional solar integration needs TST classes at compile time.
+    def tst = "com.github.Nxer:Twist-Space-Technology-Mod:0.8.0:dev"
+    compileOnly(tst) { transitive = false }
+    if (providers.gradleProperty("withTst").orElse("false").get().toBoolean()) {
+        runtimeOnlyNonPublishable(tst) { transitive = false }
+    }
+
     runtimeOnlyNonPublishable(gtnhDev("Electro-Magic-Tools")) {
         exclude group: 'curse.maven', module: 'thaumcraft-nei-plugin-225095'
     }

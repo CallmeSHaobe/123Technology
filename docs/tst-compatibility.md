@@ -1,0 +1,97 @@
+# TST 互斥注册与结构方块审计手册
+
+基线：GT5-Unofficial `5.09.54.265`，Twist-Space-Technology-Mod `0.8.0`。以下为对应版本源码审计，不是整合包实际运行结果。构建和验收见 [迁移方案](tst-optional.md)。
+
+## 注册规则
+
+以 `ModsEnum.TwistSpaceTechnology.isModLoaded()` 为唯一分支条件，在各注册入口判断。不要以 Gradle 参数、单个流体是否存在、物品是否为空或某张配方是否缺失来推断模组状态。
+
+| 入口 | 有 TST | 无 TST 时的替代分支 |
+| --- | --- | --- |
+| [OTHMaterials.registerAll](../src/main/java/com/newmaa/othtech/common/materials/OTHMaterials.java) | 不创建材料、流体、单元，不分配替代材料 ID | 在材料列表末尾注册 `OTHLiquidMana`，流体 `othliquidmana` |
+| [AbstractSanctumContent](../src/main/java/com/newmaa/othtech/common/materials/AbstractSanctumContent.java) | 只取 `liquid mana`，中间有空格 | 只读 OTH 材料的 `mFluid` |
+| [MachineLoader](../src/main/java/com/newmaa/othtech/machine/MachineLoader.java) | 使用 TST 魔力仓 18979，不注册 23604 | 注册 `OTHManaHatch` 23604，标准 GT 输入仓，10 Mana/L，50 L/t |
+| [ItemRegister](../src/main/java/com/newmaa/othtech/common/item/ItemRegister.java) | 不初始化占位 Meta，保留原有其他 Meta | `MetaItemOTH` 66-70 依次为神经元件、基板、帆片、框架、凭证，仅预留身份 |
+| [RecipeLoader](../src/main/java/com/newmaa/othtech/recipe/RecipeLoader.java) | 不实例化 `RecipesMana`，不加转换配方或并行产线 | [RecipesMana](../src/main/java/com/newmaa/othtech/recipe/RecipesMana.java) 注册仓合成、魔力单元注魔与返还、异界蜂巢提取 |
+
+有 TST 但其流体缺失时，`RecipesAbstractSanctum` 记录错误并停止导入，不能改用 OTH、忽略成本或补注册。`OTHItemList` 中声明枚举不代表已注册，不得在另一分支调用未设置条目的 `get()`。原有面向 TST 的太阳矿石、戴森球 Mixin 是集成逻辑，不是替代内容。
+
+Forge 使用 `before:TwistSpaceTechnology`，不强制安装。开发运行默认不引入 TST，使用 `-PwithTst=true` 启用；完整客户端锁文件仍会安装它。不要在同一存档直接切换模组组合，两个分支的流体和仓没有自动迁移。
+
+## 首轮审计：TecTech 机械方块
+
+方块为 `TTCasingsContainer.sBlockCasingsTT`，注册名 `gt.blockcasingsTT`。GT5U 的 `tectech/thing/casing/BlockGTCasingsTT.java:38-57` 负责绑定 Meta 到 `CustomItemList`，不代表有生存配方。项目机器目录直接引用了 11 种 Meta。以下 4 种在 GT5U 源码未找到产出，在 TST 找到明确产出。无 TST 时由 [RecipesTSTPatch](../src/main/java/com/newmaa/othtech/recipe/RecipesTSTPatch.java) 补方；有 TST 时不实例化这个配方池。
+
+| Meta / 名称 | TecTech 枚举 | TST 产出位置 | 单次加工 |
+| --- | --- | --- | --- |
+| 6 遏制场发生器 | `eM_Containment_Field` | `GTCMMachineRecipes.java:959` | 组装机，10 号电路，UHV，60 秒，4 个 |
+| 9 时空扭曲机械方块 | `eM_Spacetime` | `GTCMMachineRecipes.java:718` | 装配线，研究 7 号分子线圈，UHV，512 秒，1 个 |
+| 10 传输机械方块 | `eM_Teleportation` | `GTCMMachineRecipes.java:1186` | 装配线，研究等离子锻炉，UMV，120 秒，1 个 |
+| 12 终极分子机械方块 | `eM_Ultimate_Containment` | `DSPRecipePool.java:216` | 组装机，UMV，300 秒，1 个 |
+
+TST 源码相对 `com/Nxer/TwistSpaceTechnology/recipe/`：`craftRecipe/machine/GTCMMachineRecipes.java`、`machineRecipe/expanded/DSPRecipePool.java`。入口在 `RecipeLoader.java:95,125`。不要把 `gt.blockcasings2:8` 与上述 TT:6 混同，也不要因为 TST 输出 TT:13、14 就假定本项目结构需要它们。
+
+### 受影响的结构
+
+下表按结构定义的字符列出。`buildAndChain` 表示舱位可以用该外壳填充，不等同于每格强制使用该外壳。具体数量应对解压后的形状和舱位规则复核。
+
+| 机器 | 固定位置（字符 → Meta） | 舱位外壳 |
+| --- | --- | --- |
+| [OTELargeBin](../src/main/java/com/newmaa/othtech/machine/OTELargeBin.java#L147) | G → 6 | 无此类缺口 |
+| [OTEMegaEEC](../src/main/java/com/newmaa/othtech/machine/OTEMegaEEC.java#L539) | J → 6，K → 9 | 无此类缺口 |
+| [OTEMegaQFT](../src/main/java/com/newmaa/othtech/machine/OTEMegaQFT.java#L387) | I → 9，J → 10，K → 12 | 无此类缺口 |
+| [OTESunFactory](../src/main/java/com/newmaa/othtech/machine/OTESunFactory.java#L354) | H → 6 | [I → 12](../src/main/java/com/newmaa/othtech/machine/OTESunFactory.java#L383) |
+| [OTEMegaIsaForge](../src/main/java/com/newmaa/othtech/machine/OTEMegaIsaForge.java#L437) | D → 10 | [E → 12](../src/main/java/com/newmaa/othtech/machine/OTEMegaIsaForge.java#L454) |
+| [OTEBBPlasmaForgeModule](../src/main/java/com/newmaa/othtech/machine/OTEBBPlasmaForgeModule.java#L170) | V → 10 | P → 12 |
+
+另有 [RecipesMain:443](../src/main/java/com/newmaa/othtech/recipe/RecipesMain.java#L443) 使用 16 个 TT:9 作输入。修复结构时不能只改结构检查而忽略控制器生产链。
+
+### 排除项与替换表
+
+GT5U `tectech/loader/recipe/Assembler.java:82,94,111,2704,126` 分别产出 TT:0、1、2、3、4；`AssemblyLine.java:81,60` 产出 TT:7、8。另一组 `sBlockCasingsBA0:10/11/12` 可在 `gregtech/loaders/postload/recipes/BECRecipes.java:471,491,511` 找到 `addBec` 产出。它们不应因编号相同被重复补方。
+
+| 原输入 | 无 TST 时的输入 | 方块与数量 |
+| --- | --- | --- |
+| `SpaceWarper` | 韭菜盒子 `LeekBox` | TT:9 ×8，TT:10 ×24 |
+| `StellarConstructionFrameMaterial` | 铱锇钐合金粉 `dustIrOsSmM` | TT:12 ×1，TT:10 ×4 |
+| `ParticleTrapTimeSpaceShield` | NeI 合金粉 `dustLookNEIM` | TT:10 ×32 |
+
+TT:6 无替换。TT:9 和 TT:10 分别扫描 2 和 24 小时，均为 30 EU/t。保留 TT:9 的 16 个输入槽，不合并重复的板和透镜。TT:10 仍消耗 4 个 TT:12。不得把缺失焊料改为普通焊锡。四条配方均使用 GT5U 原方块，不能用占位物替代正式输入。
+
+### 其他配方
+
+| 用途 | 有 TST | 无 TST |
+| --- | --- | --- |
+| 深度精工戴森群模块 | `MetaItem01:9` ×16 和 `:17` ×4 | NeI 合金粉 ×16 和铱锇钐合金粉 ×4，产量仍为 16,384 |
+| Aleph 计算矩阵 | `MetaItem01:26` ×4 | NeI 合金粉 ×4 |
+| TST 汉堡 | `ProofOfHeroes` ×1 | 韭菜盒子 ×1 |
+| 虚空枢纽高级配方 | `ingotAxonium` ×256 | `ingotOTHAxonium` ×256 |
+| 太阳工厂 TST PCB | 产出 `MetaItem01:30` | 不注册该条，继续注册后续配方 |
+
+这些替换只在无 TST 时生效。安装 TST 后如果注册表缺项，跳过并记录对应配方，不切换到低成本输入。新增补方前仍要复核其他附属模组和整合包脚本是否提供相同路径。
+
+## 焕律璨金与灵韵合金
+
+仅在没有 TST 时，`OTHMaterials` 在魔力后追加 [AxoniumMaterials](../src/main/java/com/newmaa/othtech/common/materials/AxoniumMaterials.java) 的 `OTHAxonisAlloy` 和 `OTHAxonium`。`MachineLoader` 注册金属块和 23605 至 23610 六档导线，`ClientProxy` 设置焕律璨金渲染器，`RecipeLoader` 加载 [RecipesAxonium](../src/main/java/com/newmaa/othtech/recipe/RecipesAxonium.java)。安装 TST 时这些注册全部跳过；缺少 `ingotAxonium` 时不得用粉末或 OTH 锭回退。
+
+属性来源：TST 0.8.0 `common/material/MaterialsTST.java:67,95`。灵韵合金熔点 13000 K、高炉 13200 K、加工 UIV；焕律璨金熔点 23000 K、高炉 26000 K、加工 UMV，额外生成等离子体和纳米蜂群。两者禁用自动高炉配方，后者禁用自动真空冷冻。金属块参考 `common/init/BlockRegister.java:538`，外观复用 GT 红钢和红合金贴图。导线按 `MaterialFix` 的 1/2/4/8/12/16 倍规格注册，单倍 100 万 A，电压 `Integer.MAX_VALUE`，零线损、无触电、无包皮版。
+
+| 来源与机器 | 无 TST 时的配方 | 加工条件 |
+| --- | --- | --- |
+| `MaterialFix` 合金冶炼炉 | 电路 6，DRAGON_METAL、HYPOGEN、Creon、Ichorium、Terbium、Shirabon 粉依次 5、3、2、1、1、1 → 1728 L 熔融灵韵合金 | UMV，720 秒 |
+| `MaterialFix` 气体高炉 | 灵韵合金粉 ×1 → 普通锭 ×1；电路 11，气体基量 1000 L | UMV，13200 K，720 tick 按氦气倍率换算 |
+| `FusionReactorRecipePool:52` 聚变 | 熔融灵韵合金 144 L + Protomatter 1000 L → 熔融焕律璨金 144 L | UEV，64 tick，启动 60 亿 EU |
+| GT5U `ProcessingIngot:63` 流体固化 | 每 144 L 熔融金属浇铸 1 锭 | GT 自动生成，不重复补方 |
+| `MaterialFix` 流体提取 | 焕律璨金粉 ×1 → 熔融焕律璨金 144 L | UHV，240 tick |
+| `MaterialFix` 神铸等离子体 | 焕律璨金粉 ×1 或熔融焕律璨金 144 L → 等离子体 144 L | MAX，25 秒，等级 2，单步 |
+| `MaterialFix` 超越等离子混合 | 电路 20，前五种金属等离子体依次 5000、3000、2000、1000、1000 L，熔融 Shirabon 和 PrimordialMatter 各 1000 L → 焕律璨金等离子体 120000 L | MAX，45 秒 |
+| `NanoForgeRecipePool:34` 纳米锻炉 | 焕律璨金块 ×8，UU 物质 200 万 L、PhononMedium 4000 L、无限等离子体 8000 L，加下列替代物 → 纳米蜂群 ×2 | MAX，等级 3，750 秒 |
+
+纳米锻炉的 `EnergyFluctuationSelfHarmonizer`、`CoreElement` 分别换成黄桃和 `dustSnAsM`，均为零数量催化剂。`AnnihilationConstrainer`、`PerfectEngravedEnergyChip`、`InformationHorizonInterventionShell` 分别换成韭菜盒子 ×1、铱锇钐合金粉 ×4、NeI 合金粉 ×16。验收时检查无 TST 的浇锭、压块和纳米蜂群产线，有 TST 时检查 OTH 两种材料、金属块、六档导线和配方均未注册。
+
+## 复查流程
+
+1. 从机器目录检索 `ofBlock`、`buildAndChain`、`newAnyOrCasing`、`Pair.of` 和自定义结构辅助类，记录方块实例、Meta、形状字符及替代条件。不要用贴图索引代替 Meta。
+2. 在实际版本的 `sources.jar` 中由方块注册反查物品枚举，同时查原始 `ItemStack`、字符串注册名、循环和辅助函数。区分输出、输入、研究物、展示配方及注释。检查配方池是否被调用。
+3. 下一批核查 `sBlockCasingsDyson:1/5/9`、太空电梯外壳及动态分级结构。未查到 GT5U 输出不代表一定由 TST 提供；继续查 GTNH Core、其他模组及整合包脚本。
+4. 在隔离实例分别检查实际加载列表、NEI 产出、生产、成形和存读档。有 TST 时确认 OTH 魔力流体、仓、占位物及补方全部缺席；无 TST 时验证魔力池双向守恒、圣所扣料和结构方块从原料到成形的完整路径。记录实测版本和结果后才把源码判断升级为运行结论。

@@ -4,9 +4,8 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
-import com.Nxer.TwistSpaceTechnology.common.material.MaterialPool;
+import com.newmaa.othtech.utils.ModsEnum;
 
-import bartworks.system.material.Werkstoff;
 import bartworks.system.material.WerkstoffLoader;
 
 public final class AbstractSanctumContent {
@@ -15,30 +14,16 @@ public final class AbstractSanctumContent {
     private static final String MANA_FLUID = "liquid mana";
     public static final String BLOOD_FLUID = "lifeessence";
 
-    private static Fluid manaFluid;
-
     private AbstractSanctumContent() {}
 
     public static Fluid getManaFluid() {
-        if (manaFluid == null) {
-            FluidStack stack = getManaStack(1);
-            if (stack != null) manaFluid = stack.getFluid();
-        }
-        return manaFluid;
+        if (ModsEnum.TwistSpaceTechnology.isModLoaded()) return FluidRegistry.getFluid(MANA_FLUID);
+        return OTHMaterials.OTHLiquidMana == null ? null : OTHMaterials.OTHLiquidMana.mFluid;
     }
 
     public static FluidStack getManaStack(int amount) {
-        if (amount <= 0) return null;
-
-        Werkstoff liquidMana = MaterialPool.LiquidMana;
-        if (liquidMana != null) {
-            FluidStack stack = liquidMana.getFluidOrGas(amount);
-            if (stack != null) return stack;
-        }
-
-        // Fallback for the case TST ever renames the Werkstoff: look the fluid up by name.
-        Fluid fluid = FluidRegistry.getFluid(MANA_FLUID);
-        return fluid == null ? null : new FluidStack(fluid, amount);
+        Fluid fluid = getManaFluid();
+        return fluid == null || amount <= 0 ? null : new FluidStack(fluid, amount);
     }
 
     public static FluidStack getBloodStack(int amount) {

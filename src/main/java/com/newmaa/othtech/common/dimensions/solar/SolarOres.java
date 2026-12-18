@@ -37,10 +37,11 @@ final class SolarOres {
     static void register() {
         // OreDictionary events also populate GT's UnificationOreAdapter. The existing world
         // blocks are the canonical items for silk touch, the drop map and void miner filters.
-        GTOreDictUnificator.set(OrePrefixes.ore, OTHMaterials.Solaron, new ItemStack(SolarWorld.SOLAR_ORE));
-        GTOreDictUnificator.set(OrePrefixes.ore, OTHMaterials.SolarCoreCrystal, new ItemStack(SolarWorld.CRYSTAL_ORE));
+        GTOreDictUnificator.set(OrePrefixes.ore, OTHMaterials.Solaron, new ItemStack(SolarCoreLoader.SOLAR_ORE));
+        GTOreDictUnificator
+            .set(OrePrefixes.ore, OTHMaterials.SolarCoreCrystal, new ItemStack(SolarCoreLoader.CRYSTAL_ORE));
 
-        fermium = SolarWorld.register("fermium_ore", new Ore());
+        fermium = SolarCoreLoader.register("fermium_ore", new BlockSolarOre());
         Material fm = MaterialsElements.getInstance().FERMIUM;
         // Do not call setHasOre(). GT++ would add this solar-only rock to the Deep Dark.
         GTOreDictUnificator.registerOre(OrePrefixes.ore, fm.getUnlocalizedName(), new ItemStack(fermium));
@@ -51,7 +52,7 @@ final class SolarOres {
     }
 
     /** Metadata zero is the original, naturally generated rock. Placing its item cannot reset fortune. */
-    static final class Ore extends SolarBlocks.Rock {
+    static final class BlockSolarOre extends SolarCoreBlockLoader.BlockSolarRock {
 
         @Override
         public int onBlockPlaced(World world, int x, int y, int z, int side, float hitX, float hitY, float hitZ,
@@ -71,7 +72,8 @@ final class SolarOres {
 
         private ItemStack rawOre() {
             if (this == fermium) return MaterialsElements.getInstance().FERMIUM.getRawOre(1);
-            Materials material = this == SolarWorld.SOLAR_ORE ? OTHMaterials.Solaron : OTHMaterials.SolarCoreCrystal;
+            Materials material = this == SolarCoreLoader.SOLAR_ORE ? OTHMaterials.Solaron
+                : OTHMaterials.SolarCoreCrystal;
             return GTOreDictUnificator.get(OrePrefixes.rawOre, material, 1);
         }
 
@@ -107,8 +109,8 @@ final class SolarOres {
         // Only a main map: TST iterates both raw maps, while GT lazily merges extras into its main one.
         VoidMinerUtility.DropMap pool = new VoidMinerUtility.DropMap();
         deposits().forEach((material, weight) -> {
-            if (material == OTHMaterials.Solaron) pool.addDrop(SolarWorld.SOLAR_ORE, 0, weight);
-            else if (material == OTHMaterials.SolarCoreCrystal) pool.addDrop(SolarWorld.CRYSTAL_ORE, 0, weight);
+            if (material == OTHMaterials.Solaron) pool.addDrop(SolarCoreLoader.SOLAR_ORE, 0, weight);
+            else if (material == OTHMaterials.SolarCoreCrystal) pool.addDrop(SolarCoreLoader.CRYSTAL_ORE, 0, weight);
             else if (material == MaterialsElements.getInstance().FERMIUM) pool.addDrop(fermium, 0, weight);
             else pool.addDrop(material, weight);
         });
@@ -118,7 +120,7 @@ final class SolarOres {
                     + "BartWorks voidMinerBlacklist.",
                 pool.getTotalWeight());
         }
-        VoidMinerUtility.dropMapsByDimName.put(SolarWorld.DIMENSION_NAME, pool);
+        VoidMinerUtility.dropMapsByDimName.put(SolarCoreLoader.DIMENSION_NAME, pool);
     }
 
     static void loadFermium() {
@@ -138,7 +140,7 @@ final class SolarOres {
         }
     }
 
-    // TecTech builds its recipes before SolarWorld.loadComplete populates the void miner.
+    // TecTech builds its recipes before SolarCoreLoader.loadComplete populates the void miner.
     static Map<IOreMaterial, Integer> deposits() {
         Map<IOreMaterial, Integer> pool = new LinkedHashMap<>();
         add(pool, 867, Materials.TengamRaw, Materials.Neutronium);

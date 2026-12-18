@@ -1,0 +1,18 @@
+GT5-Unofficial and its component projects
+Upstream reference: https://github.com/GTNewHorizons/GT5-Unofficial/tree/5.09.54.265
+Upstream project license: GNU LGPL version 3 or later (LGPL-3.0-or-later).
+Original rights remain with the respective authors and contributors.
+
+The following 123Technology files contain adaptations of or share code with
+the listed upstream files. Dates identify OTHT revisions, not upstream releases.
+
+  2026-12-08  GT++ MiningExplosion -> NukeExplosion (explosion processing)
+  2026-12-13  GT++ MTESteamMultiBlockBase -> OTHSteamMultiBase (steam machines)
+  2026-11-19  GregTech GTBees, GTBeeDefinition, GTBeeMutation,
+              GTBranchDefinition and GTAlleleBeeSpecies -> OTHT beeyonds
+              (species registration, branches, mutations and effects)
+  2026-12-10  TecTech MTEQuantumComputer -> OTEComputer (computation logic)
+
+KubaTech is documented separately in KubaTech-NOTICE.txt. The upstream
+project license does not replace component-specific terms. OTHT's modified
+code is distributed under GNU GPL version 3. See GPL-3.0.txt and LGPL-3.0.txt.

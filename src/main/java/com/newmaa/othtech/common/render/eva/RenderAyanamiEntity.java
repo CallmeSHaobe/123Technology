@@ -4,7 +4,6 @@ import net.minecraft.block.Block;
 import net.minecraft.client.renderer.RenderBlocks;
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.entity.Entity;
-import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.init.Items;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemBlock;
@@ -60,7 +59,7 @@ public final class RenderAyanamiEntity extends Render {
         float weight = talking || action.isOneShot() || action.isQuiet() || downedTicks >= 0 || npc.deathTime > 0 ? 0
             : AyanamiWalk.weight(swingAmount);
         if (action.isQuiet()) {
-            // Keep the authored head and pupil tracks while the server owns this stationary loop.
+            // Keep the authored head motion while the server owns this stationary loop.
             aimYaw = aimPitch = 0;
             elapsed = Math.max(0L, elapsed) % AyanamiAction.QUIET_TICKS;
         }
@@ -74,15 +73,13 @@ public final class RenderAyanamiEntity extends Render {
         // Lose focus early in the fall, and recover it near the end of getting up.
         float unfocused = downTime < 0 ? 0
             : smooth(downTime / 4F) * (1 - smooth((downTime - (EntityAyanami.DOWNED_TICKS - 6)) / 6F));
-        RenderAyanamiRig.Gaze gaze = unfocused == 1 || action.isQuiet() ? null : gazeTarget(npc, modelYaw, partialTick);
         float eyeClosure = unfocused == 1 ? 0 : npc.getEyeClosure(partialTick) * (1 - unfocused);
 
-        AyanamiDialogueClient.Speech line = downedTicks < 0 ? AyanamiDialogueClient.visibleSpeechFor(npc) : null;
         bindEntityTexture(npc);
         GL11.glPushMatrix();
         try {
             GL11.glTranslated(x, y, z);
-            // The OBJ's face is toward -Z; Minecraft yaw zero faces +Z.
+            // The model's face is toward -Z; Minecraft yaw zero faces +Z.
             GL11.glRotatef(modelYaw, 0, 1, 0);
             GL11.glScalef(BODY_SCALE, BODY_SCALE, BODY_SCALE);
             if (downedTicks < 0 && npc.deathTime > 0) {
@@ -97,16 +94,16 @@ public final class RenderAyanamiEntity extends Render {
                 weight,
                 aimYaw,
                 aimPitch,
-                gaze,
                 eyeClosure,
                 unfocused,
-                line == null ? -1 : line.speechTick(partialTick),
+                npc.deathTime == 0 && downedTicks < 0 && !action.isQuiet() ? npc : null,
+                modelYaw,
                 heldItem == null || action.isRecovery() || action.isQuiet() ? null
                     : () -> renderHeldItem(npc, heldItem));
         } finally {
             GL11.glPopMatrix();
         }
-        if (line != null) RenderAyanamiSpeechBubble.render(npc, line.text, x, y, z);
+        if (downedTicks < 0) RenderAyanamiSpeechBubble.render(npc, AyanamiDialogueClient.speechFor(npc), x, y, z);
     }
 
     private void renderHeldItem(EntityAyanami npc, ItemStack stack) {
@@ -124,11 +121,11 @@ public final class RenderAyanamiEntity extends Render {
             GL11.glEnable(GL11.GL_TEXTURE_2D);
             GL11.glEnable(GL11.GL_NORMALIZE);
             if (item instanceof ItemLonginus) {
-                GL11.glRotatef(RenderAyanamiRig.LONGINUS_GRIP_PITCH, 1, 0, 0);
+                GL11.glRotatef(-75F, 1, 0, 0);
                 RenderLonginusModel.render(HELD_LONGINUS_LENGTH, RenderLonginusModel.GRIP_Y);
                 return;
             }
-            // Convert the Y-up OBJ hand into vanilla's held-item basis, then use the usual equip transforms.
+            // Convert the Y-up hand into vanilla's held-item basis, then use the usual equip transforms.
             GL11.glRotatef(180, 0, 0, 1);
             GL11.glScalef(0.82F, 0.82F, 0.82F);
             IItemRenderer custom = MinecraftForgeClient.getItemRenderer(stack, IItemRenderer.ItemRenderType.EQUIPPED);
@@ -178,24 +175,9 @@ public final class RenderAyanamiEntity extends Render {
         GL11.glRotatef(45, 0, 1, 0);
     }
 
-    private static RenderAyanamiRig.Gaze gazeTarget(EntityAyanami npc, float modelYaw, float partialTick) {
-        EntityPlayer target = npc.getFocusedPlayer();
-        if (target == null || target.isPlayerSleeping() || npc.deathTime > 0) return null;
-        double x = lerp(target.lastTickPosX - npc.lastTickPosX, target.posX - npc.posX, partialTick);
-        double y = lerp(target.lastTickPosY - npc.lastTickPosY, target.posY - npc.posY, partialTick);
-        double z = lerp(target.lastTickPosZ - npc.lastTickPosZ, target.posZ - npc.posZ, partialTick);
-        // Local and remote 1.7.10 player entities store different posY and default eye heights.
-        y += 1.62F - target.yOffset + (target.getEyeHeight() - target.getDefaultEyeHeight());
-        return RenderAyanamiRig.Gaze.fromWorldOffset(x / BODY_SCALE, y / BODY_SCALE, z / BODY_SCALE, modelYaw);
-    }
-
     private static float smooth(float t) {
         t = MathHelper.clamp_float(t, 0, 1);
         return t * t * (3 - 2 * t);
-    }
-
-    private static double lerp(double from, double to, float t) {
-        return from + (to - from) * t;
     }
 
     private static float lerp(float from, float to, float t) {

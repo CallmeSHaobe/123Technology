@@ -1,0 +1,14 @@
+Twist Space Technology (TST) - Nxer and contributors
+Upstream reference: https://github.com/Nxer/Twist-Space-Technology-Mod/tree/0.8.0
+License: GNU General Public License version 3 (GPL-3.0-only). See GPL-3.0.txt.
+
+Modifications by 123Technology contributors:
+  2026-11-24  OTHMultiMachineBase shares machine and dynamo handling code
+              with GTCM_MultiMachineBase.
+  2026-12-17  RecipesDeepSeiko redirects AssemblyLineWithoutResearchRecipePool
+              definitions to the OTHT DeepSeiko assembly line.
+  2026-12-17  RecipesTSTPatch adapts GTCMMachineRecipes and DSPRecipePool
+              casing recipes for installations without TST. RecipesAxonium
+              includes adaptations of MaterialFix for the same configuration.
+
+See docs/tst-compatibility.md in the source repository for recipe references.

@@ -16,7 +16,7 @@ public interface SolarCoverOwner {
     void oth$setSolarInstaller(UUID installer);
 
     static void bind(BaseMetaPipeEntity pipe, EntityPlayer player) {
-        if (!SolarWorld.isCore(pipe.getWorld()) || pipe.getWorld().isRemote) return;
+        if (!SolarCoreLoader.isCore(pipe.getWorld()) || pipe.getWorld().isRemote) return;
         if (!(pipe.getCoverAtSide(ForgeDirection.UP) instanceof SolarCoverOwner panel)) return;
         panel.oth$setSolarInstaller(player == null || player instanceof FakePlayer ? null : player.getUniqueID());
         pipe.markDirty();

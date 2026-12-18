@@ -5,12 +5,12 @@ import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.ChatComponentTranslation;
 import net.minecraft.util.MathHelper;
 import net.minecraft.world.World;
 
 import com.newmaa.othtech.common.IRegistry;
 import com.newmaa.othtech.common.blocks.te.OTEModelAyanami;
+import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
 import com.newmaa.othtech.common.item.itemBlock.ItemModelAyanami;
 
 import cpw.mods.fml.common.registry.GameRegistry;
@@ -21,7 +21,6 @@ public class BlockModelAyanami extends BaseBlockContainer implements IRegistry<B
         super(Material.iron);
         this.setHardness(2.0f);
         this.setResistance(10.0F);
-
         this.setBlockName("modelAyanami");
     }
 
@@ -29,7 +28,7 @@ public class BlockModelAyanami extends BaseBlockContainer implements IRegistry<B
     public BlockModelAyanami register() {
         GameRegistry.registerBlock(this, ItemModelAyanami.class, "modelAyanami");
         GameRegistry.registerTileEntity(OTEModelAyanami.class, "modelAyanami");
-        // Keep the old registry IDs readable for existing worlds; new gameplay uses the clone pod.
+        setCreativeTab(CreativeTabsLoader.tabothtech);
         return this;
     }
 
@@ -56,20 +55,7 @@ public class BlockModelAyanami extends BaseBlockContainer implements IRegistry<B
     @Override
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
         float hitY, float hitZ) {
-        if (!player.isSneaking() || player.getHeldItem() != null) return false;
-        if (world.isRemote) return true;
-
-        TileEntity tile = world.getTileEntity(x, y, z);
-        if (!(tile instanceof OTEModelAyanami ayanami)) return false;
-
-        ayanami.cycleAction();
-        player.addChatMessage(
-            new ChatComponentTranslation(
-                "oth.ayanami.action.selected",
-                new ChatComponentTranslation(
-                    "oth.ayanami.action." + ayanami.getAction()
-                        .getId())));
-        return true;
+        return super.onBlockActivated(world, x, y, z, player, side, hitX, hitY, hitZ);
     }
 
     @Override

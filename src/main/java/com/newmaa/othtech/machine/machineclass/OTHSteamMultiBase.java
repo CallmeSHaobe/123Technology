@@ -251,14 +251,20 @@ public abstract class OTHSteamMultiBase<T extends OTHSteamMultiBase<T>> extends 
         }
         if (!ModsEnum.GTNL.isModLoaded()) return false;
         MTEHatch hatch = GtnlSteamCompat.getSteamInputHatch(aTileEntity);
-        return hatch != null && addToMachineListInternal(gtnlSteamInputs, hatch, aBaseCasingIndex);
+        if (hatch == null || !addToMachineListInternal(gtnlSteamInputs, hatch, aBaseCasingIndex)) return false;
+        // GTNL steam hatches cannot notify the controller when fuel becomes available.
+        doPeriodicChecks = true;
+        return true;
     }
 
     public boolean addSteamBusInput(final IGregTechTileEntity aTileEntity, final int aBaseCasingIndex) {
         if (aTileEntity == null) return false;
         final IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
         if (!(aMetaTileEntity instanceof MTEHatchSteamBusInput steamBus)) return false;
-        return addToMachineListInternal(mSteamInputs, steamBus, aBaseCasingIndex);
+        if (!addToMachineListInternal(mSteamInputs, steamBus, aBaseCasingIndex)) return false;
+        // GT++'s internal list helper skips GT's recipe-check watcher registration.
+        addIfSmartInput(steamBus);
+        return true;
     }
 
     public boolean addSteamBusOutput(final IGregTechTileEntity aTileEntity, final int aBaseCasingIndex) {
@@ -266,6 +272,7 @@ public abstract class OTHSteamMultiBase<T extends OTHSteamMultiBase<T>> extends 
         final IMetaTileEntity aMetaTileEntity = aTileEntity.getMetaTileEntity();
         if (!(aMetaTileEntity instanceof MTEHatchSteamBusOutput steamBus)) return false;
         if (!addToMachineListInternal(mSteamOutputs, steamBus, aBaseCasingIndex)) return false;
+        addIfSmartInput(steamBus);
         // GT's output-space check and item insertion both read mOutputBusses.
         mOutputBusses.add(steamBus);
         return true;

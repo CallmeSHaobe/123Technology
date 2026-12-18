@@ -2,7 +2,7 @@ package com.newmaa.othtech.mixin;
 
 import static com.newmaa.othtech.common.dimensions.RegisterDimensions.ANTIMONIA_NAME;
 import static com.newmaa.othtech.common.dimensions.RegisterDimensions.ROSS123B_NAME;
-import static com.newmaa.othtech.common.dimensions.solar.SolarWorld.DIMENSION_NAME;
+import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.DIMENSION_NAME;
 
 import java.util.Map;
 
@@ -30,7 +30,7 @@ public class GTDimDefOTHMixin {
         // Only disable the generic vein-based recipe. SolarEyeStorageMixin adds Sc from the solar drop table.
         DEF_BY_WORLD_NAME.putIfAbsent(
             DIMENSION_NAME,
-            new OTHDimensionDef(DIMENSION_NAME, "com.newmaa.othtech.common.dimensions.solar.SolarChunkProvider")
+            new OTHDimensionDef(DIMENSION_NAME, "com.newmaa.othtech.common.dimensions.solar.ChunkProviderSolarCore")
                 .setOreVeinChance(0)
                 .disableEoHRecipe());
         if (!DEF_BY_WORLD_NAME.containsKey(ANTIMONIA_NAME)) {

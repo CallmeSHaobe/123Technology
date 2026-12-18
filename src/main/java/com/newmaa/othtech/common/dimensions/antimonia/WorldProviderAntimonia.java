@@ -100,7 +100,7 @@ public class WorldProviderAntimonia extends WorldProviderSpace
 
     @Override
     public boolean canRainOrSnow() {
-        return true;
+        return false;
     }
 
     @Override

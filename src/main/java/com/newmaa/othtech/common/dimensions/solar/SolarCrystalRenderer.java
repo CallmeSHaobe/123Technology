@@ -29,7 +29,7 @@ final class SolarCrystalRenderer implements ISimpleBlockRenderingHandler {
     private final float[][][] models;
 
     static void register() {
-        SolarBlocks.crystalRenderId = RenderingRegistry.getNextAvailableRenderId();
+        SolarCoreBlockLoader.crystalRenderId = RenderingRegistry.getNextAvailableRenderId();
         RenderingRegistry.registerBlockHandler(new SolarCrystalRenderer());
     }
 
@@ -50,7 +50,7 @@ final class SolarCrystalRenderer implements ISimpleBlockRenderingHandler {
 
     @Override
     public int getRenderId() {
-        return SolarBlocks.crystalRenderId;
+        return SolarCoreBlockLoader.crystalRenderId;
     }
 
     @Override
@@ -59,10 +59,10 @@ final class SolarCrystalRenderer implements ISimpleBlockRenderingHandler {
     }
 
     private int stage(Block block) {
-        for (int i = 0; i < SolarWorld.BUDS.length; i++) {
-            if (block == SolarWorld.BUDS[i]) return i;
+        for (int i = 0; i < SolarCoreLoader.BUDS.length; i++) {
+            if (block == SolarCoreLoader.BUDS[i]) return i;
         }
-        return SolarWorld.BUDS.length;
+        return SolarCoreLoader.BUDS.length;
     }
 
     @Override
@@ -76,7 +76,7 @@ final class SolarCrystalRenderer implements ISimpleBlockRenderingHandler {
     @Override
     public boolean renderWorldBlock(IBlockAccess world, int x, int y, int z, Block block, int modelId,
         RenderBlocks renderer) {
-        ForgeDirection direction = block == SolarWorld.LARGE_CLUSTER ? ForgeDirection.UP
+        ForgeDirection direction = block == SolarCoreLoader.LARGE_CLUSTER ? ForgeDirection.UP
             : ForgeDirection.getOrientation(world.getBlockMetadata(x, y, z));
         Tessellator t = Tessellator.instance;
         t.setBrightness(block.getMixedBrightnessForBlock(world, x, y, z));

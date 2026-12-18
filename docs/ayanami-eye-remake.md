@@ -62,7 +62,7 @@
 
 ### 资产与运行时边界
 
-1. **制作端**：先看[导出器的头部分组](<../scripts/export_ayanami_px.py>)。当前眼白与下眼缘在 `head` 内，`upper_eyelids` 是合组，左右睫毛和眼珠已分组。标记真正会变形的区域，固定与脸颊相接的边界。锁定拓扑、逐角 UV 与手调法线。若拆组，必须同时更新骨架绑定、网格计数和 [Quiet 导出器](<../scripts/export_ayanami_quiet.py>)的头部排除集合，不能把眼睛写进身体缓存。
+1. **制作端**：先看导出器的头部分组（本地 `scripts/export_ayanami_px.py`）。当前眼白与下眼缘在 `head` 内，`upper_eyelids` 是合组，左右睫毛和眼珠已分组。标记真正会变形的区域，固定与脸颊相接的边界。锁定拓扑、逐角 UV 与手调法线。若拆组，必须同时更新骨架绑定、网格计数和 Quiet 导出器（本地 `scripts/export_ayanami_quiet.py`）的头部排除集合，不能把眼睛写进身体缓存。
 2. **资源**：拟采用独立眼部增量资源，包含格式版本、基准网格指纹、通道名、受影响的顶点及位置和必要法线增量。建立从源顶点到 OBJ 展开顶点的映射，确保 UV 和法线接缝两侧同步。版本、索引、有限值和基准不匹配时拒绝整份增量，保留旧眨眼。不要把眼部形变重复烘焙进 Quiet 的 300 帧。
 3. **表情合成**：先求当前睁眼形状，再按左右闭合量分别混到同一侧的完整闭眼目标。示意：`最终眼缘 = lerp(当前眼缘, 闭眼眼缘, blink)`。`Relax` 与 `Wide` 互斥，眉毛不跟着强制归零。若中间态穿插，增加半闭修正形，不通过放大遮挡片掩盖。旧覆盖片和新眼线同帧只能画一套。
 4. **渲染**：[实体渲染器](<../src/main/java/com/newmaa/othtech/common/render/eva/RenderAyanamiEntity.java>)负责选视线来源；[模型渲染器](<../src/main/java/com/newmaa/othtech/common/render/eva/RenderAyanamiModel.java>)在头部局部空间共用眼周绘制。常规路径使用眼骨偏移，Quiet 使用已有头部矩阵及两组偏移，各应用一次。形变只影响外观，不改服务端碰撞箱、眼高或寻路。

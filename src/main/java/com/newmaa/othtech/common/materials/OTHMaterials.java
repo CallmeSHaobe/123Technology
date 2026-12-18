@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.materials;
 
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.utils.ModsEnum;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.Materials;
@@ -11,6 +12,7 @@ public final class OTHMaterials {
     public static Materials VoidEntropy;
     public static Materials Stars;
     public static Materials LCL;
+    public static Materials RawLCL;
     public static Materials FUELA;
     public static Materials FUELA_DE;
     public static Materials PromoterZPM;
@@ -27,6 +29,9 @@ public final class OTHMaterials {
     public static Materials Solaron;
     public static Materials SolarCoreCrystal;
     public static Materials StellarRock;
+    public static Materials OTHLiquidMana;
+    public static Materials OTHAxonisAlloy;
+    public static Materials OTHAxonium;
 
     private static boolean installed;
 
@@ -64,6 +69,12 @@ public final class OTHMaterials {
         Materials.add(SolarMaterials.solaron());
         Materials.add(SolarMaterials.crystal());
         Materials.add(SolarMaterials.stellarRock());
+        if (!ModsEnum.TwistSpaceTechnology.isModLoaded()) {
+            Materials.add(OTHFluidMaterials.liquidMana());
+            Materials.add(AxoniumMaterials.axonisAlloy());
+            Materials.add(AxoniumMaterials.axonium());
+        }
+        Materials.add(OTHFluidMaterials.rawLcl());
     }
 
     static void assign(String name, Materials material) {
@@ -72,6 +83,7 @@ public final class OTHMaterials {
             case "VoidEntropy" -> VoidEntropy = material;
             case "Stars" -> Stars = material;
             case "LCL" -> LCL = material;
+            case "RawLCL" -> RawLCL = material;
             case "FUELA" -> FUELA = material;
             case "FUELA_DE" -> FUELA_DE = material;
             case "PromoterZPM" -> PromoterZPM = material;
@@ -88,6 +100,7 @@ public final class OTHMaterials {
             case "Solaron" -> Solaron = material;
             case "SolarCoreCrystal" -> SolarCoreCrystal = material;
             case "StellarRock" -> StellarRock = material;
+            case "OTHLiquidMana" -> OTHLiquidMana = material;
             default -> OTHTechnology.LOG.error("Unknown 123 Technology material {}", name);
         }
     }

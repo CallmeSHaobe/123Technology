@@ -692,7 +692,6 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
             .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.18"))
             .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.20"))
             .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.21"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.19"))
             .addSeparator()
             .addInfo("§a123Technology - AbstractSanctum")
 
@@ -1162,7 +1161,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
         return false;
     }
 
-    /** Liquid Mana is TST's fluid, so compare against the fluid instance instead of a name. */
+    /** Both input hatch implementations use the fluid selected for the recipe map. */
     private static boolean isManaFluid(FluidStack input) {
         Fluid mana = AbstractSanctumContent.getManaFluid();
         return input != null && mana != null && input.getFluid() == mana;

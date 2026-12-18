@@ -15,6 +15,7 @@ import com.newmaa.othtech.common.recipemap.recipeMapFrontends.DeepSeikoBECFronte
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.OTH_GeneralFrontend;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.OTH_GeneralFrontendFireRocket;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.VoidNexusUpgradeFrontend;
+import com.newmaa.othtech.recipe.blacksun.BlackSunPreview;
 
 import goodgenerator.client.GUI.GGUITextures;
 import goodgenerator.loader.Loaders;
@@ -56,6 +57,7 @@ public class Recipemaps {
             .minInputs(0, 0)
             .dontUseProgressBar()
             .frontend(VoidNexusUpgradeFrontend::new)
+            .neiSpecialInfoFormatter(info -> BlackSunPreview.description(info.recipe))
             .neiRecipeComparator(Comparator.comparingInt(recipe -> recipe.mSpecialValue))
             .neiHandlerInfo(
                 builder -> builder.setDisplayStack(controller.get(1))
@@ -84,9 +86,15 @@ public class Recipemaps {
                         || recipe.mOutputs[0] == null
                         || recipe.mOutputs[0].stackSize <= 0
                         || recipe.getOutputChance(0) != 10000) return false;
+                    boolean aleph = recipe.mOutputs[0].isItemEqual(OTHItemList.AlephExoticResolverCore.get(1));
+                    if (aleph && recipe.mInputs.length != 4) return false;
                     for (int i = 0; i < recipe.mInputs.length; i++) {
-                        if (recipe.mInputs[i] == null || recipe.mInputs[i].stackSize <= 0
-                            || recipe.getInputChance(i) != 10000) return false;
+                        ItemStack input = recipe.mInputs[i];
+                        if (input == null || recipe.getInputChance(i) != 10000) return false;
+                        if (aleph && i == 3) {
+                            if (input.stackSize != 0
+                                || !input.isItemEqual(OTHItemList.AlephExoticComputationMatrix.get(1))) return false;
+                        } else if (input.stackSize <= 0) return false;
                     }
                     return true;
                 })

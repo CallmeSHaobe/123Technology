@@ -92,7 +92,7 @@ public final class SolarPower {
     }
 
     static synchronized void settle(World world) {
-        if (world.isRemote || !SolarWorld.isCore(world)) return;
+        if (world.isRemote || !SolarCoreLoader.isCore(world)) return;
         long tick = world.getTotalWorldTime();
         for (Map.Entry<TileEntity, Account> entry : PANELS.entrySet()) {
             TileEntity tile = entry.getKey();

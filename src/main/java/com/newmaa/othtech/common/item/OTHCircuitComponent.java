@@ -5,6 +5,7 @@ import java.util.function.Supplier;
 import net.minecraft.item.ItemStack;
 
 import com.newmaa.othtech.common.OTHItemList;
+import com.newmaa.othtech.utils.ModsEnum;
 
 import goodgenerator.items.GGMaterial;
 import gregtech.api.enums.ItemList;
@@ -47,7 +48,13 @@ public enum OTHCircuitComponent {
     PROCESSED_EXOTIC_BOARD("OTHProcessedExoticBoard", 23562, "oth.nac.exotic.processed_board", EXOTIC_BOARD),
     EXOTIC_MAINFRAME_CASING("OTHExoticMainframeCasing", 23567, "oth.nac.exotic.mainframe_casing", null, true),
     SILICON_NEURON("OTHSiliconNeuron", 23568, "oth.nac.silicon_neuron",
-        () -> GTModHandler.getModItem("TwistSpaceTechnology", "MetaItem01", 1, 26));
+        () -> ModsEnum.TwistSpaceTechnology.isModLoaded()
+            ? GTModHandler.getModItem(ModsEnum.TwistSpaceTechnology.ID, "MetaItem01", 1, 26)
+            : OTHItemList.dustLookNEIM.get(1)),
+    ALEPH_RESOLVER_CORE("OTHAlephResolverCore", 23569, "MetaItemOTH.33.name",
+        () -> OTHItemList.AlephExoticResolverCore.get(1)),
+    ALEPH_COMPUTATION_MATRIX("OTHAlephComputationMatrix", 23570, "MetaItemOTH.32.name",
+        () -> OTHItemList.AlephExoticComputationMatrix.get(1));
 
     public static final int EXOTIC_BOARD_FLUID_MODE = 6;
 

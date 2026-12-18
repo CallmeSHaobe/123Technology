@@ -10,8 +10,8 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
+import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
 import com.newmaa.othtech.common.dimensions.solar.SolarCoverOwner;
-import com.newmaa.othtech.common.dimensions.solar.SolarWorld;
 
 import gregtech.api.metatileentity.BaseMetaPipeEntity;
 import gregtech.api.metatileentity.CoverableTileEntity;
@@ -24,7 +24,7 @@ public abstract class SolarCoverStorageMixin {
     private void oth$saveInstaller(NBTTagCompound tag, boolean isDrop, CallbackInfo ci) {
         if (isDrop || !((Object) this instanceof BaseMetaPipeEntity pipe)
             || !(pipe.getCoverAtSide(ForgeDirection.UP) instanceof SolarCoverOwner panel)
-            || !SolarWorld.isCore(pipe.getWorld())) return;
+            || !SolarCoreLoader.isCore(pipe.getWorld())) return;
         UUID installer = panel.oth$getSolarInstaller();
         if (installer == null) return;
         tag.setLong("othSolarInstallerHi", installer.getMostSignificantBits());

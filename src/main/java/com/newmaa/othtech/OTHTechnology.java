@@ -22,9 +22,10 @@ import com.newmaa.othtech.common.blocks.BlockRocketRender;
 import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.fluids.AntimoniaFluids;
+import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
-import com.newmaa.othtech.common.blocks.solar.SolarBlocks;
+import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
 import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
 import com.newmaa.othtech.common.blocks.te.OTERocketRender;
 import com.newmaa.othtech.common.compat.thaumcraft.EssentiaGeneratorCompat;
@@ -32,11 +33,11 @@ import com.newmaa.othtech.common.compat.thaumcraft.ThaumcraftResearchCompat;
 import com.newmaa.othtech.common.compat.thaumcraft.VoidNexusResearchCompat;
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
 import com.newmaa.othtech.common.dialogue.AyanamiDialogue;
-import com.newmaa.othtech.common.dimensions.AntimoniaUndergroundFluids;
 import com.newmaa.othtech.common.dimensions.OTHDimensionIntegration;
 import com.newmaa.othtech.common.dimensions.RegisterDimensions;
-import com.newmaa.othtech.common.dimensions.Ross123bUndergroundFluids;
+import com.newmaa.othtech.common.dimensions.antimonia.AntimoniaUndergroundFluids;
 import com.newmaa.othtech.common.dimensions.gtoregen.VisualProspectingOreVeinBridge;
+import com.newmaa.othtech.common.dimensions.ross123b.Ross123bUndergroundFluids;
 import com.newmaa.othtech.common.item.ItemLoader;
 import com.newmaa.othtech.common.materials.MaterialsLoader;
 import com.newmaa.othtech.common.materials.OTHMaterials;
@@ -88,7 +89,7 @@ import gtnhintergalactic.recipe.SpacePumpingRecipes;
         + "required-after:dreamcraft;"
         + "required-after:gregtech;"
         + "required-after:Thaumcraft;"
-        + "required-before:TwistSpaceTechnology;"
+        + "before:TwistSpaceTechnology;"
         + "after:cropsnh;"
         + "after:etfuturum;"
         + "required-after:GalaxySpace;",
@@ -153,10 +154,11 @@ public class OTHTechnology {
         RossFluids.initialize();
         DeepSeikoBlocks.initialize();
         NailongCasings.initialize();
-        SolarBlocks.initialize();
-        com.newmaa.othtech.common.blacksun.BlackSunItems.init();
-        com.newmaa.othtech.common.dimensions.solar.SolarWorld.preInit(event);
-        com.newmaa.othtech.common.dimensions.corona.Corona.preInit();
+        SolarMachineBlockLoader.initialize();
+        com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent.init();
+        BlackSunFluids.initialize();
+        com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.preInit(event);
+        com.newmaa.othtech.common.dimensions.corona.CoronaLoader.preInit();
     }
 
     @Mod.EventHandler
@@ -171,14 +173,14 @@ public class OTHTechnology {
         }
         MachineLoader.loadMachines();
         new RegisterDimensions().init();
-        com.newmaa.othtech.common.dimensions.solar.SolarWorld.init();
+        com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.init();
         AntimoniaUndergroundFluids.register();
         Ross123bUndergroundFluids.register();
         NEIRecipeMaps.IMCSender();
         API.hideItem(new ItemStack(DeepSeikoBlocks.dsHolo));
         API.hideItem(new ItemStack(AntimoniaFluids.BlockAquaRegia));
         API.hideItem(new ItemStack(RossFluids.BlockLCL));
-        API.hideItem(new ItemStack(ItemAndBlockHandler.MODEL_AYANAMI));
+        API.hideItem(new ItemStack(RossFluids.BlockRawLCL));
         API.hideItem(new ItemStack(new BlockRocketRender()));
     }
 
@@ -221,7 +223,7 @@ public class OTHTechnology {
     @Mod.EventHandler
     public void postInit(FMLPostInitializationEvent event) {
         proxy.postInit(event);
-        com.newmaa.othtech.common.dimensions.solar.SolarWorld.postInit();
+        com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.postInit();
         // I Love Isa Mill
         LOG.info("The Isa Mill is invincible!");
         /**
@@ -231,13 +233,12 @@ public class OTHTechnology {
         LOG.info("We can never repay NewMaa's kindness!");
 
         MachineLoader.loadMachinePostInit();
-        /* TSTMegaSpaceStationCompat.registerMissingController(); */
         ThaumcraftResearchCompat.register();
         SpacePumpingRecipes.RECIPES.put(Pair.of(2, 3), FluidRegistry.getFluidStack("cryotheum", 1792000));
         SpacePumpingRecipes.RECIPES.put(Pair.of(2, 4), FluidRegistry.getFluidStack("pyrotheum", 1792000));
         SpacePumpingRecipes.RECIPES.put(Pair.of(2, 5), FluidRegistry.getFluidStack("liquiddna", 1792000));
         SpacePumpingRecipes.RECIPES.put(Pair.of(2, 6), FluidRegistry.getFluidStack("chlorine", 1230000));
-        SpacePumpingRecipes.RECIPES.put(Pair.of(2, 2), FluidRegistry.getFluidStack("lcl", 1230000));
+        SpacePumpingRecipes.RECIPES.put(Pair.of(2, 2), OTHMaterials.RawLCL.getFluid(1230000));
         API.addRecipeCatalyst(
             SpaceElevatorModulePumpT4.getInternalStack_unsafe(),
             "gtnhintergalactic.nei.SpacePumpModuleRecipeHandler");
@@ -246,7 +247,7 @@ public class OTHTechnology {
 
     @Mod.EventHandler
     public void completeInit(FMLLoadCompleteEvent event) {
-        com.newmaa.othtech.common.dimensions.solar.SolarWorld.loadComplete();
+        com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.loadComplete();
         safeStep("RecipeLoader.loadRecipes", RecipeLoader::loadRecipes);
         safeStep("RecipesDeepSeiko.loadCondensateRecipes", RecipesDeepSeiko::loadCondensateRecipes);
         safeStep("RecipesDeepSeiko.loadAssemblyLineRecipes", RecipesDeepSeiko::loadAssemblyLineRecipes);

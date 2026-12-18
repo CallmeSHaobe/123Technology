@@ -18,6 +18,20 @@
 | `Standard Overrides` | 如 `newMetaEntity()`；必须返回目标类的新实例。 |
 | `Textures` / `Sounds` | 外壳、朝向、运行态贴图和声音；仅客户端用到的覆盖方法按模板标注。 |
 
+## Java 类命名
+
+**按类的职责和所在包命名，不给所有类统一加 `OTE`。** 新类用 `UpperCamelCase`，公开顶层类名与文件名一致。项目已有缩写按同一功能族保留原拼法，例如 `EIO`、`BB`、`ME`、`NBT` 和 `Ross123b`；同一机器的主机、模块、GUI 和辅助类尽量使用一致的功能词干。
+
+| 类的职责 | 项目惯例 | 现有例子 |
+| --- | --- | --- |
+| GT 机器、模块、仓室 | `OTE<功能名>`；按实际职责加 `Module`、`Hatch` 或 `Bus` 等后缀。多方块在 `machine`，单方块在 `machine/single`，仓室在 `machine/hatch`。 | [`OTEEIO`](../src/main/java/com/newmaa/othtech/machine/OTEEIO.java)、[`OTEBBPlasmaForgeModule`](../src/main/java/com/newmaa/othtech/machine/OTEBBPlasmaForgeModule.java)、[`OTESpeakingStone`](../src/main/java/com/newmaa/othtech/machine/single/OTESpeakingStone.java)、[`OTEEssentiaStockingInputBusME`](../src/main/java/com/newmaa/othtech/machine/hatch/OTEEssentiaStockingInputBusME.java) |
+| 机器界面、基类与辅助逻辑 | 专用界面通常 `<机器或功能名>Gui`；共用基础设施沿用 `OTH<职责>`；机器专用计算和业务逻辑用 `<功能><职责>`，不强加前缀。 | [`OTEBBPlasmaForgeGui`](../src/main/java/com/newmaa/othtech/machine/gui/OTEBBPlasmaForgeGui.java)、[`OTHMultiMachineBase`](../src/main/java/com/newmaa/othtech/machine/machineclass/OTHMultiMachineBase.java)、[`VoidNexusCalculator`](../src/main/java/com/newmaa/othtech/machine/machineclass/voidnexus/VoidNexusCalculator.java) |
+| 方块、物品、实体 | 游戏对象类优先 `Block<名>`、`Item<名>`、`Entity<名>`；承载方块物品栏行为的类优先 `ItemBlock<名>`。方块的 TileEntity 和 GT 的 MetaTileEntity 看实际基类，不凭 `OTE` 或 `TE` 前缀判断。 | [`BlockDeepSeikoCasing`](../src/main/java/com/newmaa/othtech/common/blocks/deepseiko/BlockDeepSeikoCasing.java)、[`ItemBlockDeepSeikoCasing`](../src/main/java/com/newmaa/othtech/common/blocks/deepseiko/ItemBlockDeepSeikoCasing.java)、[`ItemDeepSeikoToken`](../src/main/java/com/newmaa/othtech/common/item/itemMisc/ItemDeepSeikoToken.java)、[`EntityAyanami`](../src/main/java/com/newmaa/othtech/common/entity/EntityAyanami.java) |
+| 配方、注册和兼容 | 配方池用 `Recipes<功能>`；集中登记用 `<对象>Loader` 或沿用同包的 `Register` / `Registrar`；兼容类用 `<模组或功能>Compat`，放对应 `common/compat` 子包。 | [`RecipesAbstractSanctum`](../src/main/java/com/newmaa/othtech/recipe/RecipesAbstractSanctum.java)、[`MachineLoader`](../src/main/java/com/newmaa/othtech/machine/MachineLoader.java)、[`ThaumcraftResearchCompat`](../src/main/java/com/newmaa/othtech/common/compat/thaumcraft/ThaumcraftResearchCompat.java) |
+| 渲染、世界生成和 Mixin | 渲染器沿同包的 `Render<对象>` 或 `<对象>Renderer`；世界生成沿 Minecraft 的 `WorldProvider<维度>`、`ChunkProvider<维度>` 等角色名；Mixin 用 `<目标或职责>Mixin`，可保留同组既有的 `OTHMixin` 后缀。 | [`RenderDogColored`](../src/main/java/com/newmaa/othtech/common/render/misc/RenderDogColored.java)、[`WorldProviderRoss123b`](../src/main/java/com/newmaa/othtech/common/dimensions/ross123b/WorldProviderRoss123b.java)、[`VoidNexusStructureScanMixin`](../src/main/java/com/newmaa/othtech/mixin/VoidNexusStructureScanMixin.java) |
+
+`_OTEMachinePattern` 的下划线只用于标识模板；`ItemAdder_Basic`、`OTH_RecipeMapBackend` 等是历史例外，不作为新类命名样式。现有类不为整齐批量改名。**Java 类名不等于运行时标识**：类名调整不应连带修改注册名、MTE ID、物品 meta、NBT 键、语言键或资源路径；确需改名时检查 Mixin 配置、反射引用和存档兼容。
+
 ## 传统 OTE 语言键
 
 先按用途分组，再写**同一个固定的、唯一的小写短代号**，最后是行号或用途后缀。用 [艾萨锻炉 `mifo`](../src/main/java/com/newmaa/othtech/machine/OTEMegaIsaForge.java) 作实际参考，不要用 Java 类名自动生成语言键。

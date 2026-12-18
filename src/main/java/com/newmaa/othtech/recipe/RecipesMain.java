@@ -8,9 +8,7 @@ import static com.newmaa.othtech.utils.Utils.setStackSize;
 import static goodgenerator.api.recipe.GoodGeneratorRecipeMaps.preciseAssemblerRecipes;
 import static gregtech.api.enums.Mods.*;
 import static gregtech.api.enums.TierEU.*;
-import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
-import static gregtech.api.recipe.RecipeMaps.centrifugeRecipes;
-import static gregtech.api.recipe.RecipeMaps.fluidExtractionRecipes;
+import static gregtech.api.recipe.RecipeMaps.*;
 import static gregtech.api.util.GTModHandler.*;
 import static gregtech.api.util.GTRecipeBuilder.HOURS;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
@@ -26,7 +24,6 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
-import com.Nxer.TwistSpaceTechnology.common.GTCMItemList;
 import com.dreammaster.item.NHItemList;
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.ItemAndBlockHandler;
@@ -38,6 +35,7 @@ import com.newmaa.othtech.common.materials.BWLiquids;
 import com.newmaa.othtech.common.materials.BWMaterials;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.utils.ExternalRecipeItems;
+import com.newmaa.othtech.utils.ModsEnum;
 import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;
 
@@ -672,6 +670,18 @@ public class RecipesMain implements IRecipePool {
             .addTo(RecipeMaps.laserEngraverRecipes);
         // LCL
         GTValues.RA.stdBuilder()
+            .fluidInputs(OTHMaterials.RawLCL.getFluid(1000))
+            .fluidOutputs(OTHMaterials.LCL.getFluid(1000))
+            .eut(480)
+            .duration(10 * 20)
+            .addTo(centrifugeRecipes);
+        GTValues.RA.stdBuilder()
+            .fluidInputs(OTHMaterials.RawLCL.getFluid(1000))
+            .fluidOutputs(OTHMaterials.LCL.getFluid(1000))
+            .eut(480)
+            .duration(10 * 20)
+            .addTo(centrifugeNonCellRecipes);
+        GTValues.RA.stdBuilder()
             .itemInputsUnsafe(
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Carbon, 16),
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Phosphorus, 7))
@@ -695,6 +705,18 @@ public class RecipesMain implements IRecipePool {
             .eut(1920)
             .duration(80 * 20)
             .addTo(RecipeMaps.electrolyzerNonCellRecipes);
+        // Ayanami Model
+        GTValues.RA.stdBuilder()
+            .fluidInputs(BWLiquids.LCL.getFluidOrGas(50000))
+            .itemInputs(
+                GTUtility.getIntegratedCircuit(17),
+                GTModHandler.getModItem("gregtech", "gt.metaitem.02", 8L, 32429),
+                GTModHandler.getModItem("gregtech", "gt.metaitem.02", 8L, 32420),
+                GTModHandler.getModItem("gregtech", "gt.metaitem.01", 16L, 17472))
+            .itemOutputs(RecipeStacks.exact(1, ItemAndBlockHandler.MODEL_AYANAMI, 0))
+            .eut(320)
+            .duration(800)
+            .addTo(RecipeMaps.assemblerRecipes);
         // Asuka Model
         GTValues.RA.stdBuilder()
             .fluidInputs(BWLiquids.LCL.getFluidOrGas(50000))
@@ -1696,12 +1718,19 @@ public class RecipesMain implements IRecipePool {
             .duration(120)
             .addTo(AssemblyLine);
         // TST Burger
-        GTValues.RA.stdBuilder()
-            .itemInputsUnsafe(GTCMItemList.ProofOfHeroes.get(1), new ItemStack(Items.bread, 2))
-            .itemOutputs(OTHItemList.itemTST.get(1))
-            .duration(123 * SECONDS)
-            .eut(RECIPE_UXV)
-            .addTo(RecipeMaps.neutroniumCompressorRecipes);
+        ItemStack proof = ModsEnum.TwistSpaceTechnology.isModLoaded()
+            ? getModItem(ModsEnum.TwistSpaceTechnology.ID, "ProofOfHeroes", 1, 0)
+            : OTHItemList.LeekBox.get(1);
+        if (proof != null) {
+            GTValues.RA.stdBuilder()
+                .itemInputsUnsafe(proof, new ItemStack(Items.bread, 2))
+                .itemOutputs(OTHItemList.itemTST.get(1))
+                .duration(123 * SECONDS)
+                .eut(RECIPE_UXV)
+                .addTo(RecipeMaps.neutroniumCompressorRecipes);
+        } else {
+            OTHTechnology.LOG.warn("Skipping TST burger: missing ProofOfHeroes");
+        }
         // SnAs Dust
         GTValues.RA.stdBuilder()
             .itemInputsUnsafe(Materials.Tin.getDust(1), Materials.Arsenic.getDust(1))
@@ -1735,6 +1764,17 @@ public class RecipesMain implements IRecipePool {
             .fluidInputs(Materials.ReinforcedGlass.getMolten(2880))
             .eut(RECIPE_IV)
             .duration(120 * 20)
+            .addTo(assemblerRecipes);
+        GTValues.RA.stdBuilder()
+            .itemOutputs(GTModHandler.getModItem(EtFuturumRequiem.ID, "elytra", 1))
+            .itemInputs(
+                GTUtility.getIntegratedCircuit(23),
+                GTModHandler.getModItem(EnderIO.ID, "itemGliderWing", 1, 1),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Titanium, 2),
+                GTOreDictUnificator.get(OrePrefixes.screw, Materials.StainlessSteel, 4))
+            .fluidInputs(Materials.SolderingAlloy.getMolten(2880))
+            .eut(RECIPE_HV)
+            .duration(20 * 20)
             .addTo(assemblerRecipes);
         // Drone Platform
         GTValues.RA.stdBuilder()

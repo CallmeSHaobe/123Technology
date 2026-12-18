@@ -5,6 +5,7 @@ import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.RESET;
 import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.UNDERLINE;
 import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.chain;
 import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.text;
+import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.function.Supplier;
 
@@ -24,7 +25,7 @@ public final class AuthorAnimation {
         "§d", // pink
     };
     /** Static label rendered before the animated name. */
-    private static final String PREFIX = "§b§lAuthor:§r ";
+    private static final String PREFIX = "";
     /** Colour of the non-spotlight characters. */
     private static final String IDLE_COLOR = "§7";
     /** Emphasis of the spotlight character (bold + underline = "bounced"). */
@@ -42,7 +43,15 @@ public final class AuthorAnimation {
      * @return supplier producing a new frame per evaluation
      */
     public static Supplier<String> getTooltipSupplier(String author) {
-        return chain(text(PREFIX), () -> buildFrame(System.currentTimeMillis(), author));
+        return chain(text("§b§l" + translateToLocal("oth.stm")), () -> buildFrame(System.currentTimeMillis(), author));
+    }
+
+    public static Supplier<String> getTooltipSupplierNormal(String author) {
+        return text("§b§l" + translateToLocal("oth.stm") + RESET + author + RESET);
+    }
+
+    public static Supplier<String> getStructureTT(String author) {
+        return chain(text("§b§l" + translateToLocal("oth.sttt")), () -> buildFrame(System.currentTimeMillis(), author));
     }
 
     private static String buildFrame(long nowMs, String author) {
