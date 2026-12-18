@@ -195,6 +195,28 @@ def check_upgrades(grids):
     print("RegeneratorUMV -> RegeneratorUXV  swapped one core at (0, 20, 4)")
 
 
+def check_hints():
+    for language in ("en_US", "zh_CN"):
+        keys = set()
+        for line in (ASSETS / "lang" / (language + ".lang")).read_text(encoding="utf8").splitlines():
+            if not line.startswith("oth.blacksun."):
+                continue
+            key, _, value = line.partition("=")
+            require(key not in keys and value.strip(), f"{language}: duplicate or empty {key}")
+            keys.add(key)
+        for key in ("build.required", "build.optional", "tierLock", "ports", "seedBus", "gui.report",
+                    "gui.apply", "gui.close", "effects", "on", "off"):
+            require("oth.blacksun." + key in keys, f"{language}: missing {key}")
+        # The two languages wrap the same information differently. The builder stops at the first gap.
+        for kind, hint_count in enumerate((4, 5, 3, 3)):
+            root = f"oth.blacksun.tip.{kind}."
+            for prefix, minimum in ((root, 1), (root + "structure.", hint_count)):
+                lines = {int(k[len(prefix):]) for k in keys if k.startswith(prefix) and k[len(prefix):].isdigit()}
+                require(len(lines) >= minimum and lines == set(range(1, len(lines) + 1)),
+                        f"{language}: missing or discontinuous lines under {prefix}")
+        print(f"{language}  Black Sun tooltips and build hints OK")
+
+
 def check_silent():
     sounds = json.loads((ASSETS / "sounds.json").read_text(encoding="utf8"))
     require(not any(key.startswith("machines.blacksun.") for key in sounds), "Unexpected audio event")
@@ -216,6 +238,7 @@ def main():
     if args.workspace:
         print("All 8 project grids match after the siphon casing replacements.")
     check_upgrades(grids)
+    check_hints()
     check_silent()
 
 

@@ -12,47 +12,12 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
 /** Wire data is numeric or an internal registry name. Localize only on the reader's side. */
-final class BlackSunReadout {
+public final class BlackSunReadout {
 
-    static final String KEY = "oth.blackSun.readout";
+    public static final String KEY = "oth.blackSun.readout";
     private static final String[] TIERS = { "§dUMV", "§bUXV", "§cMAX" };
 
     private BlackSunReadout() {}
-
-    static NBTTagCompound snapshot(BlackSunRuntime machine, boolean paid) {
-        BlackSunProcess p = machine.process;
-        NBTTagCompound data = new NBTTagCompound();
-        data.setInteger("kind", machine.kind);
-        data.setInteger("tier", machine.tier());
-        // Maintenance can reset the transient IO status while a stopped machine holds a paid batch.
-        boolean running = "running".equals(p.io.status);
-        data.setString("status", paid && !running ? "paused" : p.io.status);
-        data.setString("power", p.io.power.toString());
-        data.setLong("backlog", p.io.backlog() + p.reflux);
-        // The clock reaches zero at the end of the final running tick. Polling at a fixed
-        // interval must still see that tick's batch, even if it lands here every cycle.
-        if ((paid || running) && p.lastBatch()
-            .hasKey("a")) {
-            data.setTag("batch", p.lastBatch());
-            data.setInteger("parallel", p.lastParallel);
-        }
-        switch (machine.kind) {
-            case 1 -> {
-                data.setLong("stock", p.stock);
-                data.setLong("live", p.active);
-                data.setLong("fatigue", Math.round(p.fatigue));
-            }
-            case 2 -> {
-                data.setDouble("mass", p.mass);
-                data.setDouble(
-                    "upkeep",
-                    running ? p.lastBatch()
-                        .getDouble("upkeep") : p.mass * 10);
-            }
-            case 3 -> data.setLong("halfV", p.halfV);
-        }
-        return data;
-    }
 
     private static String tr(String key) {
         return translateToLocal("oth.blacksun." + key);
@@ -87,7 +52,7 @@ final class BlackSunReadout {
         return String.format(Locale.ROOT, "%02d:%02d:%02d", s / 3600, s / 60 % 60, s % 60);
     }
 
-    static void append(List<String> tip, NBTTagCompound data, boolean detail) {
+    public static void append(List<String> tip, NBTTagCompound data, boolean detail) {
         if (!data.hasKey("tier")) return;
         int tier = Math.min(2, Math.max(0, data.getInteger("tier")));
         String status = data.getString("status");

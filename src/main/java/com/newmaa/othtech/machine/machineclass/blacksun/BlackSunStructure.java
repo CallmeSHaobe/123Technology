@@ -30,7 +30,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureElementChain;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.blocks.solar.SolarCasing;
 import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
-import com.newmaa.othtech.machine.machineclass.OTHMultiMachineBase;
+import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import bartworks.common.loaders.ItemRegistry;
@@ -53,7 +53,7 @@ import gregtech.common.tileentities.machines.MTEHatchInputME;
 import gregtech.common.tileentities.machines.outputme.MTEHatchOutputME;
 
 /** GTStructure exports including the manual layers. A = +X, B = -Y, C = -Z when facing south. */
-public final class BlackSunStructure<T extends OTHMultiMachineBase<T>> {
+public final class BlackSunStructure<T extends OTHBlackSunMachineBase<T>> {
 
     // Stable index shared by processing, translations, client effects and persisted frame keys.
     public enum Layout {
@@ -71,6 +71,14 @@ public final class BlackSunStructure<T extends OTHMultiMachineBase<T>> {
 
         public int index() {
             return index;
+        }
+
+        boolean requiresInput() {
+            return this != SIPHON;
+        }
+
+        boolean acceptsSeedBus() {
+            return this == ANNIHILATOR;
         }
     }
 
@@ -120,6 +128,10 @@ public final class BlackSunStructure<T extends OTHMultiMachineBase<T>> {
         pieces = new Piece[resources.length];
     }
 
+    public BlackSunFrame<T> createFrame(OTHBlackSunMachineBase<T> machine) {
+        return new BlackSunFrame<>(machineClass.cast(machine), this);
+    }
+
     public IStructureDefinition<T> definition() {
         if (definition == null) initialize();
         return definition;
@@ -130,9 +142,22 @@ public final class BlackSunStructure<T extends OTHMultiMachineBase<T>> {
         return pieces[index];
     }
 
-    Piece core(int tier) {
+    Piece upgradePiece(int tier) {
         definition();
-        return cores[tier];
+        return layout == Layout.POLARIZER ? cores[tier] : pieces[tier];
+    }
+
+    int lastBuildStep(int selectedTier) {
+        return switch (layout) {
+            case BREEDER -> 0; // The upgrade goes into the controller, not the world.
+            case POLARIZER -> 1; // Always build the shell and exactly one core.
+            default -> selectedTier;
+        };
+    }
+
+    Piece buildStep(int step, int selectedTier) {
+        if (step == 0) return piece(0);
+        return upgradePiece(layout == Layout.POLARIZER ? selectedTier : step);
     }
 
     List<Port> panel() {
@@ -154,7 +179,7 @@ public final class BlackSunStructure<T extends OTHMultiMachineBase<T>> {
         IStructureDefinition<T> shapes = definition();
         Set<Cell<?>> seen = new HashSet<>();
         for (int i = 0; i <= highestTier(); i++) {
-            Piece piece = layout == Layout.POLARIZER ? cores[i] : pieces[i];
+            Piece piece = upgradePiece(i);
             for (IStructureElement<T> element : shapes.getStructureFor(piece.name)) {
                 if (element instanceof Cell<?>cell && seen.add(cell) && i > 0) {
                     upgrade.accept(new ItemStack(cell.block, 1, cell.meta), i + 1);
@@ -289,7 +314,7 @@ public final class BlackSunStructure<T extends OTHMultiMachineBase<T>> {
             || type == MTEHatchInputDebug.class
             || type == MTEHatchInputBusDebug.class
             || type == MTEHatchEnergyDebug.class
-            || (layout == Layout.ANNIHILATOR && type == MTEHatchInputBus.class)
+            || (layout.acceptsSeedBus() && type == MTEHatchInputBus.class)
             || type == MTEHumongousInputHatch.class
             || type == MTEGiantOutputHatch.class
             || hatch instanceof MTEHatchMultiInput

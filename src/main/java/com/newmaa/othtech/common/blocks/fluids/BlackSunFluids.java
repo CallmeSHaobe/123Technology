@@ -4,12 +4,15 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.stream.Stream;
 
+import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 
 import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 
+import cpw.mods.fml.relauncher.Side;
+import cpw.mods.fml.relauncher.SideOnly;
 import gregtech.GTMod;
 import gregtech.api.enums.Materials;
 import gregtech.api.objects.GTUODimension;
@@ -18,7 +21,49 @@ import gtPlusPlus.core.material.MaterialsElements;
 /** Resolve identities from the loaded GT pack. A missing optional fluid never aliases a cheaper one. */
 public final class BlackSunFluids {
 
+    private static final String[] NAMES = { "solaron", "excited", "degenerate", "superstable", "void", "polar",
+        "condensate" };
+
     private BlackSunFluids() {}
+
+    public static void initialize() {
+        for (String name : NAMES) {
+            Fluid fluid = new Fluid("oth.blacksun." + name) {
+
+                @Override
+                public int getColor() {
+                    // The animated sprites already contain their full colour.
+                    return 0xffffffff;
+                }
+            };
+            fluid.setLuminosity("void".equals(name) ? 0 : 10)
+                .setTemperature(temperatureKelvin(name));
+            if (!FluidRegistry.registerFluid(fluid))
+                throw new IllegalStateException("Duplicate fluid " + fluid.getName());
+            if ("solaron".equals(name)) {
+                OTHMaterials.Solaron.mStandardMoltenFluid = fluid;
+                Materials.FLUID_MAP.put(fluid, OTHMaterials.Solaron);
+            }
+        }
+    }
+
+    private static int temperatureKelvin(String fluid) {
+        return switch (fluid) {
+            case "solaron" -> 12_000_000;
+            case "excited" -> 15_000_000;
+            case "degenerate" -> 20_000_000;
+            case "condensate" -> 10_000_000;
+            default -> 300;
+        };
+    }
+
+    @SideOnly(Side.CLIENT)
+    public static void registerIcons(IIconRegister register) {
+        for (String name : NAMES) {
+            Fluid fluid = own(name);
+            if (fluid != null) fluid.setIcons(register.registerIcon("123technology:blacksun/fluid_" + name));
+        }
+    }
 
     static Fluid own(String n) {
         return FluidRegistry.getFluid("oth.blacksun." + n);

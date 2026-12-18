@@ -205,6 +205,22 @@ val blackSunCheck = tasks.register<JavaExec>("blackSunCheck") {
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.machine.machineclass.blacksun.BlackSunCheck")
 }
+// Only this forked JVM shadows the GT parent. Keep the fixture outside all mod source sets.
+val blackSunNbtClasspath = sourceSets.main.get().let { it.output.classesDirs + it.compileClasspath }
+val compileBlackSunNbtCheck = tasks.register<JavaCompile>("compileBlackSunNbtCheck") {
+    source(fileTree("scripts/blacksun/nbt") { include("**/*.java") })
+    // This fixture is plain Java 8. Do not discover Jabel without the main compiler's plugin dependencies.
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("blackSunNbtCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+tasks.register<JavaExec>("blackSunNbtCheck") {
+    group = "verification"
+    description = "Round-trip legacy Black Sun NBT with an isolated replacement for the GT superclass."
+    classpath = files(compileBlackSunNbtCheck) + blackSunNbtClasspath
+    mainClass.set("BlackSunNbtCheck")
+}
 val antimoniaFarLandsCheck = tasks.register<JavaExec>("antimoniaFarLandsCheck") {
     group = "verification"
     dependsOn(compileRegression)

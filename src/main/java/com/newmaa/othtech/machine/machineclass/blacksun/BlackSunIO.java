@@ -14,6 +14,8 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
+
 import gregtech.common.misc.WirelessNetworkManager;
 import gregtech.common.tileentities.machines.MTEHatchInputME;
 
@@ -23,18 +25,18 @@ import gregtech.common.tileentities.machines.MTEHatchInputME;
  */
 public final class BlackSunIO {
 
-    private final BlackSunRuntime host;
+    private final OTHBlackSunMachineBase<?> host;
     private final Map<String, Long> pending = new LinkedHashMap<>();
     private final Map<String, Long> reserved = new LinkedHashMap<>();
     private final Map<String, Long> inputs = new LinkedHashMap<>();
     private final Map<String, Long> outputs = new LinkedHashMap<>();
     private BlackSunOutputPlan preview;
-    UUID owner;
-    BigInteger power = BigInteger.ZERO;
-    boolean debugPowered;
-    String status = "idle";
+    private UUID owner;
+    private BigInteger power = BigInteger.ZERO;
+    private boolean debugPowered;
+    private String status = "idle";
 
-    BlackSunIO(BlackSunRuntime host) {
+    public BlackSunIO(OTHBlackSunMachineBase<?> host) {
         this.host = host;
     }
 
@@ -50,13 +52,17 @@ public final class BlackSunIO {
         return power;
     }
 
+    public boolean debugPowered() {
+        return debugPowered;
+    }
+
     public void restoreReadout(String status, BigInteger power) {
         this.status = status;
         this.power = power;
     }
 
     public void begin() {
-        owner = host.machine.getBaseMetaTileEntity()
+        owner = host.getBaseMetaTileEntity()
             .getOwnerUuid();
         preview = null;
         inputs.clear();
@@ -81,7 +87,7 @@ public final class BlackSunIO {
         return false;
     }
 
-    boolean canPay(BigInteger amount) {
+    public boolean canPay(BigInteger amount) {
         return owner != null && (amount.signum() <= 0 || host.hasDebugPower()
             || WirelessNetworkManager.getUserEU(owner)
                 .compareTo(amount) >= 0);
@@ -103,7 +109,7 @@ public final class BlackSunIO {
             else reserved.put(key, held - paid);
         }
         if (paid < requested) paid += extract(fluid, (int) Math.min(Integer.MAX_VALUE, requested - paid), true);
-        if (paid > 0) host.machine.getBaseMetaTileEntity()
+        if (paid > 0) host.getBaseMetaTileEntity()
             .markDirty();
         return paid;
     }
@@ -111,7 +117,7 @@ public final class BlackSunIO {
     private int extract(Fluid f, int amount, boolean actual) {
         int left = amount;
         Set<Object> grids = null;
-        for (var hatch : host.machine.mInputHatches) {
+        for (var hatch : host.mInputHatches) {
             if (left == 0) break;
             if (!hatch.isValid() || !hatch.getBaseMetaTileEntity()
                 .isAllowedToWork()) continue;
@@ -173,7 +179,7 @@ public final class BlackSunIO {
             int got = extract(FluidRegistry.getFluid(key), Math.toIntExact(missing), true);
             if (got > 0) {
                 reserved.merge(key, (long) got, Math::addExact);
-                host.machine.getBaseMetaTileEntity()
+                host.getBaseMetaTileEntity()
                     .markDirty();
             }
             if (got < missing) return fail("fuel");
@@ -195,7 +201,7 @@ public final class BlackSunIO {
         return !pending.isEmpty();
     }
 
-    long backlog() {
+    public long backlog() {
         long n = 0;
         for (long v : pending.values()) n += v;
         return n;
@@ -206,12 +212,12 @@ public final class BlackSunIO {
         if (hasPending()) new BlackSunOutputPlan(host).flush(pending);
     }
 
-    void save(NBTTagCompound tag) {
+    public void save(NBTTagCompound tag) {
         saveMap(tag, "pending", pending);
         saveMap(tag, "reserved", reserved);
     }
 
-    void load(NBTTagCompound tag) {
+    public void load(NBTTagCompound tag) {
         preview = null;
         loadMap(tag.getCompoundTag("pending"), pending);
         loadMap(tag.getCompoundTag("reserved"), reserved);

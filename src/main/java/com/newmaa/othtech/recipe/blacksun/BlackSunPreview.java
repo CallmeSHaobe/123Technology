@@ -23,7 +23,7 @@ import gregtech.api.recipe.RecipeMetadataKey;
 import gregtech.api.recipe.metadata.SimpleRecipeMetadataKey;
 import gregtech.api.util.GTRecipe;
 
-/** Searchable fluid examples for the four controllers. All settlement stays in BlackSunProcess. */
+/** Searchable fluid examples only. The four controllers settle their own batches. */
 public final class BlackSunPreview implements IRecipePool {
 
     private static final String[] TIERS = { "UMV", "UXV", "MAX" };

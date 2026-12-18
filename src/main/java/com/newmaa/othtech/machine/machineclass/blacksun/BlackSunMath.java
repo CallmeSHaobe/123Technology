@@ -14,20 +14,39 @@ public final class BlackSunMath {
     private BlackSunMath() {}
 
     /** remaining is always paid work. A failed attempt has already covered its idle interval. */
-    static final class CycleClock {
+    public static final class CycleClock {
 
-        int remaining, retry, paused;
+        private int remaining, retry, paused;
 
-        boolean ready(boolean enabled) {
+        public int remaining() {
+            return remaining;
+        }
+
+        public int retry() {
+            return retry;
+        }
+
+        public int paused() {
+            return paused;
+        }
+
+        // Before batchPower existed, remaining was a delay, not proof of payment.
+        public void restore(int interval, boolean paid, int left, Integer delay, int stopped) {
+            remaining = paid ? Math.max(0, Math.min(interval, left)) : 0;
+            retry = remaining > 0 ? 0 : Math.max(0, Math.min(interval, delay == null ? left : delay));
+            paused = Math.max(0, Math.min(interval - 1, stopped));
+        }
+
+        public boolean ready(boolean enabled) {
             return enabled && remaining == 0 && retry == 0;
         }
 
-        void start(boolean accepted, int interval) {
+        public void start(boolean accepted, int interval) {
             if (accepted) remaining = interval;
             else retry = interval;
         }
 
-        boolean advance(boolean enabled, int interval) {
+        public boolean advance(boolean enabled, int interval) {
             if (retry > 0) retry--;
             else if (enabled) {
                 if (remaining > 0) remaining--;

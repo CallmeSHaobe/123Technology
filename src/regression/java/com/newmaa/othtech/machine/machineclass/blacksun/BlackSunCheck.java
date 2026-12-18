@@ -184,6 +184,13 @@ public final class BlackSunCheck {
     }
 
     private static void checkSiphonLoad() {
+        // Both modes fill a small order in one parallel. Preserve the current boost tie-break.
+        for (int tier = 0; tier <= 1; tier++) {
+            SiphonLoad small = new SiphonLoad(SiphonLoad.demand(1000, tier == 0 ? 6000 : 48000));
+            near(1, small.parallel(64, false));
+            near(1, small.parallel(64, true));
+            if (!small.preferBoost(tier, 1, 1)) throw new AssertionError("Boost tie-break changed");
+        }
         // 32,000 / 20,000 + 4,000 / 1,000 + 192,000 / 48,000 = 9.6 = 8 boosted parallels.
         long other = SiphonLoad.demand(4000, 1000) + SiphonLoad.demand(192000, 48000);
         for (int delta = -1; delta <= 1; delta++) {
@@ -305,13 +312,47 @@ public final class BlackSunCheck {
     }
 
     private static void checkPause() {
+        for (int interval : new int[] { 20, 100 }) {
+            for (int elapsed : new int[] { 0, 1, interval / 2, interval - 1, interval }) {
+                BlackSunMath.CycleClock paid = new BlackSunMath.CycleClock();
+                paid.start(true, interval);
+                for (int i = 0; i < elapsed; i++) paid.advance(true, interval);
+                for (int i = 1; i < interval; i++) {
+                    if (paid.advance(false, interval)) throw new AssertionError("Early maintenance");
+                }
+                BlackSunMath.CycleClock restored = new BlackSunMath.CycleClock();
+                restored.restore(interval, true, paid.remaining(), paid.retry(), paid.paused());
+                if (!restored.advance(false, interval)) throw new AssertionError("Missed maintenance");
+                near(0, restored.paused());
+                near(interval - elapsed, restored.remaining());
+                for (int i = elapsed; i < interval; i++) {
+                    if (restored.ready(true)) throw new AssertionError("Duplicate payment after reload");
+                    restored.advance(true, interval);
+                }
+                if (!restored.ready(true)) throw new AssertionError("Late restart");
+            }
+            BlackSunMath.CycleClock legacy = new BlackSunMath.CycleClock();
+            legacy.restore(interval, false, interval, null, interval - 1);
+            near(0, legacy.remaining());
+            for (int i = 0; i < interval; i++) {
+                if (legacy.ready(true) || legacy.advance(false, interval)) throw new AssertionError("Early retry");
+            }
+            if (!legacy.ready(true) || !legacy.advance(false, interval)) throw new AssertionError("Lost maintenance");
+            legacy.restore(interval, false, interval, 3, -1);
+            near(3, legacy.retry());
+            near(0, legacy.paused());
+            legacy.restore(interval, true, interval + 1, 3, interval);
+            near(interval, legacy.remaining());
+            near(0, legacy.retry());
+            near(interval - 1, legacy.paused());
+        }
         BlackSunMath.CycleClock clock = new BlackSunMath.CycleClock();
         clock.start(true, 100);
         for (int i = 0; i < 37; i++) clock.advance(true, 100);
         int services = 0;
         for (int i = 0; i < 245; i++) if (clock.advance(false, 100)) services++;
         near(2, services);
-        near(63, clock.remaining);
+        near(63, clock.remaining());
         for (int i = 0; i < 63; i++) {
             if (clock.ready(true)) throw new AssertionError("Paid cycle restarted");
             clock.advance(true, 100);
@@ -319,6 +360,6 @@ public final class BlackSunCheck {
         if (!clock.ready(true) || clock.ready(false)) throw new AssertionError();
         clock.start(false, 100);
         for (int i = 0; i < 100; i++) if (clock.advance(false, 100)) throw new AssertionError("Double maintenance");
-        near(45, clock.paused);
+        near(45, clock.paused());
     }
 }

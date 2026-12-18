@@ -9,11 +9,10 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.lwjgl.opengl.GL11;
 
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunRuntime;
+import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 
 /** Local axes of the south-facing prototypes: +Z points towards the front, +Y is up. */
@@ -26,7 +25,7 @@ public final class BlackSunClientEffects extends MachineEffects.Source {
     private static final BlackSunShader.Lens LENS = new BlackSunShader.Lens();
     private static final BlackSunShader.Matter MATTER = new BlackSunShader.Matter();
 
-    private final BlackSunRuntime runtime;
+    private final OTHBlackSunMachineBase<?> machine;
     private final BlackSunAnimation state = new BlackSunAnimation();
     private final double phase;
     private final AxisAlignedBB[] parts;
@@ -35,8 +34,8 @@ public final class BlackSunClientEffects extends MachineEffects.Source {
     private double x, y, z, angle;
     private int mask;
 
-    public static void track(IMetaTileEntity machine, BlackSunRuntime runtime, IGregTechTileEntity base) {
-        MachineEffects.register(base, machine, () -> new BlackSunClientEffects(machine, runtime, base));
+    public static void track(OTHBlackSunMachineBase<?> machine, IGregTechTileEntity base) {
+        MachineEffects.register(base, machine, () -> new BlackSunClientEffects(machine, base));
     }
 
     public static void invalidate() {
@@ -44,19 +43,19 @@ public final class BlackSunClientEffects extends MachineEffects.Source {
         MATTER.invalidate();
     }
 
-    private BlackSunClientEffects(IMetaTileEntity machine, BlackSunRuntime runtime, IGregTechTileEntity base) {
+    private BlackSunClientEffects(OTHBlackSunMachineBase<?> machine, IGregTechTileEntity base) {
         super(base, machine);
-        this.runtime = runtime;
+        this.machine = machine;
         phase = Math.floorMod(base.getXCoord() * 13 + base.getZCoord() * 17, 101) * .061;
-        parts = new AxisAlignedBB[runtime.kind() == 2 ? 5 : runtime.kind() == 1 ? 2 : 1];
+        parts = new AxisAlignedBB[machine.kind() == 2 ? 5 : machine.kind() == 1 ? 2 : 1];
         opacity = new double[parts.length];
     }
 
     @Override
     void tick() {
-        int kind = runtime.kind();
-        double mass = kind == 2 ? runtime.displayedMass() : 0;
-        state.tick(runtime.effectsEnabled(), base.isActive() && (kind != 2 || mass > 0), mass);
+        int kind = machine.kind();
+        double mass = kind == 2 ? machine.displayedMass() : 0;
+        state.tick(machine.effectsEnabled(), base.isActive() && (kind != 2 || mass > 0), mass);
         if (!state.visible()) return;
         ForgeDirection front = base.getFrontFacing();
         double cx = base.getXCoord() + .5 - front.offsetX * DEPTH[kind];
@@ -98,7 +97,7 @@ public final class BlackSunClientEffects extends MachineEffects.Source {
 
     @Override
     double select(Frustrum frustum, double cameraX, double cameraY, double cameraZ) {
-        if (!runtime.effectsEnabled() || !state.visible() || (runtime.kind() != 2 && !state.reacting()))
+        if (!machine.effectsEnabled() || !state.visible() || (machine.kind() != 2 && !state.reacting()))
             return Double.POSITIVE_INFINITY;
         double closest = Double.POSITIVE_INFINITY;
         mask = 0;
@@ -121,7 +120,7 @@ public final class BlackSunClientEffects extends MachineEffects.Source {
 
     @Override
     boolean volumeShader() {
-        return runtime.kind() == 1;
+        return machine.kind() == 1;
     }
 
     @Override
@@ -131,11 +130,11 @@ public final class BlackSunClientEffects extends MachineEffects.Source {
         GL11.glTranslated(x - cameraX, y - cameraY, z - cameraZ);
         GL11.glRotated(angle, 0, 1, 0);
         double power = state.power(partial);
-        if (runtime.kind() != 2) {
-            GL11.glTranslated(0, -ORIGIN_Y[runtime.kind()], 0);
-            double fade = runtime.kind() == 1 ? Math.max(opacity[0], opacity[1]) : opacity[0];
+        if (machine.kind() != 2) {
+            GL11.glTranslated(0, -ORIGIN_Y[machine.kind()], 0);
+            double fade = machine.kind() == 1 ? Math.max(opacity[0], opacity[1]) : opacity[0];
             return BlackSunProcessorRenderer
-                .draw(runtime.kind(), runtime.tier(), time, power * fade, detail, advanced ? MATTER : null, mask);
+                .draw(machine.kind(), machine.tier(), time, power * fade, detail, advanced ? MATTER : null, mask);
         }
         double ignition = state.ignition(partial);
         double radius = state.radius(partial);

@@ -22,6 +22,7 @@ import com.newmaa.othtech.common.blocks.BlockRocketRender;
 import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.fluids.AntimoniaFluids;
+import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
 import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
@@ -155,6 +156,7 @@ public class OTHTechnology {
         NailongCasings.initialize();
         SolarMachineBlockLoader.initialize();
         com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent.init();
+        BlackSunFluids.initialize();
         com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.preInit(event);
         com.newmaa.othtech.common.dimensions.corona.CoronaLoader.preInit();
     }

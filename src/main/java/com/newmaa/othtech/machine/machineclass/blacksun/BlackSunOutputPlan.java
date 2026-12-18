@@ -11,6 +11,8 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
+
 import appeng.api.AEApi;
 import appeng.api.config.Actionable;
 import appeng.api.storage.IMEInventoryHandler;
@@ -28,12 +30,12 @@ final class BlackSunOutputPlan {
 
     // Largest possible one-second batch is 39,321,600,000 L. Bound the work for legacy NBT too.
     private static final long MAX_TRANSFER = 20L * Integer.MAX_VALUE;
-    private final BlackSunRuntime host;
+    private final OTHBlackSunMachineBase<?> host;
     private final List<Port> ports = new ArrayList<>();
 
-    BlackSunOutputPlan(BlackSunRuntime host) {
+    BlackSunOutputPlan(OTHBlackSunMachineBase<?> host) {
         this.host = host;
-        for (MTEHatchOutput hatch : host.machine.mOutputHatches) {
+        for (MTEHatchOutput hatch : host.mOutputHatches) {
             if (hatch.isValid()) ports.add(new Port(hatch));
         }
     }
@@ -155,7 +157,7 @@ final class BlackSunOutputPlan {
             long left = pending.get(key) - accepted;
             if (left == 0) pending.remove(key);
             else pending.put(key, left);
-            host.machine.getBaseMetaTileEntity()
+            host.getBaseMetaTileEntity()
                 .markDirty();
             if (accepted != chunk) break;
             amount -= accepted;

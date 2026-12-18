@@ -57,6 +57,10 @@ layout.json
 /resourcepacks/
 /generate/
 /scripts/*
+!/scripts/blacksun/
+/scripts/blacksun/*
+!/scripts/blacksun/verify_structures.py
+!/scripts/blacksun/nbt/
 !/scripts/ross/
 /scripts/ross/*
 !/scripts/ross/AtriumCheck.java

@@ -25,6 +25,7 @@ import com.newmaa.othtech.client.RossTheme;
 import com.newmaa.othtech.client.SpeakingStoneClient;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.deepseiko.TEDeepSeikoHolo;
+import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
 import com.newmaa.othtech.common.dimensions.sky.RossFogHandler;
@@ -163,10 +164,7 @@ public class ClientProxy extends CommonProxy {
         if (event.map.getTextureType() != 0) return;
         com.newmaa.othtech.client.effects.ShaderPackStatus.invalidate();
         com.newmaa.othtech.client.effects.BlackSunClientEffects.invalidate();
-        for (String name : com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent.FLUIDS) {
-            var f = net.minecraftforge.fluids.FluidRegistry.getFluid("oth.blacksun." + name);
-            if (f != null) f.setIcons(event.map.registerIcon("123technology:blacksun/fluid_" + name));
-        }
+        BlackSunFluids.registerIcons(event.map);
     }
 
     @SubscribeEvent

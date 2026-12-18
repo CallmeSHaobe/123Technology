@@ -112,6 +112,17 @@ final class BlackSunBoard extends Widget<BlackSunBoard> implements Interactable 
         return submit != null;
     }
 
+    boolean effectsEnabled() {
+        return live.effects;
+    }
+
+    void toggleDiagnostics() {
+        boolean show = !diagnostics;
+        cancel();
+        picker = -1;
+        diagnostics = show;
+    }
+
     void cancel() {
         getContext().removeFocus();
         submit = null;
@@ -162,7 +173,8 @@ final class BlackSunBoard extends Widget<BlackSunBoard> implements Interactable 
             previous = raw;
         }
         controls.clear();
-        new BlackSunDisplay(this, live).render();
+        BlackSunDisplay.page(this, live)
+            .render();
         Region current = hovered();
         String text = current == null ? "" : current.tip;
         if (!text.equals(hint)) {

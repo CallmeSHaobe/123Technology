@@ -11,8 +11,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
-import net.minecraftforge.fluids.Fluid;
-import net.minecraftforge.fluids.FluidRegistry;
 
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
 import com.newmaa.othtech.common.item.itemsHelper.BlackSunTooltips;
@@ -21,7 +19,6 @@ import com.newmaa.othtech.common.materials.OTHMaterials;
 import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
@@ -32,8 +29,6 @@ public final class ItemBlackSunComponent extends Item {
     private static final String[] NAMES = { "solaronDust", "solaronIngot", "crystalMote", "chipped", "flawed",
         "crystal", "flawless", "exquisite", "crystalDust", "crushed", "purified", "conjugate", "solaronCrushed",
         "solaronPurified", "solaronPlate", "solaronFrame" };
-    public static final String[] FLUIDS = { "solaron", "excited", "degenerate", "superstable", "void", "polar",
-        "condensate" };
     private static ItemBlackSunComponent instance;
     @SideOnly(Side.CLIENT)
     private IIcon[] icons;
@@ -47,33 +42,6 @@ public final class ItemBlackSunComponent extends Item {
     public static void init() {
         instance = new ItemBlackSunComponent();
         GameRegistry.registerItem(instance, "blackSunComponents");
-        for (int i = 0; i < FLUIDS.length; i++) {
-            Fluid f = new Fluid("oth.blacksun." + FLUIDS[i]) {
-
-                @Override
-                public int getColor() {
-                    // All seven animated sprites are already in full colour.
-                    return 0xffffffff;
-                }
-            };
-            f.setLuminosity(i == 4 ? 0 : 10)
-                .setTemperature(temperatureKelvin(FLUIDS[i]));
-            if (!FluidRegistry.registerFluid(f)) throw new IllegalStateException("Duplicate fluid " + f.getName());
-            if (i == 0) {
-                OTHMaterials.Solaron.mStandardMoltenFluid = f;
-                Materials.FLUID_MAP.put(f, OTHMaterials.Solaron);
-            }
-        }
-    }
-
-    private static int temperatureKelvin(String fluid) {
-        return switch (fluid) {
-            case "solaron" -> 12_000_000;
-            case "excited" -> 15_000_000;
-            case "degenerate" -> 20_000_000;
-            case "condensate" -> 10_000_000;
-            default -> 300;
-        };
     }
 
     private static boolean isLocalPart(int meta) {
