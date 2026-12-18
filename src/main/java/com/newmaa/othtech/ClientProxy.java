@@ -11,6 +11,8 @@ import net.minecraftforge.client.MinecraftForgeClient;
 import net.minecraftforge.client.event.TextureStitchEvent;
 import net.minecraftforge.client.model.IModelCustom;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.fluids.Fluid;
+import net.minecraftforge.fluids.FluidRegistry;
 
 import com.newmaa.othtech.client.AngelicaStartupReload;
 import com.newmaa.othtech.client.AyanamiDialogueClient;
@@ -23,6 +25,7 @@ import com.newmaa.othtech.client.RossTheme;
 import com.newmaa.othtech.client.SpeakingStoneClient;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.deepseiko.TEDeepSeikoHolo;
+import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
 import com.newmaa.othtech.common.dimensions.sky.RossFogHandler;
 import com.newmaa.othtech.common.dimensions.sky.SkyProviderHandler;
@@ -186,9 +189,16 @@ public class ClientProxy extends CommonProxy {
 
     @SubscribeEvent
     public void applyLclFluidIcons(TextureStitchEvent.Post event) {
-        if (event.map.getTextureType() != 0 || OTHMaterials.LCL == null || OTHMaterials.LCL.mFluid == null) return;
-        OTHMaterials.LCL.mFluid.setIcons(lclFluidStillIcon, lclFluidFlowingIcon);
-        OTHMaterials.RawLCL.mFluid.setIcons(lclFluidStillIcon, lclFluidFlowingIcon);
+        if (event.map.getTextureType() != 0) return;
+        // Bind both providers before world sync, and refresh the current default on resource reload.
+        bindLclIcons(RossFluids.legacyLCL);
+        bindLclIcons(FluidRegistry.getFluid("lcl"));
+        if (OTHMaterials.LCL != null) bindLclIcons(OTHMaterials.LCL.mFluid);
+        if (OTHMaterials.RawLCL != null) bindLclIcons(OTHMaterials.RawLCL.mFluid);
+    }
+
+    private void bindLclIcons(Fluid fluid) {
+        if (fluid != null) fluid.setIcons(lclFluidStillIcon, lclFluidFlowingIcon);
     }
 
     @Override

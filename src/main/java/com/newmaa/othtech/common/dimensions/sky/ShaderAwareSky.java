@@ -12,6 +12,8 @@ import net.minecraft.util.ResourceLocation;
 import org.lwjgl.BufferUtils;
 import org.lwjgl.opengl.GL11;
 
+import com.newmaa.othtech.common.dimensions.RegisterDimensions;
+
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import galaxyspace.core.render.sky.SkyProviderBase;
@@ -24,6 +26,25 @@ abstract class ShaderAwareSky extends SkyProviderBase {
     private static ResourceLocation solid;
     private final FloatBuffer skyView = BufferUtils.createFloatBuffer(16);
     protected boolean shaderPass;
+
+    @Override
+    protected final void renderStarList(float partialTicks, WorldClient world) {
+        // GalaxySpace rotates stars by Ry(-90) Rx(day). Replace that rotation about +Z only in the sky.
+        double tick = world.getTotalWorldTime() % RegisterDimensions.SYSTEM_PERIOD_TICKS + (double) partialTicks;
+        double angle = Math.toDegrees(RegisterDimensions.SYSTEM_PHASE)
+            + 360 * tick / RegisterDimensions.SYSTEM_PERIOD_TICKS;
+        GL11.glPushMatrix();
+        try {
+            GL11.glRotated(angle - 360 * world.getCelestialAngle(partialTicks), 0, 0, 1);
+            drawBackgroundStars(partialTicks, world);
+        } finally {
+            GL11.glPopMatrix();
+        }
+    }
+
+    protected void drawBackgroundStars(float partialTicks, WorldClient world) {
+        super.renderStarList(partialTicks, world);
+    }
 
     private static BooleanSupplier findShaderApi() {
         try {

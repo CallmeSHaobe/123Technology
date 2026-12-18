@@ -14,6 +14,7 @@ import net.minecraft.world.chunk.Chunk;
 import net.minecraft.world.chunk.IChunkProvider;
 
 import com.falsepattern.endlessids.mixin.helpers.ChunkBiomeHook;
+import com.newmaa.othtech.common.dimensions.geofront.NervMachines;
 
 public abstract class ChunkProviderUnderground implements IChunkProvider {
 
@@ -39,6 +40,8 @@ public abstract class ChunkProviderUnderground implements IChunkProvider {
             Arrays.fill(chunk.getBiomeArray(), (byte) WorldProviderUnderground.BIOME.biomeID);
         }
         chunk.generateSkylightMap();
+        // GT light queries look up tiles through World, where this chunk is not available yet.
+        NervMachines.install(world, chunk);
         return chunk;
     }
 

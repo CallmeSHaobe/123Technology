@@ -14,6 +14,7 @@ files.extend([source / 'EvaLaunch.java', source / 'VaultWorks.java'])
 files.extend([source / 'RossRim.java', source / 'NorthGate.java', source.parents[1] / 'geofront/NorthPassage.java'])
 files.extend([source.parents[1] / 'geofront/NorthTransit.java', source.parents[1] / 'dogma/CentralDogmaTransit.java'])
 files.extend([source / 'NervHeadquarters.java', source.parents[1] / 'dogma/CentralDogmaPassage.java'])
+files.append(source.parents[1] / 'NervMachineSite.java')
 files.extend([source.parents[1] / 'dogma/CommandFloor.java', Path(__file__).with_name('DogmaCheck.java')])
 files.extend(Path(__file__).with_name(name) for name in ('DistrictPreview.java', 'LiftAtlas.java', 'GateCheck.java', 'VaultCheck.java'))
 # Inert block tokens; no FML bootstrap, tile entities or neighbour updates.
@@ -39,6 +40,8 @@ stub('cpw.mods.fml.common.registry', 'GameRegistry', '''
         return Boolean.getBoolean("preview.chisel") && m.equals("chisel") ? chisel.get(n) : null;
     }''')
 stub('gregtech.api', 'GregTechAPI', 'public static Block sBlockCasings2;')
+stub('com.newmaa.othtech.common.dimensions', 'RegisterDimensions', 'public static final int GEOFRONT_ID=12324;')
+stub('com.newmaa.othtech.common.dimensions.dogma', 'RegisterCentralDogma', 'public static final int ID=12323;')
 stub('com.newmaa.othtech.common.blocks.fluids', 'RossFluids', 'public static Block BlockLCL;')
 files.append(Path(__file__).with_name('AtriumCheck.java'))
 subprocess.run(['javac', '-encoding', 'UTF-8', '-d', out, *files], check=True)
@@ -49,7 +52,8 @@ if sys.argv[1:] == ['--dogma']:
                         'com.newmaa.othtech.common.dimensions.dogma.DogmaCheck'], check=True)
     sys.exit(0)
 if sys.argv[1:] == ['--atrium']:
-    subprocess.run(['java', '-cp', out, package + '.AtriumCheck'], check=True)
+    for enabled in ('false', 'true'):
+        subprocess.run(['java', '-Dpreview.chisel=' + enabled, '-cp', out, package + '.AtriumCheck'], check=True)
     sys.exit(0)
 if sys.argv[1:] == ['--works']:
     subprocess.run(['java', '-Xmx1g', '-cp', out, package + '.VaultCheck'], check=True)

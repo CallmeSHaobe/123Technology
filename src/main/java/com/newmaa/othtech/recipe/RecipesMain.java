@@ -8,9 +8,7 @@ import static com.newmaa.othtech.utils.Utils.setStackSize;
 import static goodgenerator.api.recipe.GoodGeneratorRecipeMaps.preciseAssemblerRecipes;
 import static gregtech.api.enums.Mods.*;
 import static gregtech.api.enums.TierEU.*;
-import static gregtech.api.recipe.RecipeMaps.assemblerRecipes;
-import static gregtech.api.recipe.RecipeMaps.centrifugeRecipes;
-import static gregtech.api.recipe.RecipeMaps.fluidExtractionRecipes;
+import static gregtech.api.recipe.RecipeMaps.*;
 import static gregtech.api.util.GTModHandler.*;
 import static gregtech.api.util.GTRecipeBuilder.HOURS;
 import static gregtech.api.util.GTRecipeBuilder.INGOTS;
@@ -677,6 +675,12 @@ public class RecipesMain implements IRecipePool {
             .eut(480)
             .duration(10 * 20)
             .addTo(centrifugeRecipes);
+        GTValues.RA.stdBuilder()
+            .fluidInputs(OTHMaterials.RawLCL.getFluid(1000))
+            .fluidOutputs(OTHMaterials.LCL.getFluid(1000))
+            .eut(480)
+            .duration(10 * 20)
+            .addTo(centrifugeNonCellRecipes);
         GTValues.RA.stdBuilder()
             .itemInputsUnsafe(
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Carbon, 16),
@@ -1760,6 +1764,17 @@ public class RecipesMain implements IRecipePool {
             .fluidInputs(Materials.ReinforcedGlass.getMolten(2880))
             .eut(RECIPE_IV)
             .duration(120 * 20)
+            .addTo(assemblerRecipes);
+        GTValues.RA.stdBuilder()
+            .itemOutputs(GTModHandler.getModItem(EtFuturumRequiem.ID, "elytra", 1))
+            .itemInputs(
+                GTUtility.getIntegratedCircuit(23),
+                GTModHandler.getModItem(EnderIO.ID, "itemGliderWing", 1, 1),
+                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Titanium, 2),
+                GTOreDictUnificator.get(OrePrefixes.screw, Materials.StainlessSteel, 4))
+            .fluidInputs(Materials.SolderingAlloy.getMolten(2880))
+            .eut(RECIPE_HV)
+            .duration(20 * 20)
             .addTo(assemblerRecipes);
         // Drone Platform
         GTValues.RA.stdBuilder()

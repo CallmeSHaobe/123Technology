@@ -6,8 +6,10 @@ import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
+import com.newmaa.othtech.common.dimensions.RegisterDimensions;
 import com.newmaa.othtech.common.dimensions.dogma.CentralDogmaPassage;
 import com.newmaa.othtech.common.dimensions.dogma.CentralDogmaTransit;
+import com.newmaa.othtech.common.dimensions.geofront.NervMachineSite;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 import gregtech.api.GregTechAPI;
@@ -56,11 +58,17 @@ public final class NervHeadquarters {
         stampShell(blocks, metadata, chunkX, chunkZ, HALF);
     }
 
-    // The independent world has no machine-placement pass. Do not invoke the old city's lot generator here.
+    // The independent world uses fixed service pads, never the old city's lot generator.
     static void stampGeoFront(Block[] blocks, byte[] metadata, int chunkX, int chunkZ) {
         int limit = RossTerrain.NEW_HQ_HALF / 16;
         if (chunkX < -limit || chunkX >= limit || chunkZ < -limit || chunkZ >= limit) return;
         stampShell(blocks, metadata, chunkX, chunkZ, RossTerrain.NEW_HQ_HALF);
+        for (NervMachineSite site : NervMachineSite.inChunk(RegisterDimensions.GEOFRONT_ID, chunkX, chunkZ)) {
+            int p = ((site.x & 15) << 12) | ((site.z & 15) << 8) | site.y;
+            if (blocks[p] != null) continue;
+            blocks[p] = Blocks.stained_hardened_clay;
+            metadata[p] = NervMachineSite.PAD_META;
+        }
     }
 
     private static void stampShell(Block[] blocks, byte[] metadata, int chunkX, int chunkZ, int half) {
@@ -104,6 +112,7 @@ public final class NervHeadquarters {
         if (z >= -88 && z <= -41 && ax <= 36) lobby(x, z, ax);
         if (radius <= 70) galleries(x, z, ax, radius);
         if (standalone && radius <= 94) encloseCore(x, z, ax, az, radius);
+        if (standalone && ax >= 43 && ax <= 84 && z >= -59 && z <= -20) serviceBench(x, z, ax);
         if (ax >= 23 && ax <= 31 && z >= -34 && z <= -19) stairs(ax, z);
         if (ax >= 12 && ax <= 20 && z >= -33 && z <= -25) lift(x, ax, z);
         if (radius <= 34) office(x, z, ax, radius, top);
@@ -658,6 +667,36 @@ public final class NervHeadquarters {
         }
     }
 
+    private void serviceBench(int x, int z, int ax) {
+        // Yellow aisle along the inner wall with a branch to each row of controls.
+        if (z == -20 && ax <= 55 || ax == 55 || ax > 55 && (z - 1) % 12 == 0) {
+            put(FLOOR_Y, Blocks.stained_hardened_clay, 4);
+        }
+        int offset = ax - 59;
+        if (offset < 2 || offset > 7) return;
+
+        // The overhead bus breaks off before reaching the rear wiring space.
+        if (z == -37 && offset != 4) {
+            put(21, Blocks.stained_hardened_clay, offset == 3 || offset == 5 ? 4 : 15);
+            if (offset == 2 || offset == 7) fill(22, 25, Blocks.iron_bars, 0);
+        }
+        if (z != -36) return;
+        put(MACHINE_Y, Blocks.stone_slab, 8);
+        if (x < 0) {
+            // Press frame, removable dies and a short stack of damaged plate.
+            if (offset == 2 || offset == 5) fill(17, 20, Blocks.iron_bars, 0);
+            if (offset == 3 || offset == 4) {
+                put(18, Blocks.stone_slab, 0);
+                put(20, factory, factoryMeta);
+            }
+            if (offset == 7) put(18, Blocks.stone_slab, 5);
+        } else {
+            // A horizontal wire reel and a disconnected terminal strip.
+            if (offset <= 5) put(18, Blocks.stained_hardened_clay, offset == 3 || offset == 4 ? 1 : 7);
+            else put(18, Blocks.iron_bars, 0);
+        }
+    }
+
     private void archive(int x, int z, int ax) {
         if ((ax == 39 || z == 88 || z == 52) && !(z == 52 && ax <= 6)) wall(x, z, 26);
         put(26, ax % 12 == 0 && z % 8 == 0 ? Blocks.glowstone : laboratory, 0);
@@ -696,20 +735,6 @@ public final class NervHeadquarters {
             fill(floor + 1, floor + 6, null, 0);
             put(floor + 7, Blocks.stonebrick, 0);
         }
-    }
-
-    /** Three rows of four service pads per workshop, off the main circulation aisles. */
-    public static int machineVariant(long seed, int x, int z) {
-        int ax = Math.abs(x);
-        if ((ax != 59 && ax != 71 && ax != 83) || z > -24 || z < -60 || z % 12 != 0) return -1;
-        return (int) (mix(seed, x, z) & 7);
-    }
-
-    private static long mix(long seed, int x, int z) {
-        long hash = seed ^ ((long) x * 0x9E3779B97F4A7C15L) ^ ((long) z * 0xC2B2AE3D27D4EB4FL);
-        hash = (hash ^ (hash >>> 30)) * 0xBF58476D1CE4E5B9L;
-        hash = (hash ^ (hash >>> 27)) * 0x94D049BB133111EBL;
-        return hash ^ (hash >>> 31);
     }
 
     private static Block chiselBlock(String name, Block fallback) {

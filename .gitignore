@@ -56,4 +56,12 @@ layout.json
 !/generate/ayanami/Ayanami-MC-layers.bbmodel
 /resourcepacks/
 /generate/
-/scripts/
+/scripts/*
+!/scripts/ross/
+/scripts/ross/*
+!/scripts/ross/AtriumCheck.java
+!/scripts/ross/DogmaCheck.java
+!/scripts/ross/VaultCheck.java
+!/scripts/ross/bay01.py
+!/scripts/ross/dogma.py
+!/scripts/ross/hangar.py

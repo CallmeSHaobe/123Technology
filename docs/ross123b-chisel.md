@@ -20,16 +20,16 @@
 
 | 蓝图键 | 注册名与 Meta | 用途 | 缺失时回退（原版） | 格数 |
 |---|---|---|---|---:|
-| `W` | `chisel:laboratoryblock:11` | 双厅大钢板墙 | `S` 石砖 | 36,670 |
+| `W` | `chisel:laboratoryblock:11` | 双厅大钢板墙 | `S` 石砖 | 36,646 |
 | `A` | `chisel:factoryblock:15` | 承重柱 | `D` 灰色染色黏土 | 3,884 |
-| `P` | `chisel:factoryblock:13` | 舰桥、步道、平台铺板 | `S` 石砖 | 3,246 |
+| `P` | `chisel:factoryblock:13` | 舰桥、步道、平台铺板 | `S` 石砖 | 3,222 |
 | `F` | `chisel:factoryblock:14` | 北厅损毁操作席 | `X` 裂石砖 | 27 |
 | `I` | `chisel:laboratoryblock:15` | 南厅及机体内部信息终端 | `D` 灰色染色黏土 | 135 |
-| `J` | `chisel:laboratoryblock:7` | 机房检修地板 | `S` 石砖 | 3,437 |
+| `J` | `chisel:laboratoryblock:7` | 机房检修地板 | `S` 石砖 | 3,312 |
 | `U` | `chisel:laboratoryblock:0` | MAGI 白色机壳 | `Q` 石英块 | 10,088 |
 | `E` | `chisel:factoryblock2:1` | 机体侧面散热口 | `K` 黑色染色黏土 | 66 |
-| `a b c d f g k y` | `chisel:antiBlock` | 两块大屏 2,070 格及桌面小屏 18 格 | 对应颜色羊毛 | 2,088 |
-| **合计** | | | | **59,641** |
+| `a b c d f g k y` | `chisel:antiBlock` | 两块大屏 2,070 格、桌面小屏 18 格及三束识别线 221 格 | 对应颜色羊毛 | 2,309 |
+| **合计** | | | | **59,689** |
 
 ## 分区选材（含后续规划）
 
@@ -48,5 +48,5 @@
 
 1. 在 [蓝图脚本](../scripts/ross/dogma.py) 按用途分配字符，在 [方块映射](../src/main/java/com/newmaa/othtech/common/dimensions/dogma/CommandFloor.java) 登记注册名、Meta 和回退键。不同用途即使回退到同一方块也分开编码，避免替换全部石砖。保留 `0` 字节表示不改岩层、`-` 表示挖空、`M` 表示机柜占位。
 2. 新区块生成时，查不到注册名或返回空气则同时回退方块和 Meta。该逻辑不能识别同名方块的 Meta 变更，也不迁移旧区块。升级凿子时重新核对变体；不要在正式存档卸载模组测试回退。
-3. 修改蓝图后在仓库根目录运行 `python scripts/ross/dogma.py`，同步提交脚本与切片。新增材质时同步维护 [预览注册表](../scripts/ross/preview.py) 和 [示意色](../scripts/ross/DistrictPreview.java)。运行 `python scripts/ross/preview.py --dogma`，分别模拟缺失和启用凿子，对照 357 个区块的正反生成结果。当前两种模式均为 27,834 个可步行位置；纯换材不应改变此数或机柜位置。
+3. 修改蓝图后在仓库根目录运行 `python scripts/ross/dogma.py`，同步提交脚本与切片。新增材质时同步维护 [预览注册表](../scripts/ross/preview.py) 和 [示意色](../scripts/ross/DistrictPreview.java)。运行 `python scripts/ross/preview.py --dogma`，分别模拟缺失和启用凿子，对照 756 个区块的正反生成结果。当前两种模式均为 89,349 个可步行位置；纯换材不应改变此数或机柜位置。CD-02 的 `u` 是 IV 设备基座，每槽含观察室电池箱 1 格、检修廊加工机 84 格；`h/j`、`n/q`、`s/v` 分别只在 00、01、02 显示静态设备，其他槽解析为空气。
 4. 在独立测试存档的**新区块**沿 [首层验收路线](ross123b-nerv-interior.md#cd-01-新区块验收路线) 实走。远看钢墙跨区块拼缝和柱体方向，近看终端正面、散热口侧纹与封门警戒纹；确认无缺失纹理、灯色可辨、三台机柜能打开，并能从两侧楼梯回到枢纽。离线预览不验证 CTM、真实碰撞或 GT 方块实体。

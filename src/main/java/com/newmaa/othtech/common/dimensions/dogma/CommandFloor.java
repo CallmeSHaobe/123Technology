@@ -8,6 +8,8 @@ import java.util.zip.GZIPInputStream;
 import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 
+import com.newmaa.othtech.common.dimensions.geofront.NervMachineSite;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 
 /** Chunk-local slices compiled by scripts/ross/dogma.py. Zero preserves surrounding rock. */
@@ -37,6 +39,7 @@ final class CommandFloor {
         material('N', Blocks.stone_brick_stairs, 3);
         material('T', Blocks.stone_brick_stairs, 2);
         material('M', Blocks.iron_block, 0);
+        material('u', Blocks.stained_hardened_clay, NervMachineSite.PAD_META); // IV socket, not a generic console
         material('o', Blocks.wooden_door, 1);
         material('t', Blocks.wooden_door, 8);
         material('r', Blocks.wool, 14);
@@ -71,6 +74,13 @@ final class CommandFloor {
             palette['!'] = (byte) (bay == 0 ? 'H' : '-');
             palette['?'] = (byte) (bay == 0 ? 'i' : '-');
             palette['>'] = (byte) (bay == 2 ? 'm' : '-');
+            // Paired housing and accent keys: isolation valves, hydraulics, then rail brakes.
+            palette['h'] = (byte) (bay == 0 ? 'A' : '-');
+            palette['j'] = (byte) (bay == 0 ? 'H' : '-');
+            palette['n'] = (byte) (bay == 1 ? 'E' : '-');
+            palette['q'] = (byte) (bay == 1 ? 'C' : '-');
+            palette['s'] = (byte) (bay == 2 ? 'A' : '-');
+            palette['v'] = (byte) (bay == 2 ? 'R' : '-');
             // Each digit pixel stores a three-bit visibility mask, one bit per bay.
             for (int mask = 0; mask < 8; mask++) {
                 palette['0' + mask] = (byte) ((mask & (1 << bay)) == 0 ? 'k' : "ycm".charAt(bay));

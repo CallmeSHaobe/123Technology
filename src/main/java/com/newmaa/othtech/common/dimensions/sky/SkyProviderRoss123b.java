@@ -15,16 +15,13 @@ import com.newmaa.othtech.common.dimensions.ResourcesDimensions;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
-import micdoodle8.mods.galacticraft.api.galaxies.Planet;
 
 @SideOnly(Side.CLIENT)
 public class SkyProviderRoss123b extends ShaderAwareSky implements ResourcesDimensions {
 
     public SkyProviderRoss123b() {}
 
-    /** 天空里黑之月所在的深度平面。 */
-    private static final double MOON_Z = -100.0D;
-    /** 画圆盘/光带用的细分数。 */
+    /** 光带与尘埃带的细分数。 */
     private static final int SEGMENTS = 96;
     /** 贯穿天空的红色光带: 半径、半宽(格)、以及中心处的不透明度。 */
     private static final float BAND_RADIUS = 100.0F;
@@ -58,7 +55,7 @@ public class SkyProviderRoss123b extends ShaderAwareSky implements ResourcesDime
     }
 
     @Override
-    protected void renderStarList(float partialTicks, WorldClient world) {
+    protected void drawBackgroundStars(float partialTicks, WorldClient world) {
         renderStarListFullBrighness(partialTicks, world);
         renderGalaxy(partialTicks, world);
     }
@@ -266,6 +263,10 @@ public class SkyProviderRoss123b extends ShaderAwareSky implements ResourcesDime
             long ticks = world.getTotalWorldTime();
             GL11.glPushMatrix();
             try {
+                orientMoon();
+                // 沿同一条天球大圆展开共线天体，避免巨大的近景月面永久遮掉锑洞和锑星。
+                GL11.glRotatef(18, 0, 0, 1);
+                GL11.glRotatef(-60, 0, 1, 0);
                 drawSystem(mc, ticks, partialTicks);
             } finally {
                 GL11.glPopMatrix();
@@ -278,36 +279,27 @@ public class SkyProviderRoss123b extends ShaderAwareSky implements ResourcesDime
                         ActiveRenderInfo.getBlockAtEntityViewpoint(world, mc.renderViewEntity, partialTicks),
                         partialTicks));
             }
-            GL11.glRotatef(18, 1, 0, 0);
-            GL11.glRotatef(64, 0, 1, 0);
+            orientMoon();
             drawBand(BAND_RADIUS, BAND_HALF_WIDTH, 0.82F, 0.05F, 0.03F, BAND_ALPHA);
-            drawDisc(78, 0.009F, 0.002F, 0.006F);
-            drawCorona((ticks % 6000 + partialTicks) * Math.PI * 2 / 6000);
+            BlackMoonRenderer.draw(ticks, partialTicks, shaderPass);
         } finally {
             GL11.glPopMatrix();
             GL11.glPopAttrib();
         }
     }
 
+    private static void orientMoon() {
+        GL11.glRotatef(18, 1, 0, 0);
+        GL11.glRotatef(64, 0, 1, 0);
+    }
+
     private void drawSystem(Minecraft mc, long ticks, float partialTicks) {
-        Planet inner = RegisterDimensions.planetAntimonia;
-        Planet outer = RegisterDimensions.planetRoss123b;
-        double r = inner.getRelativeDistanceFromCenter().unScaledDistance;
-        double R = outer.getRelativeDistanceFromCenter().unScaledDistance;
-        double time = ticks + (double) partialTicks;
-        double phase = SkyProviderAntimonia.phase(inner, time) - SkyProviderAntimonia.phase(outer, time);
-        double along = R - r * Math.cos(phase);
-        double sideways = r * Math.sin(phase);
-        double distance = Math.hypot(along, sideways);
-        GL11.glRotatef(-9, 0, 1, 0);
-        GL11.glRotatef(31, 1, 0, 0);
+        double inner = RegisterDimensions.planetAntimonia.getRelativeDistanceFromCenter().unScaledDistance;
+        double outer = RegisterDimensions.planetRoss123b.getRelativeDistanceFromCenter().unScaledDistance;
         GL11.glRotatef(-12, 0, 0, 1);
-        // Draw the planet behind the shadow at superior conjunction, in front at inferior conjunction.
-        boolean near = along < R;
-        if (!near) drawPlanet(mc, along, sideways, distance);
         GL11.glPushMatrix();
         try {
-            double radius = 20 * SkyProviderAntimonia.SHADOW_RADIUS / R;
+            double radius = 20 * SkyProviderAntimonia.SHADOW_RADIUS / outer;
             GL11.glScaled(radius, radius, 20);
             SkyProviderAntimonia.BLACK_HOLE.draw(mc, ticks, partialTicks, shaderPass);
         } finally {
@@ -315,15 +307,14 @@ public class SkyProviderRoss123b extends ShaderAwareSky implements ResourcesDime
         }
         GL11.glDisable(GL11.GL_TEXTURE_2D);
         GL11.glBlendFunc(GL11.GL_SRC_ALPHA, GL11.GL_ONE_MINUS_SRC_ALPHA);
-        if (near) drawPlanet(mc, along, sideways, distance);
+        // 锑星始终在锑洞前方。
+        drawPlanet(mc, outer - inner);
     }
 
-    private static void drawPlanet(Minecraft mc, double along, double sideways, double distance) {
+    private static void drawPlanet(Minecraft mc, double distance) {
         GL11.glPushMatrix();
         try {
-            GL11.glRotated(-Math.toDegrees(Math.atan2(sideways, along)), 0, 1, 0);
-            // Keep the lit limb toward the disk without flipping the sprite at conjunction.
-            GL11.glRotated(Math.toDegrees(Math.atan2(0.035, -sideways)) - 135, 0, 0, 1);
+            GL11.glRotatef(-45, 0, 0, 1);
             GL11.glEnable(GL11.GL_TEXTURE_2D);
             mc.getTextureManager()
                 .bindTexture(AntimoniaSky);
@@ -340,54 +331,6 @@ public class SkyProviderRoss123b extends ShaderAwareSky implements ResourcesDime
             GL11.glDisable(GL11.GL_TEXTURE_2D);
             GL11.glPopMatrix();
         }
-    }
-
-    private void drawDisc(float radius, float red, float green, float blue) {
-        Tessellator tessellator = Tessellator.instance;
-        tessellator.startDrawing(GL11.GL_TRIANGLE_FAN);
-        if (shaderPass) tessellator.setTextureUV(0.5, 0.5);
-        tessellator.setColorRGBA_F(red, green, blue, 1.0F);
-        tessellator.addVertex(0.0D, 0.0D, MOON_Z);
-        for (int i = 0; i <= SEGMENTS; i++) {
-            double angle = Math.PI * 2.0D * i / SEGMENTS;
-            tessellator.setColorRGBA_F(red, green, blue, 1.0F);
-            tessellator.addVertex(Math.cos(angle) * radius, Math.sin(angle) * radius, MOON_Z);
-        }
-        tessellator.draw();
-    }
-
-    private static final double[] RADII = { 78, 78.65, 79.7, 81.6, 86, 96, 118 };
-    private static final float[] OPACITY = { 0.96F, 1, 0.91F, 0.58F, 0.28F, 0.10F, 0 };
-
-    private void drawCorona(double phase) {
-        Tessellator tess = Tessellator.instance;
-        tess.startDrawingQuads();
-        if (shaderPass) tess.setTextureUV(0.5, 0.5);
-        for (int i = 0; i < SEGMENTS; i++) {
-            double a = i * Math.PI * 2 / SEGMENTS;
-            double b = (i + 1) * Math.PI * 2 / SEGMENTS;
-            double flareA = flare(a, phase), flareB = flare(b, phase);
-            for (int j = 1; j < RADII.length; j++) {
-                coronaVertex(tess, a, flareA, j - 1);
-                coronaVertex(tess, b, flareB, j - 1);
-                coronaVertex(tess, b, flareB, j);
-                coronaVertex(tess, a, flareA, j);
-            }
-        }
-        tess.draw();
-    }
-
-    private static double flare(double a, double phase) {
-        return 1 + 0.17 * Math.cos(5 * a + phase)
-            + 0.11 * Math.sin(13 * a - 2 * phase)
-            + 0.06 * Math.sin(31 * a + 3 * phase);
-    }
-
-    private static void coronaVertex(Tessellator tess, double a, double flare, int j) {
-        double radius = 78 + (RADII[j] - 78) * flare;
-        float hot = j == 1 ? (float) flare : 0;
-        tess.setColorRGBA_F(j < 4 ? 1 : 0.78F, 0.035F + 0.34F * hot, 0.045F + 0.12F * hot, OPACITY[j]);
-        tess.addVertex(radius * Math.cos(a), radius * Math.sin(a), MOON_Z);
     }
 
     @Override

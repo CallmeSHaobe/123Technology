@@ -15,20 +15,23 @@ public class RossFluids {
     public static final int LCL_COLOR = 0xFFFA6F2A;
 
     public static Fluid LCL;
+    // Forge can select 123technology:lcl instead of gregtech:lcl when loading a world.
+    public static Fluid legacyLCL;
     public static Block BlockLCL;
     public static Block BlockRawLCL;
 
     public RossFluids() {}
 
     public static void initialize() {
-        FluidRegistry.registerFluid(LCL = (new Fluid("lcl") {
+        legacyLCL = new Fluid("lcl") {
 
             @Override
             public int getColor() {
                 return LCL_COLOR;
             }
-        }).setDensity(100)
-            .setViscosity(300));
+        }.setDensity(100)
+            .setViscosity(300);
+        FluidRegistry.registerFluid(legacyLCL);
         LCL = FluidRegistry.getFluid("lcl");
         GameRegistry.registerBlock(BlockLCL = (new FluidLCL(LCL, Material.water)).setBlockName("LCL"), "LCL");
         BlockRawLCL = new FluidLCL(OTHMaterials.RawLCL.mFluid, Material.water, true).setBlockName("RawLCL");
