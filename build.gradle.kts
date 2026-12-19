@@ -64,6 +64,7 @@ dependencies {
     add(regressionSources.implementationConfigurationName, "com.paulscode:soundsystem:20120107")
 }
 val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTaskName) {
+    source(fileTree("src/main/java/com/newmaa/othtech/common/music") { include("**/*.java") })
     source("src/main/java/com/newmaa/othtech/machine/machineclass/blacksun/BlackSunMath.java")
     source("src/main/java/com/newmaa/othtech/client/effects/BlackSunAnimation.java")
     source("src/main/java/com/newmaa/othtech/client/StartupShaderReload.java")
@@ -247,7 +248,26 @@ val dogmaTransitCheck = tasks.register<JavaExec>("dogmaTransitCheck") {
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.common.dimensions.dogma.CentralDogmaTransitCheck")
 }
+val musicCodecCheck = tasks.register<JavaExec>("musicCodecCheck") {
+    group = "verification"
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.music.MusicCodecCheck")
+    args(providers.gradleProperty("musicSamples").orElse("").get())
+}
+listOf("musicInfo", "musicConvert", "musicExportPair", "musicValidate", "musicImportEvents").forEach { command ->
+    tasks.register<JavaExec>(command) {
+        group = "music"
+        dependsOn(compileRegression)
+        classpath = regressionSources.runtimeClasspath
+        mainClass.set("com.newmaa.othtech.common.music.MusicCli")
+        args(command, providers.gradleProperty("input").orElse("").get(), providers.gradleProperty("output").orElse("").get(),
+            providers.gradleProperty("overwrite").orElse("false").get(), providers.gradleProperty("allowLossy").orElse("false").get(),
+            providers.gradleProperty("nbsVersion").orElse("6").get())
+    }
+}
 tasks.named("check") {
+    dependsOn(musicCodecCheck)
     dependsOn(blackSunCheck)
     dependsOn(northTransitCheck, dogmaTransitCheck, rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
         ayanamiKeyVaultCheck, assemblyItemAllocationCheck, angelicaStartupCheck)

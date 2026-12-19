@@ -11,7 +11,7 @@
 | 许可证分发 | 正式包、开发包、源码包均包含下表八个文件，已逐项比对内容并检查重复条目 | 验证的是本地构建，不能据此推断历史 Release 已更新 |
 | 水稻 | [四个生长阶段](../src/main/resources/assets/123technology/textures/blocks/crops/rice)已重新绘制，保持原路径、16×16 尺寸和透明背景 | 旧版四张图与 GTNH HarvestCraft 1.3.15 的对应文件相同；与 Pam's HarvestCraft 1.7.10Lb 的可见像素一致。不要从旧包恢复 |
 | 唱片音乐包 | 移除 `libs/123Technology_Musics.zip`，取消[自动上传任务](../.github/workflows/release-tags.yml) | 保留唱片物品、资源键和空占位文件。玩家可自行配置资源包。历史附件和 Git 历史未改写 |
-| 主包音频 | 本次未改动 | 移除独立音乐包不等于主包没有音乐，见第 4 节 |
+| 主包音频 | Ross 三维度共用的[音符盒改编版已更新至 V4.1](redstone-music.md) | 移除独立音乐包不等于主包没有音乐，见第 4 节 |
 
 ## 2. 包内文件与维护入口
 
@@ -54,7 +54,7 @@ OTHT 保留原声明，另行记录 2025-03-02 的 Mega EEC 改造和 2026-12-15
 
 | 对象 | 已知事实 | 下一步 |
 | --- | --- | --- |
-| [主包音频](../src/main/resources/assets/123technology/sounds) | `Enqing.ogg` 与旧唱片包 `record.PRK_A.ogg` 逐字节相同；`music/komm_susser_tod.ogg` 为音符盒改编录音 | 分别核实曲作品、改编和录音的使用范围。另查 `dongnan_kuxingshan.ogg`、`abstract_sanctum_run.ogg` 的来源 |
+| [主包音频](../src/main/resources/assets/123technology/sounds) | `Enqing.ogg` 与旧唱片包 `record.PRK_A.ogg` 逐字节相同；`music/komm_susser_tod.ogg` 为 V4.1 音符盒改编录音 | 分别核实音乐作品、改编、录音和 Minecraft 音色采样的使用范围。另查 `dongnan_kuxingshan.ogg`、`abstract_sanctum_run.ogg` 的来源 |
 | [Angelica 贴图](../src/main/resources/assets/123technology/models/error_block_0.png) | 与 Angelica `2.2.43` 的 `assets/angelica/textures/blocks/error_block_0.png` 字节一致，供无人机与朗基努斯之枪使用 | 核实该贴图本身的许可，或独立重绘；不能仅依据代码许可证推断素材授权 |
 | [角色、模型](../README.md#关于模型)及 NERV 图案 | 有团队建模署名；[总部代码](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/NervHeadquarters.java)记载了 `nervvvv.schematic` 的图案来源 | 分开核实模型文件、建筑文件及原作角色和标志的使用范围。不要将一般同人作品指南视作游戏模组授权 |
 | [谷歌生草语言包](../libs/123Technology-Google-Chaos-ResourcePack.zip) | 仍单独发布，包含多个第三方命名空间 | 逐项记录译文来源和许可，区分语言键与翻译正文 |

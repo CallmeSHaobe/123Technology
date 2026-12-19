@@ -41,6 +41,7 @@ import com.newmaa.othtech.common.dimensions.ross123b.Ross123bUndergroundFluids;
 import com.newmaa.othtech.common.item.ItemLoader;
 import com.newmaa.othtech.common.materials.MaterialsLoader;
 import com.newmaa.othtech.common.materials.OTHMaterials;
+import com.newmaa.othtech.common.music.registry.MusicLibrary;
 import com.newmaa.othtech.common.recipemap.NEIRecipeMaps;
 import com.newmaa.othtech.event.EventPlayerDied;
 import com.newmaa.othtech.event.EventWorldLoad;
@@ -107,6 +108,7 @@ public class OTHTechnology {
 
     public static final String modDescription = "123";
     public static final Logger LOG = LogManager.getLogger(MODID);
+    public static final MusicLibrary MUSIC = new MusicLibrary(message -> LOG.warn(message));
     public static final boolean isInDevMode = false;
 
     @Mod.Instance(MODID)
@@ -123,6 +125,9 @@ public class OTHTechnology {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        MUSIC.index(
+            event.getModConfigurationDirectory()
+                .toPath());
         OTHDimensionIntegration.registerNEIDimension();
         OTHDimensionIntegration.scheduleOreVeinRegistration();
         if (GregTechAPI.sGTCompleteLoad != null) {

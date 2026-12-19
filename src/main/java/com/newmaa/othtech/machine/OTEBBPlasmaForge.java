@@ -102,8 +102,7 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
 
     @SuppressWarnings("SpellCheckingInspection")
     // About the structure error, never fix that, won't fix that :L
-    private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
-        .loadCompressed("/assets/123technology/structures/ote/OTEBBPlasmaForge_shapeMain.shape.gz");
+    private final String[][] shapeMain = new String[][] { { "~" } };
 
     protected static final int DIM_INJECTION_CASING = 13;
 
@@ -430,7 +429,7 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
                 .addElement('G', ofBlock(BlockQuantumGlass.INSTANCE, 0))
                 .build();
         }
-        return null;
+        return STRUCTURE_DEFINITION;
     }
 
     // ===================== Tooltip =====================

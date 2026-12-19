@@ -15,7 +15,9 @@ Upstream: https://github.com/GTNewHorizons/Angelica
 
 Record audio is supplied separately by players. The mod also includes
 machine sounds and background audio, including Enqing.ogg (Attack) and
-music/komm_susser_tod.ogg (Komm, suesser Tod - Note Block Cover III).
+music/komm_susser_tod.ogg (Komm, suesser Tod - Note Block Cover IV.1).
+The arrangement uses Minecraft note block samples, including Java Edition
+26.1 trumpet and weathered trumpet sounds. It is not the original recording.
 
 The project code license does not grant rights to third-party artwork,
 compositions, recordings or trademarks. These credits identify sources;
