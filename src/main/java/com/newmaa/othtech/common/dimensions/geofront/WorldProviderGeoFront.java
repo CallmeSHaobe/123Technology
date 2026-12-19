@@ -43,6 +43,6 @@ public final class WorldProviderGeoFront extends WorldProviderUnderground {
 
     @Override
     public String getSaveFolder() {
-        return "OTH-GeoFront";
+        return "DIM12324";
     }
 }

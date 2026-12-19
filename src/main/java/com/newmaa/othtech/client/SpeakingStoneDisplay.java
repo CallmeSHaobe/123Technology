@@ -12,7 +12,7 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 
 import org.lwjgl.opengl.GL11;
 
-import com.newmaa.othtech.machine.single.OTESpeakingStone;
+import com.newmaa.othtech.common.machine.single.OTESpeakingStone;
 
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 

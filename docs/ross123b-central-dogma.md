@@ -45,7 +45,7 @@
 | 上行 | 向东过 `X=-60` 蓝线，`Y-228`。冷却 60 ticks，并需离开落点 4 格以上 |
 | 备用出口 | 大厅内沿浅色引导线到 `(-120, 240, 18)` 蓝台，站稳后新按潜行键；回到总部 `(0.5, 17, -63.5)`。检查脚下青金石与周围支撑、碰撞和净空 |
 
-仅在独立测试存档中，在服务端（单机为本地实例）启动生成的 `config/123technology-central-dogma.cfg` 中设置 `passage` 下 `B:enableSplitDogmaEntry=true`（当前三维度方案，默认开启） 并重启。关闭只禁止下潜，不关闭返回和撤离。维度与 Provider 类型均为 `12323`，数据目录 `OTH-CentralDogma`，不是 GC 星图目的地。注册冲突不覆盖；已有依赖存档须先排除冲突再加载。下层新区块已接入 CD-01 双厅和 MAGI，主井已达 Y40，CD-02 三槽、CD-03 实验楼及 [TD-01 至 TD-03](ross123b-deep-dogma.md)已生成。
+仅在独立测试存档中，在服务端（单机为本地实例）启动生成的 `config/123Technology/123technology-central-dogma.cfg` 中设置 `passage` 下 `B:enableSplitDogmaEntry=true`（当前三维度方案，默认开启） 并重启。关闭只禁止下潜，不关闭返回和撤离。维度与 Provider 类型均为 `12323`，数据目录 `OTH-CentralDogma`，不是 GC 星图目的地。注册冲突不覆盖；已有依赖存档须先排除冲突再加载。下层新区块已接入 CD-01 双厅和 MAGI，主井已达 Y40，CD-02 三槽、CD-03 实验楼及 [TD-01 至 TD-03](ross123b-deep-dogma.md)已生成。
 
 ### 3.2 服务端判定顺序
 

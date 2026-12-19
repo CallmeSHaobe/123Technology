@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.dialogue;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.nio.ByteBuffer;
@@ -62,6 +63,24 @@ public final class AyanamiKeyVault {
         .unmodifiableSet(EnumSet.of(PosixFilePermission.OWNER_READ, PosixFilePermission.OWNER_WRITE));
 
     private final Path directory;
+
+    static Path resolveDirectory(Path modConfigDir) {
+        Path target = modConfigDir.resolve("ayanami-credentials");
+        Path legacy = modConfigDir.resolveSibling("ayanami-credentials");
+        if (Files.exists(target, LinkOption.NOFOLLOW_LINKS) || Files.notExists(legacy, LinkOption.NOFOLLOW_LINKS)) {
+            return target;
+        }
+        // Move the whole vault together. Never merge credentials from different installations.
+        if (!Files.isDirectory(legacy, LinkOption.NOFOLLOW_LINKS)) {
+            throw new IllegalStateException("Invalid legacy Ayanami credential directory: " + legacy);
+        }
+        try {
+            Files.move(legacy, target);
+        } catch (IOException e) {
+            throw new UncheckedIOException("Cannot migrate Ayanami credentials to " + target, e);
+        }
+        return target;
+    }
 
     public AyanamiKeyVault(Path directory) {
         this.directory = Objects.requireNonNull(directory, "directory")

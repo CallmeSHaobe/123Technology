@@ -59,7 +59,8 @@ public final class RossTheme {
         // A resource reload disposes the old engine, including its sources.
         if (owner != engine) owner = null;
         if (engine == null) return;
-        float gain = mc.gameSettings.getSoundLevel(SoundCategory.MUSIC);
+        float gain = mc.gameSettings.getSoundLevel(SoundCategory.MUSIC)
+            * com.newmaa.othtech.client.music.output.BackgroundMusicDucker.gain();
         if (!here || gain <= 0 || mc.gameSettings.getSoundLevel(SoundCategory.MASTER) <= 0) {
             if (owner != null) {
                 owner.stop(SOURCE);

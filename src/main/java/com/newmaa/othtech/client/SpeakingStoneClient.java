@@ -37,8 +37,8 @@ import com.newmaa.othtech.client.radio.FfmpegRadioDecoder;
 import com.newmaa.othtech.client.radio.GameRadioOutput;
 import com.newmaa.othtech.client.radio.RadioStreamResolver;
 import com.newmaa.othtech.client.radio.RadioStreamResolver.StreamInfo;
-import com.newmaa.othtech.machine.single.OTESpeakingStone;
-import com.newmaa.othtech.machine.single.SpeakingStonePreset;
+import com.newmaa.othtech.common.machine.single.OTESpeakingStone;
+import com.newmaa.othtech.common.machine.single.SpeakingStonePreset;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;

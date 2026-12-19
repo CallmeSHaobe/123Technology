@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import com.gtnewhorizon.structurelib.alignment.constructable.IConstructable;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.newmaa.othtech.machine.OTEVoidNexusMatrix;
+import com.newmaa.othtech.common.machine.OTEVoidNexusMatrix;
 
 import blockrenderer6343.client.world.ObserverWorld;
 import blockrenderer6343.integration.gregtech.GTConstructableScan;

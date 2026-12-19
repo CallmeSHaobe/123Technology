@@ -5,10 +5,12 @@ import net.minecraft.world.biome.BiomeGenBase;
 import net.minecraft.world.biome.WorldChunkManagerHell;
 import net.minecraft.world.chunk.Chunk;
 
+import com.newmaa.othtech.common.dimensions.biome.BiomeGenBaseRoss123b;
+
 /** Ordinary Forge world. Never registered as a GC destination. */
 public abstract class WorldProviderUnderground extends WorldProvider {
 
-    static final BiomeGenBase BIOME = BiomeGenBase.plains;
+    static final BiomeGenBase BIOME = BiomeGenBaseRoss123b.ross123b;
 
     @Override
     protected void registerWorldChunkManager() {

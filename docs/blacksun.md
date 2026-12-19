@@ -53,9 +53,16 @@
 
 共用建造提示使用 `oth.hint.blacksun.*`；终端公共文字、状态、HUD、NEI 和组件说明仍使用原系列键。语言短代号不参与 MTE 注册、NBT、流体名或通信协议。
 
-`ClientProxy.init()` 调用 `OTHBlackSunMachineBase.registerFronts()`，按 `Layout.index()` 注册 `textures/blocks/blacksun/` 下四组 16×16 正面贴图。`front<i>_0` 为待机面板，`front<i>_1` 为完整运行面板，`front<i>_1_glow` 只提取运行图中需要自发光的像素。基类 `getTexture()` 在日耀素磁轭上叠加对应面板，仅运行时追加辉光层；关闭 GT 辉光也必须能看见运行面板。非正面只显示机壳。
+`ClientProxy.init()` 调用 `OTHBlackSunMachineBase.registerFronts()`，按 `Layout.index()` 注册 [四组正面贴图](../src/main/resources/assets/123technology/textures/blocks/blacksun)，每帧 32×32。`front<i>_0` 为静态待机面板，`front<i>_1` 为完整运行动画，`front<i>_1_glow` 逐帧提取运行图的亮部。基类 `getTexture()` 在日耀素磁轭上叠加对应面板，仅运行时追加辉光层；关闭 GT 辉光也必须能看见运行面板。非正面只显示机壳。
 
-绘制时保留透明外缘，金属沿用磁轭的冷灰色阶，各机用一组强调色。按索引依次为虹吸汇流管与流量表、增殖双仓与交换通道、湮灭核心吸积盘监视屏、极化电极与电弧。检查待机和运行时的轮廓差异，辉光不得覆盖金属框或填满观察窗。
+四台主机共用冷灰八角框和铜色护角，透明外缘露出底壳。运行图与辉光图按相同顺序纵向排帧，两份 `.png.mcmeta` 均设 `frametime: 4`。调整动画时同步检查两层的帧数与循环接缝，金属框不参与发光。
+
+| 索引 | 主机 | 运行动画 | 帧数 |
+| --- | --- | --- | ---: |
+| 0 | 恒星深层物质虹吸阵列 | 琥珀色光点从四向汇入中心 | 6 |
+| 1 | 超稳定反物质增殖阵列 | 紫色粒子沿交叉轨道绕行 | 12 |
+| 2 | 奇点收束式拉格朗日湮灭核心 | 橙红吸积盘上亮纹流动，中心保持黑色 | 12 |
+| 3 | 真空极化再生器 | 两道青色电弧在对置电极间跳动 | 6 |
 
 ## 操作界面：`machine/gui/blacksun/`
 

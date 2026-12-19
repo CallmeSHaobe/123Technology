@@ -15,7 +15,7 @@ import net.minecraftforge.common.MinecraftForge;
 
 import org.lwjgl.opengl.GL11;
 
-import com.newmaa.othtech.machine.OTEVoidNexusMatrix;
+import com.newmaa.othtech.common.machine.OTEVoidNexusMatrix;
 
 import cpw.mods.fml.common.FMLCommonHandler;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;

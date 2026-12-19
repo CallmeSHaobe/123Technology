@@ -21,7 +21,7 @@ public final class GameRadioOutput {
     private static final Field LOADED = ReflectionHelper.findField(SoundManager.class, "loaded", "field_148617_f");
     private static final Field LIBRARY = ReflectionHelper.findField(SoundSystem.class, "soundLibrary");
 
-    private final RadioPcmCodec.Stream stream = new RadioPcmCodec.Stream();
+    private final RadioPcmCodec.Stream stream;
     private final String name = "oth-radio-" + UUID.randomUUID();
     private final URL key;
     private final SoundSystem system;
@@ -29,6 +29,11 @@ public final class GameRadioOutput {
     private float appliedGain;
 
     public GameRadioOutput(SoundSystem system) {
+        this(system, 16);
+    }
+
+    public GameRadioOutput(SoundSystem system, int buffers) {
+        stream = new RadioPcmCodec.Stream(buffers);
         this.system = system;
         key = stream.url(name);
     }
@@ -84,6 +89,25 @@ public final class GameRadioOutput {
 
     public void write(byte[] pcm, int count, int rate, int channels) throws IOException {
         stream.write(pcm, count, rate, channels);
+    }
+
+    public boolean ready() {
+        return stream.ready();
+    }
+
+    public int buffered() {
+        return stream.buffered();
+    }
+
+    public void finish() throws IOException {
+        stream.finish();
+    }
+
+    public void paused(boolean paused) {
+        if (attached) {
+            if (paused) system.pause(name);
+            else system.play(name);
+        }
     }
 
     public String libraryName() {

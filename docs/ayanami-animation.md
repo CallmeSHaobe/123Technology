@@ -148,9 +148,9 @@ if ($LASTEXITCODE) { throw 'Build or regression failed' }
 
 新配置的 `enabled` 默认为 `true`；旧配置中显式写的 `false` 保持不变。在绫波丽附近按 **T → 设置**，选择「API 接口」，再输入以 `/v1` 结尾的 API 基址（或与所选接口一致的完整地址）、模型和服务商签发的 **API Key**，然后保存。Key 输入时用星号遮挡，保存后不回显；只改同一地址的模型或开关时，Key 留空即可。密钥绑定完整 API 地址，更换服务不会复用旧密钥。仅 OpenAI 官方的两个标准接口可以读取同一服务的已有 Key，不需要为了切换协议重新录入。旧版本环境变量不再读取，升级后请在游戏里重新录入一次。
 
-单人房主可以录入。专用服务器由服主在 `config/123technology.cfg` 的 `ayanami_dialogue` 分类中设置 `allowInGameApiEditing=true` 并重启后，才允许通过已经启用原版加密的正版连接（服务器 `online-mode=true`）的 OP 录入；离线或未加密的多人连接不会提交密钥。
+单人房主可以录入。专用服务器由服主在 `config/123Technology/123technology.cfg` 的 `ayanami_dialogue` 分类中设置 `allowInGameApiEditing=true` 并重启后，才允许通过已经启用原版加密的正版连接（服务器 `online-mode=true`）的 OP 录入；离线或未加密的多人连接不会提交密钥。
 
-API Key 不写到普通配置，而是以 AES-GCM 加密保存在服务器的 `config/ayanami-credentials`，主密钥与密文分开存放，并限制到运行服务器的系统账户。能同时读取两份文件的人仍可解密，不要把该目录发给他人或放进公开备份。使用带 Bearer 认证的官方或兼容 API，不用网页聊天、网页登录或浏览器会话。**不要把密钥输入普通对话栏或写入 URL。**
+API Key 不写到普通配置，而是以 AES-GCM 加密保存在服务器的 `config/123Technology/ayanami-credentials/`，主密钥与密文分开存放，并限制到运行服务器的系统账户。首次启动时，若新目录不存在，会整体迁移旧的 `config/ayanami-credentials/`；若两者同时存在，只使用新目录，不合并或删除旧目录。能同时读取两份文件的人仍可解密，**分享整合包或配置时务必排除凭据目录**。使用带 Bearer 认证的官方或兼容 API，不用网页聊天、网页登录或浏览器会话。**不要把密钥输入普通对话栏或写入 URL。**
 
 ### 称呼与对话风格
 

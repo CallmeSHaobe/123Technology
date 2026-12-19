@@ -1,0 +1,135 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OTHMusic v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["format", "version", "metadata", "timeline", "layers", "instruments", "notes"],
+  "properties": {
+    "format": {"const": "OTHMusic"},
+    "version": {"const": 1},
+    "nbsSha256": {"type": "string", "pattern": "^[0-9a-fA-F]{64}$"},
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "properties": {
+        "title": {"$ref": "#/definitions/text"},
+        "author": {"$ref": "#/definitions/text"},
+        "originalAuthor": {"$ref": "#/definitions/text"},
+        "description": {"$ref": "#/definitions/text"},
+        "source": {"$ref": "#/definitions/text"},
+        "autoSave": {"type": "boolean", "default": false},
+        "autoSaveMinutes": {"type": "integer", "minimum": 0, "maximum": 60, "default": 10},
+        "timeSignature": {"type": "integer", "minimum": 2, "maximum": 8, "default": 4},
+        "minutesSpent": {"$ref": "#/definitions/stat"},
+        "leftClicks": {"$ref": "#/definitions/stat"},
+        "rightClicks": {"$ref": "#/definitions/stat"},
+        "blocksAdded": {"$ref": "#/definitions/stat"},
+        "blocksRemoved": {"$ref": "#/definitions/stat"}
+      }
+    },
+    "timeline": {
+      "type": "object", "additionalProperties": false, "required": ["tempo", "lengthTicks"],
+      "properties": {
+        "tempo": {"type": "number", "minimum": 0.01, "maximum": 327.67, "multipleOf": 0.01},
+        "lengthTicks": {"type": "integer", "minimum": 0, "maximum": 28310688},
+        "loop": {"type": "boolean", "default": false},
+        "maxLoops": {"type": "integer", "minimum": 0, "maximum": 255, "default": 0},
+        "loopStart": {"type": "integer", "minimum": 0, "maximum": 32767, "default": 0}
+      }
+    },
+    "layers": {
+      "type": "array", "maxItems": 1024,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["id"],
+        "properties": {
+          "id": {"$ref": "#/definitions/layer"},
+          "name": {"$ref": "#/definitions/text"},
+          "locked": {"type": "boolean", "default": false},
+          "volume": {"$ref": "#/definitions/volume"},
+          "panning": {"$ref": "#/definitions/panning"}
+        }
+      }
+    },
+    "instruments": {
+      "type": "array", "maxItems": 240,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["name", "sound"],
+        "properties": {
+          "name": {"$ref": "#/definitions/text"},
+          "sound": {"type": "string", "maxLength": 65536, "pattern": "^(?![/\\\\])(?!.*[:\\u0000])(?!.*(?:^|[/\\\\])\\.\\.(?:[/\\\\]|$)).*$"},
+          "key": {"type": "integer", "minimum": 0, "maximum": 87, "default": 45},
+          "pressKey": {"type": "boolean", "default": false}
+        }
+      }
+    },
+    "notes": {
+      "type": "array", "maxItems": 250000,
+      "items": {
+        "type": "object", "additionalProperties": false, "required": ["tick", "layer", "instrument", "key"],
+        "properties": {
+          "tick": {"$ref": "#/definitions/tick"},
+          "layer": {"$ref": "#/definitions/layer"},
+          "instrument": {"type": "integer", "minimum": 0, "maximum": 259},
+          "key": {"type": "integer", "minimum": 0, "maximum": 87},
+          "velocity": {"$ref": "#/definitions/volume"},
+          "panning": {"$ref": "#/definitions/panning"},
+          "pitch": {"type": "integer", "minimum": -32768, "maximum": 32767, "default": 0}
+        }
+      }
+    },
+    "oth": {
+      "type": "object", "additionalProperties": false, "required": ["durationUs"],
+      "properties": {
+        "durationUs": {"$ref": "#/definitions/time"},
+        "tuningHz": {"type": "number", "exclusiveMinimum": 0, "default": 440},
+        "sampleMidi": {
+          "type": "array", "items": {"type": "number", "minimum": 0, "maximum": 127},
+          "anyOf": [{"maxItems": 0}, {"minItems": 20, "maxItems": 20}]
+        },
+        "tracks": {
+          "type": "array", "maxItems": 1024,
+          "items": {
+            "type": "object", "additionalProperties": false, "required": ["id", "layers"],
+            "properties": {
+              "id": {"type": "string", "minLength": 1, "maxLength": 65536},
+              "name": {"$ref": "#/definitions/text"},
+              "layers": {"type": "array", "minItems": 1, "maxItems": 1024, "uniqueItems": true, "items": {"$ref": "#/definitions/layer"}}
+            }
+          }
+        },
+        "events": {
+          "type": "array", "maxItems": 250000,
+          "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["tick", "layer", "timeUs", "durationUs", "gain", "pan"],
+            "properties": {
+              "tick": {"$ref": "#/definitions/tick"},
+              "layer": {"$ref": "#/definitions/layer"},
+              "timeUs": {"$ref": "#/definitions/time"},
+              "durationUs": {"type": "integer", "minimum": 1, "maximum": 86400000000},
+              "gain": {"type": "number", "minimum": 0},
+              "pan": {"type": "number", "minimum": -1, "maximum": 1}
+            }
+          }
+        },
+        "effects": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "sustain": {"type": "boolean", "default": false},
+            "compression": {"type": "boolean", "default": false},
+            "reverb": {"type": "number", "minimum": 0, "maximum": 1, "default": 0},
+            "preset": {"$ref": "#/definitions/text"}
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "time": {"type": "integer", "minimum": 0, "maximum": 86400000000},
+    "tick": {"type": "integer", "minimum": 0, "maximum": 28310687},
+    "layer": {"type": "integer", "minimum": 0, "maximum": 1023},
+    "stat": {"type": "integer", "minimum": -2147483648, "maximum": 2147483647, "default": 0},
+    "text": {"type": "string", "maxLength": 65536},
+    "volume": {"type": "integer", "minimum": 0, "maximum": 100, "default": 100},
+    "panning": {"type": "integer", "minimum": 0, "maximum": 200, "default": 100}
+  }
+}
