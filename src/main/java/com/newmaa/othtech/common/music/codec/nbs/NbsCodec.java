@@ -4,6 +4,7 @@ import static com.newmaa.othtech.common.music.codec.MusicCodecException.require;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.newmaa.othtech.common.music.codec.MusicCodec;
 import com.newmaa.othtech.common.music.codec.MusicConversionResult;
@@ -13,7 +14,11 @@ public final class NbsCodec implements MusicCodec {
 
     @Override
     public MusicScore decode(byte[] bytes) {
-        return new NbsReader(bytes).read();
+        return new NbsReader(bytes, null).read();
+    }
+
+    public MusicScore decodeForPlayback(byte[] bytes, Consumer<String> warning) {
+        return new NbsReader(bytes, warning).read();
     }
 
     @Override

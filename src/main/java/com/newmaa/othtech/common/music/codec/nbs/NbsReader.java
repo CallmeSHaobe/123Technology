@@ -9,6 +9,7 @@ import java.nio.charset.CharacterCodingException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Consumer;
 
 import com.newmaa.othtech.common.music.codec.MusicCodec;
 import com.newmaa.othtech.common.music.codec.MusicCodecException;
@@ -23,15 +24,27 @@ import com.newmaa.othtech.common.music.validation.MusicLimits;
 final class NbsReader {
 
     private final ByteBuffer input;
+    private final Consumer<String> playbackWarning;
+    private int corrections;
+    private String firstCorrection;
 
-    NbsReader(byte[] bytes) {
+    NbsReader(byte[] bytes, Consumer<String> playbackWarning) {
         require(bytes.length <= MusicLimits.BYTES, "NBS too large");
+        this.playbackWarning = playbackWarning;
         input = ByteBuffer.wrap(bytes)
             .order(ByteOrder.LITTLE_ENDIAN);
     }
 
     private int u8() {
         return input.get() & 255;
+    }
+
+    private int level(String field, int max) {
+        int value = u8();
+        if (playbackWarning == null || value <= max) return value;
+        if (corrections++ == 0)
+            firstCorrection = field + " " + value + " -> " + max + " at byte " + (input.position() - 1);
+        return max;
     }
 
     private boolean flag() {
@@ -65,7 +78,10 @@ final class NbsReader {
 
     MusicScore read() {
         try {
-            return song();
+            MusicScore score = song();
+            if (corrections > 0) playbackWarning
+                .accept("Clamped " + corrections + " NBS values for playback; first: " + firstCorrection);
+            return score;
         } catch (BufferUnderflowException e) {
             throw new MusicCodecException("Truncated NBS at byte " + input.position(), e);
         }
@@ -114,8 +130,8 @@ final class NbsReader {
                         layer,
                         NbsInstrumentMapping.decode(u8(), builtins),
                         u8(),
-                        v >= 4 ? u8() : 100,
-                        v >= 4 ? u8() : 100,
+                        v >= 4 ? level("velocity", 100) : 100,
+                        v >= 4 ? level("panning", 200) : 100,
                         v >= 4 ? input.getShort() : 0));
             }
             require(layer >= 0, "Empty NBS tick");
@@ -126,7 +142,13 @@ final class NbsReader {
         boolean layerSection = input.hasRemaining();
         for (int i = 0; i < height; i++) {
             layers.add(
-                layerSection ? new MusicLayer(i, text(), v >= 4 && flag(), u8(), v >= 2 ? u8() : 100)
+                layerSection
+                    ? new MusicLayer(
+                        i,
+                        text(),
+                        v >= 4 && flag(),
+                        level("volume", 100),
+                        v >= 2 ? level("layer panning", 200) : 100)
                     : new MusicLayer(i, "", false, 100, 100));
         }
         List<MusicInstrument> instruments = new ArrayList<>();

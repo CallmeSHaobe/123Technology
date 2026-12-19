@@ -13,6 +13,7 @@ import java.util.Optional;
 import java.util.TreeMap;
 import java.util.function.Consumer;
 
+import com.newmaa.othtech.common.ModConfigDirectory;
 import com.newmaa.othtech.common.music.codec.MusicCodecException;
 import com.newmaa.othtech.common.music.score.MusicScore;
 
@@ -25,8 +26,17 @@ public final class MusicLibrary {
         this.warn = warn;
     }
 
+    public void initialize(Path config) {
+        try {
+            ModConfigDirectory.prepareMusic(config);
+        } catch (IOException | SecurityException e) {
+            warn.accept("Music configuration migration: " + e.getMessage());
+        }
+        index(config);
+    }
+
     public void index(Path config) {
-        Path directory = config.resolve("123Technology")
+        Path directory = ModConfigDirectory.root(config)
             .resolve("music");
         Map<String, MusicEntry> found = new TreeMap<>();
         try (DirectoryStream<Path> files = Files.newDirectoryStream(Files.createDirectories(directory))) {
@@ -52,7 +62,7 @@ public final class MusicLibrary {
         MusicEntry entry = entries.get(id);
         if (entry == null) return Optional.empty();
         try {
-            return Optional.of(entry.load(warn));
+            return Optional.of(entry.loadForPlayback(warn));
         } catch (IOException | MusicCodecException | SecurityException e) {
             warn.accept("Skipping " + entry.file + ": " + e.getMessage());
             return Optional.empty();

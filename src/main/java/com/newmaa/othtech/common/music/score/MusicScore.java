@@ -23,12 +23,12 @@ public final class MusicScore {
     public MusicScore(MusicMetadata metadata, TempoMap timeline, List<MusicLayer> layers,
         List<MusicInstrument> instruments, List<NoteEvent> notes, MusicEnhancement oth, String nbsSha256) {
         this.metadata = metadata;
-        this.timeline = timeline;
         this.layers = freeze(layers);
         this.instruments = freeze(instruments);
         List<NoteEvent> ordered = new ArrayList<>(notes);
         ordered.sort(Comparator.comparingLong(NoteEvent::position));
         this.notes = Collections.unmodifiableList(ordered);
+        this.timeline = timeline.withChanges(this.instruments, this.notes);
         this.oth = oth;
         this.nbsSha256 = nbsSha256;
         MusicValidator.validate(this);
@@ -36,6 +36,11 @@ public final class MusicScore {
 
     public MusicScore withEnhancement(MusicEnhancement enhancement, String digest) {
         return new MusicScore(metadata, timeline, layers, instruments, notes, enhancement, digest);
+    }
+
+    public boolean isTempoChanger(int id) {
+        return id >= 20 && instruments.get(id - 20)
+            .isTempoChanger();
     }
 
     public static <T> List<T> freeze(List<T> items) {

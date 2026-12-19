@@ -6,6 +6,7 @@ import net.minecraftforge.common.DimensionManager;
 import net.minecraftforge.common.config.Configuration;
 
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.common.ModConfigDirectory;
 import com.newmaa.othtech.common.dimensions.RegisterDimensions;
 
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -33,11 +34,11 @@ public final class RegisterCentralDogma {
         initialized = true;
         boolean north = false, splitDogma = false;
         try {
-            Configuration config = new Configuration(
-                new File(
-                    Loader.instance()
-                        .getConfigDir(),
-                    "123technology-central-dogma.cfg"));
+            File legacy = new File(
+                Loader.instance()
+                    .getConfigDir(),
+                "123technology-central-dogma.cfg");
+            Configuration config = new Configuration(ModConfigDirectory.configFile(legacy));
             config.load();
             boolean requestedNorth = config.getBoolean(
                 "enableNorthEntry",

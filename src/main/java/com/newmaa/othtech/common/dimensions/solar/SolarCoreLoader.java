@@ -13,6 +13,7 @@ import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.common.ModConfigDirectory;
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
 import com.newmaa.othtech.common.dimensions.RegisterDimensions;
 import com.newmaa.othtech.common.dimensions.dogma.RegisterCentralDogma;
@@ -81,7 +82,8 @@ public final class SolarCoreLoader {
     }
 
     public static void preInit(FMLPreInitializationEvent event) {
-        settings = new Configuration(new File(event.getModConfigurationDirectory(), "123technology-solarcore.cfg"));
+        File legacy = new File(event.getModConfigurationDirectory(), "123technology-solarcore.cfg");
+        settings = new Configuration(ModConfigDirectory.configFile(legacy));
         settings.load();
         boolean configured = settings.hasKey("world", "DimensionID");
         var property = settings.get("world", "DimensionID", DEFAULT_DIMENSION, "Keep fixed for existing saves.");

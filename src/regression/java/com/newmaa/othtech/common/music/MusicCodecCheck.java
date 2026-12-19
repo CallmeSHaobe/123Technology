@@ -20,6 +20,7 @@ import com.newmaa.othtech.common.music.codec.MusicCodecException;
 import com.newmaa.othtech.common.music.codec.json.MusicJsonCodec;
 import com.newmaa.othtech.common.music.codec.nbs.NbsCodec;
 import com.newmaa.othtech.common.music.codec.nbs.NbsVersion;
+import com.newmaa.othtech.common.music.registry.MusicEntry;
 import com.newmaa.othtech.common.music.registry.MusicLibrary;
 import com.newmaa.othtech.common.music.score.MusicInstrument;
 import com.newmaa.othtech.common.music.score.MusicScore;
@@ -128,6 +129,44 @@ public final class MusicCodecCheck {
         rejects(() -> JSON.decode(utf("{\"oth\":" + new String(new char[1000]).replace('\0', '['))));
         lastInstrument(NbsVersion.V5, 240);
         lastInstrument(NbsVersion.V6, 236);
+    }
+
+    private static void playbackCompatibility() throws IOException {
+        byte[] data = fixture(6, true);
+        // First note and layer levels in the v6 fixture, not a production score.
+        data[67] = (byte) 250;
+        data[68] = (byte) 201;
+        data[92] = (byte) 255;
+        data[93] = (byte) 254;
+        rejects(() -> NBS.decode(data));
+        List<String> warnings = new ArrayList<>();
+        Path file = Files.createTempFile("oth-compat", ".nbs");
+        try {
+            Files.write(file, data);
+            MusicEntry entry = new MusicEntry(file);
+            MusicScore s = entry.loadForPlayback(warnings::add);
+            check(
+                s.notes.size() == 2 && s.notes.get(0).velocity == 100
+                    && s.notes.get(0).panning == 200
+                    && s.layers.get(0).volume == 100
+                    && s.layers.get(0).panning == 200,
+                "playback clamps");
+            check(s.notes.get(1).velocity == 90 && s.layers.get(1).volume == 80, "unaffected levels");
+            check(
+                warnings.size() == 1 && warnings.get(0)
+                    .contains("Clamped 4"),
+                "one playback warning");
+            check(
+                Arrays.equals(data, Files.readAllBytes(file)) && MusicCodec.digest(data)
+                    .equals(s.nbsSha256),
+                "playback keeps original bytes and digest");
+            rejects(() -> NBS.decodeForPlayback(Arrays.copyOf(data, data.length - 1), warnings::add));
+            data[66] = (byte) 88;
+            rejects(() -> NBS.decodeForPlayback(data, warnings::add));
+            check(warnings.size() == 1, "no recovery warning on invalid score");
+        } finally {
+            Files.deleteIfExists(file);
+        }
     }
 
     private static void lastInstrument(NbsVersion version, int count) {
@@ -266,6 +305,7 @@ public final class MusicCodecCheck {
 
     public static void main(String[] args) throws Exception {
         versions();
+        playbackCompatibility();
         library(enhanced());
         if (args.length > 0 && !args[0].isEmpty()) production(Paths.get(args[0]));
         System.out.println("Music codec checks passed");

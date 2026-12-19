@@ -1884,6 +1884,18 @@ public class RecipesMain implements IRecipePool {
             .duration(5 * SECONDS)
             .eut(RECIPE_LV)
             .addTo(assemblerRecipes);
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                GTUtility.getIntegratedCircuit(18),
+                Materials.Steel.getPlates(2),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.LV, 1L),
+                ItemList.Emitter_LV.get(1),
+                ItemList.Battery_RE_LV_Lithium.get(1),
+                new ItemStack(Blocks.noteblock))
+            .itemOutputs(OTHItemList.PortableMusicPlayer.get(1))
+            .duration(5 * SECONDS)
+            .eut(30)
+            .addTo(assemblerRecipes);
         // NASA Hatch
         // Schematic chip hatch: crafted in a standard assembler, not in the NASA workshop.
         GTRecipeBuilder.builder()

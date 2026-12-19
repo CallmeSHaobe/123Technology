@@ -5,6 +5,7 @@ import java.io.File;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 
+import com.newmaa.othtech.common.ModConfigDirectory;
 import com.newmaa.othtech.common.dialogue.AyanamiDialogue;
 
 import gregtech.api.enums.GTValues;
@@ -19,8 +20,8 @@ public class Config {
     public static long orbitalEntanglementLaunchEUt = DEFAULT_ENTANGLEMENT_EUT;
     public static long exoticEntanglementResolverEUt = DEFAULT_ENTANGLEMENT_EUT;
 
-    public static void synchronizeConfiguration(File configFile) {
-
+    public static void synchronizeConfiguration(File suggestedFile) {
+        File configFile = ModConfigDirectory.configFile(suggestedFile);
         Configuration configuration = new Configuration(configFile);
         is_TT_Boom = configuration.getBoolean("OTHTechnology : 控制TT模版机器爆炸", "憋憋", is_TT_Boom, "憋憋");
         NEIFrontend = configuration
@@ -100,7 +101,10 @@ public class Config {
             configuration,
             "exoticEntanglementResolverEUt",
             "Exotic Entanglement Resolver Station");
-        AyanamiDialogue.configure(configuration, configFile.toPath());
+        AyanamiDialogue.configure(
+            configuration,
+            configFile.getParentFile()
+                .toPath());
         if (configuration.hasChanged()) {
             configuration.save();
         }

@@ -89,6 +89,10 @@ TT:6 无替换。TT:9 和 TT:10 分别扫描 2 和 24 小时，均为 30 EU/t。
 
 纳米锻炉的 `EnergyFluctuationSelfHarmonizer`、`CoreElement` 分别换成黄桃和 `dustSnAsM`，均为零数量催化剂。`AnnihilationConstrainer`、`PerfectEngravedEnergyChip`、`InformationHorizonInterventionShell` 分别换成韭菜盒子 ×1、铱锇钐合金粉 ×4、NeI 合金粉 ×16。验收时检查无 TST 的浇锭、压块和纳米蜂群产线，有 TST 时检查 OTH 两种材料、金属块、六档导线和配方均未注册。
 
+## OTE 无线充电器
+
+[OTEWirelessCharger](../src/main/java/com/newmaa/othtech/machine/OTEWirelessCharger.java) 的 3×3×3 结构正面中心为主机, 内部为空气。其余 25 个 `A` 位使用 GT 坚固钢机械方块或能源仓, 至少一个普通、多安或激光能源仓。GT5U `5.09.54.265` 的 `BlockCasings2.java:37` 将 `sBlockCasings2:0` 绑定到 `Casing_SolidSteel`, `GTMod.java:408` 调用的 `MTERecipeLoader.java:2262` 注册钢板、钢框架及工具的工作台配方。两种环境共用原生路径, 不需要 TST 或补方。
+
 ## 复查流程
 
 1. 从机器目录检索 `ofBlock`、`buildAndChain`、`newAnyOrCasing`、`Pair.of` 和自定义结构辅助类，记录方块实例、Meta、形状字符及替代条件。不要用贴图索引代替 Meta。

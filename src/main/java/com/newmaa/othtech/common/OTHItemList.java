@@ -201,8 +201,10 @@ public enum OTHItemList {
     DeepSeiko,
     PrimitiveRareEarthCatalyst,
     SpeakingStone,
+    PortableMusicPlayer,
     RocketSchematicHatch,
     BBPlasmaForgeModule,
+    WirelessCharger,
 
     // Solar Core structural blocks
     SolaronFluxYoke,

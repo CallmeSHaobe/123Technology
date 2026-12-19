@@ -23,6 +23,7 @@ import com.newmaa.othtech.client.PoweredElytraSpeedHud;
 import com.newmaa.othtech.client.PoweredElytraTrail;
 import com.newmaa.othtech.client.RossTheme;
 import com.newmaa.othtech.client.SpeakingStoneClient;
+import com.newmaa.othtech.client.music.portable.PortablePlayerClient;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.deepseiko.TEDeepSeikoHolo;
 import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
@@ -74,6 +75,16 @@ import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 public class ClientProxy extends CommonProxy {
 
+    @Override
+    public void openMusicPlayer(net.minecraft.item.ItemStack stack, boolean quick) {
+        PortablePlayerClient.instance.open(stack, quick);
+    }
+
+    @Override
+    public boolean playingMusic(java.util.UUID id) {
+        return PortablePlayerClient.instance != null && PortablePlayerClient.instance.playing(id);
+    }
+
     public static IModelCustom objHelmetRaw;
     public static ModelBiped objHelmetModel;
 
@@ -90,6 +101,9 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preInit(FMLPreInitializationEvent event) {
         super.preInit(event);
+        PortablePlayerClient.configure(
+            event.getModConfigurationDirectory()
+                .toPath());
         SkyProviderHandler sky = new SkyProviderHandler();
         this.register_event(sky);
         this.register_event(new RossFogHandler());
@@ -127,6 +141,7 @@ public class ClientProxy extends CommonProxy {
         OTEEntangledFluidRenderer.register();
         OTEVoidNexusClientEffects.install();
         SpeakingStoneClient.install();
+        PortablePlayerClient.install();
         AyanamiDialogueClient.install();
         if (Loader.isModLoaded("angelica") && !Boolean.getBoolean("oth.disableAngelicaStartupReload")) {
             register_event(new AngelicaStartupReload());

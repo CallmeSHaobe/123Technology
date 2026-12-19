@@ -62,9 +62,14 @@ val regressionSources = sourceSets.create("regression")
 dependencies {
     add(regressionSources.implementationConfigurationName, "com.google.code.gson:gson:2.2.4")
     add(regressionSources.implementationConfigurationName, "com.paulscode:soundsystem:20120107")
+    add(regressionSources.implementationConfigurationName, "com.paulscode:codecjorbis:20101023")
 }
 val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTaskName) {
+    source("src/main/java/com/newmaa/othtech/common/ModConfigDirectory.java")
     source(fileTree("src/main/java/com/newmaa/othtech/common/music") { include("**/*.java") })
+    source(fileTree("src/main/java/com/newmaa/othtech/client/music") {
+        include("engine/**", "dsp/**", "sample/**", "portable/MusicPreferences.java", "portable/MusicPlaylist.java")
+    })
     source("src/main/java/com/newmaa/othtech/machine/machineclass/blacksun/BlackSunMath.java")
     source("src/main/java/com/newmaa/othtech/client/effects/BlackSunAnimation.java")
     source("src/main/java/com/newmaa/othtech/client/StartupShaderReload.java")
@@ -266,7 +271,20 @@ listOf("musicInfo", "musicConvert", "musicExportPair", "musicValidate", "musicIm
             providers.gradleProperty("nbsVersion").orElse("6").get())
     }
 }
+listOf("musicRender", "musicSampleInfo", "musicSynthCheck").forEach { command ->
+    tasks.register<JavaExec>(command) {
+        group = if (command == "musicSynthCheck") "verification" else "music"
+        dependsOn(compileRegression)
+        classpath = regressionSources.runtimeClasspath
+        mainClass.set("com.newmaa.othtech.client.music.MusicRender")
+        args(command)
+        listOf("input", "output", "overwrite", "enhanced", "mute", "solo", "float", "samples", "assets", "musicSamples", "polyphony").forEach { key ->
+            providers.gradleProperty(key).orNull?.let { systemProperty(key, it) }
+        }
+    }
+}
 tasks.named("check") {
+    dependsOn("musicSynthCheck")
     dependsOn(musicCodecCheck)
     dependsOn(blackSunCheck)
     dependsOn(northTransitCheck, dogmaTransitCheck, rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,

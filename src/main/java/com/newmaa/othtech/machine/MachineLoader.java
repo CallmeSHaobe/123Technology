@@ -314,13 +314,13 @@ public class MachineLoader {
 
         OTHItemList.VoidNexusEssentiaBus.set(
             new OTEEssentiaStockingInputBusME(IDs + 73, "VoidNexusEssentiaBusME", translateToLocal("ote.tn.esib")));
-
-        OTHItemList.LargeEssentiaGenerator.set(
-            new OTELargeEssentiaGenerator(
-                IDs + 74,
-                "OTHLargeEssentiaGenerator",
-                translateToLocal("ote.tn.essentia_generator")));
-
+        if (!ModsEnum.GTNL.isModLoaded()) {
+            OTHItemList.LargeEssentiaGenerator.set(
+                new OTELargeEssentiaGenerator(
+                    IDs + 74,
+                    "OTHLargeEssentiaGenerator",
+                    translateToLocal("ote.tn.essentia_generator")));
+        }
         OTHItemList.SpeakingStone
             .set(new OTESpeakingStone(IDs + 75, "OTESpeakingStone", translateToLocal("ote.tn.speaking_stone")));
         AnimatedTooltipHandler
@@ -364,6 +364,9 @@ public class MachineLoader {
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.VacuumPolarizer.get(1),
             AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));
+
+        OTHItemList.WirelessCharger
+            .set(new OTEWirelessCharger(IDs + 91, "OTEWirelessCharger", translateToLocal("ote.tn.wlc")));
 
         addExternalMachineCredits();
 

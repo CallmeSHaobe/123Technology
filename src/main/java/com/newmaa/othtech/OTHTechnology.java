@@ -125,7 +125,7 @@ public class OTHTechnology {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
-        MUSIC.index(
+        MUSIC.initialize(
             event.getModConfigurationDirectory()
                 .toPath());
         OTHDimensionIntegration.registerNEIDimension();

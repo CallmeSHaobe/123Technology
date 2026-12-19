@@ -12,4 +12,8 @@ public final class MusicInstrument {
         this.key = key;
         this.pressKey = pressKey;
     }
+
+    public boolean isTempoChanger() {
+        return "Tempo Changer".equals(name) && sound.isEmpty();
+    }
 }
