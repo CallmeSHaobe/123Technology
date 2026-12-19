@@ -1,10 +1,10 @@
 # 黑日系列代码索引
 
-本页描述当前实现。与传统 OTE 的对比、重构记录和验收条件见[黑日计划：代码评估与重构方案](blacksun-refactor.md)。
+本页用于查找当前实现。修改批次、注册名或存档前，先核对[兼容标识与待验收项](blacksun-refactor.md)。
 
-以下路径相对于 `src/main/java/com/newmaa/othtech`。四台控制器在 `machine/`：`OTEStellarSiphon`、`OTEAntimatterBreeder`、`OTELagrangeAnnihilator`、`OTEVacuumPolarizer`。找具体机器的生产规则，先看对应控制器的 `runCycle` 实现。
+以下路径相对于 `src/main/java/com/newmaa/othtech`。四台控制器在 `common/machine/`：`OTEStellarSiphon`、`OTEAntimatterBreeder`、`OTELagrangeAnnihilator`、`OTEVacuumPolarizer`。找具体机器的生产规则，先看对应控制器的 `runCycle` 实现。
 
-公共生命周期在 [OTHBlackSunMachineBase](../src/main/java/com/newmaa/othtech/machine/machineclass/OTHBlackSunMachineBase.java)。服务端 `onPostTick` 调度预付、暂停、重试和维护；`saveProcess` / `loadProcess` 管理批次、进度和 IO。四台 OTE 分别实现 `saveMachine` / `loadMachine`、`controlSnapshot` 和 `applyMachineControl`。控制台设置描述下一批，已付批次的读数来自开工快照。
+公共生命周期在 [OTHBlackSunMachineBase](../../src/main/java/com/newmaa/othtech/common/machine/machineclass/OTHBlackSunMachineBase.java)。服务端 `onPostTick` 调度预付、暂停、重试和维护；`saveProcess` / `loadProcess` 管理批次、进度和 IO。四台 OTE 分别实现 `saveMachine` / `loadMachine`、`controlSnapshot` 和 `applyMachineControl`。控制台设置描述下一批，已付批次的读数来自开工快照。
 
 ## 共用内容：`common/`
 
@@ -17,13 +17,13 @@
 | `item/itemsHelper/BlackSunTooltips` | 为组件及关联的 GT 物品补充提示。 |
 | `world/BlackSunProgress` | 按 GT 无线团队保存跨维度生产解锁记录，供生产钩子写入、控制台读取。 |
 
-## 结构与读数：`machine/`
+## 结构与读数：`common/machine/`
 
 查结构先看对应 OTE 的 `STRUCTURE` 和 `getStructureDefinition()`。每档的数组按建造顺序列出分片；首件是基础结构，`checkUpgrade()` 通过 `required` 或 `probe` 检查目标档的末件。虹吸阵列追加副塔，湮灭核心逐层叠加；增殖阵列两档共用同一壳体，升级物在槽内；再生器从原形状提取唯一的 `U` 坐标，两档各装一个核心。
 
 `OTHBlackSunMachineBase.readout()` 生成数值快照，各机按需用 `appendReadout()` 补充字段。`appendInfo()` 处理状态、功率和积压，四台 OTE 的 `appendMachineInfo()` 负责扫描器及 WAILA 专属行。控制台通过 `fillConsole()` 读取同一份快照，虹吸订单的字符串格式由虹吸阵列的 `applyConsoleControl()` 解析。
 
-## 机器逻辑：`machine/machineclass/blacksun/`
+## 机器逻辑：`common/machine/machineclass/blacksun/`
 
 | 类 | 职责 |
 | --- | --- |
@@ -37,11 +37,11 @@
 
 ## 机器提示与贴图
 
-主机分层、物品色板审计和恒星岩层的矿种对照见[像素材质审计与制图约定](pixel-art.md)。
+主机分层、物品色板审计和恒星岩层的矿种对照见[像素材质审计与制图约定](../assets/pixel-art.md)。
 
 四台 OTE 在各自的 `createTooltip()` 里构建普通页与结构页，`getStructureDescription()` 提供建造提示。两处共享本机的 `structureHints()`，按当前语言查表，不缓存译文。增殖器中英文正文行数与分隔位置不同，不能按固定行数读取。虹吸机的输入仓可选，只有湮灭器支持普通种子总线。
 
-资源包按 [传统 OTE 语言键](vibe.md#传统-ote-语言键) 迁移。原机器索引 0、1、2、3 分别对应虹吸阵列 `sdmsa`、增殖阵列 `saba`、湮灭核心 `sclac`、再生器 `vpr`。下表旧键省略 `oth.blacksun.` 前缀；新键直接替换旧键，不保留双份译文。
+资源包按 [传统 OTE 语言键](../vibe.md#传统-ote-语言键) 迁移。原机器索引 0、1、2、3 分别对应虹吸阵列 `sdmsa`、增殖阵列 `saba`、湮灭核心 `sclac`、再生器 `vpr`。下表旧键省略 `oth.blacksun.` 前缀；新键直接替换旧键，不保留双份译文。
 
 | 原键 | 新键 |
 | --- | --- |
@@ -53,7 +53,7 @@
 
 共用建造提示使用 `oth.hint.blacksun.*`；终端公共文字、状态、HUD、NEI 和组件说明仍使用原系列键。语言短代号不参与 MTE 注册、NBT、流体名或通信协议。
 
-`ClientProxy.init()` 调用 `OTHBlackSunMachineBase.registerFronts()`，按 `Layout.index()` 注册 [四组正面贴图](../src/main/resources/assets/123technology/textures/blocks/blacksun)，每帧 32×32。`front<i>_0` 为静态待机面板，`front<i>_1` 为完整运行动画，`front<i>_1_glow` 逐帧提取运行图的亮部。基类 `getTexture()` 在日耀素磁轭上叠加对应面板，仅运行时追加辉光层；关闭 GT 辉光也必须能看见运行面板。非正面只显示机壳。
+`ClientProxy.init()` 调用 `OTHBlackSunMachineBase.registerFronts()`，按 `Layout.index()` 注册 [四组正面贴图](../../src/main/resources/assets/123technology/textures/blocks/blacksun)，每帧 32×32。`front<i>_0` 为静态待机面板，`front<i>_1` 为完整运行动画，`front<i>_1_glow` 逐帧提取运行图的亮部。基类 `getTexture()` 在日耀素磁轭上叠加对应面板，仅运行时追加辉光层；关闭 GT 辉光也必须能看见运行面板。非正面只显示机壳。
 
 四台主机共用冷灰八角框和铜色护角，透明外缘露出底壳。运行图与辉光图按相同顺序纵向排帧，两份 `.png.mcmeta` 均设 `frametime: 4`。调整动画时同步检查两层的帧数与循环接缝，金属框不参与发光。
 
@@ -64,7 +64,7 @@
 | 2 | 奇点收束式拉格朗日湮灭核心 | 橙红吸积盘上亮纹流动，中心保持黑色 | 12 |
 | 3 | 真空极化再生器 | 两道青色电弧在对置电极间跳动 | 6 |
 
-## 操作界面：`machine/gui/blacksun/`
+## 操作界面：`common/machine/gui/blacksun/`
 
 | 类 | 职责 |
 | --- | --- |

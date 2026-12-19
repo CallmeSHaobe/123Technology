@@ -1,10 +1,10 @@
 # 绫波丽：玩法、对话与动画
 
-**当前版本**：从零号机插入栓唤醒的常驻 NPC。无需配置外部 AI 即可体验闲逛、空闲抱膝、物品交接和事件回退台词。自由对话与通过对话决定同行需要配置 AI。现版有双眼追踪和同步眨眼，**还没有独立眼睑表情**。
+打开零号机插入栓可唤醒常驻 NPC。闲逛、静坐、交接和事件台词无需外部 AI；自由对话与邀请同行需要配置 AI。
 
-- 玩家：[开舱与落点](#零号机插入栓坠落) · [空闲与静坐](#安静姿势quiet) · [跟随](#用对话邀请丽同行) · [物品交接](#物品和闲逛行为)
-- 服主：[配置对话](#配置外部-ai-对话) · [联网搜索](#联网搜索) · [对话数据与隐私](#对话数据与隐私)
-- 维护者：[制作源与运行时资产](#px33a-工作区与运行时资源) · [光影兼容](#angelica-冷启动光影兼容) · [构建与验收](#构建与验收) · [眼睛 Remake：Plan B（规划中）](<ayanami-eye-remake.md>)
+- 玩家：[开舱](#零号机插入栓坠落) · [邀请同行](#用对话邀请丽同行) · [交接物品](#物品和闲逛行为)
+- 服主：[配置](#配置外部-ai-对话) · [联网搜索](#联网搜索) · [数据与隐私](#对话数据与隐私)
+- 维护者：[当前模型与资源](ayanami-winefox.md) · [光影兼容](#angelica-冷启动光影兼容) · [构建与验收](#构建与验收)
 
 ## 快速上手
 
@@ -13,43 +13,7 @@
 3. **交谈**：点击「聊天」，或在 8 格内按 **T**。准星指着丽时优先选择她，否则找最近的可见丽，所以也可以看着机器发问。没有合适目标且与原版聊天共用按键时才打开原版聊天；可在「控制」里单独绑定「与绫波丽对话」。**回车**发送，**Esc** 关闭。
 4. **等待答复**：对话期间她会停步朝向说话者。想让她跟随或操作物品，请等答复再关窗。提前关闭后，仍在 8 格内时可收到迟到的台词，但不会再执行新操作。**12 格内其他玩家也能看到回复气泡**；问题和历史不直接广播，但回复可能复述其中的内容。
 
-旧的 `modelAyanami` 装饰摆件仅为存档兼容保留，不在创造栏、NEI 或装配机配方中。下文提到的摆件切换姿势不适用于 NPC。
-
-## 当前步态与眼睛
-
-NPC、摆件和物品共用模型。站立时双脚微分。NPC 低速行走时，约每移动 0.74 格走完一个周期（左右各一步）；高速时客户端把步频限制在每秒约 3 步，防止动作快进。步态只控制显示，不改变移动速度，也不把鞋底锁在世界坐标上。
-
-右脚在周期起点向前着地，随后承重、过中、后蹬；半周期后换左脚着地。摆动腿屈膝抬脚，过中时膝盖最多弯曲约 43°；大腿前摆不超过 9.9°，给内侧裙褶留出净空。躯干随重心轻移，按两只鞋的最低点调节高度。手臂与对侧腿同向摆动，手持物跟随右手，头部轻微反向转动以稳定视线。停步时动作权重归零，双膝伸直、手臂下垂。袖套与主臂共轴，绕同一肩轴转动。
-
-头部平时转向 8 方块内最近的可见玩家，两只眼珠各自朝目标移动。没有目标时眼珠保持中立。NPC 会随机每隔 40–70 个客户端游戏 tick 眨眼一次，闭合和重新睁开共 5 tick；摆件和物品不眨眼。
-
-站定时播放 80 tick 的轻微肩肘循环。点头、环顾和待机中的手臂随动在行走时逐渐让位给摆臂。挥手时右臂抬起，前臂独立挥动，左臂和双腿仍能行走。检查机器时两膝同步弯曲，脚尖固定，裙摆随大腿抬起；端详物品时前臂抬起、持物点翻转。Blender 的 `Ayanami • Gestures` 场景按枚举顺序串联 9 个 NLA 片段（0–603 帧），以时间标记定位。旧版动作保留 `Legacy •` 前缀。
-
-眼珠贴近眼白上缘。当前[眼骨参数](<../src/main/resources/assets/123technology/models/Ayanami.rig.json>)允许横向最多 0.0052 格、向下 0.00115 格、向上 0.0005 格；更大的仰视主要靠头部。目标转到头后时眼珠回中。Quiet 使用片段内的双眼偏移而非实时追踪；倒地失焦时逐渐减弱追踪和眨眼，虹膜只横向放宽。
-
-**左右眼珠独立，左右眼睑不独立。** [眨眼计时](<../src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBlink.java>)给出一个共享闭合量，[渲染器](<../src/main/java/com/newmaa/othtech/common/render/eva/RenderAyanamiModel.java>)将[闭眼覆盖片](<../src/main/resources/assets/123technology/models/AyanamiBlink.obj>)沿上缘纵向缩放。常态眼线仍固定，不能靠拉长眨眼时间做出自然的半睁眼。未来的[方案 B](<ayanami-eye-remake.md>)拟用眼周局部形变替代这条路径，不是当前可开启的设置。
-
-## PX33A 工作区与运行时资源
-
-作者文件位于本地 `generate/ayanami/`，不随 Git 检出。**普通构建使用仓库内的运行时资源，不需要 Blender 或 Blockbench。** 制作时先分清三个来源：
-
-| 修改对象 | 本地作者文件 | 导出与约束 |
-| --- | --- | --- |
-| 静态外观、贴图、轴心与闭眼覆盖片 | `Ayanami-PX31A-Motion.blend` | 静态导出器（本地 `scripts/export_ayanami_px.py`）；以 F104 放松站姿为基准，沿用 `PX30A •`、`N30 \|`、`WN30 \|` 前缀 |
-| 九段常规动作轨道 | `Ayanami-MC-layers.bbmodel` | 静态导出器读取轨道，写入骨架；不从该文件重建外观 |
-| 三段 Quiet | `Ayanami-PX33A-Quiet.blend`，场景 `Ayanami • PX33A \| Quiet` | Quiet 导出器（本地 `scripts/export_ayanami_quiet.py`）；继承 PX32A 工作区脸型，但只发布身体动画、头部矩阵与眼珠偏移，不替换游戏静态脸 |
-
-F104 是静态基准帧，不是抱膝起始帧。不要把 PX33A 工作区的脸直接当成游戏里已发布的脸。
-
-**尺寸与渲染**：Blender 世界坐标 `(x, y, z)` 对应游戏 `(-x, z, y)`，一米对应一格，实体 `BODY_SCALE = 1`。站姿头顶高约 1.892 格、眼高 1.705 格，碰撞箱宽 0.69 格。摆件展示倍率独立。运行时网格共 21 组、19,166 顶点、36,699 个三角面，使用 1024×512 合图、逐角 UV 和法线。双鞋仅在导出阶段精简，每只保留 471 个顶点、938 个三角面。保留鞋底接地环和鞋面分色；若重排原版 26×32 环线，需同步检查 `reduce_shoe` 的采样位置。肩袖、髋膝和后发在相邻骨骼间过渡。眼睫随头，瞳孔沿眼面移动，闭眼片沿上缘展开。改变体型后需重新检查鞋底、站高、视点、手持物挂点和倒地起身的支撑点。
-
-### GTNH / Angelica 顶点上传与对照测试
-
-默认使用 OpenGL 1.5 VBO。刚性分组初次显示时上传，之后只变换矩阵。关节蒙皮、后发及 Quiet 身体在姿势变化时轮换写入最多三份缓冲，不降帧、不量化动作。多个实体共用缓存，连续绘制不同姿势时会重新写入。重载资源（F3+T）会释放显存，下一次显示重新上传。
-
-- 默认无需启动参数。仅在排查时给客户端 JVM 加 `-Doth.ayanami.traceUploads=true`，持续可见时每约 5 秒输出一次 `[Ayanami upload]`。`clientArrays` 为走旧路径的分组绘制次数，正常应为 0；`allocations` 为新建存储次数，所有姿势预热后应归零。`vboWrites`、`vboBytes` 是本渲染器发起的写入次数与字节数，不是显卡总流量。发生能力或分配问题时使用旧路径。
-- 对照组额外加 `-Doth.ayanami.legacyArrays=true` 并重启，强制旧版客户端数组提交（保留同一套姿势缓存）。测试时保持同一地点、可见数量、视角和限帧，预热后分别测站立和指定动作，记录 1% Low 与帧时间；删掉参数并重启即可恢复默认。
-- 在具备 LWJGL 2 离屏上下文的桌面执行 `gradlew ayanamiVboCheck`，验证静态复用、动态轮换、调用方状态恢复和资源重建。这个可选检查不加载 Angelica，也不替代整合包内的帧时间测试。
+摆件与 NPC 使用不同的模型和交互入口，摆件切换姿势不影响 NPC。
 
 ### Angelica 冷启动光影兼容
 
@@ -57,52 +21,15 @@ F104 是静态基准帧，不是抱膝起始帧。不要把 PX33A 工作区的�
 
 复验：保持光影开启，完整重启客户端并进入存档，不按重载键。检查 FML 日志中 `[Angelica startup] Reloaded shaders once` 只出现一次，随后不再持续出现 `1282`。退出重进后再核对一次。初始几帧仍可能报错；此处理不屏蔽 GL 检查。对照组可加 JVM 参数 `-Doth.disableAngelicaStartupReload=true` 并重启。`gradlew angelicaStartupCheck` 只模拟管线生命周期，不替代游戏实测。
 
-## 安静姿势（Quiet）
+## 空闲静坐
 
-丽空手、无任务时，**30 秒（600 个实体更新 tick，按 20 TPS）** 后会抱膝坐下，一直坐着，不再随机换动作。闲逛也算空闲，但要等她自然停步并站稳至少 1 秒。露天淋雨、脚下没有稳固支撑或头顶空间不足时不坐。自主落座不需要 API。开始对话、递物、受到推挤或需要跟上玩家时会起身；顶棚挡住时等有空间再起身。
-
-「背手静候」已从动作列表和 PX33A 时间线移除，旧存档中的失效动作 ID 回退到站立。别混淆这三种入口：
-
-| 入口 | 谁决定 | 持续时间 |
-| --- | --- | --- |
-| 自主抱膝 | 服务端的[空闲计时](<../src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiIdlePose.java>)和[落座检查](<../src/main/java/com/newmaa/othtech/common/entity/EntityAyanami.java>) | 循环至被打断。600 tick 空闲与连续 20 tick 站稳可以重叠，不是固定等 31 秒 |
-| 对话动作 | 模型建议，服务端按会话、姿势和概率复核 | 三段 Quiet 每次只播放一轮，各 100 tick；不改为长期待机 |
-| 旧摆件预设 | 玩家空手、潜行右键 | 循环切换站立、点头、环顾、挥手和三段 Quiet；不改变 NPC |
+空手且无任务时，空闲 600 tick、连续站稳 20 tick 后可自行落座，两段计时可重叠。落座和起身都要检查空间。服务端逻辑见 [AyanamiIdlePose](../../src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiIdlePose.java)，客户端整肢姿势见[模型说明](ayanami-winefox.md)。
 
 ### 用对话邀请丽同行
 
 接通 AI 后，打开丽的对话框，单独发送「跟着我」「丽，跟我走，好吗？」或「取消跟随」「别跟了」。请等她回复再关闭面板。她可以接受或拒绝；仅说出台词不改变状态。只有本轮明确请求、AI 同意、会话有效且权限仍然满足时，服务端才修改跟随关系。不能指定第三人或抢走别人的跟随，普通聊天、检索、自动发言和已关闭的面板均不能修改跟随。跟随不受表情动作概率影响。
 
 同意后，交谈结束才开始移动。相距约 4 格起步，靠近到 2 格内停步。在身边久候也能坐下，走远会起身。离线、不同维度或超过 32 格时原地等待，回到范围内恢复，不瞬移。仅保存跟随玩家的 UUID，不保存路线。跟随期间不随机闲逛和拾取。取消后恢复普通闲逛与空闲落座。
-
-### 当前时间线
-
-| Blender 帧区间 | 姿势 | 游戏 ID |
-| --- | --- | --- |
-| 0–99 | 抱膝坐 | `hug_knees` |
-| 100–199 | 端详掌心 | `look_at_palm` |
-| 200–299 | 闻声回望 | `turn_to_sound` |
-
-[游戏动画缓存](<../src/main/resources/assets/123technology/models/AyanamiQuiet.bin.gz>) 沿用 AQ01。身体 15 组、10,210 个顶点复用 F104 的拓扑和 UV，包含袖口、分节手指、裙褶和后发。头部单独使用变换矩阵与眼珠偏移，复用 NPC 眨眼。普通动作仍由 13 个游戏骨骼驱动，手指随前臂整体运动。缓存和 OBJ 必须成套发布，不能混入旧版 14 组缓存。
-
-### 重新导出和检查
-
-在仓库根目录用 Blender 5.3 后台读取**已保存**的工程。先核验现用静态资源，再从新版工作区导出、复验动作缓存。任何一步失败都不要打包。若还要发布工作区里的新脸型，须另行成套更新静态资源和动作并核对外观，不能只换 OBJ。
-
-```powershell
-$blender = 'C:/Program Files/Blender Foundation/Blender 5.3/blender.exe'
-$project = 'generate/ayanami/Ayanami-PX33A-Quiet.blend'
-& $blender -b 'generate/ayanami/Ayanami-PX31A-Motion.blend' --python-exit-code 1 --python scripts/export_ayanami_px.py -- --check
-if ($LASTEXITCODE) { throw 'Static resource check failed' }
-& $blender -b $project --python-exit-code 1 --python scripts/export_ayanami_quiet.py
-if ($LASTEXITCODE) { throw 'PX33A export failed' }
-& $blender -b $project --python-exit-code 1 --python scripts/export_ayanami_quiet.py -- --check
-if ($LASTEXITCODE) { throw 'PX33A verification failed' }
-.\gradlew.bat build
-if ($LASTEXITCODE) { throw 'Build or regression failed' }
-```
-
-回归覆盖步态、视线、眨眼、持物挂点、衣裙、首尾接缝及 57 个发根共享顶点的 300 帧位置。进游戏后还应检查转身时的发根、侧光下的面部和眨眼、普通动作与手持物切换。
 
 ## 物品和闲逛行为
 
@@ -140,9 +67,9 @@ if ($LASTEXITCODE) { throw 'Build or regression failed' }
 
 ## 倒地与复活
 
-受到致命伤后，丽停止对话、使用物品和战斗，暂时隐藏手持物。`DOWNED` 的前 16 tick 屈膝跌坐，右腿前伸、左腿屈起，双手在髋部左右轻扶地面，重心落在坐骨上，保持坐姿到第 60 tick。`RISE` 用 40 tick 前倾松手、收腿、把重心移到双脚，再由双腿伸直站稳。肘和膝的上段端面采用五段弧形封口，避免弯曲时两个平截面分离。两段由同一倒地计时驱动，不进入摆件预设。正常约 5 秒后恢复满血，保护 20 tick；物品不掉落，存档保留进度。
+受到致命伤后停止对话、使用物品和战斗，暂时隐藏手持物。倒地和复起由同一计时驱动，通常约 5 秒后恢复满血并受保护 20 tick。物品不掉落，进度随实体保存。
 
-碰撞箱以脚底居中，主体宽 0.69 格，不按前伸的鞋和手扩大成方形。**倒地不是空闲抱膝**：站姿高约 1.892 格、眼高约 1.705 格；倒地和复起按[躯干与头部俯仰逐刻计算](<../src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBounds.java>)。独立的 `HUG_KNEES` 才使用固定高度 1.08 格、眼高 0.78 格。起身遇顶棚时先清障。实机用 **F3+B** 核对顶棚、读档和多人同步，不能只看视觉上的头顶高度。
+碰撞箱以脚底居中，主体宽 0.69 格，不按前伸的鞋和手扩大成方形。**倒地不是空闲抱膝**：站姿高约 1.892 格、眼高约 1.705 格；倒地和复起按[躯干与头部俯仰逐刻计算](<../../src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBounds.java>)。独立的 `HUG_KNEES` 才使用固定高度 1.08 格、眼高 0.78 格。起身遇顶棚时先清障。实机用 **F3+B** 核对顶棚、读档和多人同步，不能只看视觉上的头顶高度。
 
 ## 配置外部 AI 对话
 
@@ -172,16 +99,7 @@ API Key 不写到普通配置，而是以 AES-GCM 加密保存在服务器的 `c
 
 ### 模型与深度思考
 
-在「模型预设」下拉菜单选择模型，或在「模型」输入框填写服务方的精确 ID。预设只填写模型 ID，不修改服务地址或密钥；切换服务商时须自行填写对应地址和 Key。新配置使用 `deepseek-flash`，不会覆盖已有的模型设置。模型是否可用也取决于 API 账户权限。
-
-| 服务 | `endpoint` | `model` 预设 | 可选推理 |
-| --- | --- | --- | --- |
-| [DeepSeek 官方](https://api-docs.deepseek.com/quick_start/pricing.md) | `https://api.deepseek.com/chat/completions` | `deepseek-flash`（V4.1 Flash）、`deepseek-v4-pro` | 开／关／模型默认；低／高／最高 |
-| [OpenAI 官方](https://developers.openai.com/api/docs/models) | `https://api.openai.com/v1`（两个接口均可选） | `gpt-6.2-sol`、`gpt-6.2-astra` | 不能关闭；低／中／高／极高／最高 |
-| OpenAI 官方 | 同上 | `gpt-6-luna`、`gpt-4.1-mini` | Luna 可关；4.1 mini 不支持推理设置 |
-| 其他兼容服务 | 提供方给出的 HTTPS `/v1` 基址或所选接口的完整地址 | 提供方给出的模型 ID | 默认省略推理参数；仅当服务文档支持时手动选 DeepSeek 或 OpenAI 协议 |
-
-「自动识别」只对已知官方地址与模型组合启用对应协议；「不发送参数」让服务端用模型默认行为，不等于强制关闭思考。DeepSeek 使用 `thinking.type` 和 `reasoning_effort`；OpenAI 的 Chat Completions 使用 `reasoning_effort`，已知推理模型自动改用 `max_completion_tokens`；Responses 使用 `reasoning.effort` 和 `max_output_tokens`。参考 [DeepSeek 思考模式](https://api-docs.deepseek.com/guides/thinking_mode.md) 和 [OpenAI 推理文档](https://developers.openai.com/api/docs/guides/reasoning)。高强度可能更慢、费用更高；如果没有输出最终台词就用完预算，降低等级再试。气泡只显示最终回答，不显示推理过程。
+模型预设见[设置界面](../../src/main/java/com/newmaa/othtech/common/dialogue/AyanamiChatSettingsGui.java)，不保证账号有访问权限。以实际服务支持的接口和模型 ID 为准。自动识别仅处理已知组合；省略参数表示使用服务端默认值，不等于关闭思考。高强度可能增加延迟和费用。
 
 例如，在设置里选择 **Responses**，`https://api.openai.com/v1` 会解析为 `https://api.openai.com/v1/responses`。选择 **Chat Completions** 则解析为 `https://api.openai.com/v1/chat/completions`。服主也可在配置中设置 `S:apiFormat=responses`（默认 `chat_completions`），完整 `endpoint` 后缀须与所选协议一致。第三方只有明确兼容所选协议时才可使用。
 
@@ -200,15 +118,15 @@ API Key 不写到普通配置，而是以 AES-GCM 加密保存在服务器的 `c
 
 **现场**：发送普通对话时采集昼夜、天气、维度类别、双方可见的准星目标、丽眼睛周围 5 格内已加载且可见的方块实体和少量其他方块。玩家主物品栏与快捷栏摘要含物品 ID 和数量。`sharePlayerInventory=false` 只关闭玩家背包快照，不隐藏已经完成的交接或丽自己的物品。快照不附玩家名、坐标、完整 NBT 或存档。
 
-**两种短期记忆**：输入栏显示双方合计最近六条，最多三个完成的问答，关窗后重开仍可滚动查看。历史按玩家和丽的实例隔离，服务端重启或修改 API 设置后清除，缓存满时淘汰最久未用的会话。另有[事件记忆](<../src/main/java/com/newmaa/othtech/common/dialogue/AyanamiSceneMemory.java>)，按玩家、维度和丽的实例隔离，最多 8 条、约 10 分钟。已发出的自主／剧情台词（含本地回退）和已完成的交接可按剩余预算进入普通对话背景，不冒充玩家发言。两者都只保存在服务端内存中。
+**两种短期记忆**：输入栏显示双方合计最近六条，最多三个完成的问答，关窗后重开仍可滚动查看。历史按玩家和丽的实例隔离，服务端重启或修改 API 设置后清除，缓存满时淘汰最久未用的会话。另有[事件记忆](<../../src/main/java/com/newmaa/othtech/common/dialogue/AyanamiSceneMemory.java>)，按玩家、维度和丽的实例隔离，最多 8 条、约 10 分钟。已发出的自主／剧情台词（含本地回退）和已完成的交接可按剩余预算进入普通对话背景，不冒充玩家发言。两者都只保存在服务端内存中。
 
 「回复长度上限」可设为 32–1800 字符，默认 900。它限制后续请求的可见台词长度，不会清空历史，也不是计费 Token 上限。模型会收到长度提示，超过上限的文字会在服务端截断。「设置」底部显示服务商为上次成功回复报告的输入、输出和总 Token；不支持或缺失的字段不估算。推理 Token 可能已计入输出，输入也可能包括提示词和对话历史。
 
 ### 人设资源与维护
 
-[人设资源](<../src/main/resources/assets/123technology/dialogue/ayanami-persona.b64>) 使用 AES-128-GCM（AP01、随机 12 字节 nonce、16 字节认证标签）封装后再编码为 Base64。服务端只缓存密文，每次组装对话、跟随或事件请求时验证并解密到 `system` 消息。缺失或校验失败时使用基础人设，不输出正文。为免配置，密钥随模组分发，只防止随手浏览，并不能防止拆包还原。API 提供方能读取明文；请使用 HTTPS，不要在设定中写入凭据或个人隐私。这与 API 密钥存储无关。
+[人设资源](<../../src/main/resources/assets/123technology/dialogue/ayanami-persona.b64>) 使用 AES-128-GCM（AP01、随机 12 字节 nonce、16 字节认证标签）封装后再编码为 Base64。服务端只缓存密文，每次组装对话、跟随或事件请求时验证并解密到 `system` 消息。缺失或校验失败时使用基础人设，不输出正文。为免配置，密钥随模组分发，只防止随手浏览，并不能防止拆包还原。API 提供方能读取明文；请使用 HTTPS，不要在设定中写入凭据或个人隐私。这与 API 密钥存储无关。
 
-维护时执行 `gradlew compileRegressionJava`，将 UTF-8 原稿从标准输入交给 `java -cp build/classes/java/regression com.newmaa.othtech.common.dialogue.AyanamiPersonaPack <输出路径>`，再运行 `gradlew ayanamiDialogueCheck`。原稿不要放进资源目录或提交到版本库。[封装工具](<../src/regression/java/com/newmaa/othtech/common/dialogue/AyanamiPersonaPack.java>)仅在开发环境使用，重打包时随机 nonce 会使密文变化。验证[运行时解密](<../src/main/java/com/newmaa/othtech/common/dialogue/AyanamiPersona.java>)和本地模拟请求即可，不要把解密后的全文贴进日志或文档。
+维护时执行 `gradlew compileRegressionJava`，将 UTF-8 原稿从标准输入交给 `java -cp build/classes/java/regression com.newmaa.othtech.common.dialogue.AyanamiPersonaPack <输出路径>`，再运行 `gradlew ayanamiDialogueCheck`。原稿不要放进资源目录或提交到版本库。[封装工具](<../../src/regression/java/com/newmaa/othtech/common/dialogue/AyanamiPersonaPack.java>)仅在开发环境使用，重打包时随机 nonce 会使密文变化。验证[运行时解密](<../../src/main/java/com/newmaa/othtech/common/dialogue/AyanamiPersona.java>)和本地模拟请求即可，不要把解密后的全文贴进日志或文档。
 
 ### 对话可触发的动作
 
@@ -218,35 +136,22 @@ API Key 不写到普通配置，而是以 AES-GCM 加密保存在服务器的 `c
 
 本地验证：`.\gradlew.bat ayanamiDialogueCheck ayanamiKeyVaultCheck` 使用本机模拟服务和临时凭证库，不消耗 API 额度。实机检查建议：保存密钥后重开设置确认不回显；观察空闲、输入、等待和退出四个阶段的移动与视线；两名有权限的玩家同时打开窗口时确认不会抢走她的视线。
 
-## 编辑关键帧
-
-三段 Quiet 在 PX33A 的 NLA、骨架和形态键中编辑。九段普通动作在 Blockbench 作者模型中编辑，只有这些轨道的位移沿用 `1.15 / 16` 的换算。修改后按上面的流程同步。「蹲下检查机器」和「接过物品端详」分别为 68、52 tick，使用线性插值；原有预设和剧情动作使用缓入缓出。游戏按 20 tick/s 采样。
-
-[游戏骨架](<../src/main/resources/assets/123technology/models/Ayanami.rig.json>) 的数据结构：
-
-- `bones` 按父骨骼先于子骨骼排列。`pivot` 是站姿 OBJ 坐标系中的轴心，单位是方块。`meshes` 是骨骼驱动的 OBJ 分组。子骨骼继承父骨骼的变换。眼珠节点上的 `pupilTravel` 依次记录最大横向偏移、最大向下偏移和眼面坡度 `dZ/dY`；可用 `pupilUpTravel` 单独设定最大向上偏移。
-- `clips` 按动作 ID 索引。轨道对应骨骼，帧格式是 `[tick, x, y, z]`；后三项是相对原站姿的旋转角度（度）。帧时间须从 `0` 递增到 `duration`，首尾角度相同以便循环。没有轨道的骨骼不额外旋转。
-- `standing` 保持空轨道。新增可切换的预设还须更新 [AyanamiAction.java](<../src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiAction.java>) 和语言资源。
-
-[Ayanami.obj](<../src/main/resources/assets/123technology/models/Ayanami.obj>) 是游戏实际加载的 21 组网格，含独立的 `hair_back`。`right_leg` / `left_leg` 是大腿的游戏骨骼名；各自的 `*_shin` 子骨骼驱动小腿和鞋。右手物品挂点继承前臂变换。不要直接用旧的 [Ayanami.bbmodel](<../src/main/resources/assets/123technology/models/Ayanami.bbmodel>) 覆盖运行时网格。
-
 ## 构建与验收
 
 仓库根目录运行 `./gradlew build`（Windows：`.\gradlew.bat build`）。依赖已缓存时可加 `--offline`。**发布前跑完整 `build`，不要只跑 `assemble`**：后者不覆盖格式、测试发现及 `check` 下的回归。
 
 | 任务 | 验证内容 | 是否随 `build` 执行 |
 | --- | --- | --- |
-| `ayanamiRigCheck` | 实际网格、骨架、步态、双眼追踪、眨眼遮挡、Quiet 接缝、空闲计时和跟随距离 | 是 |
+| `ayanamiRigCheck` | 角色资源、动作、视线与姿势回归 | 是 |
 | `ayanamiDialogueCheck` | 本地模拟请求、人设解密和篡改检测、动作与跟随指令、事件隔离、搜索边界 | 是 |
 | `ayanamiKeyVaultCheck` | 临时凭据库、端点隔离与失败处理 | 是 |
 | `angelicaStartupCheck` | 模拟光影管线的首次重载、手动干预与失败不重试 | 是 |
 | `ayanamiVboCheck` | 桌面 LWJGL 2 离屏绘制对比、状态恢复、缓冲释放与重建 | 否，需单独运行且有可用的 OpenGL 驱动 |
 
-[独立图形检查](<../src/vboCheck/java/com/newmaa/othtech/common/render/eva/AyanamiVboCheck.java>)是 `main()` 程序，使用[专用的 `vboCheck` 源码集](<../build.gradle.kts>)，不放入 `src/test`。普通回归位于 `src/regression`。没有 JUnit 源码时 `:test NO-SOURCE` 正常；若出现 `no tests discovered`，先检查是否误把独立程序放进了测试目录，不要全局关闭测试发现。
+[独立图形检查](<../../src/vboCheck/java/com/newmaa/othtech/common/render/eva/AyanamiVboCheck.java>)是 `main()` 程序，使用[专用的 `vboCheck` 源码集](<../../build.gradle.kts>)，不放入 `src/test`。普通回归位于 `src/regression`。没有 JUnit 源码时 `:test NO-SOURCE` 正常；若出现 `no tests discovered`，先检查是否误把独立程序放进了测试目录，不要全局关闭测试发现。
 
 ### 实机复验顺序
 
 1. **离线与无光影**：不给 API Key，检查开舱、手持槽、空闲抱膝、起身及顶棚受阻。旧存档有摆件时才验证七个预设、朝向与读档。
 2. **接通对话**：分别测准星指人、指机器和附近无人。邀请同行后依次走到 4 格、2 格和 32 格外，再回来、读档、取消跟随；确认他人不能抢走绑定。再测关窗后迟到的答复不会执行操作。
 3. **渲染**：同屏放两位丽，分别站立与抱膝，检查视线、眨眼、头发接缝及持物。执行 **F3+T** 检查资源恢复，再按[冷启动步骤](#angelica-冷启动光影兼容)复验 BSL。两种重载不是同一件事。
-4. **将来的眼部改动**：除以上基线外，按[Plan B 验收清单](<ayanami-eye-remake.md#验收清单>)检查几何遮挡、过渡与性能。该清单不是当前版本已通过的测试。

@@ -1,6 +1,6 @@
 # TST 互斥注册与结构方块审计手册
 
-基线：GT5-Unofficial `5.09.54.265`，Twist-Space-Technology-Mod `0.8.0`。以下为对应版本源码审计，不是整合包实际运行结果。构建和验收见 [迁移方案](tst-optional.md)。
+基线：GT5-Unofficial `5.09.54.265`，Twist-Space-Technology-Mod `0.8.0`。以下为源码审计，不是整合包实测。修改前先确认[依赖声明](../dependencies.gradle)，提交前做[双环境验收](#双环境验收)。
 
 ## 注册规则
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | [OTHMaterials.registerAll](../src/main/java/com/newmaa/othtech/common/materials/OTHMaterials.java) | 不创建材料、流体、单元，不分配替代材料 ID | 在材料列表末尾注册 `OTHLiquidMana`，流体 `othliquidmana` |
 | [AbstractSanctumContent](../src/main/java/com/newmaa/othtech/common/materials/AbstractSanctumContent.java) | 只取 `liquid mana`，中间有空格 | 只读 OTH 材料的 `mFluid` |
-| [MachineLoader](../src/main/java/com/newmaa/othtech/machine/MachineLoader.java) | 使用 TST 魔力仓 18979，不注册 23604 | 注册 `OTHManaHatch` 23604，标准 GT 输入仓，10 Mana/L，50 L/t |
+| [MachineLoader](../src/main/java/com/newmaa/othtech/common/machine/MachineLoader.java) | 使用 TST 魔力仓 18979，不注册 23604 | 注册 `OTHManaHatch` 23604，标准 GT 输入仓，10 Mana/L，50 L/t |
 | [ItemRegister](../src/main/java/com/newmaa/othtech/common/item/ItemRegister.java) | 不初始化占位 Meta，保留原有其他 Meta | `MetaItemOTH` 66-70 依次为神经元件、基板、帆片、框架、凭证，仅预留身份 |
 | [RecipeLoader](../src/main/java/com/newmaa/othtech/recipe/RecipeLoader.java) | 不实例化 `RecipesMana`，不加转换配方或并行产线 | [RecipesMana](../src/main/java/com/newmaa/othtech/recipe/RecipesMana.java) 注册仓合成、魔力单元注魔与返还、异界蜂巢提取 |
 
@@ -37,12 +37,12 @@ TST 源码相对 `com/Nxer/TwistSpaceTechnology/recipe/`：`craftRecipe/machine/
 
 | 机器 | 固定位置（字符 → Meta） | 舱位外壳 |
 | --- | --- | --- |
-| [OTELargeBin](../src/main/java/com/newmaa/othtech/machine/OTELargeBin.java#L147) | G → 6 | 无此类缺口 |
-| [OTEMegaEEC](../src/main/java/com/newmaa/othtech/machine/OTEMegaEEC.java#L539) | J → 6，K → 9 | 无此类缺口 |
-| [OTEMegaQFT](../src/main/java/com/newmaa/othtech/machine/OTEMegaQFT.java#L387) | I → 9，J → 10，K → 12 | 无此类缺口 |
-| [OTESunFactory](../src/main/java/com/newmaa/othtech/machine/OTESunFactory.java#L354) | H → 6 | [I → 12](../src/main/java/com/newmaa/othtech/machine/OTESunFactory.java#L383) |
-| [OTEMegaIsaForge](../src/main/java/com/newmaa/othtech/machine/OTEMegaIsaForge.java#L437) | D → 10 | [E → 12](../src/main/java/com/newmaa/othtech/machine/OTEMegaIsaForge.java#L454) |
-| [OTEBBPlasmaForgeModule](../src/main/java/com/newmaa/othtech/machine/OTEBBPlasmaForgeModule.java#L170) | V → 10 | P → 12 |
+| [OTELargeBin](../src/main/java/com/newmaa/othtech/common/machine/OTELargeBin.java) | G → 6 | 无此类缺口 |
+| [OTEMegaEEC](../src/main/java/com/newmaa/othtech/common/machine/OTEMegaEEC.java) | J → 6，K → 9 | 无此类缺口 |
+| [OTEMegaQFT](../src/main/java/com/newmaa/othtech/common/machine/OTEMegaQFT.java) | I → 9，J → 10，K → 12 | 无此类缺口 |
+| [OTESunFactory](../src/main/java/com/newmaa/othtech/common/machine/OTESunFactory.java) | H → 6 | [I → 12](../src/main/java/com/newmaa/othtech/common/machine/OTESunFactory.java) |
+| [OTEMegaIsaForge](../src/main/java/com/newmaa/othtech/common/machine/OTEMegaIsaForge.java) | D → 10 | [E → 12](../src/main/java/com/newmaa/othtech/common/machine/OTEMegaIsaForge.java) |
+| [OTEBBPlasmaForgeModule](../src/main/java/com/newmaa/othtech/common/machine/OTEBBPlasmaForgeModule.java) | V → 10 | P → 12 |
 
 另有 [RecipesMain:443](../src/main/java/com/newmaa/othtech/recipe/RecipesMain.java#L443) 使用 16 个 TT:9 作输入。修复结构时不能只改结构检查而忽略控制器生产链。
 
@@ -115,6 +115,13 @@ GT5U `5.09.54.265` 的 `Casings.java:970-983` 中 C/D/E 的枚举名与实际物
 | G ×108 | `BlockQuantumGlass.INSTANCE:0` 量子玻璃 | `Assembler.java:51` 分子机械方块、强化玻璃及熔融特林金属 (缺失时为锇) |
 
 TecTech `MainLoader.java:67` 调用 `BaseRecipeLoader.run()`；后者在安装 NewHorizonsCoreMod 时注册组装机和装配线配方, 项目 `dependencies.gradle` 已引入该依赖。上述路径均不依赖 TST, 两个分支共用原生配方, 无需补方。此为源码核对, 不代表已在游戏内验证。
+
+## 双环境验收
+
+`compileOnly` 始终保留 TST；`-PwithTst=true` 额外引入开发运行依赖，默认关闭。`-PwithTst=false` 不会移除实例中已有的 JAR，也不改整合包锁文件。检查实际加载日志、运行类路径和发布元数据。公共类不能在签名或静态初始化时强制解析可选类型。
+
+- **安装 TST**：用备份存档核对注册 ID、液态魔力、太阳矿石与戴森球限制。比较主配方、电路、太阳工厂、虚空枢纽和深度精工的输入输出、NBT、研究条件、耗时、功率和注册次数。不要只对比总数。
+- **不安装 TST**：在新世界验证客户端与专服启动、NEI 和生产。检查可选输入缺失不会导致少扣或空配方，零数量催化剂保持原语义。交叉测试 GTNL 开关，不用原存档做缺模组试验。
 
 ## 复查流程
 

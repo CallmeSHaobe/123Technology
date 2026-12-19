@@ -11,7 +11,7 @@
 [GitHub Releases](../../releases) include the deliberately garbled Chinese translation pack. Record audio is no longer distributed as a music pack. Players can supply their own tracks through a resource pack.
 
 The project code is licensed under [GPLv3](LICENSE). Development, release and source JARs include the license texts and [third-party and asset notices](src/main/resources/META-INF/licenses/OTHT-NOTICE.txt) under `META-INF/licenses/`.
-See the [license inventory and release checklist (Chinese)](docs/license-compliance.md) for maintenance and verification.
+See the [developer documentation](docs/README.md) and [license inventory and release checklist](docs/license-compliance.md) (both in Chinese).
 
 123Technology adds new content to GTNH, including memes and in-jokes. It can run without the optional add-ons listed below.
 

@@ -1,6 +1,6 @@
 # 锑罗斯三维度拆分｜总设计与发布条件
 
-本设计取代旧版「地表必须直视本部」的要求。[双维度记录](ross123b-central-dogma.md) 仅描述兼容布局和既有通道，安全约束继续有效。[本部六期内装](ross123b-nerv-interior.md) 给出新版功能分区及 CD-01 施工方案，旧 224 格表仅作兼容记录。以下明确区分目标与已接线内容。
+新增内容按三维度布局实现，通道修改必须同时遵守[传送与旧档安全约定](../ross123b-central-dogma.md)。[本部内装](ross123b-nerv-interior.md)列出功能分区及 CD-01 施工方案，旧 224 格表仅作兼容记录。下文区分设计目标与已接线内容。
 
 地表街区与地下交通的设计参考见 [EVA-X 存档考察与锑罗斯重制建议](ross123b-eva-x.md)，含同尺度地图、剖面及实测数据。第一阶段从 [512 格地表样区](ross123b-eva-x.md#phase1) 扩展到全穹顶投影，详见[下潜楼配对与坐标清单](ross123b-eva-x.md#lift-reserves)。全城九区、两环两轴和要塞设施已接入，见 [TT-01～03](#tt-city)。
 
@@ -46,11 +46,11 @@
 [地形与进城路线图](ross-phase1/rim.png) ｜ [北门正面离线渲染](ross-phase1/gate.png)。`python src/regression/ross/preview.py --gate` 检查种子 12322、0、EVA-X 的实写方块和山脊，输出到 `build/ross-preview`。总图用地形采样和地表方块高度着色，叠加路线与站点，不是游戏内地图。
 
 - 地表山环由半径 2230 起坡，山脊约在半径 2420，外坡在 2760 接回自然地形。四座旧观测站位于 `(±1712,187,±1712)` 一带。内侧环路脚部 Y109，四向各有观景台和匝道。公路与双轨隧道只穿山，不跨维；南北走 `X=8`，东西走 `Z=8`，轴向绝对坐标 2048～2680，路面 Y80，隧道段 2280～2608。铁路为静态轨道，未接入列车。新旧区块交界可能断路，不自动改写旧档。
-- [北门](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/NorthGate.java) 与中央道路同轴（X=8），只在 Z=-696 街坊预留两侧内半区。五组高架牌位于 `Z=-96/-224/-352/-480/-608`。从 `(8,81,8)` 沿青线向北到 `Z=-632`，向东到 `X=51`，继续北行至 `Z=-751`，向西到 `X=17`，转身向南走入踏板侧门。仅原有北线开放，不要把四条山口公路当成地下入口。
+- [北门](../../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/NorthGate.java) 与中央道路同轴（X=8），只在 Z=-696 街坊预留两侧内半区。五组高架牌位于 `Z=-96/-224/-352/-480/-608`。从 `(8,81,8)` 沿青线向北到 `Z=-632`，向东到 `X=51`，继续北行至 `Z=-751`，向西到 `X=17`，转身向南走入踏板侧门。仅原有北线开放，不要把四条山口公路当成地下入口。
 
 ### 山环外的地物
 
-12322 新区块在半径 2760 以外使用 [RossOutskirts](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossOutskirts.java)。先复用原有 512 格城址规划与中位地坪，整座街镇必须避开山环。内街为带楼梯和阳台的 3～6 层住宅，外街为坡顶仓库。地坪低于 Y63 时保留原液，钟楼广场改为灯塔和 Y64 栈桥。战利品箱在住宅二层，继续使用原有填充逻辑。
+12322 新区块在半径 2760 以外使用 [RossOutskirts](../../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossOutskirts.java)。先复用原有 512 格城址规划与中位地坪，整座街镇必须避开山环。内街为带楼梯和阳台的 3～6 层住宅，外街为坡顶仓库。地坪低于 Y63 时保留原液，钟楼广场改为灯塔和 Y64 栈桥。战利品箱在住宅二层，继续使用原有填充逻辑。
 
 城址以外按 128×128 格选景。与城址相交的地段留空；其余地段按海拔和林地噪声在巨十字架、弧形遗骸、石碑阵、枯林之间最多选一种。空旷海岸和山坡不再逐区块补小装饰。不改主城、地下维度和旧区块，跨版本边界仍可能出现半栋旧楼。
 
@@ -80,7 +80,7 @@
 **密度调整**：保留原有井位，再补选约四分之一此前未入选的候选高楼，不占停车场。两端共用选址，地表同步改为装甲封盖或露出楼层。扣除坠落和保护区，三组种子的实际悬挂楼分别从 227、222、234 栋增至 293、295、301 栋，合计增加 30.2%。
 
 - [x] **样楼离线验收**：种子 `12322`，[地表封盖](ross-phase1/lift-surface.png) `(-284,80,-212)` 对应 [穹顶仰视](ross-phase1/lift-vault.png) 和 [纵剖面](ross-phase1/lift-section.png) `X=-284`，主体 Y105～234，承重柱向上接岩顶。`python src/regression/ross/preview.py --pilot` 另验种子 `0` 的非旋转楼。图片为离线方块着色，不是游戏截图。
-- [x] **样板接入生成器**：[TokyoLift.at](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/TokyoLift.java) 统一选址，[TokyoLiftTower](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/TokyoLiftTower.java) 按当前区块写入楼板、外墙、导轨、检修平台和底灯。地表保持封闭，无传送。
+- [x] **样板接入生成器**：[TokyoLift.at](../../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/TokyoLift.java) 统一选址，[TokyoLiftTower](../../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/TokyoLiftTower.java) 按当前区块写入楼板、外墙、导轨、检修平台和底灯。地表保持封闭，无传送。
 - [x] **灾后状态**：两端按世界种子和楼位中心取同一状态。下表为目标权重，不强制凑整。样板街坊固定完全收纳，保护区只留井框。地表 Y80 始终封闭，楼体不实时移动。CSV 中高度为地下设计包围盒，断裂和坠落按实际剩余结构为准。
 - [x] **离线回归**：`python src/regression/ross/preview.py --lifts` 验证三个种子共 921 个井位，含三个保护区留空位。检查地表封盖、露出段屋顶、吊架、徽标和坠落残骸中心；另抽查旧格网中心无孤立楼体。
 

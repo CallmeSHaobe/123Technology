@@ -16,10 +16,9 @@
 
 ## 复验
 
-普通构建只依赖已导出的三项资源。重导时使用 `generate/ayanami/123-Rei-Winefox/Rei-Winefox-Rigid.zip`，保持内含的工程、动画和贴图同步。下列第一行只核对，不写文件；去掉 `--check` 可重导。
+普通构建直接使用仓库内的资源。旧 PX33A、PX40 和眼部提案不适用于当前模型，历史稿可在 `3171ca3` 的 `docs/` 查看。重导需另备原始工程与工具，模型、动画和贴图必须来自同一版。回归任务在仓库根目录运行，后两项需要桌面 OpenGL：
 
 ```powershell
-python -B scripts/export_winefox.py --check
 .\gradlew.bat build ayanamiVboCheck ayanamiPortraitGlCheck
 ```
 

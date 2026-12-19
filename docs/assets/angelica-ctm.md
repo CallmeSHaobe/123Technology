@@ -6,7 +6,7 @@
 
 ## 先做一个最小样例
 
-用普通立方体[锑石](../src/main/java/com/newmaa/othtech/common/blocks/antimonia/BlockAntimoniaStone.java)验证。它的[注册名](../src/main/java/com/newmaa/othtech/common/blocks/antimonia/AntimoniaBlocks.java)是 `123technology:antimoniaStoneBlock`，原贴图名是 `123technology:antimonia/blockAntistone`，两者不能混用。以下是测试方案，仓库没有因此启用锑石 CTM。
+用普通立方体[锑石](../../src/main/java/com/newmaa/othtech/common/blocks/antimonia/BlockAntimoniaStone.java)验证。它的[注册名](../../src/main/java/com/newmaa/othtech/common/blocks/antimonia/AntimoniaBlocks.java)是 `123technology:antimoniaStoneBlock`，原贴图名是 `123technology:antimonia/blockAntistone`，两者不能混用。以下是测试方案，仓库没有因此启用锑石 CTM。
 
 在测试资源包中建立以下目录。若随模组发布，则从 `src/main/resources/` 开始放置同一棵 `assets/` 目录。保留普通方块贴图，供未安装或关闭 Angelica CTM 的客户端使用。
 
@@ -110,4 +110,4 @@ connect=block
 - `com/prupe/mcpatcher/ctm/`：`CTMUtils`、`TileOverride`、`TileOverrideImpl`、`TileOverrideIterator`、`RenderBlockState`、`BlockOrientation`、`CompactCtmQuadProcessor`、`CTMTextureGenerator`。
 - `com/gtnewhorizons/angelica/mixins/early/`：`mcpatcherforge/ctm/MixinRenderBlocks.java` 负责取图，`rendering/MixinRenderBlocks.java` 负责紧凑模式拆面。两者同名，排查时注意包路径。
 - `com/prupe/mcpatcher/mal/`：`resource/ResourceList.java`、`block/BlockAPI.java`、`tile/TileLoader.java` 分别负责资源枚举、方块名解析和图片加载。
-- `jss/notfine/config/MCPatcherForgeConfig.java`：客户端配置定义。项目在 [dependencies.gradle](../dependencies.gradle) 中将 Angelica 声明为开发依赖，资源包方案无需在业务代码里直接引用它。
+- `jss/notfine/config/MCPatcherForgeConfig.java`：客户端配置定义。项目在 [dependencies.gradle](../../dependencies.gradle) 中将 Angelica 声明为开发依赖，资源包方案无需在业务代码里直接引用它。

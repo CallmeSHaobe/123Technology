@@ -11,7 +11,7 @@
 | `MU-metaitem.01:32140` | `GregtechItemList.Laser_Lens_WoodsGlass.get(n)` | GT++ 自有 ItemList；ID 140 |
 | `gtplusplus.blockcasings.3:11` | `GregtechItemList.Casing_Adv_BlastFurnace.get(n)` | [CasingBlocks3](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/gtPlusPlus/xmod/gregtech/common/blocks/GregtechMetaCasingBlocks3.java#L71) |
 | `gtplusplus.blockcasings.5:10 / 14` | `GregtechItemList.SpaceTimeContinuumRipper.get(n)` / `SpaceTimeBendingCore.get(n)` | [CasingBlocks5](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/gtPlusPlus/xmod/gregtech/common/blocks/GregtechMetaCasingBlocks5.java#L43-L47)，预览与生产都有 meta 10 |
-| `gtplusplus.blockcasings.6:0 / 1` | `GregtechItemList.Casing_Fusion_External2.get(n)` / `Casing_Fusion_Internal2.get(n)` | [CasingBlocks6](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/gtPlusPlus/xmod/gregtech/common/blocks/GregtechMetaCasingBlocks6.java#L41-L46)；[VoidNexus:126](<../src/main/java/com/newmaa/othtech/recipe/RecipesVoidNexus.java#L126>) 直接用了 `ModBlocks.blockCasings6Misc` 的 meta 0。 |
+| `gtplusplus.blockcasings.6:0 / 1` | `GregtechItemList.Casing_Fusion_External2.get(n)` / `Casing_Fusion_Internal2.get(n)` | [CasingBlocks6](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/gtPlusPlus/xmod/gregtech/common/blocks/GregtechMetaCasingBlocks6.java#L41-L46)；VoidNexus:126 直接用了 `ModBlocks.blockCasings6Misc` 的 meta 0。 |
 | `item.BasicAgrichemItem:13` | `GregtechItemList.EmptyCatalystCarrier.get(n)` | [ModItems](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/gtPlusPlus/core/item/ModItems.java#L207-L210)，亦注册 `catalystEmpty` |
 | `item.BasicGenericChemItem:12` | `GregtechItemList.PotassiumHydroxide.get(n)` | [ModItems](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/gtPlusPlus/core/item/ModItems.java#L247-L254) |
 | `item.BasicGenericChemItem:30` | **无已验证等价入口；保留并注明兼容用途** | 当前 [ModItems](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/gtPlusPlus/core/item/ModItems.java#L263-L297) 的 ItemList 跳过 29–32，[基类](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/gtPlusPlus/core/item/chemistry/general/ItemGenericChemBase.java#L30-L58) 仍注册了底层物品；不能把底层物品存在当成 meta 30 对应有效上游催化剂。项目在没有 GTNN 时以该 meta 产出，并在 MegaQFT 以数量 0 使用；不能换成任意现有催化剂。 |
@@ -69,19 +69,19 @@
 
 ## KekzTech（GT5U 内置）
 
-[RecipesMAXs:284–285](<../src/main/java/com/newmaa/othtech/recipe/RecipesMAXs.java#L284-L285>) 的 `kekztech:kekztech_lapotronicenergyunit_block` 默认及 meta 10，均可用 `new ItemStack(kekztech.common.Blocks.lscLapotronicEnergyUnit, n, 0 / 10)` 保留同一块；代入对应的单个 meta。未找到独立 ItemList。这是 [注册器](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/kekztech/common/blocks/BlockLapotronicEnergyUnit.java#L82-L102) 返回给 [公开字段](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/kekztech/common/Blocks.java#L55) 的同一个对象；上游 [Assembler](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/kekztech/common/recipeLoaders/Assembler.java#L129-L137) 明确用 meta 0。
+RecipesMAXs:284–285 的 `kekztech:kekztech_lapotronicenergyunit_block` 默认及 meta 10，均可用 `new ItemStack(kekztech.common.Blocks.lscLapotronicEnergyUnit, n, 0 / 10)` 保留同一块；代入对应的单个 meta。未找到独立 ItemList。这是 [注册器](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/kekztech/common/blocks/BlockLapotronicEnergyUnit.java#L82-L102) 返回给 [公开字段](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/kekztech/common/Blocks.java#L55) 的同一个对象；上游 [Assembler](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/kekztech/common/recipeLoaders/Assembler.java#L129-L137) 明确用 meta 0。
 
 ## KubaTech（GT5U 内置）
 
-[VoidNexus:158](<../src/main/java/com/newmaa/othtech/recipe/RecipesVoidNexus.java#L158>) 的 `new ItemStack(BlockLoader.defcCasingBlock, 1, 12)` 已由 [BlockDEFCCasing](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/kubatech/loaders/block/defc/BlockDEFCCasing.java#L35) 登记为 `kubatech.api.enums.ItemList.DEFCCasingT5`；上游 [DEFCRecipes](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/kubatech/loaders/DEFCRecipes.java#L122) 也用该命名栈。
+VoidNexus:158 的 `new ItemStack(BlockLoader.defcCasingBlock, 1, 12)` 已由 [BlockDEFCCasing](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/kubatech/loaders/block/defc/BlockDEFCCasing.java#L35) 登记为 `kubatech.api.enums.ItemList.DEFCCasingT5`；上游 [DEFCRecipes](https://github.com/GTNewHorizons/GT5-Unofficial/blob/5.09.54.265/src/main/java/kubatech/loaders/DEFCRecipes.java#L122) 也用该命名栈。
 
 ## 项目自己注册的物品／方块
 
 | 硬编码 | 更直接的入口 | 原注册位置 |
 | --- | --- | --- |
-| `123technology:WhiteRice` | `OTHItemList.WhiteRice.get(n)` | [ItemLoader:123](../src/main/java/com/newmaa/othtech/common/item/ItemLoader.java#L123) |
-| `antimoniaDirtBlock` / `antimoniaGrassBlock` / `antimoniaStoneBlock` | `new ItemStack(AntimoniaBlocks.antimoniaBlockDirt / antimoniaBlockGrass / antimoniaBlockStone, n)` | [AntimoniaBlocks:7–21](../src/main/java/com/newmaa/othtech/common/blocks/antimonia/AntimoniaBlocks.java#L7-L21)，当前为公开字段，没有必要另建 ItemList |
-| `modelAsuka` / `modelTallHat` | `new ItemStack(ItemAndBlockHandler.MODEL_ASUKA / TALL_HAT, n)` | [ItemAndBlockHandler:11–13](../src/main/java/com/newmaa/othtech/common/ItemAndBlockHandler.java#L11-L13)；确保原注册阶段先于配方。 |
-| `DeepSeikoBlocks.dsCasing` 的数字 meta／`OTHItemList.ComputeCenter` 后 `.setItemDamage(meta)` | 原对象入口已经明确；如果重构，使用本项目命名常量／集中工厂 | [RecipesDeepSeiko:800–809](../src/main/java/com/newmaa/othtech/recipe/RecipesDeepSeiko.java#L800-L809)，不是找外部 ItemList。 |
+| `123technology:WhiteRice` | `OTHItemList.WhiteRice.get(n)` | ItemLoader:123 |
+| `antimoniaDirtBlock` / `antimoniaGrassBlock` / `antimoniaStoneBlock` | `new ItemStack(AntimoniaBlocks.antimoniaBlockDirt / antimoniaBlockGrass / antimoniaBlockStone, n)` | AntimoniaBlocks:7–21，当前为公开字段，没有必要另建 ItemList |
+| `modelAsuka` / `modelTallHat` | `new ItemStack(ItemAndBlockHandler.MODEL_ASUKA / TALL_HAT, n)` | ItemAndBlockHandler:11–13；确保原注册阶段先于配方。 |
+| `DeepSeikoBlocks.dsCasing` 的数字 meta／`OTHItemList.ComputeCenter` 后 `.setItemDamage(meta)` | 原对象入口已经明确；如果重构，使用本项目命名常量／集中工厂 | RecipesDeepSeiko:800–809，不是找外部 ItemList。 |
 
 **本文为静态审计，不是替换补丁。** 特别不要只根据显示名替换 `particleBase`、`circuitWrap`、催化剂与戴森球部件；数量为 0、超栈数量及自带 NBT 都属于旧配方行为。

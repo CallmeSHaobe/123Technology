@@ -1,19 +1,13 @@
 # 大肥鱼（DeepSeiko）——双模式巨型多方块
 
-> 本文介绍本次 PR 新增的主要内容：**机器「大肥鱼 / DeepSeiko」及其配套**（结构方块、物品、配方、GUI、全息投影），
-> 以及附带的一个 **CropsNH 水稻作物**。
->
-> 代码入口：`com.newmaa.othtech.machine.OTEDeepSeiko`；配方：`com.newmaa.othtech.recipe.RecipesDeepSeiko`。
+[控制器](../../src/main/java/com/newmaa/othtech/common/machine/OTEDeepSeiko.java) · [倍率与批量计算](../../src/main/java/com/newmaa/othtech/common/machine/machineclass/DeepSeikoMath.java) · [配方](../../src/main/java/com/newmaa/othtech/recipe/RecipesDeepSeiko.java)
 
----
 
-## 一、这是什么
-
-一台 **60×23×33（2,784 格）的鲸形多方块**，两种运行模式：
+## 一、运行模式
 
 | 模式 | 定位 | 核心机制 |
 |---|---|---|
-| **装配线（AL）** | 通用大型装配 | 无损超频、无限并行、**不需要数据棒/闪存**；加速只由结构方块（时间环 × 稳定环）决定 |
+| **装配线（AL）** | 通用大型装配 | 无损超频，**不需要数据棒/闪存**；三环决定并行上限，时间环与稳定环决定加速 |
 | **凝聚态（BEC）** | 后期凝聚态量产 | 沿用 TecTech 的「点数」模型，但**只要求配方原流体**；速度由三环 × 算力卡 × 升级进度决定 |
 
 机器成型后，控制器正面会悬浮一个**自发光米饭碗全息投影**（满 → 吃空 → 再添满循环），作为运行状态指示。
@@ -71,50 +65,14 @@ P/tick = 基础 × 时间环 × 稳定环 × 算力卡系数 × 升级乘区
 |---|---|---|
 | 凝聚态解锁 | 4× 凝聚态适配舱 | 解锁 BEC 模式 |
 | 纳米蜂群 | 每级 64 个对应纳米蜂 | 提高可跑的配方等级（1~10） |
-| 终极解锁 | 见升级面板 | 基础推进 300k→500k、并行指数 0.70→0.85、单件地板 1s→0.2s |
+| 终极解锁 | 见升级面板 | 提高基础推进和并行指数，降低单件时长下限，具体数值见上方点数模型 |
 
 在控制器 GUI 的「机体升级」面板逐级提升纳米蜂群。
 
 ---
+## 五、配方与升级排查
 
-## 五、配方一览
-
-### BEC（凝聚态装配，`otht.recipe.DeepSeikoBEC`）
-
-| 产出 | 输入 | 凝聚态 |
-|---|---|---|
-| 控制器 ×1 | 14 种（含装配腔、鲸脂外壳、时空冷却核心等） | 4 种 |
-| D99 算力中心 ×8 | 7 种 | 3 种 |
-| D199 算力中心 ×8 | 8 种（含 D99） | 3 种 |
-| D999 算力中心 ×8 | 16 种（含 D199） | 4 种 |
-| 凝聚态适配舱 ×4 | 16 种 | 4 种 |
-
-> 三条算力中心配方的蜂群门槛分别为 **8 / 9 / 10 级**。
-
-### 组装机
-
-| 产出 | 电路 |
-|---|---|
-| 墨黑外壳 / 浅蓝外壳 ×8 | 编程电路 5 |
-| 鲸须格栅 ×8 | 编程电路 7 |
-| 左鳍 / 右鳍 / 顶鳍 ×8 | 编程电路 2 / 3 / 4 |
-
-### 原版装配线（带研究）
-
-| 产出 | 说明 |
-|---|---|
-| 时空冷却核心 | 研究 123,321,000 总算力 / 8,192 每秒；6000 tick / 500M EU/t |
-| 鲸脂外壳 ×64 | 研究物品：米饭奇点 |
-| 装配腔方块 ×12 | 研究物品：时空冷却核心 |
-
-### 其他
-
-| 产出 | 机器 |
-|---|---|
-| 米饭奇点 | 黑洞压缩机（`COMPRESSION_TIER=2`，需要稳定黑洞），1234 白米饭 |
-| 白米饭 | 工作台（水稻 → 白米饭） |
-
----
+先确认处于 AL 还是 BEC，再核对输入流体、蜂群门槛、三环等级和卡片。具体配方以当前注册结果和 NEI 为准，避免用旧版 PR 的槽位统计或硬编码控制器 ID。依赖版本见 [Gradle 声明](../../dependencies.gradle)，有无 TST 分别按[兼容手册](../tst-compatibility.md)验收。
 
 ## 六、物品与方块
 
@@ -135,29 +93,6 @@ P/tick = 基础 × 时间环 × 稳定环 × 算力卡系数 × 升级乘区
 
 ---
 
-## 八、CropsNH 水稻（附带）
+## 八、配套水稻
 
-- 作物 id `cropsnh:rice`，tier 1，800 tick，产出矿辞 `cropRice`（100%）；
-- 种子来源：`seedRice`（无序合成）→ 水稻种子（已分析，Growth/Gain/Resistance 1）；
-- 注册方式：`MixinCropLoader` 注入 CropsNH 的 `CropLoader.postInit()` 末尾，
-  这样种子生成器 / 合成器 / 基因提取等 GT 配方都会自动生成；
-- 兼容：`after:cropsnh` 软依赖 + 独立 `mixins.othtech.cropsnh.json`（`required:false`），
-  **没装 CropsNH 时只跳过该作物**，不影响其它功能。
-
----
-
-## 九、依赖与兼容
-
-- 编译目标：GTNH **2.9.0-RC-2**（GT `5.09.54.211`、CropsNH `2.0.134`，均由 GTNH maven 解析）；
-- 与 **2.9.0-beta-3**（GT `5.09.54.133`）二进制兼容（1366 条 GT 外部引用两版均存在，mixin 目标一致）；
-- 机器 MTE ID 区间 23515–23587 在 RC-2 全量 mod 中无冲突；
-- CropsNH、VisualProspecting、JourneyMap 均为可缺省依赖（后两者仅上游其它功能使用）。
-
----
-
-## 十、已知限制 / 后续
-
-1. BEC 平衡常数基于 beta-3 的配方用量拟合，RC-2 上部分配方会偏快，待重调；
-2. `NEIRecipeMaps` 里三条 catalyst 指向控制器运行时 meta（`23529`），换整合包会失效；
-3. `gt.metaitem.03@32278` 在 beta-3 是「普朗克尺度流形」、RC-2 起是「卡拉比-丘流形」，代码已注释说明；
-4. `lang` 里仍有一批历史遗留键未清理。
+作物定义见 [CropRice](../../src/main/java/com/newmaa/othtech/common/crops/CropRice.java)，接入点见 [MixinCropLoader](../../src/main/java/com/newmaa/othtech/mixin/MixinCropLoader.java)。排查种子和加工配方时先确认实际加载的 CropsNH 版本。

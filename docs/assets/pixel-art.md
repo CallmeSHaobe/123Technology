@@ -4,7 +4,7 @@
 
 ## 统计与决策
 
-资源根目录是 [`assets/123technology`](../src/main/resources/assets/123technology)。本页的色数指一帧内 alpha 大于 0 的不同 RGB 值；不把透明区的底色、同色不同透明度或多帧中出现过的颜色累加。先按 `.mcmeta` 和实际帧尺寸拆帧，再记录典型帧和峰值帧。没有动画配置的模型图集不按动画统计。
+资源根目录是 [`assets/123technology`](../../src/main/resources/assets/123technology)。本页的色数指一帧内 alpha 大于 0 的不同 RGB 值；不把透明区的底色、同色不同透明度或多帧中出现过的颜色累加。先按 `.mcmeta` 和实际帧尺寸拆帧，再记录典型帧和峰值帧。没有动画配置的模型图集不按动画统计。
 
 黑日主机重绘后、恒星岩层重绘前，`textures/items`、`textures/blocks` 和 `mcpatcher` 共扫描 344 张 PNG。排除路径含 `/blacksun/` 的文件和非 16、32 像素宽的图片，剩余 282 张，其中 84 张单帧峰值超过 32 色、33 张超过 64 色。这个样本包含 `solarworld`、流体和独立的 CTM 连接图，不代表 84 个方块需要修改。
 
@@ -25,13 +25,13 @@
 
 ## 黑日物品与主机
 
-日耀素沿用 GT 材质。日核凝晶原矿、碎矿、洗净碎矿、粉和五级凝晶共九种物品，逐帧透明轮廓与本地 GT5U `5.09.54.265` 对应模板一致。四种加工形态通过 [RenderSolarCrystal](../src/main/java/com/newmaa/othtech/common/render/materials/RenderSolarCrystal.java) 使用全彩贴图，五级凝晶另有[物品栏辉光](../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarInventoryGlowRenderer.java)。复查时保留 GT 轮廓，分别看背包、掉落物和手持效果。避免普通粉、碎矿和低级晶体比高级晶体更抢眼。相位共轭核心可保留紫色中心，优先检查外圈约束件是否清晰。以上为评审建议，非已实施的物品改动。
+日耀素沿用 GT 材质。日核凝晶原矿、碎矿、洗净碎矿、粉和五级凝晶共九种物品，逐帧透明轮廓与本地 GT5U `5.09.54.265` 对应模板一致。四种加工形态通过 [RenderSolarCrystal](../../src/main/java/com/newmaa/othtech/common/render/materials/RenderSolarCrystal.java) 使用全彩贴图，五级凝晶另有[物品栏辉光](../../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarInventoryGlowRenderer.java)。复查时保留 GT 轮廓，分别看背包、掉落物和手持效果。避免普通粉、碎矿和低级晶体比高级晶体更抢眼。相位共轭核心可保留紫色中心，优先检查外圈约束件是否清晰。以上为评审建议，非已实施的物品改动。
 
-四台[黑日主机](blacksun.md)的初版 32×32 前脸有 133~134 色且全部不透明。现用 32×32 分层面板，待机每帧 10~11 色，运行每帧 11~12 色，外缘均留出 300 个透明像素。`front<i>_1_glow` 逐帧只取运行面板最亮的两档强调色，每帧 57~106 个像素。检查关闭 GT 辉光时运行图是否完整，开启后亮点是否跟随动画，机壳和金属边框不进辉光层。
+四台[黑日主机](../machines/blacksun.md)的初版 32×32 前脸有 133~134 色且全部不透明。现用 32×32 分层面板，待机每帧 10~11 色，运行每帧 11~12 色，外缘均留出 300 个透明像素。`front<i>_1_glow` 逐帧只取运行面板最亮的两档强调色，每帧 57~106 个像素。检查关闭 GT 辉光时运行图是否完整，开启后亮点是否跟随动画，机壳和金属边框不进辉光层。
 
 ## 恒星岩层与矿石
 
-[世界方块目录](../src/main/resources/assets/123technology/textures/blocks/solarworld)与机器结构件 `blocks/solar`、物品 `items/blacksun` 分开维护。[SolarCoreBlockLoader](../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarCoreBlockLoader.java) 注册岩层、建筑方块与两种矿石；镄矿由 [SolarOres](../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarOres.java) 单独注册。
+[世界方块目录](../../src/main/resources/assets/123technology/textures/blocks/solarworld)与机器结构件 `blocks/solar`、物品 `items/blacksun` 分开维护。[SolarCoreBlockLoader](../../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarCoreBlockLoader.java) 注册岩层、建筑方块与两种矿石；镄矿由 [SolarOres](../../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarOres.java) 单独注册。
 
 沿用暗红褐色岩层，参考 Jappa 风格的原版矿石，按矿种独立设计矿粒轮廓、聚集密度和朝向。不是给同一组点换色。岩底共用 `#37262E`、`#412E35`、`#4D373C`、`#584044`，矿物亮面附近留有暗面。两种动画只移动局部高光，岩石、矿粒位置和轮廓保持不动。
 
@@ -45,6 +45,6 @@
 | `bricks` | 31 → 6 | 错缝，8 像素一层，楼梯和台阶共用 |
 | `pillar` / `pillar_top` | 6 → 7 / 11 → 7 | 柱身竖槽、端面同心方纹与铜色包边 |
 
-![岩层与矿石的平铺检查，非游戏截图](assets/solarworld-strata.png)
+![岩层与矿石的平铺检查，非游戏截图](solarworld-strata.png)
 
 验收：用最近邻放大检查像素，再以原尺寸和灰度看混合岩壁；逐帧确认岩底不漂移，循环交界无整面闪烁。游戏内还要核对不同距离的 mipmap、太阳环境光、柱轴方向、台阶和楼梯。晶簇使用 `crystal_facets` 模型图集，不能按普通矿面处理。本次不改植被、晶簇模型、发生器或世界生成逻辑。

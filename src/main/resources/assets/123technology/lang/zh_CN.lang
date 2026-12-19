@@ -81,9 +81,9 @@ ote.drone.gui.disabled=连续发射:关闭
 ote.drone.gui.help=先输入目标和初速度并离开输入框, 再开启; 每5秒消耗1架. 修改参数将关闭发射.
 ote.drone.gui.speed=初速度 km/h
 ote.drone.gui.speed.help=范围50-300 km/h, 默认200; 按1格=1米, 20TPS换算. 设置同时决定推进巡航空速.
-ote.drone.info.1=只支持普通输入总线.
+ote.drone.info.1=只支持普通输入总线. 无需供电, 每 5 秒发射 1 架.
 ote.drone.hint.input_bus=任意脱氧钢机器方块
-ote.drone.info.rail_length=蓝图堆叠数决定轨道堆叠片数.
+ote.drone.info.rail_length=蓝图堆叠数决定轨道片数 (7-64). 加上首尾各 1 格, 总长 9-66 格.
 ote.drone.info.2=最好不要拿这个瞄准你的邻居家里....
 ote.drone.info.3=无人机沿控制器正面弹射, 后切换螺旋桨推进, 自动制导; 转弯修正后俯冲目标.
 ote.drone.info.4=正面须留出起飞航道; 不绕障, 飞行期间自动加载航路周围及目的地区块.
@@ -127,6 +127,8 @@ oth.item.tallHatLaodeng.tooltip=铁证如山
 oth.bee.mutation.activeMachineBelow=需要下方运行中的 GT 机器才能杂交
 
 #MetaItems
+# [2026-12-20 07:43:06 +08:00] 今天 NewMaa 和我翻到了最早的 123.zs. 他说, 123 已经退坑了. -- Codex
+# [2026-12-20 07:45:20 +08:00] 仅仅一年或者半年, AI就发展到了如此地步, 我们怎么办, 只有天知道. AI真可怕.
 MetaItemOTH.0.name=铱锇钐合金粉
 tt.123=§7IrOsSm☆
 MetaItemOTH.1.name=NeI合金粉
@@ -626,6 +628,7 @@ GT5U.gui.text.recipe_result.nowater=§4机器因炽焱或者炉温而憋憋
 GT5U.gui.text.recipe_result.HeatErr=§4机器因炉温不足而憋憋
 GT5U.gui.text.recipe_result.nolava=§4机器因凛冰而憋憋
 GT5U.gui.text.recipe_result.noEnqing=§b机器因为恩情不足而憋憋
+GT5U.gui.text.shutdown_reason.noEnqing=§b机器因为恩情不足而憋憋
 GT5U.gui.text.recipe_result.voltage=§b机器因能源仓电压不足而憋憋
 GT5U.gui.text.recipe_result.nohatch=§4无线模式因为存在能源仓而憋憋
 GT5U.gui.text.recipe_result.bin_tier_low=§4结构等级不足!回收机模式需要二级结构, AE奇点制造机模式需要三级结构, 中子态素压缩机模式需要四级结构. 请升级结构后再使用该模式.
@@ -727,7 +730,7 @@ ote.tm.cocc.1=§n§c永远不要忽略小登的力量...
 ote.tm.cocc.2=§o真正的终极机器, 没有高贵的造价, 更没有乱七八糟的机制(
 ote.tm.cocc.3=§o他所做的, 只有将特定材料烧为焦炭
 ote.tm.cocc.4=§e转换比例: 钻石(粉)-> 焦炭 1:1024, 煤炭(粉)-> 焦炭 1:16, 土-> 焦炭 1:1(这是怎么做到的?)
-ote.tm.cocc.5=§e耗时: 1800 * 20ticks - (煤炭产出 / 5)ticks, 耗电: 0EU/t
+ote.tm.cocc.5=§e耗时: 1800 * 20 ticks - (焦炭产出 / 5) ticks, 最少 200 ticks. 耗电: 0 EU/t.
 ote.tm.cocc.6=§c§l注意:机器污染过高:如遇跳电并报错"无法排出污染", 请尝试放置多个消声仓
 ote.cm.cocc.0=1 - 输入输出总线, 输入输出仓, 消声仓 : 替换脱氧钢机械方块
 
@@ -744,9 +747,9 @@ ote.tm.ft.8=§c全物品池不产出: GTNH核心 / 通用奇点 / 星门 的全�
 ote.tm.ft.10=§c另外不产出: 创造ME存储/流体元件, 源质元件, 漆黑之门, 创造模式取出升级 (可在配置文件里增删)
 ote.tm.ft.11=§6支持多安能源仓和激光能源仓; §c溢出产物始终销毁
 ote.cm.ft.0=1 - 输入输出总线/仓, 能源仓 : 替换渔场机械方块; 维度方块放主机槽或输入总线
-GT5U.gui.text.recipe_result.ft_no_dim=§4主机槽里没有维度方块
+GT5U.gui.text.recipe_result.ft_no_dim=§4机器因为恩情不足而憋憋! 补足 1000 个恩情或在主机槽放入有效的维度方块.
 GT5U.gui.text.recipe_result.ft_no_pool=§4该维度等级没有可抽取的产物
-GT5U.gui.text.recipe_result.ft_no_enqing=§4恩情不足 1000
+GT5U.gui.text.recipe_result.ft_no_enqing=§4机器因为恩情不足而憋憋! 全物品池需要 1000 个恩情.
 
 #FoodGenerator
 ote.tm.food.0=只是一个发电机
@@ -1032,7 +1035,7 @@ ote.bbpf.wireless.on=该机器解放了它全部的力量(无线开启)
 ote.bbpf.wireless.energyhatch=请先移除所有能源仓再开启无线模式
 ote.bbpf.wireless.invalid=需要星阵才能使用无线模式
 ote.bbpf.8=作为神之艾萨锻炉的一个模块, 它可以运行更高级的锻炉配方, 或者"拆分"一些物质.
-ote.bbpf.9=§7线圈每升一级:能耗§c-8%§7|耗时§a-8%§7.
+ote.bbpf.9=§7线圈每升一级: 能耗§c-8%§7, 耗时§a-8%§7. 第 14 级时, 能耗和耗时均为基础值的 1%.
 ote.bbpf.10=§7MLevel2时并行数突破至§f2,147,483,647§7, 不再受线圈等级束缚
 ote.bbpf.11=§7无线模式: 放入星阵后于GUI切换; §c无需能源仓§7; 并行数受无线能量限制, 开炉时一次性扣除.
 ote.bbpf.12=§7结构: §f605§7 个加热线圈, 提供热量并提升效率
@@ -1107,7 +1110,7 @@ ote.tm.ts.1=§l§8无数黑烟源源不断地从烟囱中冒出
 ote.tm.ts.2=§l§8工业化的必由之路......
 ote.tm.ts.3=§l§8一步到位各种与钢铁相关之合金 : GTPP / GT5U, 以及部分BW
 ote.tm.ts.4=正常耗时倍率 : 1 / 线圈等级
-ote.tm.ts.5=无线耗时 = 240s / 编程电路编号 ^ 2)
+ote.tm.ts.5=无线耗时 = 240 s / (编程电路编号 ^ 2), 向下取整到整 tick, 最少 1 tick.
 ote.tm.ts.6=无线EU消耗 = 功率 * 耗时 * 编程电路编号 ^ 2
 ote.tm.ts.7=请注意炉温要求.
 ote.tm.ts.8=停机后可以在界面切换无线取电模式.
@@ -1357,9 +1360,9 @@ GT5U.gui.text.recipe_result.ds_need_card=凝聚态模式需要一张算力卡(�
 ote.tm.ds.hint.controller=控制器: 吻部尖端中心
 ote.tm.ds.hint.bays=头部一圈标准舱位, 任意舱室
 ote.tm.ds.hint.rings.2=每个信道 1~10 级:1 = 鳍方块, 2~10 = 对应场发生器(粗制~鸿蒙)
-ote.tm.ds.hint.rings.6=§b顶鳍(稳定)§7:每级 §a+2.5% 加速§7 且 §b-2.5% 耗电§7, 满级⇒ §a×1.20 §7/ §b×0.80
-ote.tm.ds.hint.rings.5=§7右鳍(空间):每级 §b-5% 耗电§7, 满级最低 §b×0.50
-ote.tm.ds.hint.rings.4=§7左鳍(时间):每级 §a+5% 加速§7(缩短耗时), 满级最快 §a×1.50
+ote.tm.ds.hint.rings.6=§b顶鳍 (稳定)§7: 有效等级从 1 级起每提升一级, 速度 §a+2.5%§7, 耗电 §b-2.5%§7. 满级速度 §a×1.20 §7/ 耗电 §b×0.80
+ote.tm.ds.hint.rings.5=§7右鳍 (空间): 有效等级从 1 级起每提升一级, 耗电 §b-5%§7. 满级额外降低 10%, 合计 §b×0.50
+ote.tm.ds.hint.rings.4=§7左鳍 (时间): 有效等级从 1 级起每提升一级, 速度 §a+5%§7. 满级额外加速 10%, 合计 §a×1.50
 GT5U.gui.text.shutdown.ds_no_card=§c算力卡被拔掉了
 
 # CropsNH 水稻作物
@@ -1479,16 +1482,6 @@ Material.voidentropy=虚空熵流
 Material.stars=星尘熔融
 Material.lcl=L.C.L
 Material.rawlcl=L.C.L 原液
-Material.fuela=§d高辛烷超能硅岩火箭燃料
-Material.fuela_de=§d枯竭的高辛烷超能硅岩火箭燃料
-Material.promoterzpm=原子分离助燃剂
-Material.promoteruev=超维度等离子助燃剂
-Material.hcl10=超盐酸
-Material.hcl100=极盐酸
-Material.hcl1000=奇盐酸
-Material.hcl10000=魔盐酸
-Material.hcl100000=终盐酸
-Material.irossm=铱锇钐
 Material.gunmu=§q可观测态棍木-超理学聚合物
 Material.degunmu=§8不可观测态棍木-超理学聚合物
 
@@ -1770,7 +1763,7 @@ tc.research_page.OTH_VOID_NEXUS_11.description=在过去的实验中, 我们一�
 tc.research_page.OTH_VOID_NEXUS_11.effect=相位倍率B=2-D<BR>要素燃烧效率提高50%<BR>机器发电产出增加25%<BR>机器每运行3600s, 75%概率使得周围玩家一般扭曲上升1<BR>解锁灵能具象化模块<BR>灵能具象化模块可制造"具象化灵能":1静寂合金锭, 1800s, UIV电压<BR>可额外向机器主体输入灵能稳定器, 翻倍每轮的eu产出
 tc.research_name.OTH_VOID_NEXUS_12=契约: 月窠刻印
 tc.research_page.OTH_VOID_NEXUS_12.description=我们尝试了许多种与月窠沟通的方式, 包括直接向它传递我们的记忆, 但它始终没有表现出与我们交流的意愿.<BR>直到我们将熔融无尽引入灵能具象化模块, 它才第一次主动改变了自身的能量波动.<BR>月窠似乎对这种不受寻常时间尺度约束的物质很感兴趣. 借助它的力量, 我们可以让具象化过程在一个相对独立的时间环境中进行.<BR>我们将一部分无尽物质留在了虚境中, 作为这项长期合作的凭证.<BR>至于月窠是否理解契约的含义, 其实并不重要. 只要它愿意继续配合就够了.
-tc.research_page.OTH_VOID_NEXUS_12.effect=机器发电产出增加15%<BR>允许输入熔融无尽为灵能具象化模块超频<BR>每1440ml超频一次
+tc.research_page.OTH_VOID_NEXUS_12.effect=机器发电产出增加 15%.<BR>允许输入熔融无尽为灵能具象化模块超频.<BR>每次有损超频消耗 1,440 L.
 tc.research_name.OTH_VOID_NEXUS_13=契约: 器具刻印
 tc.research_page.OTH_VOID_NEXUS_13.description=器具对灵能具象化模块表现出了极大的兴趣.<BR>在它看来, 这台机器的设计存在许多缺陷. 它甚至绕过了主控计算机, 直接向我们的研究人员展示了一套全新的结构.<BR>它提出的方案确实具有相当高的工业价值. 借助虚境与现实之间的特殊联系, 我们可以将矩阵的发电规模作为具象化模块的运行依据, 而解决掉模块难以大规模扩建的问题.<BR>作为交换, 它再次提出了改进研究人员心灵的请求.<BR>我们接受了它的设计方案, 并驳回了后半部分申请.
 tc.research_page.OTH_VOID_NEXUS_13.effect=机器发电产出增加15%<BR>使灵能具象化模块获得本体发电/(max*100)数值的并行, 向下取整, 并额外获得 4 并行
@@ -1794,7 +1787,7 @@ tc.research_page.OTH_VOID_NEXUS_19.description=在探索器具与月窠的灵域
 tc.research_page.OTH_VOID_NEXUS_19.effect=增加20%eu产出<BR>终结要素热值翻4倍<BR>荣耀要素额外加成上限提高至原来2倍
 tc.research_name.OTH_VOID_NEXUS_20=无尽之潮汐
 tc.research_page.OTH_VOID_NEXUS_20.description=在喰煞与织缕的灵域之间, 有一个从未停止过生长的存在.<BR>无数生命在它的灵域中诞生, 繁衍, 死亡, 又以新的形式重新加入这片浩瀚的生命洪流.<BR>它似乎并不在意某个个体能否永远存活, 但对于那些试图延续自身的生命, 它也从不吝啬自己的力量.<BR>我们发现, 潮汐中的生命活动并不完全依赖现实维度的时间. 即使外界的时间流逝极其缓慢, 其中的生命依旧能够完成数次世代交替.<BR>借助熔融时空, 我们成功将这一性质引入灵能具象化模块.<BR>潮汐或许原本希望我们将这项技术用于延长自己的寿命.<BR>不过, 研究人员的寿命问题早在很久以前就已经解决了, 现在更加需要时间的是我们的机器.
-tc.research_page.OTH_VOID_NEXUS_20.effect=eu产出增加20%<BR>输入熔融时空为灵能具象化模块超频<BR>每1440ml超频一轮
+tc.research_page.OTH_VOID_NEXUS_20.effect=机器发电产出增加 20%.<BR>允许输入熔融时空为灵能具象化模块超频.<BR>每次无损超频消耗 1,440 L.
 tc.research_name.OTH_VOID_NEXUS_21=苍茫之层峦
 tc.research_page.OTH_VOID_NEXUS_21.description=与无尽之潮汐所处的灵域相邻的, 是一个极其古老且坚韧的灵能实体.<BR>喰煞曾经试图吞噬它的部分灵域, 但那些受到侵蚀的区域很快便恢复了原来的形态.<BR>层峦似乎能够记住自身原本的样子, 并在受到外界干涉后重新构成自己.<BR>这个发现对于长期受到虚境侵蚀的研究人员来说相当重要. 我们尝试将层峦的灵能结构应用于矩阵, 使其周围的现实空间能够自行抵消虚境带来的影响.
 tc.research_page.OTH_VOID_NEXUS_21.effect=eu产出增加20%<BR>机器运行不再为周围玩家提供扭曲
@@ -1806,10 +1799,10 @@ tc.research_page.OTH_VOID_NEXUS_23.description=在器具与喰煞的灵域交界
 tc.research_page.OTH_VOID_NEXUS_23.effect=eu产出增加20%<BR>没有要素输入的情况下, 机器也会向无线电网发1max/t的电
 tc.research_name.OTH_VOID_NEXUS_24=幽黑之长河
 tc.research_page.OTH_VOID_NEXUS_24.description=我们在御座的灵域之外观测到了一条从未停止流动的灵能长河.<BR>被卷入其中的实验设备在一瞬间跨越了极其遥远的距离, 而这一过程无法用任何现有的速度单位准确描述.<BR>长河对我们的探索行为似乎颇为欣赏. 它愿意向我们展示自己的力量, 但无法理解我们为什么要将如此多的机械固定在一个地方.<BR>经过研究, 我们发现长河所代表的运动并不局限于空间上的位移.<BR>我们尝试让灵能具象化过程本身进入这种持续加速的状态, 并成功使模块内部的灵能循环逐渐脱离原有的运行速度.<BR>只要矩阵仍在工作, 这个过程就可以不断延续.
-tc.research_page.OTH_VOID_NEXUS_24.effect=eu产出增加50%<BR>机器每连续运行360s, 灵能具象模块加速1%, 最高可加速至原本速度的1000%, 该加速为永久加速
+tc.research_page.OTH_VOID_NEXUS_24.effect=EU 产出增加 50%.<BR>机器每连续运行 360 s, 灵能具象化模块的永久速度加成提高 1 个百分点, 最高为 +1,000%.
 tc.research_name.OTH_VOID_NEXUS_25=重塑虚境
 tc.research_page.OTH_VOID_NEXUS_25.description=长期以来, 我们对虚境的研究都是建立在一个前提之上的: 现实世界的物质需要适应虚境中的规律.<BR>随着对鸿蒙之眼的不断改进, 新发现的材料宇宙素, 永恒以及磁流体约束恒星物质, 让这个前提不再成立.<BR>这些物质不仅能够在虚境中维持自身的性质, 还能够反过来影响周围的空间结构, 使部分原本不适用于现实世界的规律发生改变.<BR>我们终于有能力按照工业生产的需求, 对矩阵所处的虚境区域进行重新规划.<BR>这里的原住民似乎并不喜欢我们的做法. 近期, 来自虚境的交流请求明显增加了.<BR>我们没有停止工程建设, 只是暂时关闭了通讯器.
-tc.research_page.OTH_VOID_NEXUS_25.effect=可向灵能具象模块输入宇宙素/熔融永恒/熔融磁流体约束恒星物质, 每28800ml/14400ml/5670ml为其提供一轮极限超频(8/4)
+tc.research_page.OTH_VOID_NEXUS_25.effect=灵能具象化模块每次极限超频 (耗时 ÷8, 耗电功率 ×4) 消耗以下任意一种流体: 28,800 L 熔融宇宙素, 14,400 L 熔融永恒或 5,670 L 熔融磁流体约束恒星物质.
 tc.research_name.OTH_VOID_NEXUS_26=虚空之低语
 tc.research_page.OTH_VOID_NEXUS_26.description=在星门核心水晶的帮助下, 我们终于接触到了虚境最深处的存在.<BR>它没有独立的灵能特征. 在它的声音中, 我们辨认出了所有已知超主, 以及许多从未被观测到的意识.<BR>我们尝试向它询问一些尚未解决的科学问题, 得到了数种截然不同的答案. 奇怪的是, 这些答案所依据的物理规律并不完全一致.<BR>其中的一些规律, 甚至无法在我们所处的宇宙中成立.<BR>低语告诉我们, 这些知识都曾经是正确的.<BR>我们开始借助星门核心水晶记录并整理来自历次轮回的研究成果. 随着研究的深入, 那些原本毫无用途的理论也逐渐在矩阵中找到了应用的可能.<BR>低语曾邀请我们将意识融入它的集合体, 以此获取它所知晓的一切, 但我们拒绝了.<BR>我们会建立自己的数据库.
 tc.research_page.OTH_VOID_NEXUS_26.effect=可向主机中加入星门核心水晶, 机器每运行1145s, eu产出增加14%, 最大增益为1919810%, 机器每停止运行10s, 奖励下降1000%, 直到0. 移除星门核心水晶时立即移除全部奖励加成
@@ -2165,8 +2158,8 @@ ote.tm.sdmsa.11=§7以下流体仅可在§6太阳核心§7抽取
 ote.tm.sdmsa.12=§e氦, 氮, 氢, 氧, 氩, 铁, 镍等离子体 §a1,000,000 §7/ §a4,000,000
 ote.tm.sdmsa.13=§e天体钨, 星体钛等离子体 §a5,000 §7/ §a20,000
 ote.tm.sdmsa.14=§e元始物质 §a6,000 §7/ §a48,000
-ote.tm.sdmsa.15=§dRunite, 高级镍钛合金等离子体 §a20,000
-ote.tm.sdmsa.16=§d原始恒星物质 §a1,000
+ote.tm.sdmsa.15=§dUXV 专属: Runite, 高级镍钛合金等离子体 §a20,000
+ote.tm.sdmsa.16=§dUXV 专属: 原始恒星物质 §a1,000
 ote.tm.sdmsa.17=---
 ote.tm.sdmsa.18=§7耗电量 = §a§l§nB§7 × §b并行数§7^2 EU/t
 ote.tm.sdmsa.19=§eUMV §7最多 §b64 §7并行, §aB §7≈ §a1.65e12 §7EU/t

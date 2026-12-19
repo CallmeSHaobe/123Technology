@@ -2,7 +2,7 @@
 
 **2026-12-17，技术评估。** 推荐将传统 `.schematic` 用作外部建筑原稿，离线校验后编译成区块切片；程序设计的重复部件沿用 `.shape.gz`。两者共用一套放置规则。只有需要成形判定、投影或修复的装置才接 StructureLib。当前未实现通用导入器或 `RossBlueprint`，也未改变现有存档。
 
-配套：[StructureLib 与自动生成](ross123b-structurelib.md) · [中央教条区施工边界](ross123b-nerv-interior.md#dogma-plan) · [存档安全约定](ross123b-central-dogma.md)。
+配套：[StructureLib 与自动生成](ross123b-structurelib.md) · [中央教条区施工边界](ross123b-nerv-interior.md#dogma-plan) · [存档安全约定](../ross123b-central-dogma.md)。
 
 ## 1. 比较对象
 
@@ -25,7 +25,7 @@ StructureLib 是结构规则执行库，不是文件格式。项目的 `.shape.g
 
 ## 2. 仓库实测：NERV 原稿
 
-对 [nervvvv.schematic](../src/main/resources/assets/123technology/structures/nervvvv.schematic) 做只读解压、NBT 标签解析及形状转换。现在的[金字塔生成器](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/NervHeadquarters.java:23)只使用提取的标徽像素，不会把整个文件粘贴进世界。
+对 [nervvvv.schematic](../../src/main/resources/assets/123technology/structures/nervvvv.schematic) 做只读解压、NBT 标签解析及形状转换。现在的[金字塔生成器](../../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/NervHeadquarters.java)只使用提取的标徽像素，不会把整个文件粘贴进世界。
 
 | 指标 | 结果 |
 |---|---:|
@@ -63,7 +63,7 @@ meta = Data[i] & 0xff
 
 ## 4. 可复用的本地先例：第七研究所
 
-[离线编译器](../src/regression/corona/compile_institute.py) 将两份 256×101×224 原稿转换为注册名调色板、224 份区块局部数据及事故前后的差异。运行时 [InstituteTemplate](../src/main/java/com/newmaa/othtech/common/dimensions/corona/InstituteTemplate.java) 读取 `institute.bin.gz`，按区块选择对应记录，写入 `Block[]` 和 `byte[]`。已有[独立校验脚本](../src/regression/corona/verify_institute.py)。
+[离线编译器](../../src/regression/corona/compile_institute.py) 将两份 256×101×224 原稿转换为注册名调色板、224 份区块局部数据及事故前后的差异。运行时 [InstituteTemplate](../../src/main/java/com/newmaa/othtech/common/dimensions/corona/InstituteTemplate.java) 读取 `institute.bin.gz`，按区块选择对应记录，写入 `Block[]` 和 `byte[]`。已有[独立校验脚本](../../src/regression/corona/verify_institute.py)。
 
 **复用思路，不原样复制解析器。** 该工具固定尺寸，要求 `SchematicaMapping`，拒绝实体、方块实体及 `AddBlocks`，也只解析部分标签类型，不能直接处理 `nervvvv.schematic`。研究所两态都为空时跳过该格；中央教条区默认是石头，需要额外挖空规则。研究所事故时间线也不应移植到静态废墟。
 

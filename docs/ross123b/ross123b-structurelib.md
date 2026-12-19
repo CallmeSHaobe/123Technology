@@ -2,7 +2,7 @@
 
 **2026-12-17 技术评估，非已上线功能。** 目标是玩家第一次走进中央教条区时，建筑和损毁状态已随新区块生成。无需玩家摆控制器、拿投影工具、提供材料或执行命令。若以后加入遗迹修复，玩家只参与修复，不负责生成遗迹。
 
-适用范围见[三维度总设计](ross123b-three-worlds.md)、[CD-01 及深层分区](ross123b-nerv-interior.md#dogma-plan)和[存档安全约定](ross123b-central-dogma.md)。12323 首层已用专用 `CommandFloor` 接入离线切片，未调用 StructureLib 世界建造接口。下文的 `RossBlueprint` 是拟建的区块写入层，不是 StructureLib 的类。
+适用范围见[三维度总设计](ross123b-three-worlds.md)、[CD-01 及深层分区](ross123b-nerv-interior.md#dogma-plan)和[存档安全约定](../ross123b-central-dogma.md)。12323 首层已用专用 `CommandFloor` 接入离线切片，未调用 StructureLib 世界建造接口。下文的 `RossBlueprint` 是拟建的区块写入层，不是 StructureLib 的类。
 
 ## 1. 哪些步骤能自动完成
 
@@ -49,7 +49,7 @@ StructureLib 的核心是**形状 + 元素规则 + 局部坐标变换**。它不
 
 **首选：完全离线。** 用脚本按尺寸生成门框、机械臂、座席或 MAGI 外壳，或者直接编辑小型 JSON 原稿。校验分层、锚点和字符后，以 UTF-8 JSON → GZIP 写成 `.shape.gz`，放入 `src/main/resources/assets/123technology/structures/ross123b/`（拟用目录）。形状只保存字符；调色板、锚点、朝向规则和特殊机位由配套定义提供。首批模块无需玩家搭建。
 
-现有 [ShapeLoader](../src/main/java/com/newmaa/othtech/utils/ShapeLoader.java) 要求资源路径以 `/assets/123technology/structures/` 开头、以 `.shape.gz` 结尾，解压上限 64 MiB。保留空行、行尾空格和不齐行，不自动转置。缓存解压结果，但每次调用复制数组，因此应在模块初始化时读取一次，不要每个区块重读。可参考 [BlackSun 的分件注册](../src/main/java/com/newmaa/othtech/machine/machineclass/blacksun/BlackSunStructure.java:169)和[离线资源检查](../src/regression/blacksun/verify_structures.py)。
+现有 [ShapeLoader](../../src/main/java/com/newmaa/othtech/utils/ShapeLoader.java) 要求资源路径以 `/assets/123technology/structures/` 开头、以 `.shape.gz` 结尾，解压上限 64 MiB。保留空行、行尾空格和不齐行，不自动转置。缓存解压结果，但每次调用复制数组，因此应在模块初始化时读取一次，不要每个区块重读。可参考 [BlackSun 的分件注册](../../src/main/java/com/newmaa/othtech/common/machine/machineclass/blacksun/BlackSunStructure.java)和[离线资源检查](../../src/regression/blacksun/verify_structures.py)。
 
 **备选：扫描实物。** `StructureUtility.getPseudoJavaCode()` 在已加载测试区内按给定范围扫描，先收集方块及 `getDamageValue`、方块实体类型或分类，再输出映射草稿、偏移和 `String[][]` 伪代码。GT5U 的调试结构写入器 `MTEDebugStructureWriter` 另走 `DebugWriterHelper`，不要假定两种输出完全相同。
 
@@ -58,7 +58,7 @@ StructureLib 的核心是**形状 + 元素规则 + 局部坐标变换**。它不
 
 ## 4. 中央教条区如何落地
 
-[地下生成器](../src/main/java/com/newmaa/othtech/common/dimensions/ChunkProviderUnderground.java:24) 先填充 `Block[]` 和 `byte[]`，之后才创建 `Chunk`。StructureLib 标准建造路径使用 `world.blockExists`、元素 `placeBlock` 等，建造时可能忽略未加载位置。不要在 `generate()` 内对整厅调用 `build()`，也不要把一次返回当作整厅建成证明。
+[地下生成器](../../src/main/java/com/newmaa/othtech/common/dimensions/ChunkProviderUnderground.java) 先填充 `Block[]` 和 `byte[]`，之后才创建 `Chunk`。StructureLib 标准建造路径使用 `world.blockExists`、元素 `placeBlock` 等，建造时可能忽略未加载位置。不要在 `generate()` 内对整厅调用 `build()`，也不要把一次返回当作整厅建成证明。
 
 建议保留两条独立执行路径，共享原始蓝图：
 

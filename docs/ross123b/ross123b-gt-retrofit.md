@@ -18,11 +18,11 @@
 | 12323 CD-03 北翼 | X=`8/24/40/56/72/88`，Z=`56/72/88/104`，Y=`132/180`，朝南 | 下层由西向东依次清洗、冷却、回收、轴件、板材、焊装；上层两组电路、线缆、电机。每层 24 组三联台，共 144 台 |
 | 12323 TD-03 隔离泵站 | X=`-168..-24`，Z=`-152..-72`，两轴间距均为 16；Y=6，朝南 | 由北向南六排分别为回收、清洗、冷却、铸造、电机和线缆。每排 10 组三联台，共 180 台。不从上方 LCL 海自动抽液。|
 
-[机位表](../src/main/java/com/newmaa/othtech/common/dimensions/geofront/NervMachineSite.java)按维度及区块索引，同区块逐台独立初始化。加工机 `MTEBasicMachineWithRecipe` 的操作面 `mMainFacing` 朝南、输出面 `mFacing` 朝北；单槽箱 `MTEBasicBatteryBuffer` 的 `mFacing` 朝南即 EU 输出面。工坊、三槽、实验楼和泵站共用浅灰染色黏土（Meta 8）作为静态基座，每槽模板有 85 格 `u`，实验楼有 144 格，泵站有 180 格。机柜保留 `M` 铁块占位。
+[机位表](../../src/main/java/com/newmaa/othtech/common/dimensions/geofront/NervMachineSite.java)按维度及区块索引，同区块逐台独立初始化。加工机 `MTEBasicMachineWithRecipe` 的操作面 `mMainFacing` 朝南、输出面 `mFacing` 朝北；单槽箱 `MTEBasicBatteryBuffer` 的 `mFacing` 朝南即 EU 输出面。工坊、三槽、实验楼和泵站共用浅灰染色黏土（Meta 8）作为静态基座，每槽模板有 85 格 `u`，实验楼有 144 格，泵站有 180 格。机柜保留 `M` 铁块占位。
 
 ### 本部：修理零件
 
-从中庭进入[东西工坊](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/NervHeadquarters.java)，沿黄色维护线走到各排操作面（Z+1），背面 Z-1 留接线位。每排并列三组相同设备，组内按 X 从小到大排列。保留西侧模具架与断开的母线、东侧线盘与端子排。
+从中庭进入[东西工坊](../../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/NervHeadquarters.java)，沿黄色维护线走到各排操作面（Z+1），背面 Z-1 留接线位。每排并列三组相同设备，组内按 X 从小到大排列。保留西侧模具架与断开的母线、东侧线盘与端子排。
 
 | Z | 西工坊 | 东工坊 |
 | --- | --- | --- |
@@ -58,7 +58,7 @@
 ## 施工与验收
 
 1. **检查三柜。** 在新档与专服检查朝向、槽位、倍率和掉落，插入再取走元件后重载不补货。
-2. **核对区块内初始化。** [地下生成器](../src/main/java/com/newmaa/othtech/common/dimensions/ChunkProviderUnderground.java)完成静态建筑与光照计算后，仅对新生成的当前区块调用[设备初始化](../src/main/java/com/newmaa/othtech/common/dimensions/geofront/NervMachines.java)。采用 `getTileEntityBaseType()` 取得方块元数据，机器号单独传入。注册、占位或类型不符则保留静态布置，不读取邻块、不恢复旧档、不复制库存或所有者。
+2. **核对区块内初始化。** [地下生成器](../../src/main/java/com/newmaa/othtech/common/dimensions/ChunkProviderUnderground.java)完成静态建筑与光照计算后，仅对新生成的当前区块调用[设备初始化](../../src/main/java/com/newmaa/othtech/common/dimensions/geofront/NervMachines.java)。采用 `getTileEntityBaseType()` 取得方块元数据，机器号单独传入。注册、占位或类型不符则保留静态布置，不读取邻块、不恢复旧档、不复制库存或所有者。
 3. **检查两个工坊、三槽、实验楼和泵站。** 同一模板按槽轴平移，不按控制台材质全局替换。核对完整新档总量 `72+3+3×85+144+180=654`，停电、拆机和重启后不补发。分区独立供电，无跨维 EU、物品、流体或数据转发，不强制加载区块。
 4. **分别检查建筑和功能。** 实际 GT 界面、拆取、IV 供电、多人同步和重载必须在游戏内另测。最后断电步行返回，堵住主落点后验证蓝台仍可撤离。
 

@@ -4,7 +4,7 @@
 
 ## 1. 当前播放入口
 
-[ClientProxy](../src/main/java/com/newmaa/othtech/ClientProxy.java) 注册 [RossTheme](../src/main/java/com/newmaa/othtech/client/RossTheme.java)，直接从类路径读取 [music/komm_susser_tod.ogg](../src/main/resources/assets/123technology/sounds/music/komm_susser_tod.ogg)。Ross123b、GeoFront 和中央教条区共用一个循环音源。跨维度时沿用该音源；离开三维度、音乐或主音量归零时释放。游戏暂停时暂停，声音系统重载后重新建立音源。
+[ClientProxy](../../src/main/java/com/newmaa/othtech/ClientProxy.java) 注册 [RossTheme](../../src/main/java/com/newmaa/othtech/client/RossTheme.java)，直接从类路径读取 [music/komm_susser_tod.ogg](../../src/main/resources/assets/123technology/sounds/music/komm_susser_tod.ogg)。Ross123b、GeoFront 和中央教条区共用一个循环音源。跨维度时沿用该音源；离开三维度、音乐或主音量归零时释放。游戏暂停时暂停，声音系统重载后重新建立音源。
 
 这里不走 `sounds.json` 的 `record.EVA_B`。六张旧唱片的 `record.*.ogg` 为空占位，供玩家自行配置资源包。不要为替换背景音乐而填充占位、恢复旧音乐包或重复打包整曲。当前客户端无需安装新音色或联网合成。
 
@@ -37,13 +37,13 @@ V4.1 使用竖琴、长笛、电子琴、吉他、贝斯、底鼓、军鼓、踩
 
 1. 已有本地工程从 `build/evacover/` 运行。`track_v3.py` 分析 `generate/musik/`，`score_v3.py` 输出 `v3/score.npy` 和十轨 MIDI。已有乐谱时跳过这两步。
 2. `python render_v4.py --chamber` 使用本地 `sounds.npz`、`hq/frames.npy`、`v4/` 铜管采样及 V3 乐谱，生成 `v4/events_chamber.json` 和 V4.1 音频。不带参数会生成全音色 V4。
-3. 游戏只取 `generate/EVA_B_Noteblock_V4.1_4MB.ogg`，不是 `_preview`、高码率母版或 V3-B。用同一次混音分别编码，避免对 OGG 重复有损压缩。更换时同步更新[素材声明](../src/main/resources/META-INF/licenses/ASSETS-NOTICE.txt)和[发版审计](license-compliance.md)。
+3. 游戏只取 `generate/EVA_B_Noteblock_V4.1_4MB.ogg`，不是 `_preview`、高码率母版或 V3-B。用同一次混音分别编码，避免对 OGG 重复有损压缩。更换时同步更新[素材声明](../../src/main/resources/META-INF/licenses/ASSETS-NOTICE.txt)和[发版审计](../license-compliance.md)。
 
 当前游戏文件为 Ogg Vorbis，44,100 Hz、双声道、20,878,733 帧（7:53.441），3,739,212 字节。上限按 4,000,000 字节计算。SHA-256：`a55e44d2eba9dea86f437d67ccdcd5f1d51016acc24e77bc8ef15e2de439b092`。
 
 ## 3. NBS 与 OTHMusic v1
 
-**NBS 是唯一原生乐谱，JSON 是可选增强和离线交换格式。** 废止 ONS 草案，不实现私有压缩或 NBT 乐谱。NBT 留给未来机器、晶片及播放状态。[共享库](../src/main/java/com/newmaa/othtech/common/music) 只用 Java 8 和 Gson，不访问音频设备、游戏类、EtFR 或网络。两种输入均产生不可变 `MusicScore`，不在服务端合成音频。
+**NBS 是唯一原生乐谱，JSON 是可选增强和离线交换格式。** 废止 ONS 草案，不实现私有压缩或 NBT 乐谱。NBT 留给未来机器、晶片及播放状态。[共享库](../../src/main/java/com/newmaa/othtech/common/music) 只用 Java 8 和 Gson，不访问音频设备、游戏类、EtFR 或网络。两种输入均产生不可变 `MusicScore`，不在服务端合成音频。
 
 ### 3.1 安装和加载
 
@@ -137,7 +137,7 @@ JSON 与内部内置 ID 按 0 到 19 顺序为 `harp, bass, basedrum, snare, hat
 
 标准谱和非制作预设共用双声道峰值保护。提前混合 256 帧 (约 5.8 ms)，按相邻窗口的较大峰值平滑调整左右声道的共同增益，采样峰值上限 0.88。预读数据复用于下一块，不额外插入静音或改变曲长。V4/V4.1 增强预设保留原母带处理。零力度或零音量的标准音符不占用复音；增强事件以自身增益为准。复音被抢占时，旧音符保留最多 128 帧 (约 2.9 ms) 的淡出。定位时清空旧预读、淡出和限峰状态。
 
-[MusicEngine](../src/main/java/com/newmaa/othtech/client/music/engine/MusicEngine.java) 按微秒换算绝对采样帧。44,100 Hz、双声道 float、每块 1,024 帧，输出 16-bit PCM。解码预算 16 MiB，变调 LRU 48 MiB。默认 128 复音，可选 32/64/128/256，优先回收释放段的低响度音符。独立混音线程向 [GameRadioOutput](../src/main/java/com/newmaa/othtech/client/radio/GameRadioOutput.java) 提交 PCM，3 个 2,048 帧缓冲可启动，队列最多 5 个（约 232 ms）。有限流写出末块后结束，直播仍允许暂时欠载。定位或切模式重建目标帧仍在发声的音符，不重放已排队 PCM；不恢复定位前混响历史。无需 FFmpeg。
+[MusicEngine](../../src/main/java/com/newmaa/othtech/client/music/engine/MusicEngine.java) 按微秒换算绝对采样帧。44,100 Hz、双声道 float、每块 1,024 帧，输出 16-bit PCM。解码预算 16 MiB，变调 LRU 48 MiB。默认 128 复音，可选 32/64/128/256，优先回收释放段的低响度音符。独立混音线程向 [GameRadioOutput](../../src/main/java/com/newmaa/othtech/client/radio/GameRadioOutput.java) 提交 PCM，3 个 2,048 帧缓冲可启动，队列最多 5 个（约 232 ms）。有限流写出末块后结束，直播仍允许暂时欠载。定位或切模式重建目标帧仍在发声的音符，不重放已排队 PCM；不恢复定位前混响历史。无需 FFmpeg。
 
 默认按 NBS Tick、音符和 Layer 的力度与声像、微调和自定义基准演奏。匹配的增强谱可用于展示分组，但只有主动切到增强模式才使用精确事件、增益、调音及效果器。`V4`、`V4.1` 预设采用阶段匹配的循环体、各音色释放、等功率声像、干节奏与独立混响发送、0.218 混响、增益平滑与软限幅，464.4 秒后渐弱。实时版采用反馈延迟混响和因果增益跟随，区别于制作工程的离线卷积与双向平滑。普通谱不套用此渐弱或动态预设。
 

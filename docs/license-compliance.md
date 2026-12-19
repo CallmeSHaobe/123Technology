@@ -11,7 +11,7 @@
 | 许可证分发 | 正式包、开发包、源码包均包含下表八个文件，已逐项比对内容并检查重复条目 | 验证的是本地构建，不能据此推断历史 Release 已更新 |
 | 水稻 | [四个生长阶段](../src/main/resources/assets/123technology/textures/blocks/crops/rice)已重新绘制，保持原路径、16×16 尺寸和透明背景 | 旧版四张图与 GTNH HarvestCraft 1.3.15 的对应文件相同；与 Pam's HarvestCraft 1.7.10Lb 的可见像素一致。不要从旧包恢复 |
 | 唱片音乐包 | 移除 `libs/123Technology_Musics.zip`，取消[自动上传任务](../.github/workflows/release-tags.yml) | 保留唱片物品、资源键和空占位文件。玩家可自行配置资源包。历史附件和 Git 历史未改写 |
-| 主包音频 | Ross 三维度共用的[音符盒改编版已更新至 V4.1](redstone-music.md) | 移除独立音乐包不等于主包没有音乐，见第 4 节 |
+| 主包音频 | Ross 三维度共用的[音符盒改编版已更新至 V4.1](music/redstone-music.md) | 移除独立音乐包不等于主包没有音乐，见第 4 节 |
 
 ## 2. 包内文件与维护入口
 
@@ -34,7 +34,7 @@
 
 ### KubaTech
 
-[OTHMobHandlerLoader.java](../src/main/java/com/newmaa/othtech/machine/machineclass/OTHMobHandlerLoader.java) 改编自 `kubatech/loaders/MobHandlerLoader.java`，不只是调用上游 API。原声明署名 `Copyright (C) 2022 - 2024 kuba6000`，许可证为 `LGPL-3.0-or-later`。
+[OTHMobHandlerLoader.java](../src/main/java/com/newmaa/othtech/common/machine/machineclass/OTHMobHandlerLoader.java) 改编自 `kubatech/loaders/MobHandlerLoader.java`，不只是调用上游 API。原声明署名 `Copyright (C) 2022 - 2024 kuba6000`，许可证为 `LGPL-3.0-or-later`。
 
 文件头中文释义：本库为自由软件，允许依照自由软件基金会发布的 GNU 宽通用公共许可证第 3 版或使用者选择的后续版本再分发和修改。发布者希望本库有用，但不提供任何担保，包括适销性或特定用途适用性的默示担保。接收者应同时收到许可证副本。中文释义只供阅读，以原文为准。
 
@@ -44,7 +44,7 @@ OTHT 保留原声明，另行记录 2025-03-02 的 Mega EEC 改造和 2026-12-15
 
 | 上游与核查版本 | OTHT 位置 | 维护要点 |
 | --- | --- | --- |
-| GT5-Unofficial `5.09.54.265`，项目声明为 LGPLv3 或更高版本 | [NukeExplosion](../src/main/java/com/newmaa/othtech/common/entity/nukeclass/NukeExplosion.java)、[蒸汽机器基类](../src/main/java/com/newmaa/othtech/machine/machineclass/OTHSteamMultiBase.java)、[蜜蜂注册](../src/main/java/com/newmaa/othtech/common/beeyonds/OTHBeeyonds.java)、[量子计算机](../src/main/java/com/newmaa/othtech/machine/OTEComputer.java) | 核实具体文件及合并前子项目的声明。相似片段是溯源线索，不能单独证明复制方向或许可范围 |
+| GT5-Unofficial `5.09.54.265`，项目声明为 LGPLv3 或更高版本 | [NukeExplosion](../src/main/java/com/newmaa/othtech/common/entity/nukeclass/NukeExplosion.java)、[蒸汽机器基类](../src/main/java/com/newmaa/othtech/common/machine/machineclass/OTHSteamMultiBase.java)、[蜜蜂注册](../src/main/java/com/newmaa/othtech/common/beeyonds/OTHBeeyonds.java)、[量子计算机](../src/main/java/com/newmaa/othtech/common/machine/OTEComputer.java) | 核实具体文件及合并前子项目的声明。相似片段是溯源线索，不能单独证明复制方向或许可范围 |
 | Twist Space Technology `0.8.0`，GPLv3 | [RecipesDeepSeiko](../src/main/java/com/newmaa/othtech/recipe/RecipesDeepSeiko.java)、[RecipesTSTPatch](../src/main/java/com/newmaa/othtech/recipe/RecipesTSTPatch.java)、[RecipesAxonium](../src/main/java/com/newmaa/othtech/recipe/RecipesAxonium.java) | 保留上游文件名、版本、修改日期及改动用途；配方来源另见 [TST 审计手册](tst-compatibility.md) |
 | `de.sfuhrm:jaad:0.8.7`，上游 README 和 POM 标为 Public Domain | `radioAacJar` 仅打包并重定位 AAC 解码器 | 升级时复查新版本声明、制品 SHA-256 及实际包含的包，不将该结论套用到电台内容 |
 

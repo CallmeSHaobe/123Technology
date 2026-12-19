@@ -20,7 +20,7 @@
 
 旧档东西方向的大路间距约 237 格，中间再分小街坊。菱形水面、斑马线、方向标线、停车位、行道树和楼顶停机坪让相似街格具有不同用途。L 形楼、长条楼和成组建筑共同围出街道。环线从上方穿过，形成第二套方向参照。
 
-当前[地表生成器](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossCity.java)每 128 格布置一条 16 格宽的主路，支路按概率生成。普通建筑的单边多为 9–14 格，通常一块临街区块对应一栋楼。道路间距其实接近旧图的小街坊，但缺少更大一级的道路和跨区块建筑。即使把单楼加高，街区内部也仍会留下大片重复空地。
+当前[地表生成器](../../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossCity.java)每 128 格布置一条 16 格宽的主路，支路按概率生成。普通建筑的单边多为 9–14 格，通常一块临街区块对应一栋楼。道路间距其实接近旧图的小街坊，但缺少更大一级的道路和跨区块建筑。即使把单楼加高，街区内部也仍会留下大片重复空地。
 
 ![等比例街区细节和旧下界正投影](ross123b-eva-x/details.png)
 
@@ -67,21 +67,21 @@
 
 旧总部中心约为 `(-15,92)`。新总部的底边和高度是旧版的 6 倍，占地为 36 倍。保留现有尺寸、红色 NERV 标志、内装和蓄水仓。比继续扩建本部更有价值的是增设跨湖道路、湖岸泵站、维修基地和收纳井，让出门后的路线通往可辨认的设施。
 
-**上下联动不要求合并维度。** [当前倒挂楼](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossGeoFront.java)独立选址。后续让两侧使用同一种子、街区编号和地块轮廓，计算一致的收纳状态：地表展开对应空井，地表封闭对应地下展开，故障状态对应半收纳楼体或湖中残骸。生成器只计算并写入当前区块，不读取另一世界，不加载邻块，不实时搬楼。
+**上下联动不要求合并维度。** [当前倒挂楼](../../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossGeoFront.java)独立选址。后续让两侧使用同一种子、街区编号和地块轮廓，计算一致的收纳状态：地表展开对应空井，地表封闭对应地下展开，故障状态对应半收纳楼体或湖中残骸。生成器只计算并写入当前区块，不读取另一世界，不加载邻块，不实时搬楼。
 
 ## 5. 深层：借鉴空间顺序，不复制时间线
 
 旧图总部底部有 55 个水平下界传送门方块，范围 X −22…−12、Y2、Z89…93。下界顶部另有 18 × 18 的水平传送面，位于 Y120。下界羊毛结构大致占 X −52…67、Y4…105、Z0…121，正投影可辨认出红十字和白色造像，符合莉莉丝场景。**未实测传送配对**，因此不能断言两处一定双向直达。
 
-当前 [12323 生成器](../src/main/java/com/newmaa/othtech/common/dimensions/dogma/ChunkProviderCentralDogma.java)以入口大厅、返回通道和预留岩层为主。深层继续使用独立维度，不占用下界。按 EOE 结束后的设定，以空置设施、巨大红十字、断裂拘束结构和遗留痕迹表现最终教条区，不直接照搬旧档的完整造像。
+当前 [12323 生成器](../../src/main/java/com/newmaa/othtech/common/dimensions/dogma/ChunkProviderCentralDogma.java)以入口大厅、返回通道和预留岩层为主。深层继续使用独立维度，不占用下界。按 EOE 结束后的设定，以空置设施、巨大红十字、断裂拘束结构和遗留痕迹表现最终教条区，不直接照搬旧档的完整造像。
 
 <a id="phase1"></a>
 
 ## 6. 一期试验区（2026-12-15）
 
-上文「当前版」是改造前样本。[TokyoDistrict](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/TokyoDistrict.java) 最初接管 12322 的 X、Z 均为 `[-256,256)` 的新区块。该窗口现仅作核心区回归样本，扩城范围见下节。街面 Y80。以 `(8,81,8)` 路口为起点，西北为连廊双塔，东南为菱形水池，西南为随种子偏移的破坏带。楼内已加入折返楼梯、青玻璃护墙、门厅、办公桌椅、公寓柜椅、店铺柜台与部分破损陈设；收纳盖板没有跨维功能。建筑仅随新区块生成，不给已探索建筑补箱或刷新战利品。
+上文「当前版」是改造前样本。[TokyoDistrict](../../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/TokyoDistrict.java) 最初接管 12322 的 X、Z 均为 `[-256,256)` 的新区块。该窗口现仅作核心区回归样本，扩城范围见下节。街面 Y80。以 `(8,81,8)` 路口为起点，西北为连廊双塔，东南为菱形水池，西南为随种子偏移的破坏带。楼内已加入折返楼梯、青玻璃护墙、门厅、办公桌椅、公寓柜椅、店铺柜台与部分破损陈设；收纳盖板没有跨维功能。建筑仅随新区块生成，不给已探索建筑补箱或刷新战利品。
 
-[双塔首层切片](ross-phase1/lobby.png)：东接待台后 `(-52,81,-50)` 有固定箱位，其余按世界种子与方块坐标选取，每个候选楼体只选择一层，避开严重破损区。沿用 [RossCityLoot](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossCityLoot.java) 的 2–4 次抽取。离线检查按两个方块净空、楼梯允许高差一格的网格，从中央路口搜索至连廊与箱旁，种子 12322、20261215、EVA-X 分别可达 22、21、15 个箱子。此检查不模拟楼梯碰撞形状、GT 物品注册、开箱或存档重载。
+[双塔首层切片](ross-phase1/lobby.png)：东接待台后 `(-52,81,-50)` 有固定箱位，其余按世界种子与方块坐标选取，每个候选楼体只选择一层，避开严重破损区。沿用 [RossCityLoot](../../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/RossCityLoot.java) 的 2–4 次抽取。离线检查按两个方块净空、楼梯允许高差一格的网格，从中央路口搜索至连廊与箱旁，种子 12322、20261215、EVA-X 分别可达 22、21、15 个箱子。此检查不模拟楼梯碰撞形状、GT 物品注册、开箱或存档重载。
 
 在仓库根目录运行 `python src/regression/ross/preview.py`，以方块替身运行地表生成器，检查三组种子的高度范围、主路地面及连廊中线，向 `build/ross-preview` 输出种子 12322 的[总览](ross-phase1/district.png)、[双塔](ross-phase1/skyline.png)、[街景](ross-phase1/avenue.png)和[平面图](ross-phase1/plan.png)。颜色、雾、光照与玻璃遮挡为离线近似。游戏内仍需检查街区边缘、照明和整合包后处理。
 
@@ -95,7 +95,7 @@
 
 [全城配对图](ross-phase1/lift-atlas.png) ｜ [种子 12322 的 307 个楼位](ross-phase1/lifts-12322.csv)。青圈为穹顶，黄框为旧样区，橙点为下潜预留。使用 `python src/regression/ross/preview.py <世界种子>` 在 `build/ross-preview` 生成该种子的地图和 CSV。图为地表生成器高度抽样，不包括北线后处理、既有存档覆盖、游戏光照和材质。无参数运行还会检查核心样区与另两组种子。
 
-- 两端调用 [TokyoLift.at](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/TokyoLift.java)，同种子同 X/Z，不生成或加载另一个维度。街坊索引 `floorDiv(x,128),floorDiv(z,128)`；参考中心为索引乘 128 加 72。由 lot 两位分别选 ±28，旋转街坊用 `(-v,u)` 还原偏移。楼位以 `(block_x,block_z,lot)` 标识。面积 X/Z 均为中心 ±20，含端点。
+- 两端调用 [TokyoLift.at](../../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/TokyoLift.java)，同种子同 X/Z，不生成或加载另一个维度。街坊索引 `floorDiv(x,128),floorDiv(z,128)`；参考中心为索引乘 128 加 72。由 lot 两位分别选 ±28，旋转街坊用 `(-v,u)` 还原偏移。楼位以 `(block_x,block_z,lot)` 标识。面积 X/Z 均为中心 ±20，含端点。
 - 地表 Y80 收纳装甲有红色中缝和两盏灯；普通检修盖不对应下潜。地下 12324 顶面嵌入铁框与灯，取消旧 48 格网倒挂楼。样板街坊 `(-3,-2)` 完全收纳，`(-284,80,-212)` 对应 `(-284,234,-212)`，向下至 Y105。不是玩家传送坐标。其他楼位参见[灾后状态与密度](ross123b-three-worlds.md#71-天井都市从预留框到实体楼)。
 - 总部广场、北桥、栈桥与净高不足的边缘不选址，蓄水池及环路上方只留井框。种子 12322、EVA-X、20261215 分别通过 307、304、310 个点。旧区块不自动补框或清楼，需使用两侧均未生成的地块验证。
 

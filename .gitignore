@@ -58,3 +58,12 @@ layout.json
 /generate/
 /scripts/
 /src/regression/**/__pycache__/
+
+# Local Codex / BridgeNH development (runtime and packages are under /run/)
+/.codex/
+/mcb-worker-*/
+/docs/bridge-nh.md
+/gradle/bridge-client.gradle
+/gradle/bridge-check.py
+/gradle/bridge-policies.json
+/gradle/__pycache__/bridge-check.*.pyc

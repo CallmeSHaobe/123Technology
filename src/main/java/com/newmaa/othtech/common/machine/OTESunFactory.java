@@ -58,7 +58,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReason;
-import gregtech.api.util.shutdown.ShutDownReasonRegistry;
+import gregtech.api.util.shutdown.SimpleShutDownReason;
 import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gregtech.common.items.MetaGeneratedItem03;
 import mcp.mobius.waila.api.IWailaConfigHandler;
@@ -273,7 +273,7 @@ public class OTESunFactory extends OTHMultiMachineBase<OTESunFactory> {
             endRecipeProcessing();
         } else {
             endRecipeProcessing();
-            stopMachine(ShutDownReasonRegistry.outOfStuff(translateToLocal("for.bees.species.enqing"), 1));
+            stopMachine(SimpleShutDownReason.ofNormal("noEnqing"));
             return false;
         }
 

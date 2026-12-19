@@ -1,0 +1,22 @@
+# 123Technology 开发文档
+
+从[仓库约定](../AGENTS.md)确认本次修改的必读项。下面按任务列入口；标为方案或快照的资料不作为当前实现依据。
+
+| 要做什么 | 从哪里开始 |
+| --- | --- |
+| 新建或修改机器 | [Vibe 开发约定](vibe.md) · [OTE 模板](../src/main/java/com/newmaa/othtech/common/machine/_OTEMachinePattern.java) · [DeepSeiko](machines/deepseiko.md) · [黑日系列](machines/blacksun.md) |
+| 调整配方与可选依赖 | [TST 互斥注册、结构方块与双环境验收](tst-compatibility.md) · [历史配方溯源表](archive/gt-recipe-audit.md) |
+| 改名称、提示或任务 | [本地化](localization.md) · [英文专名与梗](english-translation.md) · [任务书](quest-i18n.md) |
+| 改地形、建筑或通道 | [三维度布局与验收路线](ross123b/ross123b-three-worlds.md) · [传送与旧档安全](ross123b-central-dogma.md) |
+| 改角色、对话或模型 | [绫波丽玩法、配置与隐私](ayanami/ayanami-animation.md) · [当前模型与渲染检查](ayanami/ayanami-winefox.md) |
+| 制作贴图或音乐 | [像素画](assets/pixel-art.md) · [Angelica 连接纹理](assets/angelica-ctm.md) · [GT 材料渲染](assets/gt-material-render-effects.md) · [音乐工具与格式](music/redstone-music.md) · [JSON Schema](music/oth-music.schema.json) |
+| 构建和发布 | [调试客户端](../README.md#调试完整-gtnh-客户端) · [构建与验收](vibe.md#windows-构建验收与-pr) · [许可证和发版检查](license-compliance.md) |
+
+## Ross123b 专题
+
+- **施工与实测**：[NERV 本部与 CD-01](ross123b/ross123b-nerv-interior.md) · [格纳库](ross123b/ross123b-hangar.md) · [主井与深层](ross123b/ross123b-deep-dogma.md) · [GT 机位](ross123b/ross123b-gt-retrofit.md) · [分区选材](ross123b/ross123b-chisel.md)。
+- **考察与选型**：[EVA-X 参考与配对图](ross123b/ross123b-eva-x.md) · [StructureLib 评估](ross123b/ross123b-structurelib.md) · [NBT 建筑评估](ross123b/ross123b-nbt-structures.md)。提案不等于已接入生成器。
+
+## 维护约定
+
+现行规则只维护一处，其他页面链接到该处。迁移包名或资源时同步检查文档入口、相对链接和示例命令。历史基线保留在 [archive](archive/gt-recipe-audit.md)，不要用旧行号推断当前配方。根目录的 [Ayanami](Ayanami.bbmodel) 与 [Asuka](Asuka.bbmodel) 是原始模型，区别于游戏加载的资源。
