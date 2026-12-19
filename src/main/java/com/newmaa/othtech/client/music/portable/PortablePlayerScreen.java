@@ -374,6 +374,7 @@ public final class PortablePlayerScreen extends ModularScreen {
                 text(time(song.duration), 162, 4, 37, WHITE);
             }).setEnabledIf(w -> row(n) != null)
                 .onMousePressed(mouse -> selectRow(n, mouse))
+                .tooltipAutoUpdate(true)
                 .tooltipDynamic(t -> {
                     Song song = row(n);
                     if (song == null) return;
@@ -497,6 +498,7 @@ public final class PortablePlayerScreen extends ModularScreen {
                 MusicMixer.Channel ch = channel(n);
                 if (ch != null) ch.gain = (float) (f * 1.5);
             }).setEnabledIf(w -> channel(n) != null)
+                .tooltipAutoUpdate(true)
                 .tooltipDynamic(t -> {
                     if (channel(n) == null) return;
                     String name = player.engine.schedule.tracks.get(scroll + n);
@@ -603,11 +605,12 @@ public final class PortablePlayerScreen extends ModularScreen {
             p.child(control(195, 52 + 16 * i, 43, 15, () -> {
                 key(0, 0, 43, 15, false);
                 center(tr("preview"), 0, 4, 43, WHITE);
-            }, () -> player.preview(scroll + n)).tooltipDynamic(
-                t -> {
-                    if (player.bank != null)
-                        t.addLine(IKey.str(SampleResolver.name(scroll + n) + ": " + source(scroll + n)));
-                }));
+            }, () -> player.preview(scroll + n)).tooltipAutoUpdate(true)
+                .tooltipDynamic(
+                    t -> {
+                        if (player.bank != null)
+                            t.addLine(IKey.str(SampleResolver.name(scroll + n) + ": " + source(scroll + n)));
+                    }));
         }
         p.child(button(17, 142, 113, "retry", () -> {
             if (player.settings.online) player.fill();

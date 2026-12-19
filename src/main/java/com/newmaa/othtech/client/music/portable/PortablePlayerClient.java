@@ -56,6 +56,7 @@ import com.newmaa.othtech.client.music.sample.VanillaAssetDownloader;
 import com.newmaa.othtech.client.radio.GameRadioOutput;
 import com.newmaa.othtech.common.ModConfigDirectory;
 import com.newmaa.othtech.common.item.itemMisc.ItemPortableMusicPlayer;
+import com.newmaa.othtech.common.item.itemMisc.PortablePlayerInventory;
 import com.newmaa.othtech.common.music.registry.MusicEntry;
 import com.newmaa.othtech.common.music.score.MusicLayer;
 import com.newmaa.othtech.common.music.score.MusicMetadata;
@@ -74,6 +75,8 @@ import paulscode.sound.SoundSystem;
 
 public final class PortablePlayerClient {
 
+    private static final int OPEN = 0, TOGGLE = 1, PREVIOUS = 2;
+    private static final int SLOT_SYNC_TICKS = 6;
     private static Path config;
     public static PortablePlayerClient instance;
     private final Minecraft mc = Minecraft.getMinecraft();
@@ -91,12 +94,13 @@ public final class PortablePlayerClient {
     final MusicPlaylist list = MusicPreferences
         .read(dir.resolve("playlists.json"), MusicPlaylist.class, new MusicPlaylist());
     private UUID device;
-    private int token, age, beat, request, loops;
+    private int token, age, beat, request, loops, missingTicks;
     private volatile int scan;
     private volatile int consent;
     private volatile boolean disconnected;
     private boolean requested, granted, paused, initialized, resumeOnLoad;
     private MusicPcmOutput preview;
+    private String pendingSong;
     private String side = "";
     private Map<String, byte[]> resources = Collections.emptyMap();
     private double fade = 1;
@@ -193,31 +197,29 @@ public final class PortablePlayerClient {
         }
     }
 
-    private ItemStack find(UUID id) {
-        if (mc.thePlayer != null) for (ItemStack s : mc.thePlayer.inventory.mainInventory) {
-            UUID candidate = ItemPortableMusicPlayer.id(s);
-            if (candidate != null && (id == null || candidate.equals(id))) return s;
-        }
-        return null;
-    }
-
     public boolean playing(UUID id) {
         return playing && id != null && id.equals(device);
     }
 
     public void open(ItemStack stack, boolean quick) {
+        activate(stack, quick ? TOGGLE : OPEN);
+    }
+
+    private void activate(ItemStack stack, int action) {
         UUID id = ItemPortableMusicPlayer.id(stack);
         if (id == null) return;
         if (device != null && !id.equals(device)) stop(false);
         device = id;
+        missingTicks = 0;
         if (!initialized) {
             initialized = true;
             capture();
             refresh();
-            if (!quick && !prefs.selected.isEmpty()) select(prefs.selected, false);
+            if (action == OPEN && !prefs.selected.isEmpty()) select(prefs.selected, false);
         }
-        if (quick) toggle();
-        else PortablePlayerScreen.open(this);
+        if (action == OPEN) PortablePlayerScreen.open(this);
+        else if (action == TOGGLE) toggle();
+        else step(action == PREVIOUS ? -1 : 1, false);
     }
 
     private SoundSystem sound() {
@@ -374,6 +376,7 @@ public final class PortablePlayerClient {
         stop(false);
         int ticket = ++request;
         loading = true;
+        pendingSong = id;
         resumeOnLoad = start;
         message = "loading";
         loops = 0;
@@ -475,8 +478,8 @@ public final class PortablePlayerClient {
             OTHTechnology.MUSIC.entries()
                 .keySet());
         for (Song song : songs.values()) if (song.broken) valid.remove(song.id);
-        String id = list.next(valid, prefs.selected, direction, automatic);
-        stop(automatic);
+        String id = list.next(valid, loading ? pendingSong : prefs.selected, direction, automatic);
+        if (automatic || id == null) stop(automatic);
         if (id != null) select(id, true);
     }
 
@@ -600,30 +603,25 @@ public final class PortablePlayerClient {
                 return;
             }
             if (mc.thePlayer == null) return;
+            PortablePlayerInventory inventory = device == null ? null : new PortablePlayerInventory(mc.thePlayer);
+            ItemStack stack = inventory == null ? null : inventory.find(device);
+            // Baubles and vanilla slots arrive in separate packets. Keep the same UUID until both settle.
+            missingTicks = device != null && stack == null ? missingTicks + 1 : 0;
             if (mc.currentScreen == null) for (int i = 0; i < keys.length; i++) if (keys[i].isPressed()) {
-                ItemStack stack = find(device);
-                if (stack == null) stack = find(null);
-                if (stack == null) continue;
-                if (i < 2) open(stack, i == 1);
-                else {
-                    device = ItemPortableMusicPlayer.id(stack);
-                    if (!initialized) {
-                        initialized = true;
-                        reload();
-                    }
-                    step(i == 2 ? -1 : 1, false);
-                }
+                if (missingTicks > 0) continue;
+                if (inventory == null) inventory = new PortablePlayerInventory(mc.thePlayer);
+                if (stack == null) stack = inventory.find(null);
+                if (stack != null) activate(stack, i);
             }
             if (device == null) return;
-            ItemStack stack = find(device);
-            if (stack == null || mc.thePlayer.isDead || mc.thePlayer.getHealth() <= 0) {
+            if (missingTicks > SLOT_SYNC_TICKS || mc.thePlayer.isDead || mc.thePlayer.getHealth() <= 0) {
                 stop(false);
                 closePreview();
                 device = null;
                 PortablePlayerScreen.closeIfOpen();
                 return;
             }
-            charge = (int) ElectricItem.manager.getCharge(stack);
+            if (stack != null) charge = (int) ElectricItem.manager.getCharge(stack);
             float gain = settings.volume * mc.gameSettings.getSoundLevel(SoundCategory.RECORDS);
             if (preview != null && (!preview.output.belongsTo(sound()) || preview.error != null || preview.tick(gain)))
                 closePreview();

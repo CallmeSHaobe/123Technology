@@ -9,7 +9,9 @@ import static java.util.Collections.singletonList;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 import java.util.UUID;
 
 import com.newmaa.othtech.client.music.engine.MusicEngine;
@@ -139,7 +141,62 @@ final class MusicSynthCheck {
             "tempo control is silent, event scheduled after change");
     }
 
+    private static void denseMix() {
+        MusicScore base = score(45);
+        List<MusicLayer> layers = new ArrayList<>();
+        List<NoteEvent> notes = new ArrayList<>();
+        for (int i = 0; i < 33; i++) {
+            layers.add(new MusicLayer(i, "", false, 100, 100));
+            notes.add(new NoteEvent(0, i, 0, 45, i == 32 ? 0 : 100, 100, 0));
+            if (i < 32) notes.add(new NoteEvent(1, i, 1, 45, 100, 100, 0));
+        }
+        TempoMap time = new TempoMap(4300, 4, false, 0, 0);
+        MusicScore song = new MusicScore(base.metadata, time, layers, emptyList(), notes, null, null);
+        float[] tone = new float[8192], out = new float[BLOCK * 2];
+        Arrays.fill(tone, .01f);
+        SampleBank bank = new SampleBank();
+        bank.put(new InstrumentSample(tone, RATE, 0, "constant"));
+        bank.put(new InstrumentSample(new float[tone.length], RATE, 1, "silent"));
+        MusicEngine cut = new MusicEngine(song, bank, false, 32);
+        cut.render(out);
+        check(Math.abs(out[0] - .32f) < .0001, "quiet chords keep unity gain");
+        cut.render(out);
+        int attack = (int) frame(time.timeUs(1)) - BLOCK;
+        check(
+            cut.stolen == 32 && Math.abs(out[2 * attack] - .32f) < .0001
+                && Math.abs(out[2 * (attack + 64)] - .16f) < .0001
+                && out[2 * (attack + 128)] == 0,
+            "stolen tails span preview boundary; zero velocity does not steal");
+
+        float[] chord = new float[tone.length];
+        Arrays.fill(chord, .25f);
+        bank.put(new InstrumentSample(chord, RATE, 1, "loud"));
+        MusicEngine loud = new MusicEngine(song, bank, false, 32);
+        int frames = 0;
+        float previous = 0;
+        for (int n; (n = loud.render(out)) > 0;) {
+            for (int i = 0; i < n; i++, frames++) {
+                float v = out[2 * i];
+                check(v >= 0 && v <= .88001f && v == out[2 * i + 1], "linked dense peak limit");
+                if (frames == BLOCK - 1) check(v < .05f, "pre-attenuate across block boundary");
+                if (frames == BLOCK) check(Math.abs(v - previous) < .002f, "continuous limiter ramp");
+                if (frames == BLOCK + attack) check(v > .87f, "peak not delayed");
+                previous = v;
+            }
+        }
+        check(frames == frame(time.timeUs(4)) && loud.position == frames, "partial final preview");
+        loud.seek(0);
+        loud.render(out);
+        loud.seek(0);
+        loud.render(out);
+        check(Math.abs(out[0] - .32f) < .0001, "seek clears preview, tails and limiter gain");
+        byte[] pcm = new byte[4];
+        MusicEngine.pcm(new float[] { 2, -2 }, 1, pcm);
+        check(Arrays.equals(pcm, new byte[] { -1, 127, 1, -128 }), "PCM saturates instead of wrapping");
+    }
+
     static void run() throws Exception {
+        denseMix();
         configuration();
         MusicPreferences prefs = new MusicPreferences();
         check(!prefs.enabled("abc", "123"), "standard first");
@@ -160,6 +217,20 @@ final class MusicSynthCheck {
             list.next(Arrays.asList("a", "b"), "a", 1, true)
                 .equals("b"),
             "repeat list");
+        MusicPlaylist manual = new MusicPlaylist();
+        List<String> library = Arrays.asList("a", "b", "c");
+        check(
+            "a".equals(manual.next(library, "", 1, false)) && "c".equals(manual.next(library, "", -1, false)),
+            "first hotkey without a selected song");
+        manual.queue.addAll(Arrays.asList("c", "missing", "a", "b"));
+        check(
+            "c".equals(manual.next(library, "b", 1, false)) && "b".equals(manual.next(library, "c", -1, false)),
+            "manual queue wrap in both directions");
+        manual.mode = 1;
+        check(
+            "a".equals(manual.next(library, "c", 1, false)) && "c".equals(manual.next(library, "a", -1, false))
+                && "c".equals(manual.next(library, "c", 1, true)),
+            "manual skip overrides repeat one");
         MusicDeviceState device = new MusicDeviceState(UUID.randomUUID(), 9);
         check(
             device.matches(device.id, 9) && !device.matches(UUID.randomUUID(), 9) && !device.matches(device.id, 8),

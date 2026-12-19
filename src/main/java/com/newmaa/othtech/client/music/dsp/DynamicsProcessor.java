@@ -29,7 +29,6 @@ public final class DynamicsProcessor {
         for (int i = p; i < p + 2; i++) {
             float v = audio[i] * gain;
             if (production) v = (float) (.865 * Math.tanh(v / .865));
-            else if (Math.abs(v) > .85) v = (float) Math.copySign(.85 + .15 * Math.tanh((Math.abs(v) - .85) / .15), v);
             audio[i] = Float.isFinite(v) ? v * fade : 0;
         }
     }

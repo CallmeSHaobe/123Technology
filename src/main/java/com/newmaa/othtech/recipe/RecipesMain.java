@@ -1647,6 +1647,21 @@ public class RecipesMain implements IRecipePool {
             .duration(1)
             .addTo(AssemblyLine);
 
+        // Large Wireless Charger
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                RecipeStacks.exact(1, ItemList.Hull_EV),
+                ItemList.EV_Coil.get(4),
+                ItemList.Emitter_EV.get(2),
+                ItemList.Sensor_EV.get(1),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.EV, 2),
+                GTOreDictUnificator.get(OrePrefixes.cableGt01, Materials.Aluminium, 4))
+            .itemOutputs(OTHItemList.WirelessCharger.get(1))
+            .fluidInputs(Materials.SolderingAlloy.getMolten(2 * INGOTS))
+            .duration(30 * SECONDS)
+            .eut(RECIPE_EV)
+            .addTo(assemblerRecipes);
+
         // Large Qu
         GTValues.RA.stdBuilder()
             .itemOutputs(OTHItemList.LargeQuHub.get(1))

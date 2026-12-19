@@ -1,9 +1,7 @@
 package com.newmaa.othtech.network.music;
 
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
@@ -12,6 +10,7 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 
 import com.newmaa.othtech.common.item.itemMisc.ItemPortableMusicPlayer;
+import com.newmaa.othtech.common.item.itemMisc.PortablePlayerInventory;
 import com.newmaa.othtech.common.music.device.MusicDeviceState;
 
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -35,7 +34,7 @@ public final class PortablePlayerNetwork {
     private static final Map<EntityPlayerMP, Request> requests = new ConcurrentHashMap<>();
     private final Map<UUID, Lease> leases = new HashMap<>();
     private final Map<UUID, UUID> owners = new HashMap<>();
-    private final Map<UUID, Set<UUID>> carried = new HashMap<>();
+    private final Map<UUID, Map<UUID, Integer>> carried = new HashMap<>();
     public static volatile Consumer<Reply> receive = reply -> {};
 
     public static void register() {
@@ -124,9 +123,10 @@ public final class PortablePlayerNetwork {
         if (lease != null) lease.pay(lease.state.power.flush());
     }
 
-    private void forget(UUID owner) {
-        Set<UUID> old = carried.remove(owner);
-        if (old != null) for (UUID id : old) owners.remove(id, owner);
+    private Map<UUID, Integer> forget(UUID owner) {
+        Map<UUID, Integer> old = carried.remove(owner);
+        if (old != null) for (UUID id : old.keySet()) owners.remove(id, owner);
+        return old;
     }
 
     @SubscribeEvent
@@ -146,18 +146,24 @@ public final class PortablePlayerNetwork {
         UUID owner = p.getUniqueID();
         Lease lease = leases.get(owner);
         Request r = requests.remove(p);
-        forget(owner);
+        Map<UUID, Integer> previous = forget(owner);
         ItemStack current = null, requested = null;
-        if (p.isEntityAlive()) for (ItemStack stack : p.inventory.mainInventory) {
+        PortablePlayerInventory inventory = new PortablePlayerInventory(p);
+        if (p.isEntityAlive()) for (int slot = 0; slot < inventory.size(); slot++) {
+            ItemStack stack = inventory.get(slot);
             if (stack == null || !(stack.getItem() instanceof ItemPortableMusicPlayer)) continue;
             UUID id = ItemPortableMusicPlayer.id(stack);
             if (id == null || owners.containsKey(id)) id = ItemPortableMusicPlayer.assign(stack);
+            int charge = inventory.worn(slot) ? (int) ElectricItem.manager.getCharge(stack) : -1;
+            if (inventory.worn(slot) && (previous == null || charge != previous.getOrDefault(id, -1)))
+                inventory.syncWorn(slot);
             owners.put(id, owner);
-            carried.computeIfAbsent(owner, x -> new HashSet<>())
-                .add(id);
+            carried.computeIfAbsent(owner, x -> new HashMap<>())
+                .put(id, charge);
             if (lease != null && lease.state.id.equals(id)) current = stack;
             if (r != null && r.device.equals(id)) requested = stack;
         }
+        if (lease != null && current == null && p.isEntityAlive()) current = inventory.dragged(lease.state.id);
         if (lease != null && current != null) lease.stack = current;
         if (r != null && r.op == START) {
             release(owner);

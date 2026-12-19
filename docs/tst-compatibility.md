@@ -91,7 +91,30 @@ TT:6 无替换。TT:9 和 TT:10 分别扫描 2 和 24 小时，均为 30 EU/t。
 
 ## OTE 无线充电器
 
-[OTEWirelessCharger](../src/main/java/com/newmaa/othtech/machine/OTEWirelessCharger.java) 的 3×3×3 结构正面中心为主机, 内部为空气。其余 25 个 `A` 位使用 GT 坚固钢机械方块或能源仓, 至少一个普通、多安或激光能源仓。GT5U `5.09.54.265` 的 `BlockCasings2.java:37` 将 `sBlockCasings2:0` 绑定到 `Casing_SolidSteel`, `GTMod.java:408` 调用的 `MTERecipeLoader.java:2262` 注册钢板、钢框架及工具的工作台配方。两种环境共用原生路径, 不需要 TST 或补方。
+[OTEWirelessCharger](../src/main/java/com/newmaa/othtech/common/machine/OTEWirelessCharger.java) 两档均采用转置扫描, 底层前侧正中为主机, 空格不检查。建造时 1 张蓝图选 T1, 2 张及以上选 T2。成形时主机正后方一格的固定方块区分两档 (T1 为 A, T2 为 M), 只在完整校验该档结构和能源仓后应用参数限制。旧 3×3×3 不再成形。
+
+[T1 特斯拉线圈](../src/main/resources/assets/123technology/structures/ote/OTEWirelessCharger_shapeT1.shape.gz) 为 13×10×9, 偏移 `(6, 9, 0)`。扫描中的 `F` 已合并到 `C`, 47 个基座位中至少一个替换为普通、多安或激光能源仓, 不限后侧。
+
+GT5U `5.09.54.265` 的 `Casings.java:970-983` 中 C/D/E 的枚举名与实际物品名错位。结构按 `BlockGTCasingsBA0.java:48-58` 的实际 Meta 匹配, 扫描枚举只作对照。下表的 BA0 指 `TTCasingsContainer.sBlockCasingsBA0`。
+
+| 位置 | 扫描枚举 | 实际方块 | 原生产出 |
+| --- | --- | --- | --- |
+| A ×37 | `EVMachineCasing` | `sBlockCasings1:4` EV 机械方块 | `MTERecipeLoader.java:2230` 钛板与扳手工作台合成 |
+| B ×8 | `EVSuperconductorPrimaryTeslaWindings` | BA0:3 EV 初级绕组 | `Assembler.java:194` EV 超导双线、云母绝缘箔、熔融铂 |
+| C ×47 | `ZPMSuperconductorPrimaryTeslaWindings` | BA0:6 特斯拉基座 0-46 个, 能源仓 1-47 个 | `Assembler.java:136` 镍锌铁氧体板与框架 |
+| D ×78 | `TeslaBaseCasing` | BA0:7 特斯拉环 | `Assembler.java:145` 铝箔与铝框架 |
+| E ×7 | `TeslaToroidCasing` | BA0:8 特斯拉次级绕组 | `Assembler.java:155` 绕组元件、云母绝缘箔、熔融银。元件由 `Assembler.java:2435` 用琥珀金细线、镍锌铁氧体环和环氧树脂组装 |
+
+[T2 浑天仪](../src/main/resources/assets/123technology/structures/ote/OTEWirelessCharger_shapeT2.shape.gz) 为 25×19×21, 偏移 `(12, 18, 0)`。底座前后各 6 个 `H` 位, 合计至少一个普通、多安或激光能源仓。其余 `H` 位使用超能机械方块, `P` 不可换仓。以下 TT 指 `TTCasingsContainer.sBlockCasingsTT`, 对应 `BlockGTCasingsTT.java` 的实际 Meta。
+
+| 位置 | 实际方块 | GT5U 原生产出 (`tectech/loader/recipe/`) |
+| --- | --- | --- |
+| P ×374, H ×12 | TT:0 超能机械方块, 合计 374-385 个 | `Assembler.java:82` 组装机输出 `eM_Power`, LuV |
+| M ×321 | TT:4 分子机械方块 | `Assembler.java:126` 以超能机械方块等组装 `eM_Containment`, UV |
+| W ×86 | TT:7 分子线圈 | `AssemblyLine.java:81` 研究 `eM_Hollow`, 装配线每次输出 4 个 `eM_Coil` |
+| G ×108 | `BlockQuantumGlass.INSTANCE:0` 量子玻璃 | `Assembler.java:51` 分子机械方块、强化玻璃及熔融特林金属 (缺失时为锇) |
+
+TecTech `MainLoader.java:67` 调用 `BaseRecipeLoader.run()`；后者在安装 NewHorizonsCoreMod 时注册组装机和装配线配方, 项目 `dependencies.gradle` 已引入该依赖。上述路径均不依赖 TST, 两个分支共用原生配方, 无需补方。此为源码核对, 不代表已在游戏内验证。
 
 ## 复查流程
 

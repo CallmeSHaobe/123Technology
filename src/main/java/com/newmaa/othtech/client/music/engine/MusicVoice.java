@@ -8,6 +8,7 @@ import com.newmaa.othtech.common.music.score.NoteEvent;
 
 final class MusicVoice {
 
+    static final int FADE_FRAMES = 128;
     private static final double[] MIDI = { 66, 42, 60, 60, 60, 54, 78, 90, 90, 90, 66, 78, 42, 66, 66, 66, 65.9, 65.94,
         53.75, 53.5 };
     private SampleCache.Wave wave;
@@ -53,14 +54,31 @@ final class MusicVoice {
         return (frame < end - release ? 1000 : 0) + level;
     }
 
+    private float value(long at) {
+        long age = at - start, remaining = end - at;
+        float v = age < wave.data.length ? wave.data[(int) age] : 0;
+        if (wave.sustain != null) v = wave.sustain.mix(age, v);
+        if (remaining <= release) v *= .5 - .5 * Math.cos(Math.PI * (remaining - 1) / release);
+        return v;
+    }
+
+    // Accumulate a short continuation before recycling this slot, without retaining the sample.
+    void fadeOut(float[] tails, long at, int offset, MusicMixer mixer) {
+        if (start >= at || level == 0) return;
+        float volume = gain * mixer.gain(group, offset);
+        for (int j = 0; j < FADE_FRAMES && at + j < end; j++) {
+            int p = 3 * (int) ((at + j) % FADE_FRAMES);
+            float v = value(at + j) * volume * (1 - j / (float) FADE_FRAMES);
+            tails[p] += v * left;
+            tails[p + 1] += v * right;
+            tails[p + 2] += v * send;
+        }
+    }
+
     void mix(float[] out, float[] room, long frame, int from, int count, MusicMixer mixer) {
         int to = (int) Math.min(count, end - frame);
         for (int i = from; i < to; i++) {
-            long age = frame + i - start, remaining = end - frame - i;
-            float v = age < wave.data.length ? wave.data[(int) age] : 0;
-            if (wave.sustain != null) v = wave.sustain.mix(age, v);
-            if (remaining <= release) v *= .5 - .5 * Math.cos(Math.PI * (remaining - 1) / release);
-            v *= gain * mixer.gain(group, i);
+            float v = value(frame + i) * (gain * mixer.gain(group, i));
             level += .005f * (Math.abs(v) - level);
             out[2 * i] += v * left;
             out[2 * i + 1] += v * right;

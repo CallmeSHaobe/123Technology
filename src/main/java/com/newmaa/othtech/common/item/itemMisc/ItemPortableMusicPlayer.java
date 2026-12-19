@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.UUID;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -16,13 +17,18 @@ import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
 import com.newmaa.othtech.common.music.device.PortablePlayerPower;
 import com.newmaa.othtech.utils.OTHLocalization;
 
+import baubles.api.BaubleType;
+import baubles.api.expanded.BaubleExpandedSlots;
+import baubles.api.expanded.IBaubleExpanded;
+import cpw.mods.fml.common.Optional;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import ic2.api.item.ElectricItem;
 import ic2.api.item.IElectricItemManager;
 import ic2.api.item.ISpecialElectricItem;
 
-public final class ItemPortableMusicPlayer extends Item implements ISpecialElectricItem {
+@Optional.Interface(modid = "Baubles|Expanded", iface = "baubles.api.expanded.IBaubleExpanded")
+public final class ItemPortableMusicPlayer extends Item implements ISpecialElectricItem, IBaubleExpanded {
 
     @SideOnly(Side.CLIENT)
     private IIcon active;
@@ -61,6 +67,37 @@ public final class ItemPortableMusicPlayer extends Item implements ISpecialElect
     public IElectricItemManager getManager(ItemStack stack) {
         return ElectricItem.rawManager;
     }
+
+    @Override
+    @Optional.Method(modid = "Baubles|Expanded")
+    public BaubleType getBaubleType(ItemStack stack) {
+        return BaubleType.BELT;
+    }
+
+    @Override
+    public String[] getBaubleTypes(ItemStack stack) {
+        return new String[] { BaubleExpandedSlots.universalType };
+    }
+
+    @Override
+    public boolean canEquip(ItemStack stack, EntityLivingBase wearer) {
+        return true;
+    }
+
+    @Override
+    public boolean canUnequip(ItemStack stack, EntityLivingBase wearer) {
+        return true;
+    }
+
+    // The existing server lease follows the device, including while it changes slots.
+    @Override
+    public void onWornTick(ItemStack stack, EntityLivingBase wearer) {}
+
+    @Override
+    public void onEquipped(ItemStack stack, EntityLivingBase wearer) {}
+
+    @Override
+    public void onUnequipped(ItemStack stack, EntityLivingBase wearer) {}
 
     public static UUID id(ItemStack stack) {
         if (stack == null || !(stack.getItem() instanceof ItemPortableMusicPlayer) || !stack.hasTagCompound())
@@ -110,6 +147,7 @@ public final class ItemPortableMusicPlayer extends Item implements ISpecialElect
     @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, EntityPlayer player, List lines, boolean advanced) {
         lines.add(OTHLocalization.text("oth.music.tooltip"));
+        lines.add(OTHLocalization.text("oth.music.wearable"));
         lines.add("LV  |  " + (int) ElectricItem.manager.getCharge(stack) + " / 100000 EU  |  1 EU/t");
     }
 }

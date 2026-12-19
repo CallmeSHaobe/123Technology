@@ -2,7 +2,7 @@
 
 ## 新建或改造 OTE 多方块机器
 
-以 [`_OTEMachinePattern.java`](../src/main/java/com/newmaa/othtech/machine/_OTEMachinePattern.java) 为标准骨架。**复制并改名，不注册模板本身，也不把正式机器继承自它。** 将 `OTHMultiMachineBase<T>` 的类型参数、两种构造器、结构定义和方法引用中的模板类统一换成目标类。注册示例看 [`MachineLoader.java`](../src/main/java/com/newmaa/othtech/machine/MachineLoader.java)；新增机器选未占用的固定 ID，已有机器不要为了整理命名而改 ID 或内部注册名。
+以 [`_OTEMachinePattern.java`](../src/main/java/com/newmaa/othtech/common/machine/_OTEMachinePattern.java) 为标准骨架。**复制并改名，不注册模板本身，也不把正式机器继承自它。** 将 `OTHMultiMachineBase<T>` 的类型参数、两种构造器、结构定义和方法引用中的模板类统一换成目标类。注册示例看 [`MachineLoader.java`](../src/main/java/com/newmaa/othtech/common/machine/MachineLoader.java)；新增机器选未占用的固定 ID，已有机器不要为了整理命名而改 ID 或内部注册名。
 
 按模板的 `// ===================== 功能块 =====================` 样式组织代码。注释解释单位、限制、为什么如此设计；不要逐句复述实现。新增一整组 GUI、网络或升级逻辑时可以新增同样样式的标题，不把无关方法塞进 `Standard Overrides`。
 
@@ -17,6 +17,12 @@
 | `Tooltip` | 展示机器类型、正文、污染、结构与舱位信息。按需翻译，不缓存文案。不要宣称实现未支持的仓型。 |
 | `Standard Overrides` | 如 `newMetaEntity()`；必须返回目标类的新实例。 |
 | `Textures` / `Sounds` | 外壳、朝向、运行态贴图和声音；仅客户端用到的覆盖方法按模板标注。 |
+
+## OTE 结构构建
+
+- 正式扫描蓝图放在 `src/main/resources/assets/123technology/structures/ote/<机器类名>_shape<分件名>.shape.gz`。将二维字符串数组编码为 UTF-8 JSON 后用 GZIP 压缩，保留空行和行尾空格，不把扫描数组内联进控制器。用 [ShapeLoader.loadCompressed](../src/main/java/com/newmaa/othtech/utils/ShapeLoader.java) 加载，结构定义按模板延迟构建并缓存，TT 机器使用 `getStructure_EM()`。
+- `Transposed Scan` 按原始层序存储，在 `addShape` 处 `transpose` 一次。已是 `[深度][高度][宽度]` 的资源直接传入。检查、普通建造和生存建造复用同一分件名和偏移；沿用模板的生存建造预算，低于 200 时放大 5 倍且不超过 200，原预算达到 200 时保持原值。
+- 扫描器标出的特殊 Tile 只说明扫描当时放了什么。若仓位允许替换同类外壳，将其并入对应外壳字符，用 `buildHatchAdder` 和 `buildAndChain` 定义仓型与默认外壳，并单独校验最低仓数。确实要求固定位置的仓才保留专用字符。用实际方块和 Meta 核对搭建提示、Tooltip 和产出路径。
 
 ## Java 类命名
 

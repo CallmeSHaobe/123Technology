@@ -47,11 +47,48 @@ public final class ShapeLoaderCheck {
             }
         }
         checkDronePlatformPieces();
+        checkWirelessCharger();
         checkIsaPerimeterColumns();
         checkBBPlasmaModulePieces();
         System.out.println(
             "PASS: " + loaded
                 + " production structures; exact whitespace, ragged layers, cache isolation, corrupt/missing resource rejection");
+    }
+
+    private static void checkWirelessCharger() {
+        String prefix = "/assets/123technology/structures/ote/OTEWirelessCharger_shape";
+        String[][] t1 = ShapeLoader.loadCompressed(prefix + "T1.shape.gz");
+        checkChargerScan(t1, 13, 10, 9, "ABCDE~ ", new int[] { 37, 8, 47, 78, 7, 1, 992 });
+        if (t1[9][0].charAt(6) != '~' || t1[9][1].charAt(6) != 'A' || t1[9][8].charAt(6) != 'C') {
+            throw new AssertionError("Wrong T1 controller, tier marker or rear casing");
+        }
+        String[][] t2 = ShapeLoader.loadCompressed(prefix + "T2.shape.gz");
+        checkChargerScan(t2, 25, 19, 21, "PMWGH~ ", new int[] { 374, 321, 86, 108, 12, 1, 9073 });
+        if (!t2[18][0].startsWith("HHH~HHH", 9) || !t2[18][20].startsWith("HHHMHHH", 9)
+            || t2[18][1].charAt(12) != 'M') {
+            throw new AssertionError("Wrong T2 controller, tier marker or energy hatch positions");
+        }
+    }
+
+    private static void checkChargerScan(String[][] scan, int width, int height, int depth, String symbols,
+        int[] expected) {
+        // Raw transposed scan: height, depth, width. StructureLib transposes at registration.
+        if (scan.length != height) throw new AssertionError("Wrong charger height");
+        int[] counts = new int[symbols.length()];
+        for (String[] layer : scan) {
+            if (layer.length != depth) throw new AssertionError("Wrong charger depth");
+            for (String row : layer) {
+                if (row.length() != width) throw new AssertionError("Wrong charger width");
+                for (char c : row.toCharArray()) {
+                    int index = symbols.indexOf(c);
+                    if (index < 0) throw new AssertionError("Unknown charger symbol: " + c);
+                    counts[index]++;
+                }
+            }
+        }
+        if (!Arrays.equals(counts, expected)) {
+            throw new AssertionError("Wrong charger block counts: " + Arrays.toString(counts));
+        }
     }
 
     private static void checkDronePlatformPieces() {
