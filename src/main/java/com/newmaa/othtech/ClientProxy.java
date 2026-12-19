@@ -48,6 +48,7 @@ import com.newmaa.othtech.common.item.itemBlock.ItemModelAyanamiRender;
 import com.newmaa.othtech.common.item.itemBlock.ItemModelTallHatRender;
 import com.newmaa.othtech.common.item.itemMisc.ItemSuicideDrone;
 import com.newmaa.othtech.common.item.itemWeapons.RenderPositronCannon;
+import com.newmaa.othtech.common.machine.machineclass.OTHBlackSunMachineBase;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.render.eva.RenderAyanamiEntity;
 import com.newmaa.othtech.common.render.eva.RenderAyanamiModel;
@@ -62,7 +63,6 @@ import com.newmaa.othtech.common.render.misc.RenderPlayer;
 import com.newmaa.othtech.common.render.misc.RenderRiceBowl;
 import com.newmaa.othtech.common.render.misc.RenderRocketRenderOTH;
 import com.newmaa.othtech.common.render.misc.RenderSuicideDrone;
-import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.client.registry.RenderingRegistry;

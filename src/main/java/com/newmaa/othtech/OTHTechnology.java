@@ -39,14 +39,14 @@ import com.newmaa.othtech.common.dimensions.antimonia.AntimoniaUndergroundFluids
 import com.newmaa.othtech.common.dimensions.gtoregen.VisualProspectingOreVeinBridge;
 import com.newmaa.othtech.common.dimensions.ross123b.Ross123bUndergroundFluids;
 import com.newmaa.othtech.common.item.ItemLoader;
+import com.newmaa.othtech.common.machine.MachineLoader;
+import com.newmaa.othtech.common.machine.machineclass.OTHMobHandlerLoader;
 import com.newmaa.othtech.common.materials.MaterialsLoader;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.music.registry.MusicLibrary;
 import com.newmaa.othtech.common.recipemap.NEIRecipeMaps;
 import com.newmaa.othtech.event.EventPlayerDied;
 import com.newmaa.othtech.event.EventWorldLoad;
-import com.newmaa.othtech.machine.MachineLoader;
-import com.newmaa.othtech.machine.machineclass.OTHMobHandlerLoader;
 import com.newmaa.othtech.quest.QuestLoader;
 import com.newmaa.othtech.recipe.RecipeLoader;
 import com.newmaa.othtech.recipe.RecipesBee;

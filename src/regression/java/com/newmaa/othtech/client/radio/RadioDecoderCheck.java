@@ -14,7 +14,7 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-import com.newmaa.othtech.machine.single.SpeakingStonePreset;
+import com.newmaa.othtech.common.machine.single.SpeakingStonePreset;
 
 import paulscode.sound.ICodec;
 import paulscode.sound.SoundBuffer;

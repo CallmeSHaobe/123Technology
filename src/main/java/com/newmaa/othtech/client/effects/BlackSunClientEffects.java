@@ -9,7 +9,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 
 import org.lwjgl.opengl.GL11;
 
-import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
+import com.newmaa.othtech.common.machine.machineclass.OTHBlackSunMachineBase;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;

@@ -2308,7 +2308,9 @@ ote.tm.wlc.0=§e老登的终极造物 - 可控无线充电设施
 ote.tm.wlc.1=§o好吧, 也许这才是无线充电该有的东西
 ote.tm.wlc.2=§o§b(不含§4能量核心§b内容, 自然也不用写十几个样板.)
 ote.tm.wlc.3=§7通过§a参数栏§7调控各项数值.
-ote.cm.wlc.0=耗电 = 电压 * 电流 * 半径 (m)^0.18 EU/t
+ote.tm.wlc.4=耗电 = 电压 * 电流 * 半径 (m)^0.18 EU/t
+ote.tm.wlc.5=螺丝刀右键决定是否开启/关闭任意玩家充电.
+ote.cm.wlc.0=任意能源仓/激光仓 : 任意特斯拉基座方块
 ote.tm.wlc.setting.0=充电周期 (tick)
 ote.tm.wlc.setting.1=电流 (A)
 ote.tm.wlc.setting.2=电压 (V)

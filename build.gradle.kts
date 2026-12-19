@@ -70,7 +70,7 @@ val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTa
     source(fileTree("src/main/java/com/newmaa/othtech/client/music") {
         include("engine/**", "dsp/**", "sample/**", "portable/MusicPreferences.java", "portable/MusicPlaylist.java")
     })
-    source("src/main/java/com/newmaa/othtech/machine/machineclass/blacksun/BlackSunMath.java")
+    source("src/main/java/com/newmaa/othtech/common/machine/machineclass/blacksun/BlackSunMath.java")
     source("src/main/java/com/newmaa/othtech/client/effects/BlackSunAnimation.java")
     source("src/main/java/com/newmaa/othtech/client/StartupShaderReload.java")
     source("src/main/java/com/newmaa/othtech/common/dimensions/antimonia/farlands/AntimoniaFarLands.java")
@@ -102,7 +102,7 @@ val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTa
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBounds.java")
     source("src/main/java/com/newmaa/othtech/common/recipemap/AssemblyItemAllocation.java")
     source("src/main/java/com/newmaa/othtech/utils/ShapeLoader.java")
-    source("src/main/java/com/newmaa/othtech/machine/single/SpeakingStonePreset.java")
+    source("src/main/java/com/newmaa/othtech/common/machine/single/SpeakingStonePreset.java")
     source(fileTree("src/main/java/com/newmaa/othtech/client/radio") {
         exclude("FfmpegRadioDecoder.java", "GameRadioOutput.java")
     })

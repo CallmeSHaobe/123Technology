@@ -1,7 +1,7 @@
 package com.newmaa.othtech.recipe.blacksun;
 
 import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
-import static com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.*;
+import static com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunMath.*;
 
 import java.util.ArrayList;
 import java.util.List;
