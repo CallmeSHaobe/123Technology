@@ -43,8 +43,13 @@ public final class MusicScheduler {
     final MusicEnhancement oth;
     final int[] groups;
     public final List<String> tracks = new ArrayList<>();
+    public final List<String> trackIds = new ArrayList<>();
     public final long length;
     final boolean production;
+
+    public boolean isEnhanced() {
+        return oth != null;
+    }
 
     public MusicScheduler(MusicScore score, boolean enhanced) {
         this.score = score;
@@ -56,10 +61,12 @@ public final class MusicScheduler {
         if (score.oth != null) for (MusicTrack track : score.oth.tracks) {
             for (int layer : track.layers) groups[layer] = tracks.size();
             tracks.add(track.name.isEmpty() ? track.id : track.name);
+            trackIds.add(track.id);
         }
         for (MusicLayer layer : score.layers) if (groups[layer.id] < 0) {
             groups[layer.id] = tracks.size();
             tracks.add(layer.name.isEmpty() ? "#" + (layer.id + 1) : layer.name);
+            trackIds.add("layer:" + layer.id);
         }
         Map<Long, MusicEnhancement.Event> details = new HashMap<>();
         if (oth != null)

@@ -66,9 +66,11 @@ dependencies {
 }
 val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTaskName) {
     source("src/main/java/com/newmaa/othtech/common/ModConfigDirectory.java")
+    source(fileTree("src/main/java/com/newmaa/othtech/api/music") { include("**/*.java") })
     source(fileTree("src/main/java/com/newmaa/othtech/common/music") { include("**/*.java") })
     source(fileTree("src/main/java/com/newmaa/othtech/client/music") {
         include("engine/**", "dsp/**", "sample/**", "portable/MusicPreferences.java", "portable/MusicPlaylist.java")
+        include("resource/ScoreManifest.java", "resource/ScoreCache.java", "session/**")
     })
     source("src/main/java/com/newmaa/othtech/common/machine/machineclass/blacksun/BlackSunMath.java")
     source("src/main/java/com/newmaa/othtech/client/effects/BlackSunAnimation.java")
@@ -253,6 +255,15 @@ val dogmaTransitCheck = tasks.register<JavaExec>("dogmaTransitCheck") {
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.common.dimensions.dogma.CentralDogmaTransitCheck")
 }
+val musicApiCheck = tasks.register<JavaExec>("musicApiCheck") {
+    group = "verification"
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.client.music.MusicApiCheck")
+    listOf("samples", "assets", "musicSamples").forEach { key ->
+        providers.gradleProperty(key).orNull?.let { systemProperty(key, it) }
+    }
+}
 val musicCodecCheck = tasks.register<JavaExec>("musicCodecCheck") {
     group = "verification"
     dependsOn(compileRegression)
@@ -285,7 +296,7 @@ listOf("musicRender", "musicSampleInfo", "musicSynthCheck").forEach { command ->
 }
 tasks.named("check") {
     dependsOn("musicSynthCheck")
-    dependsOn(musicCodecCheck)
+    dependsOn(musicCodecCheck, musicApiCheck)
     dependsOn(blackSunCheck)
     dependsOn(northTransitCheck, dogmaTransitCheck, rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
         ayanamiKeyVaultCheck, assemblyItemAllocationCheck, angelicaStartupCheck)
@@ -300,7 +311,7 @@ tasks.named<ProcessResources>("processResources") {
 }
 tasks.named<Jar>("sourcesJar") {
     from(tasks.named("processResources")) {
-        include("META-INF/licenses/**")
+        include("META-INF/licenses/**", "assets/123technology/scores.json", "assets/123technology/scores/**")
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
 }

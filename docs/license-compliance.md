@@ -8,10 +8,10 @@
 
 | 项目 | 已完成 | 范围与限制 |
 | --- | --- | --- |
-| 许可证分发 | 正式包、开发包、源码包均包含下表八个文件，已逐项比对内容并检查重复条目 | 验证的是本地构建，不能据此推断历史 Release 已更新 |
+| 许可证分发 | 正式包、开发包、源码包均应包含第 2 节所列文件，按第 5 节逐项比对内容并检查重复条目 | 验证的是本地构建，不能据此推断历史 Release 已更新 |
 | 水稻 | [四个生长阶段](../src/main/resources/assets/123technology/textures/blocks/crops/rice)已重新绘制，保持原路径、16×16 尺寸和透明背景 | 旧版四张图与 GTNH HarvestCraft 1.3.15 的对应文件相同；与 Pam's HarvestCraft 1.7.10Lb 的可见像素一致。不要从旧包恢复 |
-| 唱片音乐包 | 移除 `libs/123Technology_Musics.zip`，取消[自动上传任务](../.github/workflows/release-tags.yml) | 保留唱片物品、资源键和空占位文件。玩家可自行配置资源包。历史附件和 Git 历史未改写 |
-| 主包音频 | Ross 三维度共用的[音符盒改编版已更新至 V4.1](music/redstone-music.md) | 移除独立音乐包不等于主包没有音乐，见第 4 节 |
+| 唱片音乐包 | 移除 `libs/123Technology_Musics.zip`，取消[自动上传任务](../.github/workflows/release-tags.yml) | 仅保留《攻击战》唱片，和太阳工厂共用主包的 `Enqing.ogg`，不再打包空占位文件。历史附件和 Git 历史未改写 |
+| 主包音乐 | Ross 三维度用 [V4.1 双谱](music/music-api.md) 实时演奏，不分发主题曲录音 | 改用乐谱不等于获得分发授权，见第 4 节 |
 
 ## 2. 包内文件与维护入口
 
@@ -27,6 +27,7 @@
 | `TST-NOTICE.txt` | [TST 声明](../src/main/resources/META-INF/licenses/TST-NOTICE.txt)：机器基类、深度精工装配线及无 TST 时的替代配方 |
 | `JAADec-NOTICE.txt` | [JAADec 声明](../src/main/resources/META-INF/licenses/JAADec-NOTICE.txt)：解码器来源、版本、散列、打包范围与重定位路径 |
 | `ASSETS-NOTICE.txt` | [素材声明](../src/main/resources/META-INF/licenses/ASSETS-NOTICE.txt)：模型作者、第三方贴图及音频来源，说明署名与授权的区别 |
+| `NBS-NOTICE.txt` | [NBS 兼容性与音乐版权声明](../src/main/resources/META-INF/licenses/NBS-NOTICE.txt)：格式来源、OpenNBS 编辑器许可、玩家投稿与服务端下发完整乐谱的授权边界 |
 
 [Gradle 构建脚本](../build.gradle.kts)的 `processResources` 将根目录 `LICENSE` 复制到目标目录，其他声明随主资源进入开发包和正式包。`sourcesJar` 从处理后的资源中纳入同一目录。新增声明时同时更新项目声明索引、本表和下方验收清单。
 
@@ -54,7 +55,8 @@ OTHT 保留原声明，另行记录 2025-03-02 的 Mega EEC 改造和 2026-12-15
 
 | 对象 | 已知事实 | 下一步 |
 | --- | --- | --- |
-| [主包音频](../src/main/resources/assets/123technology/sounds) | `Enqing.ogg` 与旧唱片包 `record.PRK_A.ogg` 逐字节相同；`music/komm_susser_tod.ogg` 为 V4.1 音符盒改编录音 | 分别核实音乐作品、改编、录音和 Minecraft 音色采样的使用范围。另查 `dongnan_kuxingshan.ogg`、`abstract_sanctum_run.ogg` 的来源 |
+| [Ross 乐谱](../src/main/resources/assets/123technology/scores/ross) | `komm_susser_tod.nbs` 和配对 JSON 是完整十轨改编谱，包含原曲旋律 | 公开发布前分别核实音乐作品、改编及数字谱的分发授权。核对三种 JAR 各有一对谱，不含对照录音或音色采样 |
+| [主包音频](../src/main/resources/assets/123technology/sounds) | `Enqing.ogg` 与旧唱片包 `record.PRK_A.ogg` 逐字节相同 | 分别核实音乐作品、改编和录音的使用范围。另查 `dongnan_kuxingshan.ogg`、`abstract_sanctum_run.ogg` 的来源 |
 | [Angelica 贴图](../src/main/resources/assets/123technology/models/error_block_0.png) | 与 Angelica `2.2.43` 的 `assets/angelica/textures/blocks/error_block_0.png` 字节一致，供无人机与朗基努斯之枪使用 | 核实该贴图本身的许可，或独立重绘；不能仅依据代码许可证推断素材授权 |
 | [角色、模型](../README.md#关于模型)及 NERV 图案 | 有团队建模署名；[总部代码](../src/main/java/com/newmaa/othtech/common/dimensions/structure/ross123b/NervHeadquarters.java)记载了 `nervvvv.schematic` 的图案来源 | 分开核实模型文件、建筑文件及原作角色和标志的使用范围。不要将一般同人作品指南视作游戏模组授权 |
 | [谷歌生草语言包](../libs/123Technology-Google-Chaos-ResourcePack.zip) | 仍单独发布，包含多个第三方命名空间 | 逐项记录译文来源和许可，区分语言键与翻译正文 |
@@ -66,7 +68,7 @@ OTHT 保留原声明，另行记录 2025-03-02 的 Mega EEC 改造和 2026-12-15
 1. 对新增或升级的第三方文件，记录上游项目、版本或提交、原文件路径、权利人、许可证、修改者、修改日期和用途。保留已有版权和免责声明。
 2. 对新增素材确认是否允许随源码仓库、二进制 JAR 和独立资源包分发。核对发布工作流，避免把仅供开发或个人使用的素材自动上传。
 3. 在仓库根目录运行 `./gradlew.bat reobfJar sourcesJar`。从 `build/libs/` 选择**同一版本**的正式、`-dev` 和 `-sources` 三个 JAR，不要混用历史产物。
-4. 用下面的 PowerShell 命令核对三份包。每份均应恰好包含第 2 节的八个文件各一次，且与维护入口内容一致；不应包含旧音乐包。另检查 Release 附件列表，因为独立 ZIP 不属于 JAR 内容。
+4. 用下面的 PowerShell 命令核对三份包。第 2 节所列文件在每份包中均应恰好出现一次，且与维护入口内容一致；不应包含旧音乐包。另检查 Release 附件列表，因为独立 ZIP 不属于 JAR 内容。
 5. 用发布标签对应的源码归档验证源码、构建脚本及必要资源均可取得。`-sources.jar` 本身不等于可重建的完整项目。记录发布标签、提交及制品 SHA-256。
 
 ```powershell
@@ -74,7 +76,8 @@ OTHT 保留原声明，另行记录 2025-03-02 的 Mega EEC 改造和 2026-12-15
 $base = Read-Host 'JAR basename without extension or classifier'
 $prefix = 'META-INF/licenses/'
 $files = @('GPL-3.0.txt', 'LGPL-3.0.txt', 'OTHT-NOTICE.txt', 'GT5U-NOTICE.txt',
-           'KubaTech-NOTICE.txt', 'TST-NOTICE.txt', 'JAADec-NOTICE.txt', 'ASSETS-NOTICE.txt')
+           'KubaTech-NOTICE.txt', 'TST-NOTICE.txt', 'JAADec-NOTICE.txt', 'ASSETS-NOTICE.txt',
+           'NBS-NOTICE.txt')
 foreach ($suffix in '.jar', '-dev.jar', '-sources.jar') {
     $path = (Resolve-Path -LiteralPath "build/libs/$base$suffix" -ErrorAction Stop).Path
     $jar = [IO.Compression.ZipFile]::OpenRead($path)

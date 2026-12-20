@@ -10,12 +10,17 @@
 | 改地形、建筑或通道 | [三维度布局与验收路线](ross123b/ross123b-three-worlds.md) · [传送与旧档安全](ross123b-central-dogma.md) |
 | 改角色、对话或模型 | [绫波丽玩法、配置与隐私](ayanami/ayanami-animation.md) · [当前模型与渲染检查](ayanami/ayanami-winefox.md) |
 | 制作贴图或音乐 | [像素画](assets/pixel-art.md) · [Angelica 连接纹理](assets/angelica-ctm.md) · [GT 材料渲染](assets/gt-material-render-effects.md) · [音乐工具与格式](music/redstone-music.md) · [JSON Schema](music/oth-music.schema.json) |
+| 接入乐谱背景音乐 | [OTH Music API、资源包和播放生命周期](music/music-api.md) |
 | 构建和发布 | [调试客户端](../README.md#调试完整-gtnh-客户端) · [构建与验收](vibe.md#windows-构建验收与-pr) · [许可证和发版检查](license-compliance.md) |
 
 ## Ross123b 专题
 
 - **施工与实测**：[NERV 本部与 CD-01](ross123b/ross123b-nerv-interior.md) · [格纳库](ross123b/ross123b-hangar.md) · [主井与深层](ross123b/ross123b-deep-dogma.md) · [GT 机位](ross123b/ross123b-gt-retrofit.md) · [分区选材](ross123b/ross123b-chisel.md)。
 - **考察与选型**：[EVA-X 参考与配对图](ross123b/ross123b-eva-x.md) · [StructureLib 评估](ross123b/ross123b-structurelib.md) · [NBT 建筑评估](ross123b/ross123b-nbt-structures.md)。提案不等于已接入生成器。
+
+## 历史设计（已搁置）
+
+- [OTH 数字音乐制谱工作站、独立音乐工作室与共享曲库设计备忘录](archive/oth-music-studio-design.md)：未实施，仅留存方案与体积评估，不属于当前开发路线。
 
 ## 维护约定
 

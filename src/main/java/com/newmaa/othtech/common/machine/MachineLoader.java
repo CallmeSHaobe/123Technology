@@ -11,6 +11,7 @@ import com.newmaa.othtech.common.machine.hatch.OTEHatchRack;
 import com.newmaa.othtech.common.machine.hatch.OTEManaHatch;
 import com.newmaa.othtech.common.machine.hatch.OTERocketSchematicHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEWTFHatch;
+import com.newmaa.othtech.common.machine.single.OTERedstoneMusicPlayer;
 import com.newmaa.othtech.common.machine.single.OTESpeakingStone;
 import com.newmaa.othtech.common.materials.AxoniumMaterials;
 import com.newmaa.othtech.utils.AuthorAnimation;
@@ -321,6 +322,11 @@ public class MachineLoader {
                     "OTHLargeEssentiaGenerator",
                     translateToLocal("ote.tn.essentia_generator")));
         }
+        OTHItemList.RedstoneMusicPlayer.set(
+            new OTERedstoneMusicPlayer(
+                IDs + 92,
+                "OTERedstoneMusicPlayer",
+                translateToLocal("ote.tn.redstone_music_player")));
         OTHItemList.SpeakingStone
             .set(new OTESpeakingStone(IDs + 75, "OTESpeakingStone", translateToLocal("ote.tn.speaking_stone")));
         AnimatedTooltipHandler

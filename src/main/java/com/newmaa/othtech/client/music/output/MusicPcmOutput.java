@@ -6,6 +6,8 @@ import static com.newmaa.othtech.client.music.engine.MusicScheduler.RATE;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Future;
 
+import com.newmaa.othtech.api.music.LoopMode;
+import com.newmaa.othtech.client.music.engine.LoopRenderer;
 import com.newmaa.othtech.client.music.engine.MusicEngine;
 import com.newmaa.othtech.client.radio.GameRadioOutput;
 
@@ -15,7 +17,8 @@ public final class MusicPcmOutput {
 
     public final GameRadioOutput output;
     private final Future<?> worker;
-    private final long initial, length;
+    private final long length;
+    private final LoopRenderer renderer;
     private volatile boolean finished;
     public volatile Exception error;
     public final float[] bands = new float[32];
@@ -24,25 +27,22 @@ public final class MusicPcmOutput {
     private int idle;
 
     public MusicPcmOutput(SoundSystem sound, MusicEngine engine, long from, ExecutorService audio) {
+        this(sound, engine, from, audio, LoopMode.NONE, 0, true);
+    }
+
+    public MusicPcmOutput(SoundSystem sound, MusicEngine engine, long from, ExecutorService audio, LoopMode loop,
+        long completed, boolean analyze) {
+        renderer = new LoopRenderer(engine, from, loop, completed);
         output = new GameRadioOutput(sound, 5);
-        initial = from;
         length = engine.schedule.length;
         worker = audio.submit(() -> {
             try {
-                engine.seek(from);
                 float[] buf = new float[2 * BLOCK];
                 byte[] bytes = new byte[4 * BLOCK];
                 long block = 0;
                 for (int n; !Thread.currentThread()
-                    .isInterrupted() && (n = engine.render(buf)) > 0;) {
-                    for (int i = 0; i < n; i++) {
-                        float f = Math.min(
-                            1,
-                            Math.min(block * BLOCK + i, engine.schedule.length - engine.position + n - i) / 441f);
-                        buf[2 * i] *= f;
-                        buf[2 * i + 1] *= f;
-                    }
-                    if ((block++ & 1) == 0) spectrum(buf);
+                    .isInterrupted() && (n = renderer.render(buf)) > 0;) {
+                    if (analyze && (block++ & 1) == 0) spectrum(buf);
                     MusicEngine.pcm(buf, n, bytes);
                     output.write(bytes, n * 4, RATE, 2);
                 }
@@ -73,15 +73,27 @@ public final class MusicPcmOutput {
         return output.ready();
     }
 
+    public boolean endedBeforeStart() {
+        return finished && !started && !output.ready();
+    }
+
+    public boolean lost() {
+        return !finished && idle >= 4;
+    }
+
     public long position() {
-        return Math.min(length, initial + played);
+        return renderer.position(played);
+    }
+
+    public long passes() {
+        return renderer.passes(played);
     }
 
     public boolean tick(float volume) {
         started |= output.update(volume);
         float ms = output.millisecondsPlayed();
         if (ms >= 0) {
-            played = Math.max(played, Math.round(ms * 44.1));
+            played = Math.max(played, Math.round(ms * (RATE / 1000.0)));
             idle = 0;
         } else if (started) idle++;
         if (!finished && idle > 40) error = new IllegalStateException("Lost music source");

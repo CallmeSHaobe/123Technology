@@ -37,8 +37,8 @@
     "category": "record",
     "sounds": [
       {
-        "name": "record.PRK_A",
-        "stream": "true"
+        "name": "Enqing",
+        "stream": true
       }
     ]
   },
@@ -48,51 +48,6 @@
       {
         "name": "Enqing",
         "stream": "false"
-      }
-    ]
-  },
-  "record.EVA_A": {
-    "category": "record",
-    "sounds": [
-      {
-        "name": "record.EVA_A",
-        "stream": "true"
-      }
-    ]
-  },
-  "record.EVA_B": {
-    "category": "record",
-    "sounds": [
-      {
-        "name": "record.EVA_B",
-        "stream": "true"
-      }
-    ]
-  },
-  "record.EVA_C": {
-    "category": "record",
-    "sounds": [
-      {
-        "name": "record.EVA_C",
-        "stream": "true"
-      }
-    ]
-  },
-  "record.NGG_U": {
-    "category": "record",
-    "sounds": [
-      {
-        "name": "record.NGG_U",
-        "stream": "true"
-      }
-    ]
-  },
-  "record.PRK_B": {
-    "category": "record",
-    "sounds": [
-      {
-        "name": "record.PRK_B",
-        "stream": "true"
       }
     ]
   }

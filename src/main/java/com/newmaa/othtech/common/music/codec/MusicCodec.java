@@ -20,14 +20,18 @@ public interface MusicCodec {
     static byte[] read(Path path) throws IOException {
         MusicCodecException.require(Files.size(path) <= MusicLimits.BYTES, "Music file exceeds 16 MiB");
         try (InputStream in = Files.newInputStream(path)) {
-            ByteArrayOutputStream out = new ByteArrayOutputStream();
-            byte[] buffer = new byte[8192];
-            for (int n; (n = in.read(buffer)) != -1;) {
-                MusicCodecException.require(out.size() + n <= MusicLimits.BYTES, "Music file exceeds 16 MiB");
-                out.write(buffer, 0, n);
-            }
-            return out.toByteArray();
+            return read(in);
         }
+    }
+
+    static byte[] read(InputStream in) throws IOException {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        byte[] buffer = new byte[8192];
+        for (int n; (n = in.read(buffer)) != -1;) {
+            MusicCodecException.require(out.size() + n <= MusicLimits.BYTES, "Music file exceeds 16 MiB");
+            out.write(buffer, 0, n);
+        }
+        return out.toByteArray();
     }
 
     static String digest(byte[] bytes) {

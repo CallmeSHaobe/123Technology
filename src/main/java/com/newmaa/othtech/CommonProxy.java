@@ -43,6 +43,7 @@ public class CommonProxy {
         new EntityLoader();
         AyanamiDialogueNetwork.register();
         com.newmaa.othtech.network.music.PortablePlayerNetwork.register();
+        com.newmaa.othtech.network.music.BroadcastNetwork.register();
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(new EventEvaPlugCrash());

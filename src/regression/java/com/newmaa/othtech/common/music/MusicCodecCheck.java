@@ -10,11 +10,16 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 import javax.sound.midi.MidiSystem;
 import javax.sound.midi.ShortMessage;
 import javax.sound.midi.Track;
 
+import com.newmaa.othtech.common.music.broadcast.BroadcastCatalog;
+import com.newmaa.othtech.common.music.broadcast.BroadcastClock;
+import com.newmaa.othtech.common.music.broadcast.BroadcastSong;
+import com.newmaa.othtech.common.music.broadcast.ScoreTransfer;
 import com.newmaa.othtech.common.music.codec.MusicCodec;
 import com.newmaa.othtech.common.music.codec.MusicCodecException;
 import com.newmaa.othtech.common.music.codec.json.MusicJsonCodec;
@@ -264,6 +269,69 @@ public final class MusicCodecCheck {
         Files.delete(root);
     }
 
+    private static void broadcast(MusicScore score) throws IOException {
+        BroadcastClock clock = new BroadcastClock();
+        clock.run(true, 0);
+        clock.run(false, 5000000000L);
+        check(clock.position(9000000000L) == 5000000, "paused clock");
+        clock.seek(800, 9000000000L);
+        clock.run(true, 10000000000L);
+        check(clock.position(10001000000L) == 1800, "resume offset");
+        check(
+            BroadcastClock.attenuation(8, 32) == 1 && BroadcastClock.attenuation(20, 32) == .5f
+                && BroadcastClock.attenuation(32, 32) == 0,
+            "distance gain");
+        Path root = Files.createTempDirectory("oth-public-check");
+        Path nbs = root.resolve("local.nbs"), side = root.resolve("local.json");
+        Files.write(nbs, NBS.encode(score.withEnhancement(null, null)));
+        Files.write(side, JSON.encode(score));
+        BroadcastSong song = BroadcastSong.read(new MusicEntry(nbs), true)
+            .forPublication();
+        byte[] wire = song.pack();
+        ScoreTransfer stream = new ScoreTransfer(song.id, wire.length);
+        try {
+            stream.accept(song.id, 1, wire);
+            throw new AssertionError("accepted reordered data");
+        } catch (IOException expected) {}
+        check(!stream.accept(song.id, 0, Arrays.copyOf(wire, 10)), "premature EOF");
+        check(stream.accept(song.id, 10, Arrays.copyOfRange(wire, 10, wire.length)), "missing EOF");
+        BroadcastSong copy = BroadcastSong.unpack(stream.data, song.id);
+        check(
+            copy.score.oth.events.size() == 2 && copy.tracks()
+                .size() == 1 && copy.score.metadata.source.isEmpty() && copy.forPublication().id.equals(song.id),
+            "publication");
+        try {
+            BroadcastSong.unpack(wire, "wrong");
+            throw new AssertionError("accepted invalid digest");
+        } catch (IOException expected) {}
+        BroadcastCatalog catalog = new BroadcastCatalog(root, ignored -> {});
+        catalog.scan();
+        UUID owner = UUID.randomUUID();
+        check(
+            catalog.publish(copy, owner, 1)
+                .equals("published"),
+            "upload");
+        catalog.scan();
+        check(
+            catalog.publish(copy, owner, 1)
+                .equals("duplicate") && catalog.rows.size() == 1,
+            "duplicate");
+        Path published = catalog.get(song.id).source.file;
+        Files.delete(side);
+        try {
+            catalog.publish(BroadcastSong.read(new MusicEntry(nbs), true), owner, 1);
+            throw new AssertionError("quota not enforced");
+        } catch (IOException expected) {}
+        Files.delete(published.resolveSibling(catalog.get(song.id).source.id + ".json"));
+        Files.delete(published);
+        Files.delete(published.getParent());
+        Files.delete(
+            published.getParent()
+                .getParent());
+        Files.delete(nbs);
+        Files.delete(root);
+    }
+
     private static void production(Path root) throws Exception {
         Track[] tracks = MidiSystem.getSequence(
             root.resolve("generate/EVA_B_Noteblock_V3.mid")
@@ -307,6 +375,7 @@ public final class MusicCodecCheck {
         versions();
         playbackCompatibility();
         library(enhanced());
+        broadcast(enhanced());
         if (args.length > 0 && !args[0].isEmpty()) production(Paths.get(args[0]));
         System.out.println("Music codec checks passed");
     }

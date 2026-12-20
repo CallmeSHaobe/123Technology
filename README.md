@@ -8,7 +8,7 @@
 ***
 ## 关于此Mod
 ***
-Release 提供谷歌生草语言包，不再附带唱片音乐包。唱片音频可由玩家通过资源包自行配置。
+Release 提供谷歌生草语言包，不再附带独立唱片音乐包。模组仅保留《攻击战》唱片，直接使用内置的 `Enqing.ogg`。
 
 项目代码采用 [GPLv3](LICENSE)。开发包、正式包和源码包中的 `META-INF/licenses/` 收录许可证全文及[第三方来源与素材说明](src/main/resources/META-INF/licenses/OTHT-NOTICE.txt)。
 维护者请参阅[开发文档索引](docs/README.md)和[许可证、第三方来源与发版检查](docs/license-compliance.md)。

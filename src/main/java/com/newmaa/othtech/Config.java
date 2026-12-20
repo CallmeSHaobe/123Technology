@@ -93,6 +93,37 @@ public class Config {
             "speaking_stone",
             false,
             "Client only. Allow multiplayer worlds to make this client load custom radio URLs. Enable only on trusted servers; URLs or redirects can contact services reachable from your network.");
+        allowFreeMusicUploads = configuration.getBoolean(
+            "allowFreeUploads",
+            "music_broadcast",
+            false,
+            "Server: allow all nearby players to publish scores. False restricts publishing to operators and the single-player owner.");
+        musicUploadLimit = configuration.getInt(
+            "uploadsPerPlayer",
+            "music_broadcast",
+            16,
+            0,
+            256,
+            "Server: maximum published songs per player. Zero disables all uploads, including operators.");
+        allowMusicTransfer = configuration.getBoolean(
+            "serveScores",
+            "music_broadcast",
+            true,
+            "Server: allow nearby listeners to request temporary playback copies of active scores.");
+        receiveMusicScores = configuration.getBoolean(
+            "receiveScores",
+            "music_broadcast",
+            true,
+            "Client: request missing scores for local synthesis. Never installs files in the private library.");
+        broadcastVolume = configuration.getInt(
+            "volume",
+            "music_broadcast",
+            100,
+            0,
+            100,
+            "Client: public player volume in percent. Zero disables listening.");
+        broadcastLabels = configuration
+            .getBoolean("labels", "music_broadcast", true, "Client: show public player titles.");
         orbitalEntanglementLaunchEUt = readEntanglementEUt(
             configuration,
             "orbitalEntanglementLaunchEUt",
@@ -150,6 +181,8 @@ public class Config {
     public static String speakingStoneFfmpeg = "";
     public static String speakingStoneStream = DEFAULT_RADIO_STREAM;
     public static boolean speakingStoneAllowServerUrls;
+    public static boolean allowFreeMusicUploads, allowMusicTransfer, receiveMusicScores, broadcastLabels;
+    public static int musicUploadLimit, broadcastVolume;
     public static boolean renderDeepSeikoRiceBowl = true;
     public static boolean renderFullVoidNexusPreview = false;
     public static boolean DEFAULT_BATCH_MODE = false;

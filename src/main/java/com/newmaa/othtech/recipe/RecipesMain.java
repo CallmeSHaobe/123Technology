@@ -653,18 +653,10 @@ public class RecipesMain implements IRecipePool {
             OTHItemList.WoodFusion.get(1),
             new Object[] { "AAA", "ABA", "AAA", 'A', new ItemStack(Blocks.log, 1, 0), 'B',
                 RecipeStacks.exact(1, ItemList.Hull_Bronze_Bricks) });
-        // Records
+        // Attack record
         GTValues.RA.stdBuilder()
             .itemInputs(new ItemStack(Items.gold_ingot, 1), GTUtility.getIntegratedCircuit(1))
             .itemOutputs(new ItemStack(ItemLoader.RecordPRKA, 1))
-
-            .duration(1949 * 20)
-            .eut(123)
-            .addTo(RecipeMaps.laserEngraverRecipes);
-        GTValues.RA.stdBuilder()
-            .itemInputs(new ItemStack(Items.gold_ingot, 1), GTUtility.getIntegratedCircuit(2))
-            .itemOutputs(new ItemStack(ItemLoader.RecordPRKB, 1))
-
             .duration(1949 * 20)
             .eut(123)
             .addTo(RecipeMaps.laserEngraverRecipes);
@@ -743,24 +735,6 @@ public class RecipesMain implements IRecipePool {
             .itemOutputs(RecipeStacks.exact(1, ItemList.ZPM))
             .duration(100 * 20)
             .eut(TierEU.UHV)
-            .addTo(assemblerRecipes);
-        // Record EVA
-        GTValues.RA.stdBuilder()
-            .itemInputsUnsafe(GTUtility.getIntegratedCircuit(17), new ItemStack(Items.diamond, 3))
-            .fluidInputs(BWLiquids.LCL.getFluidOrGas(1000))
-            .itemOutputs(
-                new ItemStack(ItemLoader.RecordEVAA, 1),
-                new ItemStack(ItemLoader.RecordEVAB, 1),
-                new ItemStack(ItemLoader.RecordEVAC, 1))
-            .duration(20)
-            .eut(30)
-            .addTo(assemblerRecipes);
-        // Record Never gonna give you up
-        GTValues.RA.stdBuilder()
-            .itemOutputs(new ItemStack(ItemLoader.RecordNGGU))
-            .itemInputsUnsafe(GTUtility.getIntegratedCircuit(17), new ItemStack(ItemLoader.itemLeekBox))
-            .duration(20)
-            .eut(114)
             .addTo(assemblerRecipes);
         // MISA FACTORY
         GTValues.RA.stdBuilder()
@@ -1910,6 +1884,19 @@ public class RecipesMain implements IRecipePool {
             .itemOutputs(OTHItemList.PortableMusicPlayer.get(1))
             .duration(5 * SECONDS)
             .eut(30)
+            .addTo(assemblerRecipes);
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                GTUtility.getIntegratedCircuit(19),
+                ItemList.Hull_MV.get(1),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.MV, 2L),
+                ItemList.Emitter_MV.get(1),
+                ItemList.Sensor_MV.get(1),
+                new ItemStack(Blocks.noteblock, 4),
+                new ItemStack(Blocks.jukebox))
+            .itemOutputs(OTHItemList.RedstoneMusicPlayer.get(1))
+            .duration(10 * SECONDS)
+            .eut(120)
             .addTo(assemblerRecipes);
         // NASA Hatch
         // Schematic chip hatch: crafted in a standard assembler, not in the NASA workshop.

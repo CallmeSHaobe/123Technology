@@ -13,11 +13,15 @@ The texture models/error_block_0.png matches Angelica 2.2.43's
 assets/angelica/textures/blocks/error_block_0.png.
 Upstream: https://github.com/GTNewHorizons/Angelica
 
-Record audio is supplied separately by players. The mod also includes
-machine sounds and background audio, including Enqing.ogg (Attack) and
-music/komm_susser_tod.ogg (Komm, suesser Tod - Note Block Cover IV.1).
-The arrangement uses Minecraft note block samples, including Java Edition
-26.1 trumpet and weathered trumpet sounds. It is not the original recording.
+The Attack record (Pochonbo Electronic Ensemble) and the Sun Factory
+share the bundled recording sounds/Enqing.ogg.
+
+Komm, suesser Tod - OTH Note Block Cover IV.1:
+The Ross theme is performed from scores/ross/komm_susser_tod.nbs and its
+matching .json using locally available instruments. This release includes
+the note block arrangement, not a recording of the song or the instrument
+samples used to perform it.
+See NBS-NOTICE.txt for the distinction between software and music rights.
 
 The project code license does not grant rights to third-party artwork,
 compositions, recordings or trademarks. These credits identify sources;

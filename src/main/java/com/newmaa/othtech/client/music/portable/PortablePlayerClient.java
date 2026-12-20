@@ -8,13 +8,10 @@ import static com.newmaa.othtech.network.music.PortablePlayerNetwork.START;
 import static com.newmaa.othtech.network.music.PortablePlayerNetwork.STOP;
 import static com.newmaa.othtech.network.music.PortablePlayerNetwork.send;
 
-import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -28,12 +25,8 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import java.util.concurrent.FutureTask;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.audio.SoundCategory;
@@ -42,13 +35,13 @@ import net.minecraft.client.resources.IResourceManager;
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.ResourceLocation;
 
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.client.music.engine.MusicEngine;
 import com.newmaa.othtech.client.music.engine.MusicScheduler;
 import com.newmaa.othtech.client.music.output.BackgroundMusicDucker;
 import com.newmaa.othtech.client.music.output.MusicPcmOutput;
+import com.newmaa.othtech.client.music.resource.ClientSamples;
 import com.newmaa.othtech.client.music.sample.InstrumentSample;
 import com.newmaa.othtech.client.music.sample.SampleBank;
 import com.newmaa.othtech.client.music.sample.SampleResolver;
@@ -102,7 +95,7 @@ public final class PortablePlayerClient {
     private MusicPcmOutput preview;
     private String pendingSong;
     private String side = "";
-    private Map<String, byte[]> resources = Collections.emptyMap();
+    private final ClientSamples samples = new ClientSamples(dir, () -> settings.assets, downloader, tasks);
     private double fade = 1;
     private Runnable afterFade;
     MusicScore score;
@@ -149,7 +142,7 @@ public final class PortablePlayerClient {
         }
     }
 
-    private static ExecutorService worker(String name) {
+    static ExecutorService worker(String name) {
         return Executors.newSingleThreadExecutor(r -> {
             Thread t = new Thread(r, "OTH music " + name);
             t.setDaemon(true);
@@ -165,7 +158,7 @@ public final class PortablePlayerClient {
         config = path;
     }
 
-    public static void install() {
+    public static ClientSamples install() {
         instance = new PortablePlayerClient();
         FMLCommonHandler.instance()
             .bus()
@@ -174,6 +167,7 @@ public final class PortablePlayerClient {
         IResourceManager manager = instance.mc.getResourceManager();
         if (manager instanceof IReloadableResourceManager) ((IReloadableResourceManager) manager)
             .registerReloadListener(m -> { if (instance.initialized) instance.tasks.add(instance::reload); });
+        return instance.samples;
     }
 
     private PortablePlayerClient() {
@@ -213,7 +207,6 @@ public final class PortablePlayerClient {
         missingTicks = 0;
         if (!initialized) {
             initialized = true;
-            capture();
             refresh();
             if (action == OPEN && !prefs.selected.isEmpty()) select(prefs.selected, false);
         }
@@ -226,67 +219,14 @@ public final class PortablePlayerClient {
         return GameRadioOutput.current(mc.getSoundHandler());
     }
 
-    private byte[] readSound(String domain, String path) throws IOException {
-        try (InputStream in = mc.getResourceManager()
-            .getResource(new ResourceLocation(domain, path))
-            .getInputStream()) {
-            ByteArrayOutputStream bytes = new ByteArrayOutputStream();
-            byte[] block = new byte[8192];
-            for (int k; (k = in.read(block)) != -1;) {
-                if (bytes.size() + k > 524288) throw new IOException("Oversized resource");
-                bytes.write(block, 0, k);
-            }
-            return bytes.toByteArray();
-        }
-    }
-
-    private void capture() {
-        Map<String, byte[]> map = new HashMap<>();
-        for (int i = 0; i < 20; i++)
-            for (String domain : new String[] { "minecraft", "minecraft_1.21.10", "etfuturum" }) {
-                String path = "sounds/note/" + SampleResolver.name(i) + ".ogg";
-                try {
-                    map.put(domain + ":" + path, readSound(domain, path));
-                } catch (IOException | RuntimeException ignored) {
-                    map.put(domain + ":" + path, null);
-                }
-            }
-        resources = map;
-    }
-
-    private SampleResolver resolver() {
-        Map<String, byte[]> snapshot = resources;
-        Path assets = null;
-        try {
-            if (!settings.assets.trim()
-                .isEmpty()) assets = Paths.get(settings.assets);
-        } catch (InvalidPathException e) {
-            warn(e.toString());
-        }
-        return new SampleResolver(dir.resolve("instruments"), assets, (domain, path) -> {
-            String key = domain + ":" + path;
-            if (snapshot.containsKey(key)) return snapshot.get(key);
-            // Custom paths are discovered on the worker, but resource packs belong to the client thread.
-            FutureTask<byte[]> read = new FutureTask<>(() -> snapshot == resources ? readSound(domain, path) : null);
-            tasks.add(read);
-            try {
-                return read.get(2, TimeUnit.SECONDS);
-            } catch (InterruptedException e) {
-                Thread.currentThread()
-                    .interrupt();
-                throw new IOException(e);
-            } catch (ExecutionException | TimeoutException e) {
-                throw new IOException(e);
-            } finally {
-                read.cancel(false);
-            }
-        }, downloader);
+    SampleResolver resolver() {
+        return samples.resolver();
     }
 
     void reload() {
         boolean resume = playing || pcm != null || loading && resumeOnLoad;
         stop(false);
-        capture();
+        samples.invalidate();
         refresh();
         if (!prefs.selected.isEmpty()) select(prefs.selected, resume);
     }
@@ -596,7 +536,7 @@ public final class PortablePlayerClient {
                     engine = null;
                     score = null;
                     bank = null;
-                    resources = Collections.emptyMap();
+                    samples.invalidate();
                     songs.clear();
                 }
                 disconnected = false;
@@ -670,7 +610,7 @@ public final class PortablePlayerClient {
             closePreview();
             message = "failed";
         } finally {
-            BackgroundMusicDucker.update(mc, playing && !paused, settings.duck);
+            BackgroundMusicDucker.update(mc, playing && !paused || BroadcastClient.audible(), settings.duck);
         }
     }
 }

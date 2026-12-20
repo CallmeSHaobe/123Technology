@@ -95,6 +95,10 @@ public final class GameRadioOutput {
         return stream.ready();
     }
 
+    public void playbackRate(float ratio) {
+        if (attached) system.setPitch(name, Math.max(.995f, Math.min(1.005f, ratio)));
+    }
+
     public int buffered() {
         return stream.buffered();
     }

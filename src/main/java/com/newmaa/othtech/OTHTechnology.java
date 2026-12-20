@@ -193,6 +193,19 @@ public class OTHTechnology {
     public void remapLegacyRegistrations(FMLMissingMappingsEvent event) {
         String legacyPrefix = LEGACY_MODID + ":";
         for (FMLMissingMappingsEvent.MissingMapping mapping : event.getAll()) {
+            if (mapping.type == Type.ITEM
+                && (mapping.name.startsWith(MODID + ":") || mapping.name.startsWith(legacyPrefix))) {
+                // Retired records have no replacement, under either spelling of the mod ID.
+                switch (mapping.name.substring(mapping.name.indexOf(':') + 1)) {
+                    case "runningHorse":
+                    case "EVAA":
+                    case "EVAB":
+                    case "EVAC":
+                    case "NGGU":
+                        mapping.ignore();
+                        continue;
+                }
+            }
             if ((MODID + ":speaking_stone_vanilla").equals(mapping.name)) {
                 // The temporary comparison block is intentionally removed; do not block world loading for it.
                 mapping.ignore();
@@ -274,11 +287,13 @@ public class OTHTechnology {
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
         proxy.serverStarting(event);
+        com.newmaa.othtech.network.music.BroadcastNetwork.start();
         AyanamiDialogue.start(event.getServer());
     }
 
     @Mod.EventHandler
     public void serverStopping(FMLServerStoppingEvent event) {
+        com.newmaa.othtech.network.music.BroadcastNetwork.stop();
         AyanamiDialogue.stop();
     }
 

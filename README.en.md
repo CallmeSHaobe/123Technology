@@ -8,7 +8,7 @@
 
 ## About the Mod
 
-[GitHub Releases](../../releases) include the deliberately garbled Chinese translation pack. Record audio is no longer distributed as a music pack. Players can supply their own tracks through a resource pack.
+[GitHub Releases](../../releases) include the deliberately garbled Chinese translation pack but no separate music pack. The mod's only remaining record, Attack, plays the bundled `Enqing.ogg`.
 
 The project code is licensed under [GPLv3](LICENSE). Development, release and source JARs include the license texts and [third-party and asset notices](src/main/resources/META-INF/licenses/OTHT-NOTICE.txt) under `META-INF/licenses/`.
 See the [developer documentation](docs/README.md) and [license inventory and release checklist](docs/license-compliance.md) (both in Chinese).

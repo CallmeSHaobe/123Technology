@@ -1,0 +1,21 @@
+123Technology - Note Block Song (.nbs) compatibility and music rights
+
+123Technology implements the published NBS format in Java. The OTH JSON
+extensions and playback engine are part of 123Technology. This project is
+not affiliated with or endorsed by OpenNBS and does not bundle its editor.
+
+Format specification: https://noteblock.studio/nbs
+Editor: Open Note Block Studio, Copyright (c) 2024 OpenNBS
+Editor license: MIT, https://github.com/OpenNBS/NoteBlockStudio/blob/main/LICENSE
+
+Neither the editor's MIT license nor the 123Technology code license grants
+permission to redistribute third-party compositions, arrangements, scores,
+recordings or instrument samples. Converting a score to NBS or OTH JSON,
+rendering it to audio or crediting its author does not grant those rights.
+
+Players should check that they may upload a score before submitting it.
+Server operators should check that they may play and share each work.
+When score delivery is enabled, listeners may receive the complete NBS
+score and its matching OTH JSON, not just playback instructions.
+
+For audio credits, see ASSETS-NOTICE.txt.
