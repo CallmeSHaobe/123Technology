@@ -19,6 +19,7 @@ import com.newmaa.othtech.common.item.itemFoods.ItemZhangww;
 import com.newmaa.othtech.common.item.itemMisc.ItemComputeCenter;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoToken;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoTokenSilver;
+import com.newmaa.othtech.common.item.itemMisc.ItemPortableMusicPlayer;
 import com.newmaa.othtech.common.item.itemMisc.ItemPsionicStabilizer;
 import com.newmaa.othtech.common.item.itemMisc.ItemRiceSingularity;
 import com.newmaa.othtech.common.item.itemMisc.ItemSpacetimeCoolingCore;
@@ -50,11 +51,6 @@ public class ItemLoader {
     public static Item itemPositronCannon = new ItemPositronCannon();
     public static Item itemTST = new ItemTST();
     public static Item RecordPRKA = new ItemRecord("PRK_A");
-    public static Item RecordPRKB = new ItemRecord("PRK_B");
-    public static Item RecordEVAA = new ItemRecord("EVA_A");
-    public static Item RecordEVAB = new ItemRecord("EVA_B");
-    public static Item RecordEVAC = new ItemRecord("EVA_C");
-    public static Item RecordNGGU = new ItemRecord("NGG_U");
     public static Item itemBrain = new ItemBrain();
     public static Item itemHelmTallHatLaodeng = new ItemHelmTallHatLaodeng(DIAMOND, 0, "HelmTallHatLaodeng");
     public static Item itemWhiteRice = new ItemWhiteRice();
@@ -106,17 +102,14 @@ public class ItemLoader {
         OTHItemList.LeekBox.set(registryAndCallback(itemLeekBox, "itemLeekBox"));
         OTHItemList.NukeThrowable.set(registryAndCallback(itemNukeThrowable, "itemNukeThrowable"));
         OTHItemList.PositronCannon.set(registryAndCallback(itemPositronCannon, "itemPositronCannon"));
+        OTHItemList.PortableMusicPlayer
+            .set(registryAndCallback(new ItemPortableMusicPlayer(), "itemPortableMusicPlayer"));
         OTHItemList.Longinus.set(registryAndCallback(new ItemLonginus(), ItemLonginus.REGISTRY_NAME));
         if (Loader.isModLoaded("etfuturum")) {
             OTHItemList.PoweredElytra
                 .set(registryAndCallback(new ItemPoweredElytra(), ItemPoweredElytra.REGISTRY_NAME));
         }
         OTHItemList.RecordPRKA.set(registryAndCallback(RecordPRKA, "attackingBattle"));
-        OTHItemList.RecordPRKB.set(registryAndCallback(RecordPRKB, "runningHorse"));
-        OTHItemList.RecordEVAA.set(registryAndCallback(RecordEVAA, "EVAA"));
-        OTHItemList.RecordEVAB.set(registryAndCallback(RecordEVAB, "EVAB"));
-        OTHItemList.RecordEVAC.set(registryAndCallback(RecordEVAC, "EVAC"));
-        OTHItemList.RecordNGGU.set(registryAndCallback(RecordNGGU, "NGGU"));
         OTHItemList.itemTST.set(registryAndCallback(itemTST, "itemTST"));
         OTHItemList.Brains.set(registryAndCallback(itemBrain, "BrainsHuman"));
         OTHItemList.Tallhat.set(registryAndCallback(itemHelmTallHatLaodeng, "HelmTallHatLaodeng"));

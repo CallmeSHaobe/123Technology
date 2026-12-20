@@ -1,12 +1,12 @@
 package com.newmaa.othtech.machine.machineclass.blacksun;
 
+import static com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunMath.*;
+
 import java.math.BigInteger;
 import java.util.Arrays;
 
 import com.newmaa.othtech.client.effects.BlackSunAnimationCheck;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.BreedingBatch;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.BreedingRequest;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunMath.SiphonLoad;
+import com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunMath;
 
 public final class BlackSunCheck {
 
@@ -19,46 +19,45 @@ public final class BlackSunCheck {
     public static void main(String[] args) {
         BigInteger large = BigInteger.valueOf(2147483640L)
             .multiply(BigInteger.valueOf(12288L * 1024 * 1024 * 20));
-        if (!large.equals(BlackSunMath.siphon(1, 1024, false)) || large.bitLength() < 64) throw new AssertionError();
-        if (BlackSunMath.siphon(1, 1024, true)
-            .compareTo(large) >= 0) throw new AssertionError();
+        if (!large.equals(siphon(1, 1024, false)) || large.bitLength() < 64) throw new AssertionError();
+        if (siphon(1, 1024, true).compareTo(large) >= 0) throw new AssertionError();
         if (!BigInteger.valueOf(2147483640L * 768 * 20)
-            .equals(BlackSunMath.siphon(0, 1, false))) throw new AssertionError();
-        near(1000, BlackSunMath.marginal(1000));
-        near(5500, BlackSunMath.marginal(10000));
-        near(23500, BlackSunMath.marginal(100000));
-        near(68500, BlackSunMath.marginal(1000000));
-        near(98500, BlackSunMath.production(1, 1000000000000L, 6, 3, 0));
-        near(25000, BlackSunMath.production(1, 1000000000000L, 6, 3, 264600000));
-        near(0, BlackSunMath.mediumCost(1000, 0, 3));
-        near(750, BlackSunMath.mediumCost(1000, 6, 3));
-        near(1.24, BlackSunMath.exponent(1, 512));
-        near(1.40, BlackSunMath.exponent(2, 1600));
-        if (BlackSunMath.exponent(2, 1599.99) >= 1.36) throw new AssertionError();
+            .equals(siphon(0, 1, false))) throw new AssertionError();
+        near(1000, marginal(1000));
+        near(5500, marginal(10000));
+        near(23500, marginal(100000));
+        near(68500, marginal(1000000));
+        near(98500, production(1, 1000000000000L, 6, 3, 0));
+        near(25000, production(1, 1000000000000L, 6, 3, 264600000));
+        near(0, mediumCost(1000, 0, 3));
+        near(750, mediumCost(1000, 6, 3));
+        near(1.24, exponent(1, 512));
+        near(1.40, exponent(2, 1600));
+        if (exponent(2, 1599.99) >= 1.36) throw new AssertionError();
         double[] masses = { 0, 1, 64, 512, 1600 };
         double[] lives = { 0, 1800, 21600, 64800, 172800 };
         for (int i = 0; i < masses.length; i++) {
-            near(lives[i], BlackSunMath.life(masses[i]));
-            near(masses[i], BlackSunMath.decay(1600, 172800 - lives[i]));
+            near(lives[i], life(masses[i]));
+            near(masses[i], decay(1600, 172800 - lives[i]));
         }
         double mass = 1600;
         for (int i = 1; i <= 34560; i++) {
-            mass = BlackSunMath.decay(mass, 5);
-            near(172800 - i * 5, BlackSunMath.life(mass));
+            mass = decay(mass, 5);
+            near(172800 - i * 5, life(mass));
         }
-        near(64, BlackSunMath.grow(1, 0, 24 * 3600));
-        near(512, BlackSunMath.grow(64, 1, 48 * 3600));
-        near(1600, BlackSunMath.grow(512, 2, 96 * 3600));
-        near(64, BlackSunMath.grow(1, 0, 168 * 3600));
-        near(1600, BlackSunMath.grow(1, 2, 32 * 315 * 60));
+        near(64, grow(1, 0, 24 * 3600));
+        near(512, grow(64, 1, 48 * 3600));
+        near(1600, grow(512, 2, 96 * 3600));
+        near(64, grow(1, 0, 168 * 3600));
+        near(1600, grow(1, 2, 32 * 315 * 60));
         for (int d = 1; d <= 10; d++) {
-            long r = BlackSunMath.reserve(d);
-            near(d, BlackSunMath.depth(r, 1));
-            near(d - 1, BlackSunMath.depth(r - 1, 1));
-            near(Math.min(d, 6), BlackSunMath.depth(r, 0));
+            long r = reserve(d);
+            near(d, depth(r, 1));
+            near(d - 1, depth(r - 1, 1));
+            near(Math.min(d, 6), depth(r, 0));
         }
         int[] prices = { 1, 8, 512, 512, 1024, 256, 512, 1024, 2048, 4096, 8192 };
-        if (!Arrays.equals(prices, BlackSunMath.HALF_V)) throw new AssertionError();
+        if (!Arrays.equals(prices, HALF_V)) throw new AssertionError();
         checkSiphonLoad();
         checkBreeding();
         checkMixedOutput();
@@ -70,10 +69,10 @@ public final class BlackSunCheck {
     }
 
     private static void checkBreeding() {
-        near(3.5e12, BlackSunMath.excitation(0, 1000000, 1));
-        near(2.1e13, BlackSunMath.excitation(0, 1000000, 4));
-        near(5.120e18 + BlackSunMath.restraint(1000000000000L), BlackSunMath.excitation(1, 1000000000000L, 64));
-        near(2 * Math.sqrt(2), (BlackSunMath.excitation(1, 1000000, 2) - 1e12) / 1e13);
+        near(3.5e12, excitation(0, 1000000, 1));
+        near(2.1e13, excitation(0, 1000000, 4));
+        near(5.120e18 + restraint(1000000000000L), excitation(1, 1000000000000L, 64));
+        near(2 * Math.sqrt(2), (excitation(1, 1000000, 2) - 1e12) / 1e13);
 
         BreedingRequest request = new BreedingRequest();
         request.tier = 1;
@@ -92,7 +91,7 @@ public final class BlackSunCheck {
         near(0, request.select(6, true, (a, b) -> true).log);
         request.fullRoom = 2000000;
         request.live = 1000000000000L;
-        request.fatigue = BlackSunMath.BOOSTED_FATIGUE;
+        request.fatigue = BOOSTED_FATIGUE;
         request.medium = 3;
         request.mediumAvailable = 100000;
         batch = request.select(6, true, (a, b) -> true);
@@ -229,7 +228,7 @@ public final class BlackSunCheck {
     }
 
     private static void checkChambers() {
-        BlackSunMath.Chambers chambers = new BlackSunMath.Chambers();
+        Chambers chambers = new Chambers();
         long cap = 1000000000000L;
         for (int count = 1; count <= 16; count++) {
             for (long stock : new long[] { 1, 15, 17, cap - 1, cap }) {
@@ -257,13 +256,13 @@ public final class BlackSunCheck {
         int phase = 0;
         long first = 0;
         for (int i = 0; i < 1000; i++) {
-            BlackSunMath.Blend b = new BlackSunMath.Blend(new int[] { 1, 1 }, phase);
+            Blend b = new Blend(new int[] { 1, 1 }, phase);
             phase = b.allocate(1);
             first += b.used[0];
             near(1, b.used[0] + b.used[1]);
         }
         near(500, first);
-        BlackSunMath.Blend b = new BlackSunMath.Blend(new int[] { 1 }, 0);
+        Blend b = new Blend(new int[] { 1 }, 0);
         near(219, b.fit(1250, new long[] { 1250 }, 10, 0, 1));
         near(1095, b.residue(0, 1));
         near(200, b.fit(1250, new long[] { 1250 }, 10, 95, 1));
@@ -272,29 +271,29 @@ public final class BlackSunCheck {
         // Start on LCL. A partial tank must fit the next whole litre, not the average mix.
         int[] weights = { 1, 0, 0, 0, 0, 0, 1 };
         long[] supply = { 1, 0, 0, 0, 0, 0, 1 };
-        BlackSunMath.Blend lcl = new BlackSunMath.Blend(weights, 1);
+        Blend lcl = new Blend(weights, 1);
         near(0, lcl.fit(1, supply, 15, 0, 16));
         near(1, lcl.fit(1, supply, 16, 0, 16));
         near(1600, lcl.residue(0, 16));
-        near(1, new BlackSunMath.Blend(weights, 0).fit(1, supply, 1, 95, 16));
+        near(1, new Blend(weights, 0).fit(1, supply, 1, 95, 16));
     }
 
     private static void checkMixedOutput() {
         // Filling the 128k cache first and topping up from the 64k tank would strand 32k.
         long[] tanks = { 32000, 64000 };
-        int mask = BlackSunMath.assignOutputTanks(160000, 64000, 128000, tanks);
+        int mask = assignOutputTanks(160000, 64000, 128000, tanks);
         if (mask != 0 && mask != 2) throw new AssertionError("32k tank must serve the 160k output");
-        int reversed = BlackSunMath.assignOutputTanks(64000, 160000, 128000, tanks);
+        int reversed = assignOutputTanks(64000, 160000, 128000, tanks);
         if (reversed != 1 && reversed != 3) throw new AssertionError("Reversed outputs must still fit");
-        near(-1, BlackSunMath.assignOutputTanks(160000, 64000, 127999, tanks));
-        near(-1, BlackSunMath.assignOutputTanks(48000, 48000, 0, tanks));
+        near(-1, assignOutputTanks(160000, 64000, 127999, tanks));
+        near(-1, assignOutputTanks(48000, 48000, 0, tanks));
         for (int pct = 0; pct <= 100; pct += 10) {
             for (boolean automatic : new boolean[] { true, false }) {
                 int normal = 0, stable = 0;
                 long half = 0, full = 0;
                 // UXV, one litre of seed, 1x excitation. Every second earns only one half-equivalent.
                 for (int i = 1; i <= 160; i++) {
-                    BlackSunMath.Split s = new BlackSunMath.Split(1, pct, normal, stable, 100, 100, 100, automatic);
+                    Split s = new Split(1, pct, normal, stable, 100, 100, 100, automatic);
                     normal = s.normalCarry;
                     stable = s.stableCarry;
                     half += s.normal;
@@ -314,13 +313,13 @@ public final class BlackSunCheck {
     private static void checkPause() {
         for (int interval : new int[] { 20, 100 }) {
             for (int elapsed : new int[] { 0, 1, interval / 2, interval - 1, interval }) {
-                BlackSunMath.CycleClock paid = new BlackSunMath.CycleClock();
+                CycleClock paid = new CycleClock();
                 paid.start(true, interval);
                 for (int i = 0; i < elapsed; i++) paid.advance(true, interval);
                 for (int i = 1; i < interval; i++) {
                     if (paid.advance(false, interval)) throw new AssertionError("Early maintenance");
                 }
-                BlackSunMath.CycleClock restored = new BlackSunMath.CycleClock();
+                CycleClock restored = new CycleClock();
                 restored.restore(interval, true, paid.remaining(), paid.retry(), paid.paused());
                 if (!restored.advance(false, interval)) throw new AssertionError("Missed maintenance");
                 near(0, restored.paused());
@@ -331,7 +330,7 @@ public final class BlackSunCheck {
                 }
                 if (!restored.ready(true)) throw new AssertionError("Late restart");
             }
-            BlackSunMath.CycleClock legacy = new BlackSunMath.CycleClock();
+            CycleClock legacy = new CycleClock();
             legacy.restore(interval, false, interval, null, interval - 1);
             near(0, legacy.remaining());
             for (int i = 0; i < interval; i++) {
@@ -346,7 +345,7 @@ public final class BlackSunCheck {
             near(0, legacy.retry());
             near(interval - 1, legacy.paused());
         }
-        BlackSunMath.CycleClock clock = new BlackSunMath.CycleClock();
+        CycleClock clock = new BlackSunMath.CycleClock();
         clock.start(true, 100);
         for (int i = 0; i < 37; i++) clock.advance(true, 100);
         int services = 0;

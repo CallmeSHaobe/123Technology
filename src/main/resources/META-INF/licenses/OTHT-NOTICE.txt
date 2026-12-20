@@ -19,5 +19,6 @@ the licenses of the original components:
   TST-NOTICE.txt      Twist Space Technology recipes and machine code
   JAADec-NOTICE.txt   Relocated AAC decoder
   ASSETS-NOTICE.txt   Models, textures and audio
+  NBS-NOTICE.txt      NBS format compatibility and music sharing rights
 
 Upstream names identify their respective projects and do not imply endorsement.

@@ -56,7 +56,7 @@ public class ItemPositronCannon extends Item implements ISpecialElectricItem {
 
     @Override
     public int getTier(ItemStack stack) {
-        return 8;
+        return 7;
     }
 
     @Override

@@ -18,6 +18,6 @@ public final class WorldProviderCentralDogma extends WorldProviderUnderground {
 
     @Override
     public String getSaveFolder() {
-        return "OTH-CentralDogma";
+        return "DIM12323";
     }
 }

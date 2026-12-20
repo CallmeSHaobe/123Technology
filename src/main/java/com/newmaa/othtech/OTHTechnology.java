@@ -39,13 +39,14 @@ import com.newmaa.othtech.common.dimensions.antimonia.AntimoniaUndergroundFluids
 import com.newmaa.othtech.common.dimensions.gtoregen.VisualProspectingOreVeinBridge;
 import com.newmaa.othtech.common.dimensions.ross123b.Ross123bUndergroundFluids;
 import com.newmaa.othtech.common.item.ItemLoader;
+import com.newmaa.othtech.common.machine.MachineLoader;
+import com.newmaa.othtech.common.machine.machineclass.OTHMobHandlerLoader;
 import com.newmaa.othtech.common.materials.MaterialsLoader;
 import com.newmaa.othtech.common.materials.OTHMaterials;
+import com.newmaa.othtech.common.music.registry.MusicLibrary;
 import com.newmaa.othtech.common.recipemap.NEIRecipeMaps;
 import com.newmaa.othtech.event.EventPlayerDied;
 import com.newmaa.othtech.event.EventWorldLoad;
-import com.newmaa.othtech.machine.MachineLoader;
-import com.newmaa.othtech.machine.machineclass.OTHMobHandlerLoader;
 import com.newmaa.othtech.quest.QuestLoader;
 import com.newmaa.othtech.recipe.RecipeLoader;
 import com.newmaa.othtech.recipe.RecipesBee;
@@ -107,6 +108,7 @@ public class OTHTechnology {
 
     public static final String modDescription = "123";
     public static final Logger LOG = LogManager.getLogger(MODID);
+    public static final MusicLibrary MUSIC = new MusicLibrary(message -> LOG.warn(message));
     public static final boolean isInDevMode = false;
 
     @Mod.Instance(MODID)
@@ -123,6 +125,9 @@ public class OTHTechnology {
 
     @Mod.EventHandler
     public void preInit(FMLPreInitializationEvent event) {
+        MUSIC.initialize(
+            event.getModConfigurationDirectory()
+                .toPath());
         OTHDimensionIntegration.registerNEIDimension();
         OTHDimensionIntegration.scheduleOreVeinRegistration();
         if (GregTechAPI.sGTCompleteLoad != null) {
@@ -188,6 +193,19 @@ public class OTHTechnology {
     public void remapLegacyRegistrations(FMLMissingMappingsEvent event) {
         String legacyPrefix = LEGACY_MODID + ":";
         for (FMLMissingMappingsEvent.MissingMapping mapping : event.getAll()) {
+            if (mapping.type == Type.ITEM
+                && (mapping.name.startsWith(MODID + ":") || mapping.name.startsWith(legacyPrefix))) {
+                // Retired records have no replacement, under either spelling of the mod ID.
+                switch (mapping.name.substring(mapping.name.indexOf(':') + 1)) {
+                    case "runningHorse":
+                    case "EVAA":
+                    case "EVAB":
+                    case "EVAC":
+                    case "NGGU":
+                        mapping.ignore();
+                        continue;
+                }
+            }
             if ((MODID + ":speaking_stone_vanilla").equals(mapping.name)) {
                 // The temporary comparison block is intentionally removed; do not block world loading for it.
                 mapping.ignore();
@@ -269,11 +287,13 @@ public class OTHTechnology {
     @Mod.EventHandler
     public void serverStarting(FMLServerStartingEvent event) {
         proxy.serverStarting(event);
+        com.newmaa.othtech.network.music.BroadcastNetwork.start();
         AyanamiDialogue.start(event.getServer());
     }
 
     @Mod.EventHandler
     public void serverStopping(FMLServerStoppingEvent event) {
+        com.newmaa.othtech.network.music.BroadcastNetwork.stop();
         AyanamiDialogue.stop();
     }
 

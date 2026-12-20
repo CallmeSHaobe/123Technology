@@ -14,7 +14,7 @@ import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 
-import com.newmaa.othtech.machine.single.SpeakingStonePreset;
+import com.newmaa.othtech.common.machine.single.SpeakingStonePreset;
 
 import paulscode.sound.ICodec;
 import paulscode.sound.SoundBuffer;
@@ -162,6 +162,15 @@ public final class RadioDecoderCheck {
         }
         blockedWrite.get(1, TimeUnit.SECONDS);
         require(codec.read() == null && codec.endOfStream(), "closed stream stops producing audio");
+        codec.cleanup();
+        RadioPcmCodec.Stream song = new RadioPcmCodec.Stream(5);
+        song.write(pcm, 8, 44100, 2);
+        song.finish();
+        require(song.ready() && codec.initialize(song.url("finite")), "short song ready");
+        byte[] last = codec.read().audioData;
+        require(
+            last[0] == expected[0] && last[8] == 0 && codec.endOfStream() && codec.read() == null,
+            "final partial block and EOF");
         codec.cleanup();
         System.out.println("PASS: game PCM codec format, ordering, underrun, bounded queue and close");
     }

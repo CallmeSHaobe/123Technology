@@ -21,8 +21,10 @@ import com.newmaa.othtech.client.OTEMaterialRenderEffects;
 import com.newmaa.othtech.client.OTEVoidNexusClientEffects;
 import com.newmaa.othtech.client.PoweredElytraSpeedHud;
 import com.newmaa.othtech.client.PoweredElytraTrail;
-import com.newmaa.othtech.client.RossTheme;
 import com.newmaa.othtech.client.SpeakingStoneClient;
+import com.newmaa.othtech.client.music.ambient.RossMusicController;
+import com.newmaa.othtech.client.music.output.BackgroundMusicClient;
+import com.newmaa.othtech.client.music.portable.PortablePlayerClient;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.deepseiko.TEDeepSeikoHolo;
 import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
@@ -47,6 +49,7 @@ import com.newmaa.othtech.common.item.itemBlock.ItemModelAyanamiRender;
 import com.newmaa.othtech.common.item.itemBlock.ItemModelTallHatRender;
 import com.newmaa.othtech.common.item.itemMisc.ItemSuicideDrone;
 import com.newmaa.othtech.common.item.itemWeapons.RenderPositronCannon;
+import com.newmaa.othtech.common.machine.machineclass.OTHBlackSunMachineBase;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.render.eva.RenderAyanamiEntity;
 import com.newmaa.othtech.common.render.eva.RenderAyanamiModel;
@@ -61,7 +64,6 @@ import com.newmaa.othtech.common.render.misc.RenderPlayer;
 import com.newmaa.othtech.common.render.misc.RenderRiceBowl;
 import com.newmaa.othtech.common.render.misc.RenderRocketRenderOTH;
 import com.newmaa.othtech.common.render.misc.RenderSuicideDrone;
-import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
 
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.client.registry.RenderingRegistry;
@@ -73,6 +75,16 @@ import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
 
 public class ClientProxy extends CommonProxy {
+
+    @Override
+    public void openMusicPlayer(net.minecraft.item.ItemStack stack, boolean quick) {
+        PortablePlayerClient.instance.open(stack, quick);
+    }
+
+    @Override
+    public boolean playingMusic(java.util.UUID id) {
+        return PortablePlayerClient.instance != null && PortablePlayerClient.instance.playing(id);
+    }
 
     public static IModelCustom objHelmetRaw;
     public static ModelBiped objHelmetModel;
@@ -90,10 +102,12 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void preInit(FMLPreInitializationEvent event) {
         super.preInit(event);
+        PortablePlayerClient.configure(
+            event.getModConfigurationDirectory()
+                .toPath());
         SkyProviderHandler sky = new SkyProviderHandler();
         this.register_event(sky);
         this.register_event(new RossFogHandler());
-        this.register_event(new RossTheme());
         MinecraftForge.EVENT_BUS.register(this);
     }
 
@@ -127,6 +141,9 @@ public class ClientProxy extends CommonProxy {
         OTEEntangledFluidRenderer.register();
         OTEVoidNexusClientEffects.install();
         SpeakingStoneClient.install();
+        register_event(new BackgroundMusicClient(PortablePlayerClient.install()));
+        register_event(new RossMusicController());
+        com.newmaa.othtech.client.music.portable.BroadcastClient.install();
         AyanamiDialogueClient.install();
         if (Loader.isModLoaded("angelica") && !Boolean.getBoolean("oth.disableAngelicaStartupReload")) {
             register_event(new AngelicaStartupReload());

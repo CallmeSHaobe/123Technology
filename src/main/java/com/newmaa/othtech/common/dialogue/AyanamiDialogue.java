@@ -98,11 +98,9 @@ public final class AyanamiDialogue {
 
     private AyanamiDialogue() {}
 
-    public static void configure(Configuration cfg, Path configurationPath) {
+    public static void configure(Configuration cfg, Path modConfigDir) {
         config = cfg;
-        vaultDirectory = configurationPath.toAbsolutePath()
-            .getParent()
-            .resolve("ayanami-credentials");
+        vaultDirectory = AyanamiKeyVault.resolveDirectory(modConfigDir);
         enabled = cfg.getBoolean(
             "enabled",
             CATEGORY,

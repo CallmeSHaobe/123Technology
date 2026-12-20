@@ -62,9 +62,17 @@ val regressionSources = sourceSets.create("regression")
 dependencies {
     add(regressionSources.implementationConfigurationName, "com.google.code.gson:gson:2.2.4")
     add(regressionSources.implementationConfigurationName, "com.paulscode:soundsystem:20120107")
+    add(regressionSources.implementationConfigurationName, "com.paulscode:codecjorbis:20101023")
 }
 val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTaskName) {
-    source("src/main/java/com/newmaa/othtech/machine/machineclass/blacksun/BlackSunMath.java")
+    source("src/main/java/com/newmaa/othtech/common/ModConfigDirectory.java")
+    source(fileTree("src/main/java/com/newmaa/othtech/api/music") { include("**/*.java") })
+    source(fileTree("src/main/java/com/newmaa/othtech/common/music") { include("**/*.java") })
+    source(fileTree("src/main/java/com/newmaa/othtech/client/music") {
+        include("engine/**", "dsp/**", "sample/**", "portable/MusicPreferences.java", "portable/MusicPlaylist.java")
+        include("resource/ScoreManifest.java", "resource/ScoreCache.java", "session/**")
+    })
+    source("src/main/java/com/newmaa/othtech/common/machine/machineclass/blacksun/BlackSunMath.java")
     source("src/main/java/com/newmaa/othtech/client/effects/BlackSunAnimation.java")
     source("src/main/java/com/newmaa/othtech/client/StartupShaderReload.java")
     source("src/main/java/com/newmaa/othtech/common/dimensions/antimonia/farlands/AntimoniaFarLands.java")
@@ -96,7 +104,7 @@ val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTa
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBounds.java")
     source("src/main/java/com/newmaa/othtech/common/recipemap/AssemblyItemAllocation.java")
     source("src/main/java/com/newmaa/othtech/utils/ShapeLoader.java")
-    source("src/main/java/com/newmaa/othtech/machine/single/SpeakingStonePreset.java")
+    source("src/main/java/com/newmaa/othtech/common/machine/single/SpeakingStonePreset.java")
     source(fileTree("src/main/java/com/newmaa/othtech/client/radio") {
         exclude("FfmpegRadioDecoder.java", "GameRadioOutput.java")
     })
@@ -247,7 +255,48 @@ val dogmaTransitCheck = tasks.register<JavaExec>("dogmaTransitCheck") {
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.common.dimensions.dogma.CentralDogmaTransitCheck")
 }
+val musicApiCheck = tasks.register<JavaExec>("musicApiCheck") {
+    group = "verification"
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.client.music.MusicApiCheck")
+    listOf("samples", "assets", "musicSamples").forEach { key ->
+        providers.gradleProperty(key).orNull?.let { systemProperty(key, it) }
+    }
+}
+val musicCodecCheck = tasks.register<JavaExec>("musicCodecCheck") {
+    group = "verification"
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.music.MusicCodecCheck")
+    args(providers.gradleProperty("musicSamples").orElse("").get())
+}
+listOf("musicInfo", "musicConvert", "musicExportPair", "musicValidate", "musicImportEvents").forEach { command ->
+    tasks.register<JavaExec>(command) {
+        group = "music"
+        dependsOn(compileRegression)
+        classpath = regressionSources.runtimeClasspath
+        mainClass.set("com.newmaa.othtech.common.music.MusicCli")
+        args(command, providers.gradleProperty("input").orElse("").get(), providers.gradleProperty("output").orElse("").get(),
+            providers.gradleProperty("overwrite").orElse("false").get(), providers.gradleProperty("allowLossy").orElse("false").get(),
+            providers.gradleProperty("nbsVersion").orElse("6").get())
+    }
+}
+listOf("musicRender", "musicSampleInfo", "musicSynthCheck").forEach { command ->
+    tasks.register<JavaExec>(command) {
+        group = if (command == "musicSynthCheck") "verification" else "music"
+        dependsOn(compileRegression)
+        classpath = regressionSources.runtimeClasspath
+        mainClass.set("com.newmaa.othtech.client.music.MusicRender")
+        args(command)
+        listOf("input", "output", "overwrite", "enhanced", "mute", "solo", "float", "samples", "assets", "musicSamples", "polyphony").forEach { key ->
+            providers.gradleProperty(key).orNull?.let { systemProperty(key, it) }
+        }
+    }
+}
 tasks.named("check") {
+    dependsOn("musicSynthCheck")
+    dependsOn(musicCodecCheck, musicApiCheck)
     dependsOn(blackSunCheck)
     dependsOn(northTransitCheck, dogmaTransitCheck, rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
         ayanamiKeyVaultCheck, assemblyItemAllocationCheck, angelicaStartupCheck)
@@ -262,7 +311,7 @@ tasks.named<ProcessResources>("processResources") {
 }
 tasks.named<Jar>("sourcesJar") {
     from(tasks.named("processResources")) {
-        include("META-INF/licenses/**")
+        include("META-INF/licenses/**", "assets/123technology/scores.json", "assets/123technology/scores/**")
         duplicatesStrategy = DuplicatesStrategy.EXCLUDE
     }
 }

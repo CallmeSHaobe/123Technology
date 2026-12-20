@@ -9,6 +9,7 @@ import static gregtech.api.enums.ItemList.DysonSwarmModule;
 import static gregtech.api.enums.Mods.GoodGenerator;
 import static gregtech.api.enums.Mods.GraviSuite;
 import static gregtech.api.enums.Mods.GregTech;
+import static gregtech.api.enums.Mods.KekzTech;
 import static gregtech.api.enums.Mods.PamsHarvestCraft;
 import static gregtech.api.enums.Mods.SuperSolarPanels;
 import static gregtech.api.enums.TierEU.RECIPE_LuV;
@@ -61,6 +62,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
+import org.apache.commons.lang3.ArrayUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -71,8 +73,8 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoCasingMeta;
 import com.newmaa.othtech.common.item.ItemLoader;
+import com.newmaa.othtech.common.machine.OTEDeepSeiko;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
-import com.newmaa.othtech.machine.OTEDeepSeiko;
 import com.newmaa.othtech.utils.ExternalRecipeItems;
 import com.newmaa.othtech.utils.ModsEnum;
 import com.newmaa.othtech.utils.RecipeBuilder;
@@ -851,35 +853,71 @@ public class RecipesDeepSeiko implements IRecipePool {
     public static void loadAssemblyLineRecipes() {
         DeepSeikoAL.getBackend()
             .clearRecipes();
-        loadSpecialAssemblyLineRecipes();
-        Set<GTItemStack> specialOutputs = new HashSet<>();
-        var specialRecipes = DeepSeikoAL.getAllRecipes();
-        for (GTRecipe recipe : specialRecipes) {
+        Fluid solderUEV = FluidRegistry.getFluid(RecipeFluids.gtppMoltenName(MaterialMisc.MUTATED_LIVING_SOLDER));
+        if (solderUEV == null) solderUEV = FluidRegistry.getFluid("molten.solderingalloy");
+
+        // Only deliberate replacements (e.g. circuit-selected variants) supersede the original assembly line.
+        loadAssemblyLineReplacements(solderUEV);
+        Set<GTItemStack> replacedOutputs = new HashSet<>();
+        for (GTRecipe recipe : DeepSeikoAL.getAllRecipes()) {
             Arrays.stream(filled(recipe.mOutputs, GTValues.emptyItemStackArray))
                 .map(GTItemStack::new)
-                .forEach(specialOutputs::add);
+                .forEach(replacedOutputs::add);
         }
-        int imported = specialRecipes.size();
-        int copied = copyVisualAssemblyLine(specialOutputs);
+        int copied = copyVisualAssemblyLine(replacedOutputs);
+        loadAdditionalAssemblyLineRecipes(solderUEV);
         AL_LOG.info(
             "DeepSeikoAL recipe pool filled with {} visual and {} special assembly line recipes",
             copied,
-            imported);
+            DeepSeikoAL.getAllRecipes()
+                .size() - copied);
     }
 
-    private static int copyVisualAssemblyLine(Set<GTItemStack> specialOutputs) {
+    private static Map<GTItemStack, Integer> assemblyLineSelectors() {
+        Map<GTItemStack, Integer> selectors = new HashMap<>();
+        // These two frame parts have identical inputs once research is removed.
+        selectors.put(new GTItemStack(NHItemList.FramePartOrigin.get(1)), 1);
+        selectors.put(new GTItemStack(NHItemList.FramePartPolychrome.get(1)), 2);
+
+        // Each LSC capacitor also supplies every ingredient for its corresponding energy storage item.
+        if (KekzTech.isModLoaded()) {
+            for (ItemList storage : new ItemList[] { ItemList.Energy_LapotronicOrb2, ItemList.Energy_Module,
+                ItemList.Energy_Cluster, ItemList.ZPM3, ItemList.ZPM4, ItemList.ZPM5, ItemList.ZPM6 }) {
+                selectors.put(new GTItemStack(storage.get(1)), 1);
+            }
+            for (int meta : new int[] { 2, 3, 4, 5, 8, 9, 10 }) {
+                selectors
+                    .put(new GTItemStack(new ItemStack(kekztech.common.Blocks.lscLapotronicEnergyUnit, 1, meta)), 2);
+            }
+        }
+        return selectors;
+    }
+
+    private static int copyVisualAssemblyLine(Set<GTItemStack> replacedOutputs) {
         int copied = 0;
+        Map<GTItemStack, Integer> selectors = assemblyLineSelectors();
         Map<String, Set<GTItemStack>> oreGroups = new HashMap<>();
         for (GTRecipe recipe : RecipeMaps.assemblylineVisualRecipes.getAllRecipes()) {
-            if (recipe == null || recipe.mHidden || hasSpecialOutput(recipe, specialOutputs)) continue;
+            if (recipe == null || recipe.mHidden) continue;
             try {
+                ItemStack[] outputs = filled(recipe.mOutputs, GTValues.emptyItemStackArray);
+                if (outputs.length == 0 || Arrays.stream(outputs)
+                    .map(GTItemStack::new)
+                    .anyMatch(replacedOutputs::contains)) continue;
                 GTRecipeBuilder builder = GTValues.RA.stdBuilder()
                     .fluidInputs(filled(recipe.mFluidInputs, GTValues.emptyFluidStackArray))
-                    .itemOutputs(filled(recipe.mOutputs, GTValues.emptyItemStackArray))
+                    .itemOutputs(outputs)
                     .duration(recipe.mDuration)
                     .eut(recipe.mEUt);
                 ItemStack[] inputs = filled(recipe.mInputs, GTValues.emptyItemStackArray);
                 Object[] imported = importAlternativeInputs(recipe, inputs, oreGroups);
+                Integer selector = selectors.get(new GTItemStack(outputs[0]));
+                if (selector != null) {
+                    // Prepend after resolving source slots so the alternative matcher also requires the circuit.
+                    ItemStack circuit = GTUtility.getIntegratedCircuit(selector);
+                    if (imported == null) inputs = ArrayUtils.add(inputs, 0, circuit);
+                    else imported = ArrayUtils.add(imported, 0, circuit);
+                }
                 if (imported == null) builder.itemInputsUnsafe(inputs);
                 else builder.itemInputs(imported);
                 if (imported != null && Arrays.stream(imported)
@@ -959,13 +997,6 @@ public class RecipesDeepSeiko implements IRecipePool {
         return null;
     }
 
-    private static boolean hasSpecialOutput(GTRecipe recipe, Set<GTItemStack> outputs) {
-        return Arrays.stream(filled(recipe.mOutputs, GTValues.emptyItemStackArray))
-            .filter(Objects::nonNull)
-            .map(GTItemStack::new)
-            .anyMatch(outputs::contains);
-    }
-
     private static <T> T[] filled(T[] array, T[] empty) {
         if (array == null) return empty;
         return Arrays.stream(array)
@@ -987,12 +1018,8 @@ public class RecipesDeepSeiko implements IRecipePool {
      * SPDX-License-Identifier: GPL-3.0-only
      * Adapted for 123 Technology by redirecting registration to the DeepSeikoAL recipe map.
      */
-    private static void loadSpecialAssemblyLineRecipes() {
+    private static void loadAssemblyLineReplacements(Fluid solderUEV) {
         final RecipeMap<?> MASL = Recipemaps.DeepSeikoAL;
-        final Fluid solderUEV = FluidRegistry.getFluid(RecipeFluids.gtppMoltenName(MaterialMisc.MUTATED_LIVING_SOLDER))
-            != null ? FluidRegistry.getFluid(RecipeFluids.gtppMoltenName(MaterialMisc.MUTATED_LIVING_SOLDER))
-                : FluidRegistry.getFluid("molten.solderingalloy");
-        final Fluid solderIndalloy = MaterialsAlloy.INDALLOY_140.getFluid();
         final Fluid ic2coolant = FluidRegistry.getFluid(RecipeFluids.ic2FluidName(InternalName.fluidCoolant));
 
         {
@@ -1616,6 +1643,12 @@ public class RecipesDeepSeiko implements IRecipePool {
 
         }
 
+        loadCasingAndHatchReplacements(solderUEV, ic2coolant);
+    }
+
+    // Add new production routes here so the original inputs remain usable alongside them.
+    private static void loadAdditionalAssemblyLineRecipes(Fluid solderUEV) {
+        final RecipeMap<?> MASL = Recipemaps.DeepSeikoAL;
         {
             boolean tst = ModsEnum.TwistSpaceTechnology.isModLoaded();
             ItemStack sails = tst ? getModItem(ModsEnum.TwistSpaceTechnology.ID, "MetaItem01", 16, 9)
@@ -1657,21 +1690,6 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .itemOutputs(GTUtility.copyAmountUnsafe(2048, ItemRefer.Advanced_Radiation_Protection_Plate.get(1)))
                 .eut(RECIPE_UXV)
                 .duration(20 * 10)
-                .addTo(MASL);
-            RecipeBuilder.builder()
-                .itemInputs(
-                    GTUtility.getIntegratedCircuit(10),
-                    ItemRefer.Radiation_Protection_Plate.get(2),
-                    Materials.ElectrumFlux.getPlates(4),
-                    Materials.Trinium.getPlates(4),
-                    Materials.NaquadahAlloy.getPlates(4),
-                    Materials.Osmiridium.getPlates(4),
-                    Materials.VibrantAlloy.getPlates(4),
-                    ItemList.Radiation_Proof_Prismatic_Naquadah_Composite_Sheet.get(4))
-                .fluidInputs(MaterialsAlloy.INDALLOY_140.getFluidStack(8 * INGOTS))
-                .itemOutputs(ItemRefer.Advanced_Radiation_Protection_Plate.get(1))
-                .eut(RECIPE_ZPM / 2)
-                .duration(50 * SECONDS)
                 .addTo(MASL);
         }
 
@@ -1752,8 +1770,28 @@ public class RecipesDeepSeiko implements IRecipePool {
                 .eut(2_048_000_000)
                 .duration(20 * 1024)
                 .addTo(MASL);
-
         }
+    }
+
+    private static void loadCasingAndHatchReplacements(Fluid solderUEV, Fluid ic2coolant) {
+        final RecipeMap<?> MASL = Recipemaps.DeepSeikoAL;
+        final Fluid solderIndalloy = MaterialsAlloy.INDALLOY_140.getFluid();
+
+        RecipeBuilder.builder()
+            .itemInputs(
+                GTUtility.getIntegratedCircuit(10),
+                ItemRefer.Radiation_Protection_Plate.get(2),
+                Materials.ElectrumFlux.getPlates(4),
+                Materials.Trinium.getPlates(4),
+                Materials.NaquadahAlloy.getPlates(4),
+                Materials.Osmiridium.getPlates(4),
+                Materials.VibrantAlloy.getPlates(4),
+                ItemList.Radiation_Proof_Prismatic_Naquadah_Composite_Sheet.get(4))
+            .fluidInputs(MaterialsAlloy.INDALLOY_140.getFluidStack(8 * INGOTS))
+            .itemOutputs(ItemRefer.Advanced_Radiation_Protection_Plate.get(1))
+            .eut(RECIPE_ZPM / 2)
+            .duration(50 * SECONDS)
+            .addTo(MASL);
 
         {
 

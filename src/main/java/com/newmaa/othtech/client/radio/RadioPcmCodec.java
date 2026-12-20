@@ -45,6 +45,7 @@ public final class RadioPcmCodec implements ICodec {
     public SoundBuffer read() {
         if (!initialized()) return null;
         byte[] pcm = stream.queue.poll();
+        if (pcm == null && stream.finished) return null;
         // A live stream can underrun briefly; keep the channel alive without blocking other game sounds.
         if (pcm == null) pcm = new byte[stream.bufferBytes];
         return new SoundBuffer(pcm, stream.format);
@@ -57,7 +58,7 @@ public final class RadioPcmCodec implements ICodec {
 
     @Override
     public boolean endOfStream() {
-        return !initialized();
+        return !initialized() || stream.finished && stream.queue.isEmpty();
     }
 
     @Override
@@ -93,7 +94,30 @@ public final class RadioPcmCodec implements ICodec {
     static final class Stream {
 
         private static final int FRAMES = 2048;
-        private final ArrayBlockingQueue<byte[]> queue = new ArrayBlockingQueue<>(16);
+        private final ArrayBlockingQueue<byte[]> queue;
+        private volatile boolean finished;
+
+        Stream() {
+            this(16);
+        }
+
+        Stream(int capacity) {
+            queue = new ArrayBlockingQueue<>(capacity);
+        }
+
+        int buffered() {
+            return queue.size() * FRAMES;
+        }
+
+        void finish() throws IOException {
+            if (used > 0) write(
+                new byte[bufferBytes - used],
+                bufferBytes - used,
+                (int) format.getSampleRate(),
+                format.getChannels());
+            finished = true;
+        }
+
         private volatile AudioFormat format;
         private volatile boolean closed;
         private int bufferBytes;
@@ -101,7 +125,7 @@ public final class RadioPcmCodec implements ICodec {
         private byte[] pending;
 
         boolean ready() {
-            return format != null && queue.size() >= 3;
+            return format != null && (queue.size() >= 3 || finished && !queue.isEmpty());
         }
 
         URL url(String name) {

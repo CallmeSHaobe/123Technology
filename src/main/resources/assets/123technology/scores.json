@@ -1,0 +1,10 @@
+{
+  "ross/komm_susser_tod": {
+    "source": "auto",
+    "mode": "enhanced_preferred",
+    "loop": "forever",
+    "volume": 1.0,
+    "fadeInMs": 1000,
+    "fadeOutMs": 1500
+  }
+}

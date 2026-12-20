@@ -18,6 +18,7 @@
     "PoweredElytraMovementMixin"
   ],
   "client": [
+    "MusicDuckingMixin",
     "RossRainSplashMixin",
     "PositronCannonArmsMixin",
     "LonginusThrowPoseMixin",

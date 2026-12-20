@@ -23,6 +23,12 @@ import cpw.mods.fml.common.event.FMLServerStartingEvent;
 
 public class CommonProxy {
 
+    public void openMusicPlayer(net.minecraft.item.ItemStack stack, boolean quick) {}
+
+    public boolean playingMusic(java.util.UUID id) {
+        return false;
+    }
+
     public static final Block RocketRenderBlock = new BlockRocketRender();
 
     public void preInit(FMLPreInitializationEvent event) {
@@ -36,6 +42,8 @@ public class CommonProxy {
     public void init(FMLInitializationEvent event) {
         new EntityLoader();
         AyanamiDialogueNetwork.register();
+        com.newmaa.othtech.network.music.PortablePlayerNetwork.register();
+        com.newmaa.othtech.network.music.BroadcastNetwork.register();
         cpw.mods.fml.common.FMLCommonHandler.instance()
             .bus()
             .register(new EventEvaPlugCrash());

@@ -1,6 +1,6 @@
 package com.newmaa.othtech.common.blocks;
 
-import java.util.Random;
+import java.util.ArrayList;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockContainer;
@@ -8,6 +8,7 @@ import net.minecraft.block.material.Material;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.AxisAlignedBB;
 import net.minecraft.util.ChatComponentTranslation;
@@ -20,6 +21,9 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
 import com.newmaa.othtech.common.entity.EntityAyanami;
+
+import gregtech.api.enums.ItemList;
+import gregtech.api.enums.Materials;
 
 /** A two-block-tall interaction column at the middle of the one-shot EVA-00 wreck. */
 public final class BlockEva00EntryPlug extends BlockContainer {
@@ -36,8 +40,9 @@ public final class BlockEva00EntryPlug extends BlockContainer {
         super(Material.iron);
         setBlockName(REGISTRY_NAME);
         setBlockTextureName("minecraft:iron_block");
-        setBlockUnbreakable();
-        setResistance(6_000_000F);
+        setHardness(5F);
+        setHarvestLevel("pickaxe", 2);
+        setResistance(10F);
         setStepSound(soundTypeMetal);
     }
 
@@ -83,9 +88,55 @@ public final class BlockEva00EntryPlug extends BlockContainer {
         return 2;
     }
 
+    private OTEEva00EntryPlug getWreck(World world, int x, int y, int z) {
+        boolean upper = world.getBlockMetadata(x, y, z) == HATCH_META;
+        if (upper) y--;
+        if (y < 0 || world.getBlock(x, y, z) != this
+            || world.getBlockMetadata(x, y, z) != BASE_META
+            || !(world.getTileEntity(x, y, z) instanceof OTEEva00EntryPlug wreck)
+            || (upper && !wreck.ownsUpperHatch())) return null;
+        return wreck;
+    }
+
     @Override
-    public int quantityDropped(Random random) {
-        return 0;
+    public float getBlockHardness(World world, int x, int y, int z) {
+        OTEEva00EntryPlug wreck = getWreck(world, x, y, z);
+        return wreck != null && wreck.isOpened() ? super.getBlockHardness(world, x, y, z) : -1F;
+    }
+
+    @Override
+    public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z, boolean willHarvest) {
+        OTEEva00EntryPlug wreck = getWreck(world, x, y, z);
+        if (wreck == null || !wreck.isOpened()) return false;
+        if (!world.isRemote && y != wreck.yCoord) {
+            // Removing the base also clears its paired hatch and any temporary LCL.
+            y = wreck.yCoord;
+            if (!world.canMineBlock(player, x, y, z)
+                || !player.canPlayerEdit(x, y, z, ForgeDirection.UP.ordinal(), player.getHeldItem())) return false;
+        }
+        return super.removedByPlayer(world, player, x, y, z, willHarvest);
+    }
+
+    @Override
+    public void harvestBlock(World world, EntityPlayer player, int x, int y, int z, int meta) {
+        // Forge passes the originally targeted half even when we removed the base.
+        if (meta == HATCH_META) super.harvestBlock(world, player, x, y - 1, z, BASE_META);
+        else super.harvestBlock(world, player, x, y, z, meta);
+    }
+
+    @Override
+    public ArrayList<ItemStack> getDrops(World world, int x, int y, int z, int meta, int fortune) {
+        ArrayList<ItemStack> drops = new ArrayList<>(2);
+        if (meta == BASE_META) {
+            drops.add(Materials.StainlessSteel.getPlates(32));
+            drops.add(ItemList.Circuit_Good.get(8));
+        }
+        return drops;
+    }
+
+    @Override
+    public boolean canSilkHarvest(World world, EntityPlayer player, int x, int y, int z, int meta) {
+        return false;
     }
 
     @Override
@@ -95,7 +146,7 @@ public final class BlockEva00EntryPlug extends BlockContainer {
 
     @Override
     public void onBlockExploded(World world, int x, int y, int z, Explosion explosion) {
-        // Leave the permanent event marker and its tile in place even for explosions with a custom radius.
+        // Only mining should dismantle the wreck, even for explosions with a custom radius.
     }
 
     @Override
@@ -129,15 +180,9 @@ public final class BlockEva00EntryPlug extends BlockContainer {
         if (!(player instanceof EntityPlayerMP activator) || activator instanceof FakePlayer
             || !activator.isEntityAlive()
             || !mayOpenAt(world, activator, x, y, z, side)) return true;
-        int clickedMeta = world.getBlockMetadata(x, y, z);
-        boolean upper = clickedMeta == HATCH_META;
-        if (upper) {
-            y--;
-            if (y < 0 || !mayOpenAt(world, activator, x, y, z, side)) return true;
-        } else if (clickedMeta != BASE_META) return true;
-        if (world.getBlock(x, y, z) != this || world.getBlockMetadata(x, y, z) != BASE_META
-            || !(world.getTileEntity(x, y, z) instanceof OTEEva00EntryPlug wreck)
-            || (upper && !wreck.ownsUpperHatch())) return true;
+        OTEEva00EntryPlug wreck = getWreck(world, x, y, z);
+        if (wreck == null || (y != wreck.yCoord && !mayOpenAt(world, activator, x, wreck.yCoord, z, side))) return true;
+        y = wreck.yCoord;
         if (wreck.isOpened()) {
             feedback(activator, "spent");
             return true;

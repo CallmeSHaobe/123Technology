@@ -1,6 +1,6 @@
 # TST 互斥注册与结构方块审计手册
 
-基线：GT5-Unofficial `5.09.54.265`，Twist-Space-Technology-Mod `0.8.0`。以下为对应版本源码审计，不是整合包实际运行结果。构建和验收见 [迁移方案](tst-optional.md)。
+基线：GT5-Unofficial `5.09.54.265`，Twist-Space-Technology-Mod `0.8.0`。以下为源码审计，不是整合包实测。修改前先确认[依赖声明](../dependencies.gradle)，提交前做[双环境验收](#双环境验收)。
 
 ## 注册规则
 
@@ -10,7 +10,7 @@
 | --- | --- | --- |
 | [OTHMaterials.registerAll](../src/main/java/com/newmaa/othtech/common/materials/OTHMaterials.java) | 不创建材料、流体、单元，不分配替代材料 ID | 在材料列表末尾注册 `OTHLiquidMana`，流体 `othliquidmana` |
 | [AbstractSanctumContent](../src/main/java/com/newmaa/othtech/common/materials/AbstractSanctumContent.java) | 只取 `liquid mana`，中间有空格 | 只读 OTH 材料的 `mFluid` |
-| [MachineLoader](../src/main/java/com/newmaa/othtech/machine/MachineLoader.java) | 使用 TST 魔力仓 18979，不注册 23604 | 注册 `OTHManaHatch` 23604，标准 GT 输入仓，10 Mana/L，50 L/t |
+| [MachineLoader](../src/main/java/com/newmaa/othtech/common/machine/MachineLoader.java) | 使用 TST 魔力仓 18979，不注册 23604 | 注册 `OTHManaHatch` 23604，标准 GT 输入仓，10 Mana/L，50 L/t |
 | [ItemRegister](../src/main/java/com/newmaa/othtech/common/item/ItemRegister.java) | 不初始化占位 Meta，保留原有其他 Meta | `MetaItemOTH` 66-70 依次为神经元件、基板、帆片、框架、凭证，仅预留身份 |
 | [RecipeLoader](../src/main/java/com/newmaa/othtech/recipe/RecipeLoader.java) | 不实例化 `RecipesMana`，不加转换配方或并行产线 | [RecipesMana](../src/main/java/com/newmaa/othtech/recipe/RecipesMana.java) 注册仓合成、魔力单元注魔与返还、异界蜂巢提取 |
 
@@ -37,12 +37,12 @@ TST 源码相对 `com/Nxer/TwistSpaceTechnology/recipe/`：`craftRecipe/machine/
 
 | 机器 | 固定位置（字符 → Meta） | 舱位外壳 |
 | --- | --- | --- |
-| [OTELargeBin](../src/main/java/com/newmaa/othtech/machine/OTELargeBin.java#L147) | G → 6 | 无此类缺口 |
-| [OTEMegaEEC](../src/main/java/com/newmaa/othtech/machine/OTEMegaEEC.java#L539) | J → 6，K → 9 | 无此类缺口 |
-| [OTEMegaQFT](../src/main/java/com/newmaa/othtech/machine/OTEMegaQFT.java#L387) | I → 9，J → 10，K → 12 | 无此类缺口 |
-| [OTESunFactory](../src/main/java/com/newmaa/othtech/machine/OTESunFactory.java#L354) | H → 6 | [I → 12](../src/main/java/com/newmaa/othtech/machine/OTESunFactory.java#L383) |
-| [OTEMegaIsaForge](../src/main/java/com/newmaa/othtech/machine/OTEMegaIsaForge.java#L437) | D → 10 | [E → 12](../src/main/java/com/newmaa/othtech/machine/OTEMegaIsaForge.java#L454) |
-| [OTEBBPlasmaForgeModule](../src/main/java/com/newmaa/othtech/machine/OTEBBPlasmaForgeModule.java#L170) | V → 10 | P → 12 |
+| [OTELargeBin](../src/main/java/com/newmaa/othtech/common/machine/OTELargeBin.java) | G → 6 | 无此类缺口 |
+| [OTEMegaEEC](../src/main/java/com/newmaa/othtech/common/machine/OTEMegaEEC.java) | J → 6，K → 9 | 无此类缺口 |
+| [OTEMegaQFT](../src/main/java/com/newmaa/othtech/common/machine/OTEMegaQFT.java) | I → 9，J → 10，K → 12 | 无此类缺口 |
+| [OTESunFactory](../src/main/java/com/newmaa/othtech/common/machine/OTESunFactory.java) | H → 6 | [I → 12](../src/main/java/com/newmaa/othtech/common/machine/OTESunFactory.java) |
+| [OTEMegaIsaForge](../src/main/java/com/newmaa/othtech/common/machine/OTEMegaIsaForge.java) | D → 10 | [E → 12](../src/main/java/com/newmaa/othtech/common/machine/OTEMegaIsaForge.java) |
+| [OTEBBPlasmaForgeModule](../src/main/java/com/newmaa/othtech/common/machine/OTEBBPlasmaForgeModule.java) | V → 10 | P → 12 |
 
 另有 [RecipesMain:443](../src/main/java/com/newmaa/othtech/recipe/RecipesMain.java#L443) 使用 16 个 TT:9 作输入。修复结构时不能只改结构检查而忽略控制器生产链。
 
@@ -88,6 +88,40 @@ TT:6 无替换。TT:9 和 TT:10 分别扫描 2 和 24 小时，均为 30 EU/t。
 | `NanoForgeRecipePool:34` 纳米锻炉 | 焕律璨金块 ×8，UU 物质 200 万 L、PhononMedium 4000 L、无限等离子体 8000 L，加下列替代物 → 纳米蜂群 ×2 | MAX，等级 3，750 秒 |
 
 纳米锻炉的 `EnergyFluctuationSelfHarmonizer`、`CoreElement` 分别换成黄桃和 `dustSnAsM`，均为零数量催化剂。`AnnihilationConstrainer`、`PerfectEngravedEnergyChip`、`InformationHorizonInterventionShell` 分别换成韭菜盒子 ×1、铱锇钐合金粉 ×4、NeI 合金粉 ×16。验收时检查无 TST 的浇锭、压块和纳米蜂群产线，有 TST 时检查 OTH 两种材料、金属块、六档导线和配方均未注册。
+
+## OTE 无线充电器
+
+[OTEWirelessCharger](../src/main/java/com/newmaa/othtech/common/machine/OTEWirelessCharger.java) 两档均采用转置扫描, 底层前侧正中为主机, 空格不检查。建造时 1 张蓝图选 T1, 2 张及以上选 T2。成形时主机正后方一格的固定方块区分两档 (T1 为 A, T2 为 M), 只在完整校验该档结构和能源仓后应用参数限制。旧 3×3×3 不再成形。
+
+[T1 特斯拉线圈](../src/main/resources/assets/123technology/structures/ote/OTEWirelessCharger_shapeT1.shape.gz) 为 13×10×9, 偏移 `(6, 9, 0)`。扫描中的 `F` 已合并到 `C`, 47 个基座位中至少一个替换为普通、多安或激光能源仓, 不限后侧。
+
+GT5U `5.09.54.265` 的 `Casings.java:970-983` 中 C/D/E 的枚举名与实际物品名错位。结构按 `BlockGTCasingsBA0.java:48-58` 的实际 Meta 匹配, 扫描枚举只作对照。下表的 BA0 指 `TTCasingsContainer.sBlockCasingsBA0`。
+
+| 位置 | 扫描枚举 | 实际方块 | 原生产出 |
+| --- | --- | --- | --- |
+| A ×37 | `EVMachineCasing` | `sBlockCasings1:4` EV 机械方块 | `MTERecipeLoader.java:2230` 钛板与扳手工作台合成 |
+| B ×8 | `EVSuperconductorPrimaryTeslaWindings` | BA0:3 EV 初级绕组 | `Assembler.java:194` EV 超导双线、云母绝缘箔、熔融铂 |
+| C ×47 | `ZPMSuperconductorPrimaryTeslaWindings` | BA0:6 特斯拉基座 0-46 个, 能源仓 1-47 个 | `Assembler.java:136` 镍锌铁氧体板与框架 |
+| D ×78 | `TeslaBaseCasing` | BA0:7 特斯拉环 | `Assembler.java:145` 铝箔与铝框架 |
+| E ×7 | `TeslaToroidCasing` | BA0:8 特斯拉次级绕组 | `Assembler.java:155` 绕组元件、云母绝缘箔、熔融银。元件由 `Assembler.java:2435` 用琥珀金细线、镍锌铁氧体环和环氧树脂组装 |
+
+[T2 浑天仪](../src/main/resources/assets/123technology/structures/ote/OTEWirelessCharger_shapeT2.shape.gz) 为 25×19×21, 偏移 `(12, 18, 0)`。底座前后各 6 个 `H` 位, 合计至少一个普通、多安或激光能源仓。其余 `H` 位使用超能机械方块, `P` 不可换仓。以下 TT 指 `TTCasingsContainer.sBlockCasingsTT`, 对应 `BlockGTCasingsTT.java` 的实际 Meta。
+
+| 位置 | 实际方块 | GT5U 原生产出 (`tectech/loader/recipe/`) |
+| --- | --- | --- |
+| P ×374, H ×12 | TT:0 超能机械方块, 合计 374-385 个 | `Assembler.java:82` 组装机输出 `eM_Power`, LuV |
+| M ×321 | TT:4 分子机械方块 | `Assembler.java:126` 以超能机械方块等组装 `eM_Containment`, UV |
+| W ×86 | TT:7 分子线圈 | `AssemblyLine.java:81` 研究 `eM_Hollow`, 装配线每次输出 4 个 `eM_Coil` |
+| G ×108 | `BlockQuantumGlass.INSTANCE:0` 量子玻璃 | `Assembler.java:51` 分子机械方块、强化玻璃及熔融特林金属 (缺失时为锇) |
+
+TecTech `MainLoader.java:67` 调用 `BaseRecipeLoader.run()`；后者在安装 NewHorizonsCoreMod 时注册组装机和装配线配方, 项目 `dependencies.gradle` 已引入该依赖。上述路径均不依赖 TST, 两个分支共用原生配方, 无需补方。此为源码核对, 不代表已在游戏内验证。
+
+## 双环境验收
+
+`compileOnly` 始终保留 TST；`-PwithTst=true` 额外引入开发运行依赖，默认关闭。`-PwithTst=false` 不会移除实例中已有的 JAR，也不改整合包锁文件。检查实际加载日志、运行类路径和发布元数据。公共类不能在签名或静态初始化时强制解析可选类型。
+
+- **安装 TST**：用备份存档核对注册 ID、液态魔力、太阳矿石与戴森球限制。比较主配方、电路、太阳工厂、虚空枢纽和深度精工的输入输出、NBT、研究条件、耗时、功率和注册次数。不要只对比总数。
+- **不安装 TST**：在新世界验证客户端与专服启动、NEI 和生产。检查可选输入缺失不会导致少扣或空配方，零数量催化剂保持原语义。交叉测试 GTNL 开关，不用原存档做缺模组试验。
 
 ## 复查流程
 

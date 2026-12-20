@@ -89,11 +89,6 @@ public enum OTHItemList {
     Longinus,
     PoweredElytra,
     RecordPRKA,
-    RecordPRKB,
-    RecordEVAA,
-    RecordEVAB,
-    RecordEVAC,
-    RecordNGGU,
     // 三色狗刷怪蛋：同一个物品的三个 metadata
     DogYellowSpawnEgg,
     DogRedSpawnEgg,
@@ -201,8 +196,11 @@ public enum OTHItemList {
     DeepSeiko,
     PrimitiveRareEarthCatalyst,
     SpeakingStone,
+    RedstoneMusicPlayer,
+    PortableMusicPlayer,
     RocketSchematicHatch,
     BBPlasmaForgeModule,
+    WirelessCharger,
 
     // Solar Core structural blocks
     SolaronFluxYoke,

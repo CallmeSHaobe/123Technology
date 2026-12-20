@@ -12,7 +12,7 @@ import net.minecraftforge.client.event.RenderWorldLastEvent;
 
 import org.lwjgl.opengl.GL11;
 
-import com.newmaa.othtech.machine.single.OTESpeakingStone;
+import com.newmaa.othtech.common.machine.single.OTESpeakingStone;
 
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 
@@ -69,7 +69,7 @@ public final class SpeakingStoneDisplay {
 
                 String title = title(stone.getNowPlaying(), font);
                 float bob = 0.025F * (float) Math.sin((mc.theWorld.getTotalWorldTime() % 48 + partial) * Math.PI / 24);
-                drawLabel(manager, font, x, y + 0.78D + bob, z, title);
+                drawLabel(manager, font, x, y + 0.78D + bob, z, title, NOTES);
             }
         } finally {
             GL11.glPopAttrib();
@@ -92,15 +92,31 @@ public final class SpeakingStoneDisplay {
         return clipped.trim() + suffix;
     }
 
-    private static void drawLabel(RenderManager manager, FontRenderer font, double x, double y, double z,
-        String title) {
+    public static void musicLabel(double x, double y, double z, String name, String status) {
+        Minecraft mc = Minecraft.getMinecraft();
+        if (mc.gameSettings.hideGUI || mc.fontRenderer == null) return;
+        GL11.glPushAttrib(
+            GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_DEPTH_BUFFER_BIT | GL11.GL_COLOR_BUFFER_BIT);
+        try {
+            GL11.glDisable(GL11.GL_LIGHTING);
+            GL11.glDisable(GL11.GL_CULL_FACE);
+            GL11.glEnable(GL11.GL_DEPTH_TEST);
+            GL11.glDepthMask(false);
+            drawLabel(RenderManager.instance, mc.fontRenderer, x, y, z, title(name, mc.fontRenderer), status);
+        } finally {
+            GL11.glPopAttrib();
+        }
+    }
+
+    private static void drawLabel(RenderManager manager, FontRenderer font, double x, double y, double z, String title,
+        String status) {
         GL11.glPushMatrix();
         try {
             GL11.glTranslated(x, y, z);
             GL11.glRotatef(-manager.playerViewY, 0F, 1F, 0F);
             GL11.glRotatef(manager.playerViewX, 1F, 0F, 0F);
             GL11.glScalef(-LABEL_SCALE, -LABEL_SCALE, LABEL_SCALE);
-            font.drawStringWithShadow(NOTES, -font.getStringWidth(NOTES) / 2, -font.FONT_HEIGHT - 2, 0xFFFFD36A);
+            font.drawStringWithShadow(status, -font.getStringWidth(status) / 2, -font.FONT_HEIGHT - 2, 0xFFFFD36A);
             font.drawStringWithShadow(title, -font.getStringWidth(title) / 2, 0, 0xFFFFFFFF);
         } finally {
             GL11.glPopMatrix();
