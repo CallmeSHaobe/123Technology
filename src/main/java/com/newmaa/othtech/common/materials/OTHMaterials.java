@@ -32,6 +32,11 @@ public final class OTHMaterials {
     public static Materials OTHLiquidMana;
     public static Materials OTHAxonisAlloy;
     public static Materials OTHAxonium;
+    public static Materials AntimonousAntimonide;
+    public static Materials DiantimonyTriantimonide;
+    public static Materials Polymethane;
+    public static Materials Kagaminelenium;
+    public static Materials PlutoniumAntimonyAlloy;
 
     private static boolean installed;
 
@@ -75,6 +80,11 @@ public final class OTHMaterials {
             Materials.add(AxoniumMaterials.axonium());
         }
         Materials.add(OTHFluidMaterials.rawLcl());
+        Materials.add(HyperologyMaterials.antimonousAntimonide());
+        Materials.add(HyperologyMaterials.diantimonyTriantimonide());
+        Materials.add(HyperologyMaterials.polymethane());
+        Materials.add(HyperologyMaterials.kagaminelenium());
+        Materials.add(HyperologyMaterials.plutoniumAntimonyAlloy());
     }
 
     static void assign(String name, Materials material) {
@@ -101,6 +111,11 @@ public final class OTHMaterials {
             case "SolarCoreCrystal" -> SolarCoreCrystal = material;
             case "StellarRock" -> StellarRock = material;
             case "OTHLiquidMana" -> OTHLiquidMana = material;
+            case "AntimonousAntimonide" -> AntimonousAntimonide = material;
+            case "DiantimonyTriantimonide" -> DiantimonyTriantimonide = material;
+            case "Polymethane" -> Polymethane = material;
+            case "Kagaminelenium" -> Kagaminelenium = material;
+            case "PlutoniumAntimonyAlloy" -> PlutoniumAntimonyAlloy = material;
             default -> OTHTechnology.LOG.error("Unknown 123 Technology material {}", name);
         }
     }

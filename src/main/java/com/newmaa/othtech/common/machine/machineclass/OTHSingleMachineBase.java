@@ -115,6 +115,12 @@ public abstract class OTHSingleMachineBase extends MTEBasicMachineWithRecipe {
             overlay(root + "BOTTOM_ACTIVE"), overlay(root + "BOTTOM") };
     }
 
+    /** Leave the other faces to GT's tier casings and configurable output marker. */
+    protected static ITexture[] othFrontOverlays(String folder) {
+        String front = "basicmachines/" + folder + "/OVERLAY_FRONT";
+        return new ITexture[] { null, null, overlay(front + "_ACTIVE"), overlay(front) };
+    }
+
     private static ITexture overlay(String path) {
         return TextureFactory.of(
             TextureFactory.of(Textures.BlockIcons.customOptional(OTHTechnology.MODID, path)),

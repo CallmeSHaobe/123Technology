@@ -11,7 +11,9 @@ import com.newmaa.othtech.common.machine.hatch.OTEHatchRack;
 import com.newmaa.othtech.common.machine.hatch.OTEManaHatch;
 import com.newmaa.othtech.common.machine.hatch.OTERocketSchematicHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEWTFHatch;
+import com.newmaa.othtech.common.machine.single.HyperologyTier;
 import com.newmaa.othtech.common.machine.single.OTERedstoneMusicPlayer;
+import com.newmaa.othtech.common.machine.single.OTESmallHyperologyReactor;
 import com.newmaa.othtech.common.machine.single.OTESpeakingStone;
 import com.newmaa.othtech.common.materials.AxoniumMaterials;
 import com.newmaa.othtech.utils.AuthorAnimation;
@@ -374,6 +376,9 @@ public class MachineLoader {
         OTHItemList.WirelessCharger
             .set(new OTEWirelessCharger(IDs + 91, "OTEWirelessCharger", translateToLocal("ote.tn.wlc")));
 
+        for (HyperologyTier tier : HyperologyTier.values()) {
+            tier.item.set(new OTESmallHyperologyReactor(tier));
+        }
         addExternalMachineCredits();
 
     }

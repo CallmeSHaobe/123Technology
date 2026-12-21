@@ -1,7 +1,5 @@
 package com.newmaa.othtech.recipe;
 
-import static com.newmaa.othtech.Config.is_EggMachine_Recipes_For_NHU;
-
 import net.minecraftforge.fluids.FluidRegistry;
 
 import com.newmaa.othtech.OTHTechnology;
@@ -37,7 +35,7 @@ public class RecipeLoader {
             new RecipesWoodenFusionReactor(), new RecipesMISA(), new RecipesNaquadah(), new RecipesEIO(),
             new RecipesEXH(), new RecipesNewWetware(), new RecipesAntimonia(), new RecipesNASA(), new RecipesOTHOre(),
             new RecipesAbstractSanctum(), new RecipesDeepSeiko(), new RecipesVoidNexus(), new RecipesBBPF(),
-            new RecipesBlackSun(), new BlackSunPreview() };
+            new RecipesBlackSun(), new BlackSunPreview(), new RecipesHyperology(), new RecipesDE() };
         if (!ModsEnum.TwistSpaceTechnology.isModLoaded()) {
             new RecipesAxonium().loadRecipes();
             new RecipesMana().loadRecipes();
@@ -46,9 +44,7 @@ public class RecipeLoader {
         OTHTechnology.LOG.info("RecipeLoader: Loading OTEMiniSteamNineInOne recipes...");
         OTEMiniSteamNineInOne.loadRecipes();
         OTHTechnology.LOG.info("RecipeLoader: OTEMiniSteamNineInOne done.");
-        if (ModsEnum.NHUtilities.isModLoaded() && is_EggMachine_Recipes_For_NHU) {
-            new RecipesDE().loadRecipes();
-        }
+
         if (!ModsEnum.GTNN.isModLoaded()) {
             // 78water
             GTValues.RA.stdBuilder()

@@ -14,6 +14,12 @@ public enum OTHItemList {
 
     // items
     AntimoniaPlanetDust,
+    HyperologyMV,
+    HyperologyHV,
+    HyperologyEV,
+    HyperologyIV,
+    HyperologyLuV,
+    HyperologyZPM,
     Tallhat,
     TallHatBlock,
     Brains,

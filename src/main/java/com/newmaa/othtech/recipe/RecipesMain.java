@@ -497,15 +497,7 @@ public class RecipesMain implements IRecipePool {
             .duration(4 * 20)
             .eut(TierEU.IV)
             .addTo(Assem);
-        // 二硫化碳
-        GTValues.RA.stdBuilder()
-            .itemInputs(
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.Sulfur, 64),
-                GTOreDictUnificator.get(OrePrefixes.dust, Materials.Carbon, 32))
-            .fluidOutputs(FluidRegistry.getFluidStack("carbondisulfide", 32000))
-            .duration(123 * 20)
-            .eut(30)
-            .addTo(RecipeMaps.multiblockChemicalReactorRecipes);
+
         // Sun
         GTValues.RA.stdBuilder()
             .itemInputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Gold, 3))
@@ -1542,23 +1534,7 @@ public class RecipesMain implements IRecipePool {
             .duration(600 * 20)
             .eut(TierEU.RECIPE_UIV)
             .addTo(AssemblyLine);
-        // Egg
-        GTValues.RA.stdBuilder()
-            .itemInputsUnsafe(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Antimony, 1))
-            .fluidInputs(Materials.Nitrogen.getGas(4000))
-            .itemOutputs(new ItemStack(Items.egg, 3))
-            .eut(114514)
-            .duration(60)
-            .addTo(RecipeMaps.multiblockChemicalReactorRecipes);
-        // Salt Wasser
-        GTValues.RA.stdBuilder()
-            .itemOutputs(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Aluminium, 2))
-            .fluidInputs(Materials.SaltWater.getFluid(2000))
-            .itemInputsUnsafe(GTUtility.getIntegratedCircuit(17), OTHItemList.dustIrOsSmM.get(0))
-            .fluidOutputs(Materials.Nitrogen.getGas(1000), FluidRegistry.getFluidStack("fluid.formaldehyde", 2000))
-            .duration(100)
-            .eut(123123)
-            .addTo(RecipeMaps.multiblockChemicalReactorRecipes);
+
         // TallHat
         addCraftingRecipe(
             RecipeStacks.exact(1, ItemAndBlockHandler.TALL_HAT, 0),
