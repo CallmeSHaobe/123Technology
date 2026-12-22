@@ -187,6 +187,7 @@ public enum OTHItemList {
     LargeSteamHatch,
     MegaThermalCentrifuge, // 乌拉尔山脉热分离厂 - 巨热力离心
     AbstractSanctum,
+    GiantInputHatch,
     ManaHatch,
     PlaceholderNeuron,
     PlaceholderBoard,
