@@ -132,7 +132,7 @@ def compile_pair(source):
                     left = (an[a[i]], am[i])
                     right = (bn[b[i]], bm[i])
                     if (xx, y, zz) == (123, 47, 145):
-                        left = ("123technology:corona_relay", 0)
+                        left = ("123technology:corona_gate", 4)
                     u = mapping.setdefault(left, len(mapping))
                     v = mapping.setdefault(right, len(mapping))
                     addr = (x << 12) | (z << 8) | y

@@ -82,8 +82,10 @@ public final class EntitySolarWisp extends EntityFlying implements IMob, IMobInf
                 if (!worldObj.blockExists(x + dx, y, z + dz)) continue;
                 for (int dy = -3; dy <= 1; dy++) {
                     Block block = worldObj.getBlock(x + dx, y + dy, z + dz);
-                    if (block == SolarCoreLoader.CRYSTAL_ORE || block == SolarCoreLoader.LARGE_CLUSTER
-                        || block == SolarCoreLoader.MOTHER_ROCK) return true;
+                    int meta = worldObj.getBlockMetadata(x + dx, y + dy, z + dz);
+                    if (block == SolarCoreLoader.LARGE_CLUSTER
+                        || (block == SolarCoreLoader.ROCK && meta == SolarCoreLoader.MOTHER_ROCK_META)
+                        || SolarOres.isCrystal(block, meta)) return true;
                 }
             }
         }

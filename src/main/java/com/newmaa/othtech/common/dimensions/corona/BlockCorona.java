@@ -1,10 +1,18 @@
 package com.newmaa.othtech.common.dimensions.corona;
 
+import static com.newmaa.othtech.common.dimensions.corona.CoronaLoader.ACTIVE;
+import static com.newmaa.othtech.common.dimensions.corona.CoronaLoader.CREATIVE_GATE;
+import static com.newmaa.othtech.common.dimensions.corona.CoronaLoader.EMPTY;
+import static com.newmaa.othtech.common.dimensions.corona.CoronaLoader.RELAY;
+import static com.newmaa.othtech.common.dimensions.corona.CoronaLoader.RETURN_GATE;
+
+import java.util.List;
 import java.util.Random;
 
 import net.minecraft.block.Block;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.item.EntityItem;
 import net.minecraft.entity.player.EntityPlayer;
@@ -27,33 +35,46 @@ import cpw.mods.fml.relauncher.SideOnly;
 
 final class BlockCorona extends Block {
 
-    enum Kind {
-
-        GATE("gate"),
-        CREATIVE_GATE("creative_gate"),
-        RETURN_GATE("return_gate"),
-        RELAY("relay");
-
-        final String key;
-
-        Kind(String key) {
-            this.key = key;
-        }
-    }
-
-    private final Kind kind;
     @SideOnly(Side.CLIENT)
-    private IIcon active;
+    private IIcon active, endpoint, relay;
 
-    BlockCorona(Kind kind) {
+    BlockCorona() {
         super(Material.iron);
-        this.kind = kind;
-        setBlockName("oth.corona." + kind.key);
-        setBlockTextureName(CoronaLoader.TEXTURES + (kind == Kind.CREATIVE_GATE ? "active" : kind.key));
+        setBlockName("oth.corona.gate");
+        setBlockTextureName(CoronaLoader.TEXTURES + "gate");
         setStepSound(soundTypeMetal);
-        setHardness(kind == Kind.RETURN_GATE ? -1F : 4F);
+        setHardness(4F);
         setResistance(6000000F);
         setLightLevel(1F);
+    }
+
+    private static boolean isGate(int meta) {
+        return meta == EMPTY || meta == ACTIVE;
+    }
+
+    @Override
+    public float getBlockHardness(World world, int x, int y, int z) {
+        return world.getBlockMetadata(x, y, z) == RETURN_GATE ? -1F : super.getBlockHardness(world, x, y, z);
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    @SuppressWarnings({ "unchecked", "rawtypes" })
+    public void getSubBlocks(Item item, CreativeTabs tab, List list) {
+        list.add(new ItemStack(item, 1, EMPTY));
+        list.add(new ItemStack(item, 1, CREATIVE_GATE));
+    }
+
+    @Override
+    @SideOnly(Side.CLIENT)
+    public Item getItem(World world, int x, int y, int z) {
+        int meta = world.getBlockMetadata(x, y, z);
+        return isGate(meta) || meta == CREATIVE_GATE ? Item.getItemFromBlock(this) : null;
+    }
+
+    @Override
+    public int getDamageValue(World world, int x, int y, int z) {
+        return world.getBlockMetadata(x, y, z) == CREATIVE_GATE ? CREATIVE_GATE : EMPTY;
     }
 
     @Override
@@ -68,7 +89,7 @@ final class BlockCorona extends Block {
 
     @Override
     public Item getItemDropped(int meta, Random random, int fortune) {
-        return kind == Kind.GATE ? Item.getItemFromBlock(this) : null;
+        return isGate(meta) ? Item.getItemFromBlock(this) : null;
     }
 
     @Override
@@ -78,18 +99,19 @@ final class BlockCorona extends Block {
 
     @Override
     public boolean removedByPlayer(World world, EntityPlayer player, int x, int y, int z, boolean harvest) {
-        if (kind == Kind.RETURN_GATE) return false;
-        if (kind == Kind.CREATIVE_GATE) return super.removedByPlayer(world, player, x, y, z, harvest);
+        int meta = world.getBlockMetadata(x, y, z);
+        if (meta == RETURN_GATE) return false;
+        if (meta == CREATIVE_GATE) return super.removedByPlayer(world, player, x, y, z, harvest);
         if (world.isRemote) return world.setBlockToAir(x, y, z);
         if (world.getBlock(x, y, z) != this) return false;
         CoronaSavedData data = CoronaSavedData.get(world);
         Door door = Door.at(world, x, y, z);
         Site site;
-        if (kind == Kind.GATE) {
+        if (isGate(meta)) {
             site = data.doors.get(door);
             if (site == null) return super.removedByPlayer(world, player, x, y, z, harvest);
         } else {
-            if (!(world.provider instanceof WorldProviderRoss123b)) return false;
+            if (meta != RELAY || !(world.provider instanceof WorldProviderRoss123b)) return false;
             site = data.sites.get(CoronaSites.idAt(x, z));
             if (site == null || !site.available() || !site.isRelay(x, y, z)) return false;
         }
@@ -101,12 +123,12 @@ final class BlockCorona extends Block {
             return false;
         }
         // Reserve the bound core before breakBlock runs, so the block cannot also drop a second copy.
-        if (kind == Kind.GATE) data.doors.remove(door);
+        if (isGate(meta)) data.doors.remove(door);
         if (!world.setBlockToAir(x, y, z)) {
-            if (kind == Kind.GATE) data.doors.put(door, site);
+            if (isGate(meta)) data.doors.put(door, site);
             return false;
         }
-        if (kind == Kind.GATE) {
+        if (isGate(meta)) {
             site.linked = false;
             site.recoverableDoor = false;
             data.markDirty();
@@ -123,7 +145,8 @@ final class BlockCorona extends Block {
     public boolean onBlockActivated(World world, int x, int y, int z, EntityPlayer player, int side, float hitX,
         float hitY, float hitZ) {
         if (world.isRemote || !(player instanceof EntityPlayerMP mp) || player instanceof FakePlayer) return true;
-        if (kind == Kind.RELAY) {
+        int meta = world.getBlockMetadata(x, y, z);
+        if (meta == RELAY) {
             CoronaLoader.say(player, "record");
             return true;
         }
@@ -131,7 +154,7 @@ final class BlockCorona extends Block {
             CoronaLoader.say(player, "dismount");
             return true;
         }
-        if (kind == Kind.RETURN_GATE) {
+        if (meta == RETURN_GATE) {
             if (SolarCoreLoader.isCore(world) && y == CoronaSites.FLOOR + 1) InstituteLanding.leave(mp, x, z);
             return true;
         }
@@ -140,15 +163,20 @@ final class BlockCorona extends Block {
             return true;
         }
         Door door = Door.at(world, x, y, z);
-        if (kind == Kind.CREATIVE_GATE) {
+        if (meta == CREATIVE_GATE) {
             if (player.capabilities.isCreativeMode) InstituteLanding.enterCreative(mp, door);
             else CoronaLoader.say(player, "creative_only");
             return true;
         }
+        if (!isGate(meta)) return true;
         CoronaSavedData data = CoronaSavedData.get(world);
         Site site = data.doors.get(door);
         if (site != null) {
             InstituteLanding.enter(mp, site);
+            return true;
+        }
+        if (meta != EMPTY) {
+            CoronaLoader.say(player, "invalid");
             return true;
         }
         ItemStack stack = player.getCurrentEquippedItem();
@@ -162,7 +190,7 @@ final class BlockCorona extends Block {
             && !tag.hasKey("OriginX")
             && !tag.hasKey("OriginZ"))) {
             if (!player.capabilities.isCreativeMode) CoronaLoader.say(player, "creative_only");
-            else if (world.setBlock(x, y, z, CoronaLoader.CREATIVE_GATE, 0, 3)) CoronaLoader.say(player, "linked");
+            else if (world.setBlockMetadataWithNotify(x, y, z, CREATIVE_GATE, 3)) CoronaLoader.say(player, "linked");
             else CoronaLoader.say(player, "blocked");
             return true;
         }
@@ -179,13 +207,16 @@ final class BlockCorona extends Block {
             CoronaLoader.say(player, "invalid");
             return true;
         }
+        if (!world.setBlockMetadataWithNotify(x, y, z, ACTIVE, 2)) {
+            CoronaLoader.say(player, "blocked");
+            return true;
+        }
         site.linked = true;
         site.door = door;
         data.doors.put(door, site);
         data.markDirty();
         player.inventory.decrStackSize(player.inventory.currentItem, 1);
         player.inventory.markDirty();
-        world.setBlockMetadataWithNotify(x, y, z, 1, 2);
         CoronaLoader.say(player, "linked");
         return true;
     }
@@ -193,14 +224,15 @@ final class BlockCorona extends Block {
     @Override
     public void onBlockAdded(World world, int x, int y, int z) {
         super.onBlockAdded(world, x, y, z);
-        if (kind == Kind.RETURN_GATE) SolarCoreLoader.setGate(world, x, y, z, true);
-        if (kind == Kind.GATE && !world.isRemote) {
+        int meta = world.getBlockMetadata(x, y, z);
+        if (meta == RETURN_GATE) SolarCoreLoader.setGate(world, x, y, z, true);
+        if (isGate(meta) && !world.isRemote) {
             CoronaSavedData data = CoronaSavedData.get(world);
             Site site = data.doors.get(Door.at(world, x, y, z));
-            if (site != null && site.recoverableDoor) {
+            if (site != null && site.recoverableDoor
+                && (meta == ACTIVE || world.setBlockMetadataWithNotify(x, y, z, ACTIVE, 2))) {
                 site.recoverableDoor = false;
                 site.linked = true;
-                world.setBlockMetadataWithNotify(x, y, z, 1, 2);
                 data.markDirty();
             }
         }
@@ -209,13 +241,13 @@ final class BlockCorona extends Block {
     @Override
     public void breakBlock(World world, int x, int y, int z, Block block, int meta) {
         if (!world.isRemote && !world.restoringBlockSnapshots) {
-            if (kind == Kind.RETURN_GATE) SolarCoreLoader.setGate(world, x, y, z, false);
-            if (kind == Kind.RELAY && world.provider instanceof WorldProviderRoss123b) {
+            if (meta == RETURN_GATE) SolarCoreLoader.setGate(world, x, y, z, false);
+            if (meta == RELAY && world.provider instanceof WorldProviderRoss123b) {
                 CoronaSavedData data = CoronaSavedData.get(world);
                 Site site = data.sites.get(CoronaSites.idAt(x, z));
                 if (site != null && site.isRelay(x, y, z)) InstituteEventHandler.missingRelay(data, site);
             }
-            if (kind == Kind.GATE) {
+            if (isGate(meta)) {
                 CoronaSavedData data = CoronaSavedData.get(world);
                 Door door = Door.at(world, x, y, z);
                 Site site = data.doors.remove(door);
@@ -239,23 +271,31 @@ final class BlockCorona extends Block {
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
         super.registerBlockIcons(register);
-        if (kind == Kind.GATE) active = register.registerIcon(CoronaLoader.TEXTURES + "active");
+        active = register.registerIcon(CoronaLoader.TEXTURES + "active");
+        endpoint = register.registerIcon(CoronaLoader.TEXTURES + "return_gate");
+        relay = register.registerIcon(CoronaLoader.TEXTURES + "relay");
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int meta) {
-        return kind == Kind.GATE && meta == 1 ? active : blockIcon;
+        return switch (meta) {
+            case ACTIVE, CREATIVE_GATE -> active;
+            case RETURN_GATE -> endpoint;
+            case RELAY -> relay;
+            default -> blockIcon;
+        };
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void randomDisplayTick(World world, int x, int y, int z, Random random) {
-        if (kind == Kind.GATE && world.getBlockMetadata(x, y, z) == 0) return;
+        int meta = world.getBlockMetadata(x, y, z);
+        if (meta == EMPTY) return;
         for (int i = 0; i < 3; i++) {
             double a = random.nextFloat() * Math.PI * 2;
             world.spawnParticle(
-                kind == Kind.RELAY ? "flame" : "portal",
+                meta == RELAY ? "flame" : "portal",
                 x + .5 + .8 * Math.sin(a),
                 y + random.nextDouble(),
                 z + .5 + .8 * Math.cos(a),

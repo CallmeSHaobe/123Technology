@@ -26,7 +26,7 @@ public final class RecipesSolarCore {
 
     private RecipesSolarCore() {}
 
-    public static void load(Block[] flora) {
+    public static void load(Block flora) {
         FluidStack[] split = new FluidStack[PLASMAS.length];
         boolean complete = true;
         for (int i = 0; i < PLASMAS.length; i++) {
@@ -37,7 +37,7 @@ public final class RecipesSolarCore {
                 continue;
             }
             split[i] = new FluidStack(plasma, 36);
-            ItemStack plant = blockItem(flora[i]);
+            ItemStack plant = blockItem(flora, i);
             if (valid(plant)) {
                 recipe(plant).fluidOutputs(new FluidStack(plasma, 144))
                     .addTo(RecipeMaps.fluidExtractionRecipes);
@@ -46,7 +46,7 @@ public final class RecipesSolarCore {
             }
         }
         if (complete) {
-            ItemStack lotus = blockItem(flora[4]);
+            ItemStack lotus = blockItem(flora, 4);
             if (valid(lotus)) {
                 recipe(lotus).fluidOutputs(split)
                     .addTo(RecipeMaps.centrifugeNonCellRecipes);
@@ -64,13 +64,13 @@ public final class RecipesSolarCore {
             OTHTechnology.LOG.warn("Skipping stellar rock processing: missing stellar rock dust");
             return;
         }
-        for (Block block : new Block[] { SolarCoreLoader.ROCK, SolarCoreLoader.HOT_ROCK }) {
-            ItemStack input = blockItem(block);
+        for (int meta : new int[] { 0, SolarCoreLoader.HOT_ROCK_META }) {
+            ItemStack input = blockItem(SolarCoreLoader.ROCK, meta);
             if (valid(input)) {
                 recipe(input).itemOutputs(dust.copy())
                     .addTo(RecipeMaps.maceratorRecipes);
             } else {
-                OTHTechnology.LOG.warn("Skipping stellar rock maceration: missing item for {}", block);
+                OTHTechnology.LOG.warn("Skipping stellar rock maceration: missing rock item for meta {}", meta);
             }
         }
         ItemStack neutronium = Materials.Neutronium.getDustTiny(1);
@@ -86,8 +86,8 @@ public final class RecipesSolarCore {
             .addTo(RecipeMaps.centrifugeRecipes, RecipeMaps.centrifugeNonCellRecipes);
     }
 
-    private static ItemStack blockItem(Block block) {
-        return block == null ? null : new ItemStack(block);
+    private static ItemStack blockItem(Block block, int meta) {
+        return block == null ? null : new ItemStack(block, 1, meta);
     }
 
     private static boolean valid(ItemStack stack) {
