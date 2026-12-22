@@ -8,6 +8,7 @@ import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 
 import com.newmaa.othtech.common.materials.OTHMaterials;
+import com.newmaa.othtech.common.materials.SolarCrystalGrade;
 
 import codechicken.nei.item.ItemFluidDisplay;
 import cpw.mods.fml.relauncher.Side;
@@ -55,6 +56,8 @@ public final class BlackSunTooltips {
     private static String materialKey(Materials material, OrePrefixes prefix) {
         if (material == OTHMaterials.StellarRock && prefix == OrePrefixes.dust) return "stellarDust";
         if (material == OTHMaterials.SolarCoreCrystal) {
+            SolarCrystalGrade grade = SolarCrystalGrade.fromPrefix(prefix);
+            if (grade != null) return grade.key;
             if (prefix == OrePrefixes.rawOre) return "crystalRaw";
             if (prefix == OrePrefixes.crushed) return "crushed";
             if (prefix == OrePrefixes.crushedPurified) return "purified";

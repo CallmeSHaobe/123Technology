@@ -32,26 +32,35 @@ public final class AntimoniaGTOreVeinReg {
         register(veinKa());
     }
 
-    public static void register(OreMixBuilder builder) {
+    public static WorldgenGTOreLayer register(OreMixBuilder builder) {
         if (builder == null || builder.oreMixName == null) {
             throw new IllegalArgumentException("Custom vein must have a name");
         }
 
-        // 避免同一个自定义矿脉重复注册
-        if (!REGISTERED_NAMES.add(builder.oreMixName)) {
-            return;
-        }
-
+        // A retry must reuse exactly the same layer. Never silently adopt a different dimension or ore mix.
+        WorldgenGTOreLayer layer = null;
         for (WorldgenGTOreLayer vein : WorldgenGTOreLayer.sList) {
-            if (builder.oreMixName.equals(vein.getName())) {
-                return;
+            if (!builder.oreMixName.equals(vein.getName())) continue;
+            if (layer != null || !vein.getAllowedDimensions()
+                .equals(builder.dimsEnabled)
+                || vein.mPrimary != builder.primary
+                || vein.mSecondary != builder.secondary
+                || vein.mBetween != builder.between
+                || vein.mSporadic != builder.sporadic
+                || vein.veinHeight.leftShort() != builder.minY
+                || vein.veinHeight.rightShort() != builder.maxY
+                || vein.mWeight != builder.weight
+                || vein.mDensity != builder.density
+                || vein.mSize != builder.size) {
+                throw new IllegalStateException("Conflicting GT ore vein: " + builder.oreMixName);
             }
+            layer = vein;
         }
 
-        // 保存 Builder，供 NEI 生成显示数据
-        BUILDERS.add(builder);
-
-        new WorldgenGTOreLayer(builder);
+        // Publish the builder for NEI and VisualProspecting only after GT accepts the layer.
+        if (layer == null) layer = new WorldgenGTOreLayer(builder);
+        if (layer.mEnabled && REGISTERED_NAMES.add(builder.oreMixName)) BUILDERS.add(builder);
+        return layer;
     }
 
     public static List<OreMixBuilder> getBuilders() {

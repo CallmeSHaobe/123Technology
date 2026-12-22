@@ -2,7 +2,6 @@ package com.newmaa.othtech.recipe.solar;
 
 import static gregtech.api.util.GTRecipeBuilder.SECONDS;
 
-import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -22,11 +21,7 @@ final class RecipesSolarOre {
 
     private RecipesSolarOre() {}
 
-    static void prepare(Block ore, Materials material) {
-        if (material == null) {
-            OTHTechnology.LOG.warn("Skipping ore preparation for {}: missing material", ore);
-            return;
-        }
+    static void prepare(ItemStack ore, Materials material) {
         ItemStack crushed = GTOreDictUnificator.get(OrePrefixes.crushed, material, 1);
         ItemStack purified = GTOreDictUnificator.get(OrePrefixes.crushedPurified, material, 1);
         if (!GTUtility.isStackValid(crushed) || !GTUtility.isStackValid(purified)) {
@@ -35,7 +30,7 @@ final class RecipesSolarOre {
         }
 
         // Both silk-touched blocks and raw drops give two portions. Extra dust would bypass crystal sifting.
-        crush(ore == null ? null : new ItemStack(ore), crushed, material, "ore block");
+        crush(ore, crushed, material, "ore block");
         crush(GTOreDictUnificator.get(OrePrefixes.rawOre, material, 1), crushed, material, "raw ore");
 
         FluidStack water = Materials.Water.getFluid(1000);

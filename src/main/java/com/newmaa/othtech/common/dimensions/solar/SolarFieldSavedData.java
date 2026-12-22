@@ -40,10 +40,6 @@ public final class SolarFieldSavedData extends WorldSavedData {
         }
     }
 
-    boolean covers(World world, double x, double z) {
-        return clearance(world, x, z, 0) >= 0;
-    }
-
     // Use the deepest live field at this position. A disabled gate contributes no protection.
     // Return -1 outside and stop scanning once the requested clearance has been reached.
     double clearance(World world, double x, double z, int cap) {

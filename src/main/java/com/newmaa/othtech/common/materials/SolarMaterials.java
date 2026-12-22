@@ -34,14 +34,16 @@ public final class SolarMaterials {
     }
 
     static MaterialRegistrar crystal() {
-        // Never generate gem* prefixes. GT laser/implosion processing and the TST factory
-        // would otherwise bypass the separate, asymmetric crystal grade ladder.
-        return new MaterialRegistrar(
-            "SolarCoreCrystal",
-            () -> ore("SolarCoreCrystal", "Solar Core Crystal", TextureSet.SET_GEM_VERTICAL, 0xFFFFDE7D)
-                .addSubTag(SubTag.CRYSTAL)
-                .constructMaterial(),
-            material -> OTHMaterials.assign("SolarCoreCrystal", material));
+        return new MaterialRegistrar("SolarCoreCrystal", () -> {
+            MaterialBuilder crystal = ore(
+                "SolarCoreCrystal",
+                "Solar Core Crystal",
+                TextureSet.SET_GEM_VERTICAL,
+                0xFFFFDE7D).addSubTag(SubTag.CRYSTAL)
+                    .addSubTag(SubTag.TRANSPARENT);
+            for (SolarCrystalGrade grade : SolarCrystalGrade.values()) crystal.addOrePrefix(grade.prefix);
+            return crystal.constructMaterial();
+        }, material -> OTHMaterials.assign("SolarCoreCrystal", material));
     }
 
     static MaterialRegistrar stellarRock() {
@@ -61,14 +63,15 @@ public final class SolarMaterials {
     }
 
     private static MaterialBuilder ore(String name, String display, TextureSet texture, int color) {
-        // addOreItems() also enables every GT stone variant. VoidMinerLoader.initGT()
-        // unconditionally adds all supported stone ores to the Deep Dark.
+        // Select only the forms used by the hand-written chains. NO_RECIPES makes OrePrefixes.processOre
+        // skip all automatic processing, including gem laser engraving and implosion upgrades.
         return new MaterialBuilder().setName(name)
             .setDefaultLocalName(display)
             .setChemicalFormula("")
             .setIconSet(texture)
             .setARGB(color)
             .setMiningLevel(3)
+            .addOrePrefix(OrePrefixes.ore)
             .addOrePrefix(OrePrefixes.rawOre)
             .addOrePrefix(OrePrefixes.crushed)
             .addOrePrefix(OrePrefixes.crushedPurified)

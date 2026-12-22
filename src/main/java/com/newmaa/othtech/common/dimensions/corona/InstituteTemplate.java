@@ -102,7 +102,7 @@ final class InstituteTemplate {
             if (age >= part.time[i]) {
                 put(blocks, metadata, addr, cell & 255);
                 done++;
-            } else if (age < 0 || BLOCKS[before] != CoronaLoader.RELAY) {
+            } else if (age < 0 || !CoronaLoader.isRelay(BLOCKS[before], META[before])) {
                 put(blocks, metadata, addr, before);
             }
         }
@@ -124,7 +124,7 @@ final class InstituteTemplate {
         int before = change >>> 8 & 255;
         int after = change & 255;
         BitSet edits = site.edits.get(slot);
-        if (BLOCKS[before] == CoronaLoader.RELAY || (edits != null && edits.get(address))) return;
+        if (CoronaLoader.isRelay(BLOCKS[before], META[before]) || (edits != null && edits.get(address))) return;
         int x = address >> 12;
         int y = (address & 255) + CoronaSites.BASE;
         int z = address >> 8 & 15;

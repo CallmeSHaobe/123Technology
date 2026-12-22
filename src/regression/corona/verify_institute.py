@@ -10,11 +10,11 @@ from pathlib import Path
 from compile_institute import schematic, split_stairs
 
 ROOT = Path(__file__).resolve().parents[2] / "main/resources/assets/123technology"
-RELAY = "123technology:corona_relay"
+RELAY = ("123technology:corona_gate", 4)
 CELLS = 256 * 224 * 101
 CORE = (47 * 224 + 145) * 256 + 123
 # The uncompressed VII1 file includes both the positions and the exact old per-chunk cursor order.
-LEGACY = "16cfb812a66cd827fa0b2c73dfd956ca85286ff3ee89fdd6d529f407b86b2b06"
+LEGACY = "d1c5d9dd6dceed22d92c04895624be603623403a1c25b27f4de9e7e9a62af4c0"
 
 
 def check_stairs(grid, states, side):
@@ -64,7 +64,7 @@ def check(source):
         name = stream.read(read("H")[0]).decode("ascii")
         states.append((name, read("B")[0]))
     assert states[0] == ("minecraft:air", 0)
-    assert all(name == RELAY or name.startswith("minecraft:") for name, _ in states)
+    assert all(state == RELAY or state[0].startswith("minecraft:") for state in states)
     assert all(0 <= meta < 16 for _, meta in states)
     before = bytearray(CELLS)
     after = bytearray(CELLS)
@@ -111,7 +111,7 @@ def check(source):
     for grid, side in ((before, -1), (before, 1), (after, -1)):
         check_stairs(grid, states, side)
     print("Legacy cursors preserved; 12 flights, both lanes, turns and gallery access verified")
-    relay = states.index((RELAY, 0))
+    relay = states.index(RELAY)
     assert before.count(relay) == 1 and before[CORE] == relay
     assert after.count(relay) == 0 and after[CORE] == 0
     if source:
@@ -121,9 +121,9 @@ def check(source):
             for i, (block, value) in split_stairs(restored is after).items():
                 ids[i], meta[i] = block, value
             by_name = {name: i for i, name in names.items()}
-            by_name[RELAY] = 57
+            by_name[RELAY[0]] = 57  # The schematic uses a diamond block as the relay marker.
             table = bytes(by_name.get(name, 255) for name, _ in states).ljust(256, b"\0")
-            meta_table = bytes(value for _, value in states).ljust(256, b"\0")
+            meta_table = bytes(0 if state == RELAY else state[1] for state in states).ljust(256, b"\0")
             assert restored.translate(table) == ids, file
             assert restored.translate(meta_table) == meta, file
             print(file, "verified", len(ids), "cells including metadata")
@@ -139,7 +139,8 @@ def check(source):
         for name in names:
             file = ROOT / "textures" / group / "corona" / (name + ".png")
             image = file.read_bytes()
-            assert image[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", image[16:24]) == (32, 32), file
+            size = 16 if group == "blocks" else 32
+            assert image[:8] == b"\x89PNG\r\n\x1a\n" and struct.unpack(">II", image[16:24]) == (size, size), file
 
 
 if __name__ == "__main__":

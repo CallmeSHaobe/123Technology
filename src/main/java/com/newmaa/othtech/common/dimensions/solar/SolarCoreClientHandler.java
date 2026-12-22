@@ -68,34 +68,31 @@ public final class SolarCoreClientHandler {
         }
         Block block = Block.getBlockFromItem(event.itemStack.getItem());
         if (block == null) return;
+        int meta = event.itemStack.getItemDamage();
         String key = "oth.blacksun.component.";
-        if (block == CoronaLoader.GATE) {
+        if (block == CoronaLoader.GATE && meta == CoronaLoader.CREATIVE_GATE) {
+            event.toolTip.add(StatCollector.translateToLocal("oth.corona.creative_only"));
+        } else if (block == CoronaLoader.GATE && meta == 0) {
             event.toolTip.add(StatCollector.translateToLocal(key + "gate"));
             event.toolTip.add(StatCollector.translateToLocal(key + "return"));
-        } else if (block == CoronaLoader.CREATIVE_GATE) {
-            event.toolTip.add(StatCollector.translateToLocal("oth.corona.creative_only"));
         } else if (block == SolarCoreLoader.FIELD_GENERATOR) {
             event.toolTip.add(StatCollector.translateToLocal(key + "field"));
-        } else if (block == SolarCoreLoader.MOTHER_ROCK) {
+        } else if (block == SolarCoreLoader.ROCK && meta == SolarCoreLoader.MOTHER_ROCK_META) {
             event.toolTip.add(StatCollector.translateToLocal(key + "mother"));
-            event.toolTip.add(StatCollector.translateToLocal(key + "growth"));
         } else if (block == com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader.window) {
             BlackSunTooltips.append(event.toolTip, "window");
-        } else if (block == SolarCoreLoader.SOLAR_ORE || block == SolarCoreLoader.CRYSTAL_ORE) {
-            BlackSunTooltips.append(event.toolTip, block == SolarCoreLoader.SOLAR_ORE ? "solaronRaw" : "crystalRaw");
-        } else if (block == SolarOres.fermium) {
+        } else if (SolarOres.isSolaron(block, meta)) {
+            BlackSunTooltips.append(event.toolTip, "solaronRaw");
+        } else if (SolarOres.isCrystal(block, meta)) {
+            BlackSunTooltips.append(event.toolTip, "crystalRaw");
+        } else if (SolarOres.isFermium(block, meta)) {
             event.toolTip.add(StatCollector.translateToLocal(key + "ore"));
-        } else if (block == SolarCoreLoader.ROCK || block == SolarCoreLoader.HOT_ROCK) {
+        } else if (block == SolarCoreLoader.ROCK && (meta == 0 || meta == SolarCoreLoader.HOT_ROCK_META)) {
             BlackSunTooltips.append(event.toolTip, "stellarRock");
         } else if (block == SolarCoreLoader.LARGE_CLUSTER) {
             BlackSunTooltips.append(event.toolTip, "cluster");
-        } else {
-            for (int i = 0; i < SolarCoreLoader.FLORA.length; i++) {
-                if (block == SolarCoreLoader.FLORA[i]) {
-                    BlackSunTooltips.append(event.toolTip, "flora." + i);
-                    return;
-                }
-            }
+        } else if (block == SolarCoreLoader.FLORA && meta >= 0 && meta < 5) {
+            BlackSunTooltips.append(event.toolTip, "flora." + meta);
         }
     }
 

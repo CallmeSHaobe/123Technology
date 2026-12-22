@@ -17,7 +17,7 @@ import gtneioreplugin.plugin.block.ModBlocks;
 import tectech.recipe.EyeOfHarmonyRecipe;
 import tectech.util.FluidStackLong;
 
-/** The solar dimension has a curated drop table and no GalacticGreg veins to enumerate. */
+/** Use the curated solar mining weights, independently of the islands' GT vein frequencies. */
 public final class SolarEyeRecipe extends EyeOfHarmonyRecipe {
 
     public static final String KEY = "Sc";
@@ -36,7 +36,7 @@ public final class SolarEyeRecipe extends EyeOfHarmonyRecipe {
     }
 
     public static void register(Map<String, EyeOfHarmonyRecipe> recipes) {
-        if (recipes.containsKey(KEY)) return;
+        if (recipes.get(KEY) instanceof SolarEyeRecipe) return;
         EyeOfHarmonyRecipe deepDark = recipes.get("DD");
         if (deepDark == null || !(ModBlocks.getBlock(KEY) instanceof BlockDimensionDisplay trigger)
             || OTHMaterials.StellarRock == null

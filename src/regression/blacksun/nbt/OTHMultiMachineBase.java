@@ -1,4 +1,4 @@
-package com.newmaa.othtech.machine.machineclass;
+package com.newmaa.othtech.common.machine.machineclass;
 
 import net.minecraft.nbt.NBTTagCompound;
 

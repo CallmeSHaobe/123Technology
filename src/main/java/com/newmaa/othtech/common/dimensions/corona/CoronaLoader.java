@@ -6,9 +6,11 @@ import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
+import net.minecraft.util.IIcon;
 import net.minecraft.util.StatCollector;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldServer;
@@ -29,9 +31,8 @@ public final class CoronaLoader {
     public static Item CORE;
     public static Item LOCATOR;
     public static Block GATE;
-    public static Block CREATIVE_GATE;
-    public static Block RETURN_GATE;
-    public static Block RELAY;
+    static final int EMPTY = 0, ACTIVE = 1, RETURN_GATE = 3, RELAY = 4;
+    public static final int CREATIVE_GATE = 2;
     static final String TEXTURES = OTHTechnology.MODID + ":corona/";
 
     private CoronaLoader() {}
@@ -39,16 +40,10 @@ public final class CoronaLoader {
     public static void preInit() {
         CORE = new ItemCoronaSignal(false);
         LOCATOR = new ItemCoronaSignal(true).setCreativeTab(CreativeTabsLoader.tabothtech);
-        GATE = new BlockCorona(BlockCorona.Kind.GATE).setCreativeTab(CreativeTabsLoader.tabothtech);
-        CREATIVE_GATE = new BlockCorona(BlockCorona.Kind.CREATIVE_GATE).setCreativeTab(CreativeTabsLoader.tabothtech);
-        RETURN_GATE = new BlockCorona(BlockCorona.Kind.RETURN_GATE);
-        RELAY = new BlockCorona(BlockCorona.Kind.RELAY);
+        GATE = new BlockCorona().setCreativeTab(CreativeTabsLoader.tabothtech);
         GameRegistry.registerItem(CORE, "corona_core");
         GameRegistry.registerItem(LOCATOR, "corona_locator");
-        GameRegistry.registerBlock(GATE, "corona_gate");
-        GameRegistry.registerBlock(RETURN_GATE, null, "corona_return_gate");
-        GameRegistry.registerBlock(RELAY, null, "corona_relay");
-        GameRegistry.registerBlock(CREATIVE_GATE, "corona_creative_gate");
+        GameRegistry.registerBlock(GATE, ItemBlockCorona.class, "corona_gate");
         CoronaSignalPacket.register();
         InstituteEventHandler events = new InstituteEventHandler();
         MinecraftForge.EVENT_BUS.register(events);
@@ -79,6 +74,40 @@ public final class CoronaLoader {
         tag.setInteger("OriginZ", site.plan.z());
         stack.setTagCompound(tag);
         return stack;
+    }
+
+    static boolean isRelay(Block block, int meta) {
+        return block == GATE && meta == RELAY;
+    }
+
+    public static final class ItemBlockCorona extends ItemBlock {
+
+        public ItemBlockCorona(Block block) {
+            super(block);
+            setHasSubtypes(true);
+        }
+
+        @Override
+        public int getMetadata(int damage) {
+            // Active gates require an inserted core. Endpoints and relays are world-only states.
+            return damage == CREATIVE_GATE ? CREATIVE_GATE : EMPTY;
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        public IIcon getIconFromDamage(int damage) {
+            return GATE.getIcon(1, getMetadata(damage));
+        }
+
+        @Override
+        public String getUnlocalizedName(ItemStack stack) {
+            return switch (stack.getItemDamage()) {
+                case CREATIVE_GATE -> "tile.oth.corona.creative_gate";
+                case RETURN_GATE -> "tile.oth.corona.return_gate";
+                case RELAY -> "tile.oth.corona.relay";
+                default -> "tile.oth.corona.gate";
+            };
+        }
     }
 
     private static final class ItemCoronaSignal extends Item {

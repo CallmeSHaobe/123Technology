@@ -27,7 +27,7 @@ public class GTDimDefOTHMixin {
 
     @Inject(method = "<clinit>", at = @At("TAIL"), remap = false)
     private static void othd$registerDimension(CallbackInfo ci) {
-        // Only disable the generic vein-based recipe. SolarEyeStorageMixin adds Sc from the solar drop table.
+        // Islands place the veins. SolarEyeStorageMixin adds Sc from the solar drop table.
         DEF_BY_WORLD_NAME.putIfAbsent(
             DIMENSION_NAME,
             new OTHDimensionDef(DIMENSION_NAME, "com.newmaa.othtech.common.dimensions.solar.ChunkProviderSolarCore")

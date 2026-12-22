@@ -4,6 +4,7 @@ import net.minecraft.block.Block;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.init.Blocks;
+import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.util.ChunkCoordinates;
@@ -17,6 +18,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.newmaa.othtech.common.dimensions.corona.CoronaSavedData.Door;
 import com.newmaa.othtech.common.dimensions.corona.CoronaSavedData.Site;
 import com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader;
+import com.newmaa.othtech.common.dimensions.solar.SolarOres;
 
 /** One platform per institute. Only the arrival chunk needs to be explicitly requested for travel. */
 final class InstituteLanding {
@@ -50,12 +52,11 @@ final class InstituteLanding {
                 for (int v = z; v < z + 16 && v <= cz + HALF; v++) {
                     int a = Math.abs(u - cx);
                     int b = Math.abs(v - cz);
-                    Block floor = Math.max(a, b) == HALF || a == 0 || b == 0 ? SolarCoreLoader.BRICKS
-                        : SolarCoreLoader.ROCK;
-                    put(world, u, FLOOR, v, floor);
+                    boolean border = Math.max(a, b) == HALF || a == 0 || b == 0;
+                    put(world, u, FLOOR, v, SolarCoreLoader.ROCK, border ? SolarCoreLoader.BRICKS_META : 0);
                 }
             }
-            if (dx == 0 && dz == 0) put(world, cx, FLOOR + 1, cz, CoronaLoader.RETURN_GATE);
+            if (dx == 0 && dz == 0) put(world, cx, FLOOR + 1, cz, CoronaLoader.GATE, CoronaLoader.RETURN_GATE);
         }
         if ((dx != -32 && dx != 16) || (dz != -32 && dz != 16)) return;
         int quadrant = (dx > 0 ? 1 : 0) | (dz > 0 ? 2 : 0);
@@ -76,13 +77,12 @@ final class InstituteLanding {
         int sz = Integer.signum(z - cz);
         while (left > 0) {
             int n = 100 - left;
-            Block ore = n < 64 ? SolarCoreLoader.SOLAR_ORE
-                : n < 96 ? SolarCoreLoader.CRYSTAL_ORE
-                    : n < 98 ? SolarCoreLoader.MOTHER_ROCK : SolarCoreLoader.LARGE_CLUSTER;
+            ItemStack ore = n < 64 ? SolarCoreLoader.solaronOre(1) : n < 96 ? SolarCoreLoader.crystalOre(1) : null;
+            if (n < 96 && ore == null) break;
             int a = n < 96 ? 19 + (n & 7) : 21 + 3 * (n & 1);
             int b = n < 64 ? 19 + n / 8 : n < 96 ? 23 + (n - 64) / 8 : n < 98 ? 24 : 20;
             int h = n < 64 ? 1 : n == 96 || n == 97 ? 3 : 2;
-            boolean placed = put(world, cx + a * sx, FLOOR + h, cz + b * sz, ore);
+            boolean placed = putOutcrop(world, cx + a * sx, FLOOR + h, cz + b * sz, n, ore);
             while (!placed && fallback < 8 * 256) {
                 int cell = fallback++;
                 int u = x + (cell & 15);
@@ -91,7 +91,7 @@ final class InstituteLanding {
                 int dx = Math.abs(u - cx);
                 int dz = Math.abs(v - cz);
                 if (y <= FLOOR + 3 && dx >= 19 && dx <= 26 && dz >= 19 && dz <= 26) continue;
-                placed = put(world, u, y, v, ore);
+                placed = putOutcrop(world, u, y, v, n, ore);
             }
             if (!placed) break;
             left--;
@@ -99,8 +99,14 @@ final class InstituteLanding {
         return left;
     }
 
-    private static boolean put(World world, int x, int y, int z, Block block) {
-        return world.getBlock(x, y, z) == Blocks.air && world.setBlock(x, y, z, block, 0, 2);
+    private static boolean putOutcrop(World world, int x, int y, int z, int n, ItemStack ore) {
+        if (ore != null) return world.getBlock(x, y, z) == Blocks.air && SolarOres.setNatural(world, x, y, z, ore);
+        if (n < 98) return put(world, x, y, z, SolarCoreLoader.ROCK, SolarCoreLoader.MOTHER_ROCK_META);
+        return put(world, x, y, z, SolarCoreLoader.LARGE_CLUSTER, 0);
+    }
+
+    private static boolean put(World world, int x, int y, int z, Block block, int meta) {
+        return world.getBlock(x, y, z) == Blocks.air && world.setBlock(x, y, z, block, meta, 2);
     }
 
     private static WorldServer destination(int id) {
@@ -122,10 +128,16 @@ final class InstituteLanding {
         WorldServer world = solarDestination(player);
         if (world == null) return;
         world.theChunkProviderServer.loadChunk(CREATIVE_X >> 4, CREATIVE_Z >> 4);
-        if (put(world, CREATIVE_X, FLOOR + 1, CREATIVE_Z, CoronaLoader.RETURN_GATE)) {
+        if (put(world, CREATIVE_X, FLOOR + 1, CREATIVE_Z, CoronaLoader.GATE, CoronaLoader.RETURN_GATE)) {
             for (int dx = -6; dx <= 6; dx++) {
                 for (int dz = -6; dz <= 6; dz++) {
-                    put(world, CREATIVE_X + dx, FLOOR, CREATIVE_Z + dz, SolarCoreLoader.BRICKS);
+                    put(
+                        world,
+                        CREATIVE_X + dx,
+                        FLOOR,
+                        CREATIVE_Z + dz,
+                        SolarCoreLoader.ROCK,
+                        SolarCoreLoader.BRICKS_META);
                 }
             }
         }
@@ -161,13 +173,14 @@ final class InstituteLanding {
         }
         onLoad(world, center);
         // A removed endpoint can be repaired, never its resources.
-        put(world, x, FLOOR + 1, z, CoronaLoader.RETURN_GATE);
+        put(world, x, FLOOR + 1, z, CoronaLoader.GATE, CoronaLoader.RETURN_GATE);
         arrive(player, world, x, z, null);
     }
 
     private static void arrive(EntityPlayerMP player, WorldServer world, int x, int z, Door creativeDoor) {
         ChunkCoordinates safe = safeSpot(world, x + 2, FLOOR + 1, z + 2);
-        if (safe == null || world.getBlock(x, FLOOR + 1, z) != CoronaLoader.RETURN_GATE) {
+        if (safe == null || world.getBlock(x, FLOOR + 1, z) != CoronaLoader.GATE
+            || world.getBlockMetadata(x, FLOOR + 1, z) != CoronaLoader.RETURN_GATE) {
             CoronaLoader.say(player, "blocked");
             return;
         }
