@@ -11,7 +11,6 @@ import net.minecraft.client.renderer.Tessellator;
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
-import net.minecraftforge.common.util.ForgeDirection;
 
 import com.google.gson.Gson;
 import com.newmaa.othtech.OTHTechnology;
@@ -21,12 +20,12 @@ import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 
-/** Baked opaque crystal faces. Only the direction changes when a bud attaches to a different face. */
+/** Baked opaque faces for the natural crystal cluster. */
 @SideOnly(Side.CLIENT)
 final class SolarCrystalRenderer implements ISimpleBlockRenderingHandler {
 
     private static IIcon facets;
-    private final float[][][] models;
+    private final float[][] faces;
 
     static void register() {
         SolarCoreBlockLoader.crystalRenderId = RenderingRegistry.getNextAvailableRenderId();
@@ -42,7 +41,7 @@ final class SolarCrystalRenderer implements ISimpleBlockRenderingHandler {
         String path = "/assets/" + OTHTechnology.MODID + "/models/solar_crystals.json";
         try (InputStream stream = SolarCrystalRenderer.class.getResourceAsStream(path)) {
             if (stream == null) throw new IllegalStateException("Missing " + path);
-            models = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), float[][][].class);
+            faces = new Gson().fromJson(new InputStreamReader(stream, StandardCharsets.UTF_8), float[][].class);
         } catch (IOException e) {
             throw new IllegalStateException("Cannot load " + path, e);
         }
@@ -58,51 +57,33 @@ final class SolarCrystalRenderer implements ISimpleBlockRenderingHandler {
         return true;
     }
 
-    private int stage(Block block) {
-        for (int i = 0; i < SolarCoreLoader.BUDS.length; i++) {
-            if (block == SolarCoreLoader.BUDS[i]) return i;
-        }
-        return SolarCoreLoader.BUDS.length;
-    }
-
     @Override
     public void renderInventoryBlock(Block block, int metadata, int modelId, RenderBlocks renderer) {
         Tessellator t = Tessellator.instance;
         t.startDrawingQuads();
-        draw(t, stage(block), ForgeDirection.UP, 0, 0, 0, facets, true);
+        draw(t, 0, 0, 0, facets, true);
         t.draw();
     }
 
     @Override
     public boolean renderWorldBlock(IBlockAccess world, int x, int y, int z, Block block, int modelId,
         RenderBlocks renderer) {
-        ForgeDirection direction = block == SolarCoreLoader.LARGE_CLUSTER ? ForgeDirection.UP
-            : ForgeDirection.getOrientation(world.getBlockMetadata(x, y, z));
         Tessellator t = Tessellator.instance;
         t.setBrightness(block.getMixedBrightnessForBlock(world, x, y, z));
         t.setColorOpaque_F(1, 1, 1);
         IIcon sprite = renderer.hasOverrideBlockTexture() ? renderer.overrideBlockTexture : facets;
-        draw(t, stage(block), direction, x + .5, y + .5, z + .5, sprite, false);
+        draw(t, x + .5, y + .5, z + .5, sprite, false);
         return true;
     }
 
-    private void draw(Tessellator t, int stage, ForgeDirection direction, double x, double y, double z, IIcon sprite,
-        boolean inventory) {
-        for (float[] face : models[stage]) {
+    private void draw(Tessellator t, double x, double y, double z, IIcon sprite, boolean inventory) {
+        for (float[] face : faces) {
             if (inventory) t.setNormal(face[0], face[1], face[2]);
             for (int i = 3; i < face.length; i += 5) {
                 double a = face[i], b = face[i + 1], c = face[i + 2];
                 double u = sprite.getInterpolatedU(face[i + 3]);
                 double v = sprite.getInterpolatedV(face[i + 4]);
-                // Rotate the local +Y axis out of the mother rock and preserve the winding of each face.
-                switch (direction) {
-                    case DOWN -> t.addVertexWithUV(x + a, y - b, z - c, u, v);
-                    case NORTH -> t.addVertexWithUV(x + a, y + c, z - b, u, v);
-                    case SOUTH -> t.addVertexWithUV(x + a, y - c, z + b, u, v);
-                    case WEST -> t.addVertexWithUV(x - b, y + a, z + c, u, v);
-                    case EAST -> t.addVertexWithUV(x + b, y - a, z + c, u, v);
-                    default -> t.addVertexWithUV(x + a, y + b, z + c, u, v);
-                }
+                t.addVertexWithUV(x + a, y + b, z + c, u, v);
             }
         }
     }

@@ -2,6 +2,7 @@ package com.newmaa.othtech.common.dimensions.gtoregen;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -21,86 +22,92 @@ public final class VisualProspectingOreVeinBridge {
     private static final String DIMENSIONS_WITH_VEINS = "dimensionsWithVeins";
     private static final String VEIN_TYPES_BY_ORE = "veinTypesByPrimaryOrSecondary";
 
-    private static boolean registered;
+    private static final Set<String> FAILED_VEINS = new HashSet<>();
     private static boolean warned;
 
     private VisualProspectingOreVeinBridge() {}
 
-    /** 幂等：第一次成功后就不再动。VP 没装时直接返回。 */
-    public static void ensureRegistered() {
-        if (registered || !Mods.VisualProspecting.isModLoaded()) {
-            return;
-        }
+    /** VP may rebuild all three indexes after loadComplete. Check its live cache on world load. */
+    public static synchronized void ensureRegistered() {
+        if (!Mods.VisualProspecting.isModLoaded()) return;
 
         try {
-            if (inject()) {
-                registered = true;
-                OTHTechnology.LOG.info(
-                    "[OTHT] Registered {} custom ore veins into VisualProspecting",
-                    AntimoniaGTOreVeinReg.getBuilders()
-                        .size());
+            List<OreMixBuilder> builders = AntimoniaGTOreVeinReg.getBuilders();
+            if (builders.isEmpty() || verifyRegistered(builders)) return;
+            if (inject(builders)) {
+                OTHTechnology.LOG.info("[OTHT] Registered {} custom ore veins into VisualProspecting", builders.size());
             }
         } catch (Throwable t) {
             warnOnce(t);
         }
     }
 
-    private static boolean inject() {
-        final List<OreMixBuilder> builders = AntimoniaGTOreVeinReg.getBuilders();
-        if (builders.isEmpty()) {
-            // 矿脉还没注册（GT postload 没跑到），下次世界加载再试
-            return false;
-        }
-
+    static boolean inject(List<OreMixBuilder> builders) {
         final Map<String, VeinType> veinTypes = asMap(staticValue(VeinTypeCaching.class, VEIN_TYPES));
-        if (veinTypes == null) {
-            warnOnce(null);
-            return false;
-        }
         final Set<String> dimensionsWithVeins = asSet(staticValue(VeinTypeCaching.class, DIMENSIONS_WITH_VEINS));
         final Map<IOreMaterial, List<VeinType>> veinTypesByOre = asMap(
             staticValue(VeinTypeCaching.class, VEIN_TYPES_BY_ORE));
+        if (veinTypes == null || dimensionsWithVeins == null || veinTypesByOre == null) {
+            warnOnce(null);
+            return false;
+        }
 
+        boolean complete = true;
         for (OreMixBuilder builder : builders) {
-            if (builder == null || builder.oreMixName == null || veinTypes.containsKey(builder.oreMixName)) {
-                continue;
-            }
-
             try {
-                final VeinType veinType = new VeinType(builder);
-                veinTypes.put(veinType.name, veinType);
-
-                if (dimensionsWithVeins != null) {
-                    dimensionsWithVeins.addAll(veinType.getAllowedDimensions());
+                VeinType veinType = veinTypes.get(builder.oreMixName);
+                if (veinType == null) {
+                    veinType = new VeinType(builder);
+                    veinTypes.put(veinType.name, veinType);
+                } else if (!matches(veinType, builder)) {
+                    throw new IllegalStateException("Conflicting VisualProspecting vein: " + builder.oreMixName);
                 }
 
-                if (veinTypesByOre != null) {
-                    indexByPrimaryOrSecondary(veinTypesByOre, veinType.primaryOre, veinType);
-                    if (veinType.secondaryOre != null && veinType.secondaryOre != veinType.primaryOre) {
-                        indexByPrimaryOrSecondary(veinTypesByOre, veinType.secondaryOre, veinType);
-                    }
+                // A previous attempt may have published the name but failed before either index was complete.
+                dimensionsWithVeins.addAll(veinType.getAllowedDimensions());
+                indexByPrimaryOrSecondary(veinTypesByOre, veinType.primaryOre, veinType);
+                if (veinType.secondaryOre != veinType.primaryOre) {
+                    indexByPrimaryOrSecondary(veinTypesByOre, veinType.secondaryOre, veinType);
                 }
+                FAILED_VEINS.remove(builder.oreMixName);
             } catch (Throwable t) {
+                complete = false;
                 // 单条矿脉构造失败不能拖累其它矿脉（梗矿脉的「矿石」是流体材料，VP 那边的工具方法未必扛得住）
-                OTHTechnology.LOG
-                    .warn("[OTHT] Could not mirror custom ore vein {} into VisualProspecting", builder.oreMixName, t);
+                if (FAILED_VEINS.add(builder.oreMixName)) {
+                    OTHTechnology.LOG.warn("[OTHT] Could not register VP vein {}", builder.oreMixName, t);
+                }
             }
         }
 
-        return verifyRegistered(builders);
+        return complete && verifyRegistered(builders);
     }
 
-    /** 真的能从 VP 的表里查到才算成功（万一我们的注入被 VP 的晚一步 init 清掉了，下次世界加载会重试）。 */
-    private static boolean verifyRegistered(List<OreMixBuilder> builders) {
+    private static boolean matches(VeinType vein, OreMixBuilder builder) {
+        return vein != VeinType.NO_VEIN && builder.oreMixName.equals(vein.name)
+            && vein.primaryOre == builder.primary
+            && vein.secondaryOre == builder.secondary
+            && vein.inBetweenOre == builder.between
+            && vein.sporadicOre == builder.sporadic
+            && vein.getAllowedDimensions()
+                .size() == builder.dimsEnabled.size()
+            && builder.dimsEnabled.containsAll(vein.getAllowedDimensions());
+    }
+
+    static boolean verifyRegistered(List<OreMixBuilder> builders) {
         for (OreMixBuilder builder : builders) {
-            if (builder == null || builder.oreMixName == null) {
-                continue;
+            VeinType vein = VeinTypeCaching.getVeinType(builder.oreMixName);
+            if (!matches(vein, builder)) return false;
+            for (String dim : builder.dimsEnabled) {
+                if (!VeinTypeCaching.hasVeinsInDimension(dim)) return false;
             }
-            if (VeinTypeCaching.getVeinType(builder.oreMixName) != VeinType.NO_VEIN) {
-                return true;
-            }
+            if (!indexed(vein.primaryOre, vein) || !indexed(vein.secondaryOre, vein)) return false;
         }
-        return false;
+        return !builders.isEmpty();
+    }
+
+    private static boolean indexed(IOreMaterial ore, VeinType vein) {
+        return ore == null || VeinTypeCaching.getVeinTypesForOre(ore)
+            .contains(vein);
     }
 
     /** 与 {@code VeinTypeCaching#init} 里建索引的方式保持一致。 */
@@ -115,6 +122,8 @@ public final class VisualProspectingOreVeinBridge {
             byOre.put(ore, matching);
         }
         if (!matching.contains(veinType)) {
+            // A name-only cache reset can leave a stale instance under the same ore.
+            matching.removeIf(previous -> veinType.name.equals(previous.name));
             matching.add(veinType);
         }
     }

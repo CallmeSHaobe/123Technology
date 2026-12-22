@@ -7,6 +7,7 @@ import java.util.Collections;
 
 import com.newmaa.othtech.common.dimensions.gtoregen.AntimoniaGTOreVeinReg;
 import com.newmaa.othtech.common.dimensions.gtoregen.Ross123bGTOreVeinReg;
+import com.newmaa.othtech.common.dimensions.solar.SolarOreVeins;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.StoneType;
@@ -39,10 +40,12 @@ public final class OTHDimensionIntegration {
             // 极端情况下（postInit 之后才调用）GT 已清空回调列表，直接注册
             AntimoniaGTOreVeinReg.registerAll();
             Ross123bGTOreVeinReg.registerAll();
+            SolarOreVeins.register();
             return;
         }
 
         GregTechAPI.sAfterGTPostload.add(AntimoniaGTOreVeinReg::registerAll);
         GregTechAPI.sAfterGTPostload.add(Ross123bGTOreVeinReg::registerAll);
+        GregTechAPI.sAfterGTPostload.add(SolarOreVeins::register);
     }
 }

@@ -25,26 +25,55 @@
 
 ## 黑日物品与主机
 
-日耀素沿用 GT 材质。日核凝晶原矿、碎矿、洗净碎矿、粉和五级凝晶共九种物品，逐帧透明轮廓与本地 GT5U `5.09.54.265` 对应模板一致。四种加工形态通过 [RenderSolarCrystal](../../src/main/java/com/newmaa/othtech/common/render/materials/RenderSolarCrystal.java) 使用全彩贴图，五级凝晶另有[物品栏辉光](../../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarInventoryGlowRenderer.java)。复查时保留 GT 轮廓，分别看背包、掉落物和手持效果。避免普通粉、碎矿和低级晶体比高级晶体更抢眼。相位共轭核心可保留紫色中心，优先检查外圈约束件是否清晰。以上为评审建议，非已实施的物品改动。
+日耀素沿用 GT 材质。日核凝晶的粗矿、碎矿、洗净碎矿、粉和五级宝石都走 [RenderSolarCrystal](../../src/main/java/com/newmaa/othtech/common/render/materials/RenderSolarCrystal.java) 的材料渲染入口。只对日核凝晶读取 `items/blacksun` 的全彩图。五级宝石各保留 16×16、160 帧动画。[物品栏辉光](../../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarInventoryGlowRenderer.java) 按等级叠加光晕，只有传奇级加星闪。NEI、手持与掉落物复用 GT 物品，检查时同时查看其他材料，避免修改共享物品的渲染器。
 
 四台[黑日主机](../machines/blacksun.md)的初版 32×32 前脸有 133~134 色且全部不透明。现用 32×32 分层面板，待机每帧 10~11 色，运行每帧 11~12 色，外缘均留出 300 个透明像素。`front<i>_1_glow` 逐帧只取运行面板最亮的两档强调色，每帧 57~106 个像素。检查关闭 GT 辉光时运行图是否完整，开启后亮点是否跟随动画，机壳和金属边框不进辉光层。
 
 ## 恒星岩层与矿石
 
-[世界方块目录](../../src/main/resources/assets/123technology/textures/blocks/solarworld)与机器结构件 `blocks/solar`、物品 `items/blacksun` 分开维护。[SolarCoreBlockLoader](../../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarCoreBlockLoader.java) 注册岩层、建筑方块与两种矿石；镄矿由 [SolarOres](../../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarOres.java) 单独注册。
+[世界方块目录](../../src/main/resources/assets/123technology/textures/blocks/solarworld)与机器结构件 `blocks/solar`、物品 `items/blacksun` 分开维护。岩石、植物和绝对领域发生器采用 16×16 像素。恒星凝固岩用 `#402F33`、`#49373A`、`#534040`、`#5E4944` 四色组成不规则石纹，保留暖暗色底。矿块走 [SolarOres](../../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarOres.java) 中的 GT Stone 大矿和 GT++ 镄矿，矿石图层由各自的材料系统提供。
 
-沿用暗红褐色岩层，参考 Jappa 风格的原版矿石，按矿种独立设计矿粒轮廓、聚集密度和朝向。不是给同一组点换色。岩底共用 `#37262E`、`#412E35`、`#4D373C`、`#584044`，矿物亮面附近留有暗面。两种动画只移动局部高光，岩石、矿粒位置和轮廓保持不动。
-
-| 资源 | 单帧峰值色数，旧 → 新 | 识别特征 |
+| 岩层资源 | 可见色数 | 识别特征 |
 | --- | ---: | --- |
-| `rock` / `hot_rock` | 51 → 4 / 52 → 10 | 冷岩横向断层，热岩增加分叉熔缝 |
-| `mother_rock` | 12 → 11 | 多向裂隙向中央金色晶核汇合 |
-| `solaron_ore` | 69 → 11 | 横向扁粒、琥珀金，120 帧 |
-| `crystal_ore` | 101 → 11 | 斜晶与分叉晶尖、橙白，160 帧 |
-| `fermium_ore` | 50 → 11 | 小而分散的黄绿色碎粒，静态 |
-| `bricks` | 31 → 6 | 错缝，8 像素一层，楼梯和台阶共用 |
-| `pillar` / `pillar_top` | 6 → 7 / 11 → 7 | 柱身竖槽、端面同心方纹与铜色包边 |
+| `rock` / `hot_rock` | 4 / 10 | 冷岩是成片的明暗颗粒，热岩带有橙红裂缝 |
+| `mother_rock` | 11 | 多向裂隙向中央金色晶核汇合 |
+| `bricks` | 6 | 错缝，8 像素一层，楼梯和台阶共用 |
+| `pillar` / `pillar_top` | 8 / 8 | 柱身竖槽，端面为同心方纹与铜色包边 |
 
-![岩层与矿石的平铺检查，非游戏截图](solarworld-strata.png)
+![岩层、母岩和建筑方块平铺预览](solarworld-strata.png)
 
-验收：用最近邻放大检查像素，再以原尺寸和灰度看混合岩壁；逐帧确认岩底不漂移，循环交界无整面闪烁。游戏内还要核对不同距离的 mipmap、太阳环境光、柱轴方向、台阶和楼梯。晶簇使用 `crystal_facets` 模型图集，不能按普通矿面处理。本次不改植被、晶簇模型、发生器或世界生成逻辑。
+日冕之门依次为待机入口、激活入口、返程端、相位校准器。创造门复用激活图。日冕晶花与日核晶莲保留花芯辉光。天然大型晶簇使用 `crystal_facets` 模型图集，模型只保留天然晶簇部分。
+
+![日冕之门、岩石、发生器和五种植物的 16×16 贴图](solarworld-blocks.png)
+
+下图取自隔离客户端的测试画面。用 NEI 的 `GuiContainerManager.drawItem` 绘制物品，按五级凝晶、三种矿石与母岩晶簇、五种植物、岩石和门排列。右上角的传奇凝晶正处于星闪时段。待机门与创造门使用各自可取得的物品形态。
+
+![NEI 绘制五级凝晶和太阳核心物品](solarworld-nei.png)
+
+## 机壳与晶灵
+
+14 种机壳共用 12 张基础图，日核凝晶观察窗另用 1 张半透明图。基础图和[连接材质](angelica-ctm.md)均为 16×16，每组的 `0.png` 与基础图相同。机壳按用途分为以下三组。
+
+- 日核相位分离器（2）、反物质增殖腔（3）、日核凝晶导光板（5）、引力透镜矩阵（7）和拉格朗日稳定器（8）各用 47 张图，规则为 `method=ctm`、`tiles=0-46`。相邻同种方块共用一个外框，内凹角按周围八格选图。单放时仍显示原图。
+- 极化核心 UMV（10）和 UXV（11）不使用 CTM。并排放置时，每块都完整显示金色圆芯或紫白色四芒芯。
+- 机壳 0、1、4、6、9 和观察窗各用 5 张图，规则为 `method=compact`、`tiles=0-4`。
+
+有两种机壳需分面核对。拉格朗日锁相器（12）侧面用稳定器（8），顶底用相位分离器（2）。视界汇流阀（13）侧面用日耀素导流管（1），顶底用引力透镜矩阵（7）。[机壳代码](../../src/main/java/com/newmaa/othtech/common/blocks/solar/BlockSolarCasing.java)与 CTM 规则使用相同的分面约定。
+
+反物质增殖腔竖排时共用外框，深紫压片勾出每节腔壁。腔内亮纹从左下的大团收成细颈，连到右上的小团，呼应四极磁场斜向拉开物质的过程。金色物质团和两路回流由[增殖阵列运行动画](../../src/main/java/com/newmaa/othtech/client/effects/BlackSunBreederRenderer.java)绘制。
+
+样墙从左到右、从上到下依次放置机壳 meta 0–13 和透明观察窗。检查时可重点看反物质增殖腔竖排的压片与亮纹、导光板横排的渐变、透镜环的内角以及稳定器的金色外沿。
+
+![按各组规则离线拼接的 16×16 机壳与观察窗预览](solar-ctm.png)
+
+下图是调整五套连接材质和取消极化核心连接之前的实机记录，使用 Angelica 2.2.43。仅用于对照旧版效果。
+
+![旧版机壳和观察窗的游戏内样墙](solar-ctm-on.png)
+
+下图用相同的排列离线平铺基础图，供对照关闭连接材质时的单块边界。
+
+![机壳与观察窗的基础图平铺对照](solar-ctm-off.png)
+
+[日核晶灵](../../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarWispRenderer.java) 的 64×64 图集按 16 像素分区。双眼、外壳和内核为主体，翼片与下垂晶须采用双面面片。每帧一次提交 42 个四边形。三秒蓄力期间双翼抬起变色，内核增强脉动。图中由客户端实际渲染器绘制，测试实体的蓄力进度分别为 0%、57.5%、99.2%。另有[正面、背面与斜视的离线投影](solarworld-wisp.png)供核对纹理朝向。
+
+![客户端晶灵悬浮、蓄力与即将爆发三种姿态](solarworld-wisp-client.png)

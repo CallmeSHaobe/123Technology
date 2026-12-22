@@ -4,6 +4,7 @@ import java.io.File;
 import java.util.Collections;
 
 import net.minecraft.block.Block;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.world.World;
@@ -17,6 +18,7 @@ import com.newmaa.othtech.common.ModConfigDirectory;
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
 import com.newmaa.othtech.common.dimensions.RegisterDimensions;
 import com.newmaa.othtech.common.dimensions.dogma.RegisterCentralDogma;
+import com.newmaa.othtech.common.materials.SolarCrystalGrade;
 import com.newmaa.othtech.recipe.solar.RecipesSolarCore;
 import com.newmaa.othtech.recipe.solar.RecipesSolarCrystal;
 import com.newmaa.othtech.recipe.solar.RecipesSolarReactorFluids;
@@ -50,12 +52,22 @@ public final class SolarCoreLoader {
     private static int dimension = DEFAULT_DIMENSION;
     private static boolean allowDyson;
     private static Configuration settings;
-    public static Block ROCK, HOT_ROCK, BRICKS, PILLAR, STAIRS, SLAB, DOUBLE_SLAB;
-    public static Block SOLAR_ORE, CRYSTAL_ORE, MOTHER_ROCK, LARGE_CLUSTER, FIELD_GENERATOR;
-    static final Block[] BUDS = new Block[4];
-    static final Block[] FLORA = new Block[5];
+    public static final int HOT_ROCK_META = 1, BRICKS_META = 2, MOTHER_ROCK_META = 3;
+    public static Block ROCK, PILLAR, STAIRS, SLAB, DOUBLE_SLAB, FLORA, LARGE_CLUSTER, FIELD_GENERATOR;
 
     private SolarCoreLoader() {}
+
+    public static ItemStack motherRock(int count) {
+        return ROCK == null ? null : new ItemStack(ROCK, count, MOTHER_ROCK_META);
+    }
+
+    public static ItemStack crystalOre(int count) {
+        return SolarOres.crystal(count);
+    }
+
+    public static ItemStack solaronOre(int count) {
+        return SolarOres.solaron(count);
+    }
 
     public static int id() {
         return dimension;
@@ -73,12 +85,6 @@ public final class SolarCoreLoader {
     public static void setGate(World world, int x, int y, int z, boolean active) {
         if (isCore(world) && !world.isRemote) SolarFieldSavedData.get(world)
             .set(x, y, z, true, active);
-    }
-
-    public static boolean protectedAt(World world, double x, double z) {
-        return isCore(world) && !world.isRemote
-            && SolarFieldSavedData.get(world)
-                .covers(world, x, z);
     }
 
     public static void preInit(FMLPreInitializationEvent event) {
@@ -137,16 +143,21 @@ public final class SolarCoreLoader {
     }
 
     static Block register(String name, Block block) {
+        return register(name, block, ItemBlock.class);
+    }
+
+    static Block register(String name, Block block, Class<? extends ItemBlock> item) {
         String key = "solarworld/" + name;
         block.setBlockName("oth.solarworld." + name)
             .setLightLevel(1F)
             .setBlockTextureName(OTHTechnology.MODID + ":" + key)
             .setCreativeTab(CreativeTabsLoader.tabothtech);
-        GameRegistry.registerBlock(block, "solarworld_" + name);
+        GameRegistry.registerBlock(block, item, "solarworld_" + name);
         return block;
     }
 
     public static void init() {
+        SolarCrystalGrade.bindItems();
         SolarCoreBlockLoader.registerBuildingRecipes();
         disableNaturaClouds();
         SolarEnvironmentHandler environment = new SolarEnvironmentHandler();
@@ -190,18 +201,18 @@ public final class SolarCoreLoader {
         if (display != null) display.setLightLevel(1F);
         ItemStack planet = GTModHandler.getModItem(Mods.Botania.ID, "tinyPlanetBlock", 1, 0);
         FluidStack spacetime = Materials.SpaceTime.getMolten(10000);
-        if (display == null || planet == null || planet.getItem() == null || spacetime == null) {
-            OTHTechnology.LOG
-                .error("Missing Sc display, tinyPlanetBlock or molten spacetime for Solar Core assembler recipe");
+        ItemStack solaron = solaronOre(64);
+        ItemStack crystal = crystalOre(64);
+        if (display == null || !GTUtility.isStackValid(planet)
+            || !GTUtility.isStackValid(solaron)
+            || !GTUtility.isStackValid(crystal)
+            || spacetime == null) {
+            OTHTechnology.LOG.error(
+                "Missing Sc display, tinyPlanetBlock, solar ores or molten spacetime for Solar Core assembler recipe");
             return;
         }
         GTValues.RA.stdBuilder()
-            .itemInputs(
-                planet,
-                new ItemStack(ROCK, 64),
-                new ItemStack(SOLAR_ORE, 64),
-                new ItemStack(CRYSTAL_ORE, 64),
-                GTUtility.getIntegratedCircuit(17))
+            .itemInputs(planet, new ItemStack(ROCK, 64), solaron, crystal, GTUtility.getIntegratedCircuit(17))
             .fluidInputs(spacetime)
             .itemOutputs(new ItemStack(display))
             .duration(15 * 20)

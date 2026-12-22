@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.EnumChatFormatting;
@@ -15,13 +16,13 @@ import net.minecraft.util.StringTranslate;
 import com.google.gson.Gson;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent;
-import com.newmaa.othtech.machine.OTEAntimatterBreeder;
-import com.newmaa.othtech.machine.OTELagrangeAnnihilator;
-import com.newmaa.othtech.machine.OTEStellarSiphon;
-import com.newmaa.othtech.machine.OTEVacuumPolarizer;
-import com.newmaa.othtech.machine.machineclass.OTHBlackSunMachineBase;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunConsole;
-import com.newmaa.othtech.machine.machineclass.blacksun.BlackSunFrame.UpgradeProbe;
+import com.newmaa.othtech.common.machine.OTEAntimatterBreeder;
+import com.newmaa.othtech.common.machine.OTELagrangeAnnihilator;
+import com.newmaa.othtech.common.machine.OTEStellarSiphon;
+import com.newmaa.othtech.common.machine.OTEVacuumPolarizer;
+import com.newmaa.othtech.common.machine.machineclass.OTHBlackSunMachineBase;
+import com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunConsole;
+import com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunFrame.UpgradeProbe;
 
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.MultiblockTooltipBuilder;
@@ -241,10 +242,8 @@ public final class BlackSunNbtCheck {
 
     private static void checkComponents() {
         ItemBlackSunComponent.init();
-        OTHItemList[] entries = { OTHItemList.SolarCrystalMote, OTHItemList.SolarCrystalChipped,
-            OTHItemList.SolarCrystalFlawed, OTHItemList.SolarCrystal, OTHItemList.SolarCrystalFlawless,
-            OTHItemList.SolarCrystalExquisite, OTHItemList.PhaseConjugateCore };
-        int[] metadata = { 2, 3, 4, 5, 6, 7, 11 };
+        OTHItemList[] entries = { OTHItemList.SolarCrystalMote, OTHItemList.PhaseConjugateCore };
+        int[] metadata = { 2, 11 };
         ItemBlackSunComponent item = (ItemBlackSunComponent) OTHItemList.SolarCrystalMote.getItem();
         List<ItemStack> visible = new ArrayList<>();
         item.getSubItems(item, null, visible);
@@ -255,10 +254,20 @@ public final class BlackSunNbtCheck {
             equal(item, visible.get(i).getItem());
             equal(metadata[i], visible.get(i).getItemDamage());
         }
+        // Simulate GT's non-contiguous meta-items without bootstrapping the Forge ore dictionary.
+        OTHItemList[] grades = { OTHItemList.SolarCrystalChipped, OTHItemList.SolarCrystalFlawed,
+            OTHItemList.SolarCrystal, OTHItemList.SolarCrystalFlawless, OTHItemList.SolarCrystalExquisite };
+        Item gems = new Item() {};
+        for (int i = 0; i < grades.length; i++) {
+            equal(false, grades[i].hasBeenSet());
+            grades[i].set(new ItemStack(gems, 1, i * 1000 + 37));
+            equal(gems, grades[i].getItem());
+            equal(i * 1000 + 37, grades[i].getMeta());
+        }
         equal(16_777_216, OTHItemList.SolarCrystalMote.get(16_777_216).stackSize);
         equal(256, OTHItemList.SolarCrystal.get(256).stackSize);
         equal(1, OTHItemList.SolarCrystal.getInternalStack_unsafe().stackSize);
-        System.out.println("Black Sun component metadata, creative list and oversized stacks passed");
+        System.out.println("Black Sun local components, separate crystal grades and oversized stacks passed");
     }
 
     private static void checkConsole() {
