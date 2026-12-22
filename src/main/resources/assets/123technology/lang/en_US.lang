@@ -1364,7 +1364,7 @@ tt.ds.token.0=Gold debug token (not intended for normal play)
 
 # DeepSeiko v1.8 machine checkup / debug token
 otht.recipe.DeepSeikoUpgrade=§b§lDeepSeiko Upgrades
-ote.ds.upg.title=Machine Upgrade
+ote.ds.upg.title=Bose-Einstein Condensate Upgrades
 ote.ds.upg.bec=Unlock Condensate
 ote.ds.upg.nanite=Nanoswarm Tier +1
 ote.ds.upg.ultimate=Ultimate upgrade
@@ -1395,7 +1395,6 @@ item.SpacetimeCoolingCore.name=Spacetime Cooling Core
 tt.ds.core.0=§bIt can cool everything
 tt.ds.singularity.0=§b1234 bowls of white rice compressed into one point
 tt.ds.singularity.1=§7Requires the Pseudostable Black Hole Containment Field (stable black hole)
-ote.ds.gui.alNoUpgrade=Not available in Assembly Line mode
 GT5U.gui.text.recipe_result.ds_need_card=Condensate mode needs a compute card in the controller slot (debug token also counts)
 ote.tm.ds.hint.controller=Controller: center of the snout tip
 ote.tm.ds.hint.bays=Standard hatch bays around the head ring; accepts any hatch
@@ -1418,6 +1417,7 @@ cropsnh_crops.beeGrass=Bee Grass
 # -- DeepSeiko: MUI2 panel / chat / shutdown (localized 2026-10-29) --
 ote.ds.chat.modeLocked=§cCannot switch modes while crafting
 ote.ds.lang.computeCard=Compute Card
+ote.ds.gui.total=Total
 ote.ds.gui.compute=Compute
 ote.ds.gui.boost=Speed
 ote.ds.gui.power=EU Use
