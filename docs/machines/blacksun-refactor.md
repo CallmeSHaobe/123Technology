@@ -2,7 +2,9 @@
 
 [现行代码索引](blacksun.md)说明四台机器的分工。以下记录 2026-12-18 相对 `8276010` 的迁移结果，并非本次构建报告。早期六阶段实施方案见 `git show 3171ca3:docs/blacksun-refactor.md`。
 
-## 不可变的兼容标识
+以下兼容标识记录当时的机器重构。后续太阳核心方块和五级凝晶改为新存档方案，`blackSunComponents` 只保留 2 和 11，详见[现行方块注册和采矿限制](blacksun.md#太阳核心与日冕之门)。
+
+## 当时保留的兼容标识
 
 - 保留 [MachineLoader](../../src/main/java/com/newmaa/othtech/common/machine/MachineLoader.java) 中的 23600–23603 与对应内部注册名。`Layout` 的 0 至 3 仍供结构凭证、翻译、预览和渲染使用。
 - `oth.blackSun.process` 及其 `controls`、`remaining`、`retry`、`paused`、`batchPower`、`batchParallel`、`lastBatch`、`lastFlows`、`pending`、`reserved`、`effects`、`tier` 和各机专有键。`batchPower` 继续存有符号十进制字符串，不缩成 `long`。

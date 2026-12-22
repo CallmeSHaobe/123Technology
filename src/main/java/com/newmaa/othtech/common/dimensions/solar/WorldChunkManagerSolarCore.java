@@ -98,7 +98,11 @@ final class WorldChunkManagerSolarCore extends WorldChunkManagerHell {
 
     // A jittered 512-block cellular mosaic. Avoid inspecting or loading adjacent chunks.
     static Region at(long seed, int x, int z) {
-        if (CoronaSites.reserved(x, z)) return REGIONS[0];
+        return REGIONS[regionIndex(seed, x, z)];
+    }
+
+    static int regionIndex(long seed, int x, int z) {
+        if (CoronaSites.reserved(x, z)) return 0;
         int best = Integer.MAX_VALUE;
         int pick = 0;
         for (int dx = -1; dx <= 1; dx++) {
@@ -115,7 +119,7 @@ final class WorldChunkManagerSolarCore extends WorldChunkManagerHell {
                 }
             }
         }
-        return REGIONS[pick < 35 ? 0 : pick < 55 ? 1 : pick < 70 ? 2 : pick < 85 ? 3 : pick < 95 ? 4 : 5];
+        return pick < 35 ? 0 : pick < 55 ? 1 : pick < 70 ? 2 : pick < 85 ? 3 : pick < 95 ? 4 : 5;
     }
 
     @Override

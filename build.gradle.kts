@@ -237,6 +237,32 @@ tasks.register<JavaExec>("blackSunNbtCheck") {
     classpath = files(compileBlackSunNbtCheck) + blackSunNbtClasspath
     mainClass.set("BlackSunNbtCheck")
 }
+val compileSolarBlockCheck = tasks.register<JavaCompile>("compileSolarBlockCheck") {
+    source(fileTree("src/regression/blacksun/blocks") { include("**/*.java") })
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("solarBlockCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+val solarBlockCheck = tasks.register<JavaExec>("solarBlockCheck") {
+    group = "verification"
+    description = "Check Solar Core block variants, cluster drops, light models and corona gate recovery."
+    classpath = files(compileSolarBlockCheck) + blackSunNbtClasspath + files("src/main/resources")
+    mainClass.set("com.newmaa.othtech.common.dimensions.corona.SolarBlockCheck")
+}
+// A live GT registry only exists inside Forge. Keep the opt-in assertion mod out of every release artifact.
+val compileSolarRegistryCheck = tasks.register<JavaCompile>("compileSolarRegistryCheck") {
+    source(fileTree("src/regression/blacksun/forge") { include("**/*.java") })
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("solarRegistryCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+if (providers.gradleProperty("checkSolarRegistry").orNull.toBoolean()) {
+    tasks.withType<JavaExec>().configureEach {
+        if (name.matches(Regex("run(Client|Server)(17|21|25)?"))) classpath(files(compileSolarRegistryCheck))
+    }
+}
 val antimoniaFarLandsCheck = tasks.register<JavaExec>("antimoniaFarLandsCheck") {
     group = "verification"
     dependsOn(compileRegression)
@@ -306,6 +332,8 @@ tasks.named("check") {
     dependsOn("musicSynthCheck")
     dependsOn(musicCodecCheck, musicApiCheck)
     dependsOn(blackSunCheck)
+    dependsOn(solarBlockCheck)
+    dependsOn(compileSolarRegistryCheck)
     dependsOn(northTransitCheck, dogmaTransitCheck, rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
         ayanamiKeyVaultCheck, deepSeikoDurationCheck, assemblyItemAllocationCheck, angelicaStartupCheck)
 }

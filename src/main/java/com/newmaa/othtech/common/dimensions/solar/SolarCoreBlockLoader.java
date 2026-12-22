@@ -1,22 +1,19 @@
 package com.newmaa.othtech.common.dimensions.solar;
 
-import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.BRICKS;
-import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.BUDS;
-import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.CRYSTAL_ORE;
+import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.BRICKS_META;
 import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.DOUBLE_SLAB;
 import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.FIELD_GENERATOR;
 import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.FLORA;
-import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.HOT_ROCK;
 import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.LARGE_CLUSTER;
-import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.MOTHER_ROCK;
+import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.MOTHER_ROCK_META;
 import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.PILLAR;
 import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.ROCK;
 import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.SLAB;
-import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.SOLAR_ORE;
 import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.STAIRS;
 import static com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.register;
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
 
 import net.minecraft.block.Block;
@@ -25,8 +22,10 @@ import net.minecraft.block.BlockSlab;
 import net.minecraft.block.BlockStairs;
 import net.minecraft.block.material.Material;
 import net.minecraft.client.renderer.texture.IIconRegister;
+import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemBlock;
 import net.minecraft.item.ItemSlab;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.AxisAlignedBB;
@@ -51,41 +50,115 @@ public final class SolarCoreBlockLoader {
     private SolarCoreBlockLoader() {}
 
     static void registerBlocks() {
-        ROCK = register("rock", new BlockSolarRock());
-        HOT_ROCK = register("hot_rock", new BlockSolarRock());
-        BRICKS = register("bricks", new BlockSolarRock());
+        ROCK = register("rock", new BlockSolarRock(), ItemBlockSolarVariant.class);
         PILLAR = register("pillar", new BlockSolarPillar());
         STAIRS = register("stairs", new BlockSolarStairs());
         SLAB = new BlockSolarSlab(false);
         DOUBLE_SLAB = new BlockSolarSlab(true);
         GameRegistry.registerBlock(SLAB, ItemBlockSolarSlab.class, "solarworld_slab");
         GameRegistry.registerBlock(DOUBLE_SLAB, ItemBlockSolarSlab.class, "solarworld_double_slab");
-        SOLAR_ORE = register("solaron_ore", new SolarOres.BlockSolarOre());
-        CRYSTAL_ORE = register("crystal_ore", new SolarOres.BlockSolarOre());
-        MOTHER_ROCK = register("mother_rock", new BlockSolarMotherRock());
-        LARGE_CLUSTER = register("large_cluster", new BlockSolarCrystal(-1));
+        LARGE_CLUSTER = register("large_cluster", new BlockSolarCrystal());
         FIELD_GENERATOR = register("field_generator", new BlockSolarField());
-        for (int i = 0; i < BUDS.length; i++) {
-            BUDS[i] = register("bud_" + i, new BlockSolarCrystal(i)).setCreativeTab(null);
-        }
-        String[] names = { "corona_bloom", "luminous_moss", "marrow_vine", "magnetic_branch", "core_lotus" };
-        for (int i = 0; i < names.length; i++) FLORA[i] = register(names[i], new BlockSolarFlora(i));
+        FLORA = register("flora", new BlockSolarFlora(), ItemBlockSolarVariant.class);
     }
 
     static void registerBuildingRecipes() {
-        GameRegistry.addShapedRecipe(new ItemStack(BRICKS, 4), "RR", "RR", 'R', new ItemStack(ROCK));
-        GameRegistry.addShapedRecipe(new ItemStack(PILLAR), "B", "B", 'B', new ItemStack(BRICKS));
-        GameRegistry.addShapedRecipe(new ItemStack(STAIRS, 4), "B  ", "BB ", "BBB", 'B', new ItemStack(BRICKS));
-        GameRegistry.addShapedRecipe(new ItemStack(SLAB, 6), "BBB", 'B', new ItemStack(BRICKS));
+        ItemStack bricks = new ItemStack(ROCK, 1, BRICKS_META);
+        GameRegistry.addShapedRecipe(new ItemStack(ROCK, 4, BRICKS_META), "RR", "RR", 'R', new ItemStack(ROCK));
+        GameRegistry.addShapedRecipe(new ItemStack(PILLAR), "B", "B", 'B', bricks);
+        GameRegistry.addShapedRecipe(new ItemStack(STAIRS, 4), "B  ", "BB ", "BBB", 'B', bricks);
+        GameRegistry.addShapedRecipe(new ItemStack(SLAB, 6), "BBB", 'B', bricks);
     }
 
-    static class BlockSolarRock extends Block {
+    private abstract static class BlockSolarVariant extends Block {
+
+        private final String[] names;
+        @SideOnly(Side.CLIENT)
+        private IIcon[] icons;
+
+        BlockSolarVariant(Material material, String... names) {
+            super(material);
+            this.names = names;
+        }
+
+        final int validMeta(int meta) {
+            return meta >= 0 && meta < names.length ? meta : 0;
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        public void registerBlockIcons(IIconRegister register) {
+            icons = new IIcon[names.length];
+            for (int i = 0; i < names.length; i++) {
+                icons[i] = register.registerIcon("123technology:solarworld/" + names[i]);
+            }
+            blockIcon = icons[0];
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        public IIcon getIcon(int side, int meta) {
+            return icons[validMeta(meta)];
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        @SuppressWarnings({ "unchecked", "rawtypes" })
+        public void getSubBlocks(Item item, CreativeTabs tab, List list) {
+            for (int i = 0; i < names.length; i++) list.add(new ItemStack(item, 1, i));
+        }
+
+        @Override
+        public int damageDropped(int meta) {
+            return validMeta(meta);
+        }
+
+        @Override
+        public int getDamageValue(World world, int x, int y, int z) {
+            return validMeta(world.getBlockMetadata(x, y, z));
+        }
+    }
+
+    public static final class ItemBlockSolarVariant extends ItemBlock {
+
+        private final BlockSolarVariant variant;
+
+        public ItemBlockSolarVariant(Block block) {
+            super(block);
+            variant = (BlockSolarVariant) block;
+            setHasSubtypes(true);
+        }
+
+        @Override
+        public int getMetadata(int damage) {
+            return variant.validMeta(damage);
+        }
+
+        @Override
+        public String getUnlocalizedName(ItemStack stack) {
+            return "tile.oth.solarworld." + variant.names[getMetadata(stack.getItemDamage())];
+        }
+
+        @Override
+        @SideOnly(Side.CLIENT)
+        public IIcon getIconFromDamage(int damage) {
+            return variant.getIcon(1, getMetadata(damage));
+        }
+    }
+
+    private static final class BlockSolarRock extends BlockSolarVariant {
 
         BlockSolarRock() {
-            super(Material.rock);
+            super(Material.rock, "rock", "hot_rock", "bricks", "mother_rock");
             setHardness(5F);
             setResistance(30F);
             setHarvestLevel("pickaxe", 3);
+        }
+
+        @Override
+        public int damageDropped(int meta) {
+            // Silk Touch uses the subtype from createStackedBlock, ordinary mining strips the mother rock.
+            return meta == MOTHER_ROCK_META ? 0 : validMeta(meta);
         }
     }
 
@@ -114,7 +187,7 @@ public final class SolarCoreBlockLoader {
     private static final class BlockSolarStairs extends BlockStairs {
 
         BlockSolarStairs() {
-            super(BRICKS, 0);
+            super(ROCK, BRICKS_META);
         }
     }
 
@@ -154,7 +227,14 @@ public final class SolarCoreBlockLoader {
         }
     }
 
-    private static final class BlockSolarField extends BlockSolarRock {
+    private static final class BlockSolarField extends Block {
+
+        BlockSolarField() {
+            super(Material.rock);
+            setHardness(5F);
+            setResistance(30F);
+            setHarvestLevel("pickaxe", 3);
+        }
 
         @Override
         public void onBlockAdded(World world, int x, int y, int z) {
@@ -170,60 +250,14 @@ public final class SolarCoreBlockLoader {
         }
     }
 
-    private static final class BlockSolarMotherRock extends BlockSolarRock {
-
-        private static final int[] MINUTES = { 5, 10, 15, 30 };
-
-        BlockSolarMotherRock() {
-            setTickRandomly(true);
-        }
-
-        @Override
-        public boolean canSilkHarvest(World world, EntityPlayer player, int x, int y, int z, int meta) {
-            return true;
-        }
-
-        @Override
-        public Item getItemDropped(int meta, Random rng, int fortune) {
-            return Item.getItemFromBlock(ROCK);
-        }
-
-        @Override
-        public void updateTick(World world, int x, int y, int z, Random rng) {
-            if (world.isRemote || !SolarCoreLoader.isCore(world)) return;
-            for (ForgeDirection face : ForgeDirection.VALID_DIRECTIONS) {
-                int u = x + face.offsetX;
-                int v = y + face.offsetY;
-                int w = z + face.offsetZ;
-                if (v < 0 || v > 255 || !world.blockExists(u, v, w)) continue;
-                Block old = world.getBlock(u, v, w);
-                int next = 0;
-                if (!world.isAirBlock(u, v, w)) {
-                    if (world.getBlockMetadata(u, v, w) != face.ordinal()) continue;
-                    if (old == BUDS[0]) next = 1;
-                    else if (old == BUDS[1]) next = 2;
-                    else if (old == BUDS[2]) next = 3;
-                    else continue;
-                }
-                // Vanilla chooses three random blocks per 16^3 section per tick. Roll each face independently.
-                if (rng.nextInt(3 * 1200 * MINUTES[next]) < 4096) {
-                    world.setBlock(u, v, w, BUDS[next], face.ordinal(), 3);
-                }
-            }
-        }
-    }
-
     private static final class BlockSolarCrystal extends Block {
 
-        private final int stage;
-
-        BlockSolarCrystal(int stage) {
+        BlockSolarCrystal() {
             super(Material.glass);
-            this.stage = stage;
             setHardness(2F);
             setStepSound(soundTypeGlass);
             setLightOpacity(0);
-            setBlockBoundsForItemRender();
+            setBlockBounds(0.09F, 0F, 0.09F, 0.91F, 0.96F, 0.91F);
         }
 
         @Override
@@ -254,75 +288,32 @@ public final class SolarCoreBlockLoader {
         }
 
         @Override
-        public void setBlockBoundsForItemRender() {
-            bounds(ForgeDirection.UP);
-        }
-
-        @Override
-        public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
-            bounds(stage < 0 ? ForgeDirection.UP : ForgeDirection.getOrientation(world.getBlockMetadata(x, y, z)));
-        }
-
-        private void bounds(ForgeDirection dir) {
-            float inset = stage < 0 ? 0.09F : 0.32F - 0.05F * stage;
-            float height = stage < 0 ? 0.96F : 0.24F + 0.17F * stage;
-            setBlockBounds(
-                min(dir.offsetX, inset, height),
-                min(dir.offsetY, inset, height),
-                min(dir.offsetZ, inset, height),
-                1 - min(-dir.offsetX, inset, height),
-                1 - min(-dir.offsetY, inset, height),
-                1 - min(-dir.offsetZ, inset, height));
-        }
-
-        private static float min(int offset, float inset, float height) {
-            return offset > 0 ? 0F : offset < 0 ? 1F - height : inset;
-        }
-
-        @Override
-        public void onNeighborBlockChange(World world, int x, int y, int z, Block block) {
-            if (stage < 0 || world.isRemote) return;
-            int meta = world.getBlockMetadata(x, y, z);
-            ForgeDirection dir = ForgeDirection.getOrientation(meta);
-            if (world.getBlock(x - dir.offsetX, y - dir.offsetY, z - dir.offsetZ) != MOTHER_ROCK) {
-                dropBlockAsItem(world, x, y, z, meta, 0);
-                world.setBlockToAir(x, y, z);
-            }
-        }
-
-        @Override
         public ArrayList<ItemStack> getDrops(World world, int x, int y, int z, int meta, int fortune) {
             ArrayList<ItemStack> drops = new ArrayList<>();
-            if (stage >= 0) {
-                OTHItemList crystal = switch (stage) {
-                    case 0 -> OTHItemList.SolarCrystalChipped;
-                    case 1 -> OTHItemList.SolarCrystalFlawed;
-                    default -> OTHItemList.SolarCrystal;
-                };
-                drops.add(crystal.get(stage == 3 ? 4 : 1));
-            } else {
-                drops.add(OTHItemList.SolarCrystal.get(8 + world.rand.nextInt(9)));
-                if (world.rand.nextBoolean())
-                    drops.add(OTHItemList.SolarCrystalFlawless.get(1 + world.rand.nextInt(2)));
-                if (world.rand.nextInt(20) == 0) drops.add(OTHItemList.SolarCrystalExquisite.get(1));
-                ItemStack dust = OTHMaterials.SolarCoreCrystal.getDust(4 + world.rand.nextInt(5));
-                if (!GTUtility.isStackValid(dust)) throw new IllegalStateException("Missing GT form for crystalDust");
-                drops.add(dust);
-            }
+            drops.add(OTHItemList.SolarCrystal.get(8 + world.rand.nextInt(9)));
+            if (world.rand.nextBoolean()) drops.add(OTHItemList.SolarCrystalFlawless.get(1 + world.rand.nextInt(2)));
+            if (world.rand.nextInt(20) == 0) drops.add(OTHItemList.SolarCrystalExquisite.get(1));
+            ItemStack dust = OTHMaterials.SolarCoreCrystal.getDust(4 + world.rand.nextInt(5));
+            if (!GTUtility.isStackValid(dust)) throw new IllegalStateException("Missing GT form for crystalDust");
+            drops.add(dust);
             return drops;
         }
     }
 
-    private static final class BlockSolarFlora extends Block {
+    private static final class BlockSolarFlora extends BlockSolarVariant {
 
-        private final int kind;
+        private static final int MOSS = 1, VINE = 2;
 
-        BlockSolarFlora(int kind) {
-            super(Material.glass);
-            this.kind = kind;
+        BlockSolarFlora() {
+            super(Material.glass, "corona_bloom", "luminous_moss", "marrow_vine", "magnetic_branch", "core_lotus");
             setHardness(0.45F);
             setStepSound(soundTypeGlass);
-            setBlockBounds(0.08F, 0F, 0.08F, 0.92F, kind == 1 ? 0.3F : 1F, 0.92F);
+        }
+
+        @Override
+        public void setBlockBoundsBasedOnState(IBlockAccess world, int x, int y, int z) {
+            boolean moss = world.getBlockMetadata(x, y, z) == MOSS;
+            setBlockBounds(0.08F, 0F, 0.08F, 0.92F, moss ? 0.3F : 1F, 0.92F);
         }
 
         @Override
@@ -347,15 +338,29 @@ public final class SolarCoreBlockLoader {
 
         @Override
         public boolean canPlaceBlockAt(World world, int x, int y, int z) {
-            if (kind == 2 && world.getBlock(x, y + 1, z) == this) return true;
-            return kind == 2 ? world.isSideSolid(x, y + 1, z, ForgeDirection.DOWN)
-                : world.isSideSolid(x, y - 1, z, ForgeDirection.UP);
+            if (world.getBlock(x, y, z) == this) return supported(world, x, y, z, world.getBlockMetadata(x, y, z));
+            return supported(world, x, y, z, 0) || supported(world, x, y, z, VINE);
+        }
+
+        @Override
+        public boolean canReplace(World world, int x, int y, int z, int side, ItemStack stack) {
+            // World.canPlaceEntityOnSide supplies the actual item before ItemBlock places it.
+            if (stack == null) return canPlaceBlockAt(world, x, y, z);
+            return supported(world, x, y, z, validMeta(stack.getItemDamage()));
+        }
+
+        private boolean supported(World world, int x, int y, int z, int meta) {
+            if (meta != VINE) return world.isSideSolid(x, y - 1, z, ForgeDirection.UP);
+            return (world.getBlock(x, y + 1, z) == this && world.getBlockMetadata(x, y + 1, z) == VINE)
+                || world.isSideSolid(x, y + 1, z, ForgeDirection.DOWN);
         }
 
         @Override
         public void onNeighborBlockChange(World world, int x, int y, int z, Block block) {
-            if (!world.isRemote && !canPlaceBlockAt(world, x, y, z)) {
-                dropBlockAsItem(world, x, y, z, 0, 0);
+            if (world.isRemote) return;
+            int meta = world.getBlockMetadata(x, y, z);
+            if (!supported(world, x, y, z, meta)) {
+                dropBlockAsItem(world, x, y, z, meta, 0);
                 world.setBlockToAir(x, y, z);
             }
         }

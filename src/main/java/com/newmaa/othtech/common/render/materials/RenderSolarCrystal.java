@@ -10,6 +10,8 @@ import net.minecraft.util.IIcon;
 import org.lwjgl.opengl.GL11;
 
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.common.dimensions.solar.SolarInventoryGlowRenderer;
+import com.newmaa.othtech.common.materials.SolarCrystalGrade;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -17,7 +19,7 @@ import gregtech.api.enums.OrePrefixes;
 import gregtech.api.items.MetaGeneratedItemX32;
 import gregtech.common.render.items.GeneratedMaterialRenderer;
 
-/** The four GT-generated forms use finished, full-colour sprites from the item atlas. */
+/** Use full-colour atlas sprites through the material hook, leaving GT's shared item renderer in place. */
 @SideOnly(Side.CLIENT)
 public final class RenderSolarCrystal extends GeneratedMaterialRenderer {
 
@@ -29,14 +31,20 @@ public final class RenderSolarCrystal extends GeneratedMaterialRenderer {
         icons.put(OrePrefixes.rawOre, register.registerIcon(PATH + "crystalRaw"));
         icons.put(OrePrefixes.crushed, register.registerIcon(PATH + "crushed"));
         icons.put(OrePrefixes.crushedPurified, register.registerIcon(PATH + "purified"));
+        for (SolarCrystalGrade grade : SolarCrystalGrade.values()) {
+            icons.put(grade.prefix, register.registerIcon(PATH + grade.key));
+        }
     }
 
     @Override
     public void renderItem(ItemRenderType type, ItemStack stack, Object... data) {
         int meta = stack.getItemDamage();
         if (stack.getItem() instanceof MetaGeneratedItemX32 item && item.getMaterialRenderer(meta) == this) {
-            IIcon icon = icons.get(item.getOrePrefix(meta));
+            OrePrefixes prefix = item.getOrePrefix(meta);
+            IIcon icon = icons.get(prefix);
             if (icon != null) {
+                if (type == ItemRenderType.INVENTORY
+                    && SolarInventoryGlowRenderer.renderCrystal(icon, SolarCrystalGrade.fromPrefix(prefix))) return;
                 // GT has already applied the transform for this render type. Skip its tint and second overlay.
                 GL11.glPushAttrib(GL11.GL_ENABLE_BIT | GL11.GL_CURRENT_BIT | GL11.GL_COLOR_BUFFER_BIT);
                 try {

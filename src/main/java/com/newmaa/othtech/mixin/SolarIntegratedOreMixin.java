@@ -22,7 +22,7 @@ import it.unimi.dsi.fastutil.ints.IntOpenHashSet;
 @Mixin(value = { MTEIntegratedOreFactory.class, MTEIntegratedOreFactoryLegacy.class }, remap = false)
 public abstract class SolarIntegratedOreMixin {
 
-    @Shadow
+    @Shadow(remap = false)
     @Final
     private static IntOpenHashSet isCrushedPureOre;
 

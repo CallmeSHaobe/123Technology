@@ -61,8 +61,8 @@ public final class InstituteEventHandler {
         int y = CoronaSites.GROUND + 3;
         int z = site.relayZ();
         if (!world.theChunkProviderServer.chunkExists(x >> 4, z >> 4)) return true;
-        if (world.getBlock(x, y, z) == Blocks.air) world.setBlock(x, y, z, CoronaLoader.RELAY, 0, 2);
-        if (world.getBlock(x, y, z) != CoronaLoader.RELAY) return false;
+        if (world.getBlock(x, y, z) == Blocks.air) world.setBlock(x, y, z, CoronaLoader.GATE, CoronaLoader.RELAY, 2);
+        if (!CoronaLoader.isRelay(world.getBlock(x, y, z), world.getBlockMetadata(x, y, z))) return false;
         site.missingRelay = false;
         data.markDirty();
         return true;
@@ -82,10 +82,14 @@ public final class InstituteEventHandler {
         Site site = data.sites.get(key);
         if (site == null || site.retired) return;
         if (site.start < 0) {
-            if (chunk.xPosition == site.relayX() >> 4 && chunk.zPosition == site.relayZ() >> 4
-                && (site.missingRelay || chunk.getBlock(site.relayX() & 15, CoronaSites.GROUND + 3, site.relayZ() & 15)
-                    != CoronaLoader.RELAY)) {
-                missingRelay(data, site);
+            if (chunk.xPosition == site.relayX() >> 4 && chunk.zPosition == site.relayZ() >> 4) {
+                int x = site.relayX() & 15;
+                int y = CoronaSites.GROUND + 3;
+                int z = site.relayZ() & 15;
+                if (site.missingRelay
+                    || !CoronaLoader.isRelay(chunk.getBlock(x, y, z), chunk.getBlockMetadata(x, y, z))) {
+                    missingRelay(data, site);
+                }
             }
             return;
         }

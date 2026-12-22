@@ -25,9 +25,7 @@ public final class RecipesSolaron {
 
     public static void load() {
         Materials solaron = OTHMaterials.Solaron;
-        RecipesSolarOre.prepare(SolarCoreLoader.SOLAR_ORE, solaron);
-        if (solaron == null) return;
-
+        RecipesSolarOre.prepare(SolarCoreLoader.solaronOre(1), solaron);
         ItemStack purified = GTOreDictUnificator.get(OrePrefixes.crushedPurified, solaron, 1);
         ItemStack dust = solaron.getDust(1);
         if (!GTUtility.isStackValid(dust)) {

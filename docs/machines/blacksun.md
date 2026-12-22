@@ -1,6 +1,6 @@
 # 黑日系列代码索引
 
-本页用于查找当前实现。修改批次、注册名或存档前，先核对[兼容标识与待验收项](blacksun-refactor.md)。
+本页用于查找当前实现。太阳核心的方块和凝晶注册面向新存档，不迁移旧区块、晶芽、库存、容器、ME 存储及样板。四台主机的注册名、结构和运行状态继续遵循[原有兼容约定](blacksun-refactor.md)。
 
 以下路径相对于 `src/main/java/com/newmaa/othtech`。四台控制器在 `common/machine/`：`OTEStellarSiphon`、`OTEAntimatterBreeder`、`OTELagrangeAnnihilator`、`OTEVacuumPolarizer`。找具体机器的生产规则，先看对应控制器的 `runCycle` 实现。
 
@@ -11,8 +11,9 @@
 | 类 | 职责 |
 | --- | --- |
 | `OTHItemList` | 微屑、五级凝晶和相位共轭核心的统一入口。配方、掉落、机器和 TST 兼容按名称取用，不传数字 Meta。 |
-| `item/itemMisc/ItemBlackSunComponent` | 保留 `blackSunComponents` 注册名，绑定微屑 2、五级凝晶 3 至 7、核心 11。旧材料仅在服务端玩家主背包中转为 GT 物品，保留数量和 NBT；废弃框架 15 不转换。 |
-| `materials/SolarMaterials` | 日耀素、日核凝晶和恒星岩的 GT 材料定义。标准形态直接从材料或 GT 矿辞取用；五级凝晶不注册 `gem*` 前缀，避免自动加工绕过升阶。 |
+| `item/itemMisc/ItemBlackSunComponent` | `blackSunComponents` 仅绑定微屑 2、相位共轭核心 11。 |
+| `materials/SolarMaterials` | 日耀素、日核凝晶和恒星岩的 GT 材料定义。按需开启形态，用 `NO_RECIPES`、`NO_ORE_PROCESSING` 和 `NO_RECYCLING` 排除通用加工。 |
+| `materials/SolarCrystalGrade` | 五级凝晶依次绑定 `gemChipped`、`gemFlawed`、`gem`、`gemFlawless`、`gemExquisite`。等级取决于材料和前缀，不能用 GT 物品的连续伤害值推算。 |
 | `blocks/fluids/BlackSunFluids` | 注册七种系列流体和日耀素材料映射，处理客户端图标，按维度和档位计算虹吸来源及流量。 |
 | `item/itemsHelper/BlackSunTooltips` | 为组件及关联的 GT 物品补充提示。 |
 | `world/BlackSunProgress` | 按 GT 无线团队保存跨维度生产解锁记录，供生产钩子写入、控制台读取。 |
@@ -37,7 +38,7 @@
 
 ## 机器提示与贴图
 
-主机分层、物品色板审计和恒星岩层的矿种对照见[像素材质审计与制图约定](../assets/pixel-art.md)。
+主机分层、恒星岩、门和晶灵预览见[像素材质审计与制图约定](../assets/pixel-art.md)。
 
 四台 OTE 在各自的 `createTooltip()` 里构建普通页与结构页，`getStructureDescription()` 提供建造提示。两处共享本机的 `structureHints()`，按当前语言查表，不缓存译文。增殖器中英文正文行数与分隔位置不同，不能按固定行数读取。虹吸机的输入仓可选，只有湮灭器支持普通种子总线。
 
@@ -80,4 +81,80 @@
 
 `recipe/blacksun/BlackSunPreview` 只注册 NEI 示例，不参与实际扣料。系列合成配方看 `recipe/RecipesBlackSun`，凝晶升阶看 `recipe/solar/RecipesSolarCrystal`。普通凝晶制凝聚液需要 256 个，微屑压缩需要 16,777,216 个，两处都用 `OTHItemList.get` 配合 `itemInputsUnsafe`，不能经过会把数量截到 64 的 `GTUtility.copyAmount`。
 
-世界内特效在 `client/effects/`，外部模组接入在 `mixin/BlackSun*Mixin`。`gradlew.bat blackSunCheck blackSunNbtCheck` 分别执行公式、周期与动画回归，以及隔离的组件绑定、超大堆叠和控制器 NBT 兼容检查。
+电力聚爆压缩机每批消耗 64 枚当前等级凝晶。仅允许以下四档升阶，TST 处理凝晶矿和粗矿时只给 4 枚破碎、2 枚有瑕疵的凝晶。两版 GT 一体化矿物处理厂将纯净碎矿留给独立筛选机，避免小批量概率取整改变稀有等级产量。
+
+| 升阶 | 产量 | 流体 | 电压 | 耗时 |
+| --- | ---: | --- | --- | ---: |
+| 破碎 → 有瑕疵 | 16 | 1,024 L DTR | UIV | 10 秒 |
+| 有瑕疵 → 普通 | 16 | 1,024 L Protomatter | UMV | 20 秒 |
+| 普通 → 无瑕 | 8 | 4,096 L 熔融 SpaceTime | UMV | 30 秒 |
+| 无瑕 → 传奇 | 4 | 4,096 L PrimordialMatter | UXV | 60 秒 |
+
+## 太阳核心与日冕之门
+
+| 系列 | 原方块 ID 数 | 现方块 ID 数 | 注册名和 meta |
+| --- | ---: | ---: | --- |
+| 岩石 | 4 | 1 | `solarworld_rock` 的 0–3 依次为普通、炽热、砖、母岩 |
+| 植物 | 5 | 1 | `solarworld_flora` 的 0–4 依次为日冕晶花、辉光晶苔、星髓晶藤、磁枝晶、日核晶莲 |
+| 晶簇 | 5 | 1 | 仅保留 `solarworld_large_cluster`，移除四个附着阶段 |
+| 矿石 | 3 | 1 | 日耀素和凝晶复用 GT 的 Stone 大矿，镄使用 GT++ 的 `BlockBaseOre`，注册名为 `oreFermium` |
+| 其余太阳核心方块 | 5 | 5 | 柱、楼梯、半砖、双层砖和绝对领域发生器 |
+| 日冕之门 | 4 | 1 | `corona_gate` 的 0–4 依次为待机、激活、创造、返程、相位校准器。只提供待机和创造物品 |
+| 机器结构件 | 2 | 2 | `solarCasing` 的 0–13 及单独渲染的 `solarCrystalWindow` |
+
+按新增独立方块 ID 计，太阳核心从 22 减至 9，门从 4 减至 1，合计节省 16 个。GT 原有矿块不重复计数。注册表中的具体数字 ID 取决于整合包与配置。
+
+母岩需要精准采集，不随机生长。压缩微屑时母岩用量为 0。天然大型晶簇掉落 8–16 枚普通凝晶、4–8 份凝晶粉，另有两个独立判定，50% 掉 1–2 枚无瑕凝晶，5% 掉 1 枚传奇凝晶。晶灵只在凝晶矿、母岩或天然大型晶簇附近满足晶体生成条件。
+
+### 矿脉和跨维度限制
+
+- [SolarOreVeins](../../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarOreVeins.java) 和 Ross123b 共用 `AntimoniaGTOreVeinReg.register`。现有 NEI 与 VisualProspecting 桥读取同一份 GT 矿脉定义，维度仅为 `solarcore`。保留通用矿脉概率 0 和关闭自动鸿蒙之眼配方的设置。
+- `OTHDimensionDef.generatesOre()` 仅在太阳核心关闭 GT 通用矿石生成，避免重复扫描小矿和缓存空矿脉。虚空采矿开关保持开启。`SolarOreIsland` 复用上下层天然矿岛的位置、厚度和装饰随机序列，按群系选择矿层。镄只在重元素区出现。中心所在区块发出 GT 矿脉事件。景观岛、遗迹及落点半径 512 格内不生成野外矿脉。区块构造后恢复完整 GT 元数据，天然镄用 1，放置镄用 0。
+- 镄矿石与镄粗矿各可研磨出 2 份粉。矿石物品沿用 GT++ `ItemBlockOre` 的辐射处理，材料辐射等级为 5。精准采集得到普通放置态，放回后无法重复享受时运加成。
+- `InstituteLanding` 记录四角的剩余补给。每处共放 256 块日耀素矿、128 块凝晶矿、8 块母岩和 8 个大型晶簇。不覆盖已有建筑，重新到访只补放尚未发出的部分。
+- `SolarVoidMinerMixin` 在采样权重写入前过滤三种矿、粗矿和粉，额外矿池也受限。`SolarOres.load` 只为太阳核心建立一份独立主矿池，总权重 10,000，日耀素 667、镄 267、凝晶 1。异星渔场同时检查材料和具体物品形态，包含 GT++ 分别注册的小堆和小撮镄粉。
+- `SolarEyeStorageMixin` 在鸿蒙之眼 DD 配方计算概率前过滤 GT 和 GT++ 材料。`SolarEyeRecipe` 以过滤后的 DD 总产量按累计权重取整，保留 Sc 的 1.5 倍原始恒星物质。镄的工业聚变路线不参与矿池过滤。
+
+### 回归检查
+
+运行 `gradlew.bat compileJava blackSunCheck blackSunNbtCheck solarBlockCheck`。前三项覆盖主代码、公式、动画、组件绑定、超大堆叠和控制器 NBT。最后一项检查方块、掉落、门芯和晶灵栖息条件，还会在独立 JVM 中运行两项矿脉回归。
+
+- [SolarIslandCheck](../../src/regression/blacksun/blocks/SolarIslandCheck.java) 用三种替代材料调用正式注册逻辑，检查重复注册、同名冲突、群系选矿和四个矿层。矿岛采样从 GT 矿脉读取密度和材料，使用替代方块标记三种矿物，按实心格计量并检查区块接缝。
+- [SolarProspectingCheck](../../src/regression/blacksun/blocks/SolarProspectingCheck.java) 模拟探矿地图只收到一条矿脉、丢失主矿反查条目和丢失名称条目。每次修复后核对重复注册不会增加条目。仅在离线测试进程内移除索引。
+
+[SolarRegistryCheck](../../src/regression/blacksun/forge/SolarRegistryCheck.java) 需要 Forge 完成注册。在开发环境用 `-PcheckSolarRegistry=true` 启动 `runServer` 或 `runClient`，选择隔离的工作目录和新世界。普通 `check` 只编译该测试模组，发布包不包含它。
+
+服务端启动后逐条核对 GT 和 NEI 中的日耀素、镄、日核凝晶矿脉，检查维度、权重、分层和 NEI 概率。安装 VisualProspecting 时额外检查矿脉名称、维度和主矿索引。三种矿石都要能区分天然与放置状态，并拒绝小矿及非 Stone 母岩。
+
+随后检查虚空采矿主池和额外池、渔场、鸿蒙之眼、镄聚变、四档升阶消耗、筛分概率、微屑催化剂和 Sc 方块装配。检查所有已启用的 GT 配方和工作台产出，TST 的展示页单独检查候选输入。成功时日志出现 `Solar registry checks passed`。区块存读和采矿事件还需在世界里验证。
+
+### 开发环境核对结果
+
+补齐矿脉校验后，在两个隔离新世界复核了真实注册表。一组同时加载 TST 和 VisualProspecting，另一组两者均未加载。两组的 GT 和 NEI 都只有三条太阳核心矿脉，维度均为 Sc，日耀素、镄和凝晶的权重依次为 55、28 和 17。使用相同种子在每组抽查 12 座矿岛，中心区块内均统计到 1,421 格日耀素矿、815 格凝晶矿和 78 格镄矿。安装 VisualProspecting 的一组还逐岛核对了生成事件对应的地图缓存。
+
+以 `4382f30` 和本次重构代码在 GTNH 2.9.0 开发依赖、GT5-U 5.09.54.265 下分别加载隔离世界。下表来自未安装 TST 时的实际注册表。其他整合包的矿物列表会影响 DD 总量，Sc 按同一轮 DD 总量分配，数值不写死在配方里。
+
+| 鸿蒙之眼每批 | 原 DD | 现 DD | 原 Sc | 现 Sc |
+| --- | ---: | ---: | ---: | ---: |
+| 配方矿物总量 | 816,117,561 | 817,778,199 | 816,117,561 | 817,778,199 |
+| 日耀素粉 | 1,895,657 | 0 | 54,435,041 | 54,545,806 |
+| 镄粉 | 0 | 0 | 21,790,339 | 21,834,678 |
+| 日核凝晶粉 | 1,895,657 | 0 | 81,612 | 81,778 |
+
+虚空采矿 DD 权重仍为 343，Sc 权重仍为 10,000。检查了 Sc 以外的 45 份鸿蒙之眼配方、异星渔场 0–10 级矿粉池和全物品池，未发现三矿直接产出。两条 GT++ 镄等离子体聚变配方仍可查到。
+
+未安装 TST 的独立服务端扫描了 211 张 GT 配方表和 42,480 条工作台配方。凝晶的六个产出入口为筛分、微屑压缩和四档电力聚爆。另启 TST 0.8.0 后扫描了 253 张 GT 配方表和 42,765 条工作台配方，凝晶只多出一条矿物处理展示页。该页将矿块和粗矿写在同一候选槽 `mOreDictAlt[0]`，普通输入列表为空。直接查询处理厂，两种日核凝晶原料均产出 4 枚破碎和 2 枚有瑕疵凝晶，五级宝石本身都不被接受。两种日耀素原料各得 8 份粉。
+
+6 个种子共采样 12,736 座矿岛、14,635,555 个实心格。上下层分别验证，以下按实心格数合并。每格前一项为原散矿概率，后一项为新矿层的实测占比。
+
+| 群系 | 日耀素 | 镄 | 凝晶 |
+| --- | ---: | ---: | ---: |
+| 普通 | 7% → 7.015% | 0 | 0.6% → 0.597% |
+| 重元素 | 11.8% → 11.790% | 1.8% → 1.806% | 0.6% → 0.594% |
+| 凝晶富集 | 2.4% → 2.408% | 0 | 5.2% → 5.210% |
+
+半径 1–3 格的 5,394 座小岛均有矿核。23 组四区块接缝正反顺序一致。独立服务端与集成服务端分别检查了 GT 探矿事件、VisualProspecting 缓存、天然与放置态矿石存读、落点占位补放及开采后不再补回。
+
+客户端在测试世界用预设研究所记录生成已绑定的门芯，右键装入待机门，往返后拆门。背包收回 1 个门芯，地上没有第二份。创造门也完成往返。另见 [NEI、机壳连接开关和晶灵姿态截图](../assets/pixel-art.md#机壳与晶灵)。未覆盖从触发研究所事故开始的完整游玩流程、多人联机和四台整机的全线生产。
+
+用 `verify_structures.py --workspace ..` 和 `verify_institute.py ../第七研究所/精修版` 分别核对了 8 份主机结构工程和两份研究所原图。两张原图各 5,791,744 格，方块与 meta 一致。研究所模板只将校准器换为 `corona_gate` 的 meta 4，224 个区块的布局和事件时序未变。

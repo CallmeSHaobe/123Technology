@@ -25,18 +25,14 @@ import gregtech.api.recipe.RecipeMaps;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTUtility;
 
-/** Keep the five grades off the automatic GT gem, laser and implosion recipe paths. */
+/** The five GT gem forms use only this asymmetric progression, with automatic processing disabled on the material. */
 public final class RecipesSolarCrystal {
 
     private RecipesSolarCrystal() {}
 
     public static void load() {
         Materials crystal = OTHMaterials.SolarCoreCrystal;
-        if (crystal == null) {
-            OTHTechnology.LOG.error("Skipping solar crystal processing: missing SolarCoreCrystal");
-            return;
-        }
-        RecipesSolarOre.prepare(SolarCoreLoader.CRYSTAL_ORE, crystal);
+        RecipesSolarOre.prepare(SolarCoreLoader.crystalOre(1), crystal);
         ItemStack dust = crystal.getDust(1);
         if (GTUtility.isStackValid(dust) && dust.stackSize == 1) {
             sift(GTOreDictUnificator.get(OrePrefixes.crushedPurified, crystal, 1), dust);
@@ -93,7 +89,7 @@ public final class RecipesSolarCrystal {
     }
 
     private static void compressMotes() {
-        ItemStack catalyst = SolarCoreLoader.MOTHER_ROCK == null ? null : new ItemStack(SolarCoreLoader.MOTHER_ROCK, 0);
+        ItemStack catalyst = SolarCoreLoader.motherRock(0);
         if (!GTUtility.isStackValid(catalyst)) {
             OTHTechnology.LOG.error("Skipping solar crystal mote compression: missing mother rock");
             return;
