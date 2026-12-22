@@ -7,6 +7,7 @@ import net.minecraft.util.EnumChatFormatting;
 import com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.machine.hatch.OTEEssentiaStockingInputBusME;
+import com.newmaa.othtech.common.machine.hatch.OTEGiantInputHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEHatchRack;
 import com.newmaa.othtech.common.machine.hatch.OTEManaHatch;
 import com.newmaa.othtech.common.machine.hatch.OTERocketSchematicHatch;
@@ -379,6 +380,26 @@ public class MachineLoader {
         for (HyperologyTier tier : HyperologyTier.values()) {
             tier.item.set(new OTESmallHyperologyReactor(tier));
         }
+        OTHItemList.GiantInputHatch.set(new OTEGiantInputHatch(IDs + 99));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.GiantInputHatch.get(1),
+            AnimatedTooltipHandler.translatedAnimatedText(
+                "ote.tm.giant_input_hatch.1",
+                1,
+                100,
+                "§c",
+                "§6",
+                "§e",
+                "§a",
+                "§b",
+                "§9",
+                "§d"));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.GiantInputHatch.get(1),
+            AnimatedTooltipHandler.translatedText("ote.tm.giant_input_hatch.2"));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.GiantInputHatch.get(1),
+            AnimatedTooltipHandler.translatedText("ote.tm.giant_input_hatch.3"));
         addExternalMachineCredits();
 
     }
