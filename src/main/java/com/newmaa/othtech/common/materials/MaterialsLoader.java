@@ -6,6 +6,7 @@ import com.newmaa.othtech.common.item.ItemRegisterISAModule;
 public class MaterialsLoader {
 
     public static void load() {
+        BWMaterials.install();
         OTHEntangled.registerFluids();
         ItemRegister.registryItems();
         ItemRegister.registryItemContainers();

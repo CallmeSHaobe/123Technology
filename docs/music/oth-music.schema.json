@@ -40,10 +40,12 @@
       "type": "array", "maxItems": 1024,
       "items": {
         "type": "object", "additionalProperties": false, "required": ["id"],
+        "not": {"required": ["locked", "solo"], "properties": {"locked": {"const": true}, "solo": {"const": true}}},
         "properties": {
           "id": {"$ref": "#/definitions/layer"},
           "name": {"$ref": "#/definitions/text"},
           "locked": {"type": "boolean", "default": false},
+          "solo": {"type": "boolean", "default": false},
           "volume": {"$ref": "#/definitions/volume"},
           "panning": {"$ref": "#/definitions/panning"}
         }

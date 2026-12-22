@@ -380,7 +380,10 @@ public class MachineLoader {
         for (HyperologyTier tier : HyperologyTier.values()) {
             tier.item.set(new OTESmallHyperologyReactor(tier));
         }
-        OTHItemList.GiantInputHatch.set(new OTEGiantInputHatch(IDs + 99));
+        OTHItemList.GiantInputHatch.set(new OTEGiantInputHatch(IDs + 100));
+        OTHItemList.LargeHyperologyReactor
+            .set(new OTELargeHyperologyReactor(IDs + 99, "LargeHyperologyReactor", translateToLocal("ote.tn.lhr")));
+        addExternalMachineCredits();
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.GiantInputHatch.get(1),
             AnimatedTooltipHandler.translatedAnimatedText(

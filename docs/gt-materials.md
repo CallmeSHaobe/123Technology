@@ -85,7 +85,7 @@ Mass    = (density × Σ(组分用量 × 组分 Mass)) / (Σ组分用量 × M)
 
 `NO_RECIPES` 会影响自动配方，`NO_WORKING` 和 `NO_SMASHING` 也会改变机器路线或零件生成条件。`ProcessingGear` 对部分手工配方检查 `getProcessingMaterialTierEU() < TierEU.IV`。这里的 `TierEU.IV` 为 8192，`TierEU.RECIPE_IV` 为 7680。其他生成器可能采用不同条件，单靠提高功率无法统一禁止手工合成。
 
-项目在 `FMLLoadCompleteEvent` 阶段经 [RecipeLoader](../src/main/java/com/newmaa/othtech/recipe/RecipeLoader.java) 调用 `RecipesHyperology.registerPolymethaneProcessing()`。GT 的部分手工配方带有 `NOT_REMOVABLE` 标记，常规 `GTModHandler.removeRecipeByOutput()` 会跳过它们。因此这里直接过滤 `CraftingManager` 的配方列表。
+项目在 `FMLLoadCompleteEvent` 阶段经 [RecipeLoader](../src/main/java/com/newmaa/othtech/recipe/RecipeLoader.java) 执行 `RecipesHyperology.loadRecipes()`，由其调用私有方法 `registerPolymethaneProcessing()`。聚甲烷的制备与用途见[超理学反应表](hyperology.md#特色反应)。GT 的部分手工配方带有 `NOT_REMOVABLE` 标记，常规 `GTModHandler.removeRecipeByOutput()` 会跳过它们。因此这里直接过滤 `CraftingManager` 的配方列表。
 
 - 只检查 `IRecipe.getRecipeOutput()`。通过 `GTOreDictUnificator.getAssociation()` 同时识别材料和前缀，当前只处理聚甲烷。使用聚甲烷部件组装其他成品的配方仍可保留。
 - 豁免 `dust`、`dustSmall`、`dustTiny`、`ingot`、`nugget`。豁免只保留已存在的配方。新增前缀默认也会被过滤，扩展材料形态时要检查这个范围。

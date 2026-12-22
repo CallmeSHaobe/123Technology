@@ -10,7 +10,17 @@ final class MaterialIds {
 
     private MaterialIds() {}
 
-    static synchronized int next() {
+    static synchronized int next(String name) {
+        // The two antimonides used to precede Polymethane. Leave their old slots unregistered
+        // without renumbering Polymethane or Kagaminelenium in existing packs.
+        if ("Polymethane".equals(name)) {
+            nextFree();
+            nextFree();
+        }
+        return nextFree();
+    }
+
+    private static int nextFree() {
         if (used == null) {
             used = new boolean[1000];
             for (Materials material : Materials.getAll()) {

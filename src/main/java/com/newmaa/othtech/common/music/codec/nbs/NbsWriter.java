@@ -89,7 +89,7 @@ final class NbsWriter {
         word(0);
         for (MusicLayer item : score.layers) {
             text(item.name);
-            out.write(item.locked ? 1 : 0);
+            out.write(item.isSolo() ? 2 : item.locked ? 1 : 0);
             out.write(item.volume);
             out.write(item.panning);
         }

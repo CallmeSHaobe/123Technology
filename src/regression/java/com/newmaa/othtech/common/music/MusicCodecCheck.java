@@ -85,7 +85,7 @@ public final class MusicCodecCheck {
         if (optional) {
             for (int i = 0; i < 2; i++) {
                 b.putInt(0);
-                if (version >= 4) b.put((byte) 1);
+                if (version >= 4) b.put((byte) (i + 1));
                 b.put((byte) 80);
                 if (version >= 2) b.put((byte) 65);
             }
@@ -108,6 +108,12 @@ public final class MusicCodecCheck {
             check(s.timeline.lengthTicks == 16 && s.timeline.timeUs(15) == 1224490, "timing " + v);
             check(s.timeline.loop == (v >= 4) && s.notes.get(0).pitch == (v >= 4 ? -1 : 0), "pitch/loop " + v);
             check(s.layers.get(1).panning == (v >= 2 ? 65 : 100) && s.layers.get(0).locked == (v >= 4), "layer " + v);
+            check(
+                !s.layers.get(0)
+                    .isSolo()
+                    && s.layers.get(1)
+                        .isSolo() == (v >= 4),
+                "solo layer " + v);
             check(s.metadata.blocksRemoved == 27 && s.instruments.get(0).key == 41, "metadata " + v);
             check(NBS.decode(fixture(v, false)).layers.get(0).volume == 100, "optional sections " + v);
             MusicScore round = JSON.decode(JSON.encode(s));
@@ -134,6 +140,35 @@ public final class MusicCodecCheck {
         rejects(() -> JSON.decode(utf("{\"oth\":" + new String(new char[1000]).replace('\0', '['))));
         lastInstrument(NbsVersion.V5, 240);
         lastInstrument(NbsVersion.V6, 236);
+    }
+
+    private static void layerStates() {
+        byte[] data = fixture(5, true);
+        List<String> warnings = new ArrayList<>();
+        MusicScore score = NBS.decodeForPlayback(data, warnings::add);
+        check(
+            warnings.isEmpty() && score.layers.get(1)
+                .isSolo() && !score.layers.get(1).locked,
+            "native solo");
+        String json = new String(JSON.encode(score), StandardCharsets.UTF_8);
+        check(json.contains("\"solo\":true") && !json.contains("\"solo\":false"), "optional solo property");
+        check(
+            JSON.attach(score, utf(json)).layers.get(1)
+                .isSolo(),
+            "paired solo");
+        rejects(() -> JSON.attach(score, utf(json.replace("\"solo\":true", "\"solo\":false"))));
+        rejects(() -> JSON.decode(utf(json.replace("\"locked\":false", "\"locked\":true"))));
+        // Only the layer state permits 2; the final custom instrument flag is still boolean.
+        data[91] = 3;
+        rejects(() -> NBS.decode(data));
+        rejects(() -> NBS.decodeForPlayback(data, warnings::add));
+        data[91] = 0;
+        check(
+            !NBS.decode(data).layers.get(0).locked && !NBS.decode(data).layers.get(0)
+                .isSolo(),
+            "normal layer");
+        data[data.length - 1] = 2;
+        rejects(() -> NBS.decodeForPlayback(data, warnings::add));
     }
 
     private static void playbackCompatibility() throws IOException {
@@ -373,6 +408,7 @@ public final class MusicCodecCheck {
 
     public static void main(String[] args) throws Exception {
         versions();
+        layerStates();
         playbackCompatibility();
         library(enhanced());
         broadcast(enhanced());

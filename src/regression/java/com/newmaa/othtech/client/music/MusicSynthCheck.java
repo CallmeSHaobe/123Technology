@@ -146,7 +146,7 @@ final class MusicSynthCheck {
         List<MusicLayer> layers = new ArrayList<>();
         List<NoteEvent> notes = new ArrayList<>();
         for (int i = 0; i < 33; i++) {
-            layers.add(new MusicLayer(i, "", false, 100, 100));
+            layers.add(new MusicLayer(i, "", i == 0, i == 1, 100, 100));
             notes.add(new NoteEvent(0, i, 0, 45, i == 32 ? 0 : 100, 100, 0));
             if (i < 32) notes.add(new NoteEvent(1, i, 1, 45, 100, 100, 0));
         }
@@ -159,7 +159,7 @@ final class MusicSynthCheck {
         bank.put(new InstrumentSample(new float[tone.length], RATE, 1, "silent"));
         MusicEngine cut = new MusicEngine(song, bank, false, 32);
         cut.render(out);
-        check(Math.abs(out[0] - .32f) < .0001, "quiet chords keep unity gain");
+        check(Math.abs(out[0] - .32f) < .0001, "all 32 voices play at unity gain despite editor lock and solo");
         cut.render(out);
         int attack = (int) frame(time.timeUs(1)) - BLOCK;
         check(

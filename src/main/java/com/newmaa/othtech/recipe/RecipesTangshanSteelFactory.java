@@ -4,6 +4,7 @@ import static com.newmaa.othtech.utils.Utils.setStackSize;
 
 import net.minecraftforge.fluids.FluidRegistry;
 
+import com.newmaa.othtech.common.materials.BWMaterials;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;
@@ -20,6 +21,7 @@ import gregtech.api.enums.TierEU;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
+import gregtech.api.util.GTRecipeBuilder;
 import gregtech.api.util.GTUtility;
 import gtPlusPlus.core.item.base.BaseItemComponent.ComponentTypes;
 import gtPlusPlus.core.material.MaterialsAlloy;
@@ -1166,6 +1168,25 @@ public class RecipesTangshanSteelFactory implements IRecipePool {
             .eut(TierEU.UEV)
             .duration(1024 * 1000 * 20 * 60)
             .addTo(SF);
-
+        // PuSb
+        GTRecipeBuilder.builder()
+            .itemInputsUnsafe(
+                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Plutonium, 1), 64000),
+                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Antimony, 1), 250 * 64000))
+            .itemOutputs(setStackSize(BWMaterials.PlutoniumAntimonyAlloy.get(OrePrefixes.ingot, 1), 251 * 64000))
+            .specialValue(-114514)
+            .eut(7680)
+            .duration(512 * 20)
+            .addTo(SF);
+        GTRecipeBuilder.builder()
+            .itemInputsUnsafe(
+                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Niobium, 1), 64000),
+                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Titanium, 1), 64000),
+                setStackSize(GTOreDictUnificator.get(OrePrefixes.dust, Materials.Magnesium, 1), 64000))
+            .itemOutputs(setStackSize(BWMaterials.NiobiumTitaniumMagnesiumAlloy.get(OrePrefixes.ingot, 1), 3 * 64000))
+            .specialValue(500)
+            .eut(1920)
+            .duration(512 * 2 * 20)
+            .addTo(SF);
     }
 }
