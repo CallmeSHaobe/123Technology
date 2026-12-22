@@ -102,6 +102,7 @@ val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTa
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiWalk.java")
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiRecovery.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBounds.java")
+    source("src/main/java/com/newmaa/othtech/common/machine/machineclass/DeepSeikoMath.java")
     source("src/main/java/com/newmaa/othtech/common/recipemap/AssemblyItemAllocation.java")
     source("src/main/java/com/newmaa/othtech/utils/ShapeLoader.java")
     source("src/main/java/com/newmaa/othtech/common/machine/single/SpeakingStonePreset.java")
@@ -198,6 +199,13 @@ val ayanamiKeyVaultCheck = tasks.register<JavaExec>("ayanamiKeyVaultCheck") {
     dependsOn(compileRegression)
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.common.dialogue.AyanamiKeyVaultCheck")
+}
+val deepSeikoDurationCheck = tasks.register<JavaExec>("deepSeikoDurationCheck") {
+    group = "verification"
+    description = "Verify DeepSeiko BEC timing before and after the ultimate upgrade."
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.machine.machineclass.DeepSeikoDurationCheck")
 }
 val assemblyItemAllocationCheck = tasks.register<JavaExec>("assemblyItemAllocationCheck") {
     group = "verification"
@@ -327,7 +335,7 @@ tasks.named("check") {
     dependsOn(solarBlockCheck)
     dependsOn(compileSolarRegistryCheck)
     dependsOn(northTransitCheck, dogmaTransitCheck, rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
-        ayanamiKeyVaultCheck, assemblyItemAllocationCheck, angelicaStartupCheck)
+        ayanamiKeyVaultCheck, deepSeikoDurationCheck, assemblyItemAllocationCheck, angelicaStartupCheck)
 }
 
 // Keep the GPL text in sync with the repository and ship the same notices in source archives.

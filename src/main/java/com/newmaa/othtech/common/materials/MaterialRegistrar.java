@@ -31,7 +31,7 @@ public final class MaterialRegistrar implements IMaterialHandler {
             OTHTechnology.LOG.error("Failed to build GregTech material {}", name);
             return;
         }
-        material.mMetaItemSubID = MaterialIds.next();
+        material.mMetaItemSubID = MaterialIds.next(name);
         assigner.accept(material);
         OTHTechnology.LOG.info("Registered GregTech material {} with id {}", name, material.mMetaItemSubID);
     }

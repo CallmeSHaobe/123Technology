@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大型超理学反应器 · 锑场预览</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101419;color:#edf1f4;font:15px system-ui,sans-serif}
+main{width:min(96%,840px);margin:3vh auto}header,nav{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+h1{font-size:clamp(19px,4vw,26px);margin:6px 0}small,p{color:#a9b6c3}canvas{width:100%;display:block;border:1px solid #37414a;margin:16px 0;background:#161d25}
+button,select{font:inherit;padding:7px 11px;border:1px solid #505e6b;color:inherit;background:#222b35;border-radius:4px;cursor:pointer}
+button:hover,select:hover{background:#394856}output{font:18px monospace}p{line-height:1.7}
+</style>
+<main>
+<header><div><small>123 TECHNOLOGY　 /　 设计预览</small><h1>大型超理学反应器</h1></div><output id="readout" aria-live="polite"></output></header>
+<canvas width="1600" height="1120" aria-label="正面观察窗内的银灰色锑场、上下线圈和出料波纹"></canvas>
+<nav>
+<select id="tier" aria-label="场强"><option>IV · 25 Bs</option><option>LuV · 50 Bs</option><option>ZPM · 250 Bs</option></select>
+<button id="start">重新点火</button><button id="idle">转入余场</button><button id="stop">熄灭</button><button id="pause">暂停动画</button>
+</nav>
+<p>观察窗局部预览。每 4 秒模拟一次出料，切换档位可比较等势线数量。余场压缩为 10 秒，便于观察消散效果。游戏内场强由实际配方决定。</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const ctx = document.querySelector('canvas').getContext('2d');
+ctx.scale(2,2);
+ctx.translate(400,280);
+const tau = 2*Math.PI;
+let clock=0, last=performance.now(), since=0, state='发功', frozen=false, phase=0, initial=1;
+function strength(){
+  const t=clock-since;
+  if(state==='发功') return Math.min(1,t/0.6);
+  if(state==='余场') return initial*Math.min(1,Math.max(0,10-t));
+  return initial*Math.max(0,1-t/0.4);
+}
+function change(next){
+  initial=strength(); state=next; since=clock;
+  $('idle').disabled=next!=='发功';
+}
+$('tier').onchange=$('start').onclick=()=>change('发功');
+$('idle').onclick=()=>change('余场');
+$('stop').onclick=()=>change('熄灭');
+$('pause').onclick=()=>{frozen=!frozen;$('pause').textContent=frozen?'继续动画':'暂停动画'};
+function rect(x,y,w,h,color){ctx.fillStyle=color;ctx.fillRect(x,y,w,h)}
+function ring(x,y,r,h,color,width=1,a=0,b=tau){
+  ctx.beginPath();ctx.ellipse(x,y,r,h,0,a,b);ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+}
+function metal(x,y,w,h){
+  rect(x,y,w,h,'#10151b');rect(x+1,y+1,w-2,h-2,'#909ca6');
+  rect(x+3,y+3,w-4,h-4,'#343c46');rect(x+3,y+3,w-7,h-7,'#58626c');
+  for(const dx of [7,w-11])for(const dy of [7,h-11])rect(x+dx,y+dy,4,4,'#28323a');
+}
+function chamber(power){
+  rect(-400,-280,800,560,'#121920');
+  for(let x=-360;x<360;x+=40)rect(x,-280,1,560,'#1d272f');
+  for(let y=-280;y<280;y+=40)rect(-360,y,720,1,'#1d272f');
+  for(const side of [-1,1]){
+    ctx.save();ctx.scale(side,1);
+    for(let y=-280;y<280;y+=80){metal(320,y,80,80);metal(277,y,40,80)}
+    rect(324,-280,9,560,'#202b33');
+    for(let y=-50;y<=50;y+=20)rect(326,y,5,12,side<0?'#e1bf69':'#7ebccd');
+    ctx.restore();ctx.save();ctx.scale(1,side);
+    for(let x=-280;x<280;x+=80)metal(x,233,80,70);
+    for(let i=0;i<3;i++){
+      const y=206+i*12;
+      ring(0,y,217,29,'#070c10',15);ring(0,y,217,29,'#46515d',11);
+      ring(0,y-3,217,29,'#99a3ae',2);
+      ring(0,y+1,217,29,'rgba(241,249,255,'+power+')',2);
+    }
+    for(const x of [-204,-112,86,178])metal(x,211,26,51);
+    ctx.restore();
+  }
+}
+function field(t,n,power){
+  const active=state==='发功';
+  if(!power)return;
+  ctx.save();ctx.globalAlpha=power;
+  if(active && t<0.6)for(const s of [-1,1])ring(0,s*198*(1-power),175-65*power,21,'#eaf4ff',3);
+  const size=0.55+0.45*power;ctx.scale(size,size);
+  const r=116+3*Math.sin(phase*2);
+  const light=ctx.createRadialGradient(0,0,0,0,0,205);
+  for(const [p,c] of [[0,'#aebfce47'],[0.5,'#d6e2f312'],[0.57,'#d9eeff37'],[1,'#b1d1ff00']])light.addColorStop(p,c);
+  rect(-205,-205,410,410,light);
+  function latitude(front){
+    for(let i=0;i<n;i++){
+      const y=(i-(n-1)/2)*34,rx=160-0.011*y*y,ry=23;
+      const start=front?0:Math.PI;
+      ring(0,y,rx,ry,front?'#d8e5f4a6':'#93abc05c',1.5,start,start+Math.PI);
+      for(let j=0;j<4;j++){
+        const a=phase*(i%2?-1:1)+j*tau/4+i;
+        if((Math.sin(a)>0)!==front)continue;
+        ctx.shadowBlur=14;ctx.shadowColor='#fff';
+        ring(0,y,rx,ry,'#ffffff',3,a-0.036,a+0.036);ctx.shadowBlur=0;
+      }
+    }
+  }
+  latitude(false);
+  const shell=ctx.createRadialGradient(0,0,0,0,0,r);
+  shell.addColorStop(0,'#23303de0');shell.addColorStop(0.8,'#67748088');shell.addColorStop(1,'#e3edf5ad');
+  ctx.fillStyle=shell;ctx.beginPath();ctx.arc(0,0,r,0,tau);ctx.fill();
+  ring(0,0,r,r,'#dce8f6',1.5);ring(0,0,r-5,r-5,'#b6c2d3aa');
+  latitude(true);
+  const silver=ctx.createLinearGradient(0,-45,0,48);
+  for(const [p,c] of [[0,'#ffffff'],[0.45,'#c4ced7'],[0.5,'#f7fbff'],[1,'#8995a0']])silver.addColorStop(p,c);
+  ctx.font='bold 112px Georgia,serif';ctx.textAlign='center';ctx.lineWidth=5;
+  ctx.strokeStyle='#303a43';ctx.strokeText('Sb',0,38);ctx.fillStyle=silver;
+  ctx.shadowColor='#ecf6ff';ctx.shadowBlur=active?18+7*Math.sin(phase):3;ctx.fillText('Sb',0,38);ctx.shadowBlur=0;
+  const wave=(t%4)/0.4;
+  if(active&&t>=4&&wave<1){ctx.globalAlpha=1-wave;ring(0,0,120+wave*147,24+wave*32,'#fff',4)}
+  ctx.restore();
+}
+function frame(now){
+  const dt=frozen?0:Math.min((now-last)/1000,0.1);last=now;clock+=dt;
+  const n=$('tier').selectedIndex+1,t=clock-since,power=strength();
+  phase+=dt*(state==='发功'?1.3:0.22);
+  chamber(power);field(t,n,power);
+  const label=state==='发功'&&t<0.6?'点火':power>0?state:'待机';
+  const text=label+'  /  '+(power?[25,50,250][n-1]:0)+' Bs';
+  if($('readout').textContent!==text)$('readout').textContent=text;
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</html>

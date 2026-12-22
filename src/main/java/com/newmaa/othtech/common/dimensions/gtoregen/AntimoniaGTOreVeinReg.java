@@ -8,6 +8,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import com.newmaa.othtech.common.materials.OTHMaterials;
+
 import gregtech.api.enums.Materials;
 import gregtech.common.OreMixBuilder;
 import gregtech.common.WorldgenGTOreLayer;
@@ -27,6 +29,7 @@ public final class AntimoniaGTOreVeinReg {
         register(veinStone());
         register(veinSteel());
         register(veinIrOsSm());
+        register(veinKa());
     }
 
     public static WorldgenGTOreLayer register(OreMixBuilder builder) {
@@ -75,6 +78,19 @@ public final class AntimoniaGTOreVeinReg {
             .secondary(Materials.Borax)
             .inBetween(Materials.Sulfur)
             .sporadic(Materials.Naquadah);
+    }
+
+    private static OreMixBuilder veinKa() {
+        return new OreMixBuilder().name("otht.vein.ka")
+            .enableInDim(ANTIMONIA_NAME)
+            .heightRange(5, 28)
+            .weight(15)
+            .density(2)
+            .size(16)
+            .primary(OTHMaterials.Kagaminelenium)
+            .secondary(Materials.Antimony)
+            .inBetween(Materials.Borax)
+            .sporadic(Materials.Sulfur);
     }
 
     private static OreMixBuilder veinAr() {

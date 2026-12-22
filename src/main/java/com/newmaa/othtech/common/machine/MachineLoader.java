@@ -7,11 +7,14 @@ import net.minecraft.util.EnumChatFormatting;
 import com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.machine.hatch.OTEEssentiaStockingInputBusME;
+import com.newmaa.othtech.common.machine.hatch.OTEGiantInputHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEHatchRack;
 import com.newmaa.othtech.common.machine.hatch.OTEManaHatch;
 import com.newmaa.othtech.common.machine.hatch.OTERocketSchematicHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEWTFHatch;
+import com.newmaa.othtech.common.machine.single.HyperologyTier;
 import com.newmaa.othtech.common.machine.single.OTERedstoneMusicPlayer;
+import com.newmaa.othtech.common.machine.single.OTESmallHyperologyReactor;
 import com.newmaa.othtech.common.machine.single.OTESpeakingStone;
 import com.newmaa.othtech.common.materials.AxoniumMaterials;
 import com.newmaa.othtech.utils.AuthorAnimation;
@@ -374,6 +377,32 @@ public class MachineLoader {
         OTHItemList.WirelessCharger
             .set(new OTEWirelessCharger(IDs + 91, "OTEWirelessCharger", translateToLocal("ote.tn.wlc")));
 
+        for (HyperologyTier tier : HyperologyTier.values()) {
+            tier.item.set(new OTESmallHyperologyReactor(tier));
+        }
+        OTHItemList.GiantInputHatch.set(new OTEGiantInputHatch(IDs + 100));
+        OTHItemList.LargeHyperologyReactor
+            .set(new OTELargeHyperologyReactor(IDs + 99, "LargeHyperologyReactor", translateToLocal("ote.tn.lhr")));
+        addExternalMachineCredits();
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.GiantInputHatch.get(1),
+            AnimatedTooltipHandler.translatedAnimatedText(
+                "ote.tm.giant_input_hatch.1",
+                1,
+                100,
+                "§c",
+                "§6",
+                "§e",
+                "§a",
+                "§b",
+                "§9",
+                "§d"));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.GiantInputHatch.get(1),
+            AnimatedTooltipHandler.translatedText("ote.tm.giant_input_hatch.2"));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.GiantInputHatch.get(1),
+            AnimatedTooltipHandler.translatedText("ote.tm.giant_input_hatch.3"));
         addExternalMachineCredits();
 
     }

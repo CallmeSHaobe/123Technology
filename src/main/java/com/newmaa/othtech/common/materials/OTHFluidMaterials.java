@@ -48,23 +48,23 @@ public final class OTHFluidMaterials {
     }
 
     public static MaterialRegistrar hcl10() {
-        return fluid("HCl10", "Super Hydrochloric Acid", "HCl₁₀", 0xF0FFF0);
+        return fluid("HCl10", "Super Hydrochloric Acid", "(HCl)₁₀", 0xF0FFF0);
     }
 
     public static MaterialRegistrar hcl100() {
-        return fluid("HCl100", "Extreme Hydrochloric Acid", "HCl₁₀₀", 0xF0FFF0);
+        return fluid("HCl100", "Extreme Hydrochloric Acid", "(HCl)₁₀₀", 0xF0FFF0);
     }
 
     public static MaterialRegistrar hcl1000() {
-        return fluid("HCl1000", "Strange Hydrochloric Acid", "HCl₁₀₀₀", 0xF0FFF0);
+        return fluid("HCl1000", "Strange Hydrochloric Acid", "(HCl)₁₀₀₀", 0xF0FFF0);
     }
 
     public static MaterialRegistrar hcl10000() {
-        return fluid("HCl10000", "Magic Hydrochloric Acid", "HCl₁₀₀₀₀", 0xF0FFF0);
+        return fluid("HCl10000", "Magic Hydrochloric Acid", "(HCl)₁₀₀₀₀", 0xF0FFF0);
     }
 
     public static MaterialRegistrar hcl100000() {
-        return fluid("HCl100000", "Final Hydrochloric Acid", "HCl₁₀₀₀₀₀", 0xF0FFF0);
+        return fluid("HCl100000", "Final Hydrochloric Acid", "(HCl)₁₀₀₀₀₀", 0xF0FFF0);
     }
 
     private static MaterialRegistrar fluid(String name, String localName, String formula, int rgb) {

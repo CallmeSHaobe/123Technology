@@ -12,6 +12,8 @@ import com.newmaa.othtech.common.recipemap.formatter.MISASpecialValueFormatter;
 import com.newmaa.othtech.common.recipemap.formatter.VoidNexusHeatFormatter;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.AbstractSanctumFrontend;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.DeepSeikoBECFrontend;
+import com.newmaa.othtech.common.recipemap.recipeMapFrontends.HyperologyFrontend;
+import com.newmaa.othtech.common.recipemap.recipeMapFrontends.LargeHyperologyFrontend;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.OTH_GeneralFrontend;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.OTH_GeneralFrontendFireRocket;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.VoidNexusUpgradeFrontend;
@@ -34,6 +36,28 @@ import gregtech.nei.formatter.HeatingCoilSpecialValueFormatter;
 import gregtech.nei.formatter.SimpleSpecialValueFormatter;
 
 public class Recipemaps {
+
+    public static final RecipeMap<RecipeMapBackend> LARGE_HYPEROLOGY_REACTOR = RecipeMapBuilder
+        .of("otht.recipe.large_hyperology")
+        .maxIO(4, 2, 2, 2)
+        .neiTransferRect(57, 4, 56, 56)
+        .frontend(LargeHyperologyFrontend::new)
+        .neiSpecialInfoFormatter(new SimpleSpecialValueFormatter("ote.hyperology.required"))
+        .neiHandlerInfo(
+            builder -> builder.setDisplayStack(OTHItemList.LargeHyperologyReactor.get(1))
+                .setMaxRecipesPerPage(1))
+        .build();
+
+    public static final RecipeMap<RecipeMapBackend> HYPEROLOGY_REACTOR = RecipeMapBuilder.of("otht.recipe.hyperology")
+        .maxIO(4, 2, 2, 2)
+        .progressBar(GTUITextures.PROGRESSBAR_ARROW_MULTIPLE)
+        .progressBarPos(73, 37)
+        .neiTransferRect(68, 5, 36, 50)
+        .frontend(HyperologyFrontend::new)
+        .neiHandlerInfo(
+            builder -> builder.setDisplayStack(OTHItemList.HyperologyMV.get(1))
+                .setMaxRecipesPerPage(1))
+        .build();
 
     private static final int ENTANGLEMENT_MAX_ITEM_INPUTS = 4;
 

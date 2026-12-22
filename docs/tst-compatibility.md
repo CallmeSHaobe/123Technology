@@ -116,6 +116,10 @@ GT5U `5.09.54.265` 的 `Casings.java:970-983` 中 C/D/E 的枚举名与实际物
 
 TecTech `MainLoader.java:67` 调用 `BaseRecipeLoader.run()`；后者在安装 NewHorizonsCoreMod 时注册组装机和装配线配方, 项目 `dependencies.gradle` 已引入该依赖。上述路径均不依赖 TST, 两个分支共用原生配方, 无需补方。此为源码核对, 不代表已在游戏内验证。
 
+## 大型超理学反应器
+
+[中环蓝图](hyperology.md#大型超理学反应器)使用 88 块 GT 强化玻璃。GT5U 5.09.54.265 的 `Casings.ReinforcedGlass` 和 `BlockGlass1` 均指向 `sBlockGlass1:10`。`ProcessingPlate.registerPlateAlloy` 在合金炉中用 1 份 `plateAlloyCarbon` 加 3 块玻璃或 3 份玻璃粉产出 4 块，4 EU/t、20 秒，无需 TST。其余 B 至 G 均为 OTH 自有方块，使用 `hyperologyCasings` 的 Meta 0、3、4、5、6、8。两种环境均尚缺主机和这些专用方块的生存合成，不在 TST 补方池中追加配方。
+
 ## 双环境验收
 
 `compileOnly` 始终保留 TST；`-PwithTst=true` 额外引入开发运行依赖，默认关闭。`-PwithTst=false` 不会移除实例中已有的 JAR，也不改整合包锁文件。检查实际加载日志、运行类路径和发布元数据。公共类不能在签名或静态初始化时强制解析可选类型。

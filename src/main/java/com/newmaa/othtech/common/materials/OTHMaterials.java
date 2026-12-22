@@ -32,6 +32,8 @@ public final class OTHMaterials {
     public static Materials OTHLiquidMana;
     public static Materials OTHAxonisAlloy;
     public static Materials OTHAxonium;
+    public static Materials Polymethane;
+    public static Materials Kagaminelenium;
 
     private static boolean installed;
 
@@ -75,6 +77,8 @@ public final class OTHMaterials {
             Materials.add(AxoniumMaterials.axonium());
         }
         Materials.add(OTHFluidMaterials.rawLcl());
+        Materials.add(HyperologyMaterials.polymethane());
+        Materials.add(HyperologyMaterials.kagaminelenium());
     }
 
     static void assign(String name, Materials material) {
@@ -101,6 +105,8 @@ public final class OTHMaterials {
             case "SolarCoreCrystal" -> SolarCoreCrystal = material;
             case "StellarRock" -> StellarRock = material;
             case "OTHLiquidMana" -> OTHLiquidMana = material;
+            case "Polymethane" -> Polymethane = material;
+            case "Kagaminelenium" -> Kagaminelenium = material;
             default -> OTHTechnology.LOG.error("Unknown 123 Technology material {}", name);
         }
     }

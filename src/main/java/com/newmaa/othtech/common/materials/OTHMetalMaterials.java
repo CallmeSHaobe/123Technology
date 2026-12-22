@@ -3,6 +3,7 @@ package com.newmaa.othtech.common.materials;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import gregtech.api.enums.MaterialBuilder;
+import gregtech.api.enums.Materials;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.SubTag;
 import gregtech.api.enums.TextureSet;
@@ -87,13 +88,16 @@ public final class OTHMetalMaterials {
                 .setMeltingPoint(meltingPoint)
                 .setBlastFurnaceTemp(meltingPoint)
                 .addSubTag(SubTag.METAL)
-                .addSubTag(SubTag.SMELTING_TO_FLUID);
+                .addSubTag(SubTag.SMELTING_TO_FLUID)
+                .setTool(1, 1000000, 1000000000)
+                .addMaterial(Materials.Hydrogen, 1);
             if (allParts) {
                 builder = builder.addGearItems()
                     .addToolHeadItems()
                     .addOrePrefix(OrePrefixes.round);
             }
-            return builder.constructMaterial();
+            return builder.constructMaterial()
+                .setProcessingMaterialTierEU(123123123);
         }, material -> OTHMaterials.assign(name, material));
     }
 }

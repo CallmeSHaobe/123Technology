@@ -24,6 +24,7 @@ import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.fluids.AntimoniaFluids;
 import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
+import com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
 import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
 import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
@@ -158,6 +159,7 @@ public class OTHTechnology {
         AntimoniaFluids.initialize();
         RossFluids.initialize();
         DeepSeikoBlocks.initialize();
+        HyperologyCasings.initialize();
         NailongCasings.initialize();
         SolarMachineBlockLoader.initialize();
         com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent.init();
@@ -193,6 +195,15 @@ public class OTHTechnology {
     public void remapLegacyRegistrations(FMLMissingMappingsEvent event) {
         String legacyPrefix = LEGACY_MODID + ":";
         for (FMLMissingMappingsEvent.MissingMapping mapping : event.getAll()) {
+            if ((MODID + ":blockCasingsHypero").equals(mapping.name)
+                || (LEGACY_MODID + ":blockCasingsHypero").equals(mapping.name)) {
+                if (mapping.type == Type.BLOCK) {
+                    mapping.remap(HyperologyCasings.hyperologyCasings);
+                } else if (mapping.type == Type.ITEM) {
+                    mapping.remap(Item.getItemFromBlock(HyperologyCasings.hyperologyCasings));
+                }
+                continue;
+            }
             if (mapping.type == Type.ITEM
                 && (mapping.name.startsWith(MODID + ":") || mapping.name.startsWith(legacyPrefix))) {
                 // Retired records have no replacement, under either spelling of the mod ID.

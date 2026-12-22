@@ -6,6 +6,7 @@ import static com.newmaa.othtech.common.dimensions.RegisterDimensions.ROSS123B_N
 import java.util.Collections;
 
 import com.newmaa.othtech.common.dimensions.gtoregen.AntimoniaGTOreVeinReg;
+import com.newmaa.othtech.common.dimensions.gtoregen.OverworldGTOreVeinReg;
 import com.newmaa.othtech.common.dimensions.gtoregen.Ross123bGTOreVeinReg;
 import com.newmaa.othtech.common.dimensions.solar.SolarOreVeins;
 
@@ -41,11 +42,13 @@ public final class OTHDimensionIntegration {
             AntimoniaGTOreVeinReg.registerAll();
             Ross123bGTOreVeinReg.registerAll();
             SolarOreVeins.register();
+            OverworldGTOreVeinReg.registerAll();
             return;
         }
 
         GregTechAPI.sAfterGTPostload.add(AntimoniaGTOreVeinReg::registerAll);
         GregTechAPI.sAfterGTPostload.add(Ross123bGTOreVeinReg::registerAll);
         GregTechAPI.sAfterGTPostload.add(SolarOreVeins::register);
+        GregTechAPI.sAfterGTPostload.add(OverworldGTOreVeinReg::registerAll);
     }
 }
