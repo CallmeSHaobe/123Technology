@@ -1368,7 +1368,7 @@ ote.ds.gui.mode.bec=凝聚态
 
 # DeepSeiko v1.8 机体升级 / 调试币
 otht.recipe.DeepSeikoUpgrade=§b§l大肥鱼升级
-ote.ds.upg.title=机体升级
+ote.ds.upg.title=机体升级 (Bose-Einstein Condensate)
 ote.ds.upg.bec=解锁凝聚
 ote.ds.upg.nanite=蜂群 +1 级
 ote.ds.upg.ultimate=终极升级
@@ -1399,7 +1399,6 @@ item.SpacetimeCoolingCore.name=时空冷却核心
 tt.ds.core.0=§b它可以冷却一切
 tt.ds.singularity.0=§b1234 个白米饭压成的一个点
 tt.ds.singularity.1=§7需要亚稳态黑洞遏制场(稳定的黑洞)才能压出来
-ote.ds.gui.alNoUpgrade=装配线模式不可用
 GT5U.gui.text.recipe_result.ds_need_card=凝聚态模式需要一张算力卡(控制器算力槽)
 ote.tm.ds.hint.controller=控制器: 吻部尖端中心
 ote.tm.ds.hint.bays=头部一圈标准舱位, 任意舱室
@@ -1422,6 +1421,7 @@ cropsnh_crops.beeGrass=蜜蜂草
 # ── 迪普西科:MUI2 面板 / 聊天 / 停机原因(2026-10-29 本地化) ──
 ote.ds.chat.modeLocked=§c合成中不能切换模式
 ote.ds.lang.computeCard=算力卡
+ote.ds.gui.total=倍率
 ote.ds.gui.compute=算力
 ote.ds.gui.boost=加速
 ote.ds.gui.power=耗电
