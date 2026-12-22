@@ -16,16 +16,37 @@ import com.newmaa.othtech.utils.RecipeFluids;
 
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipeBuilder;
+import gtPlusPlus.core.material.MaterialsElements.STANDALONE;
+import thaumcraft.common.config.ConfigItems;
 
 public class RecipesDE implements IRecipePool {
 
     @Override
     public void loadRecipes() {
+        // Chaos Shard
+        if (Mods.DraconicEvolution.isModLoaded() && Mods.Thaumcraft.isModLoaded()) {
+            GTRecipeBuilder.builder()
+                .itemInputsUnsafe(
+                    ItemList.ChaosLocator.get(0),
+                    kubatech.api.enums.ItemList.DEFCChaoticSchematic.get(0),
+                    new ItemStack(ConfigItems.itemShard, 1_024, 5),
+                    GTModHandler.getModItem(Mods.Thaumcraft.ID, "blockMirror", 2, 0),
+                    setStackSize(STANDALONE.CELESTIAL_TUNGSTEN.getDust(1), 1_024),
+                    GTOreDictUnificator.get(OrePrefixes.plateSuperdense, Materials.SpaceTime, 8))
+                .fluidInputs(STANDALONE.BLACK_METAL.getFluidStack(1_000_000))
+                .itemOutputs(GTModHandler.getModItem(Mods.DraconicEvolution.ID, "chaosShard", 64, 0))
+                .eut(503_316_480)
+                .duration(600 * 20)
+                .metadata(DEFC_CASING_TIER, 4)
+                .addTo(fusionCraftingRecipes);
+        }
+
         // Dragon Egg
         GTRecipeBuilder.builder()
             .itemInputs(
