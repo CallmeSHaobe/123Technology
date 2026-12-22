@@ -308,7 +308,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                         OTEDeepSeiko.this.getStabLevel(),
                         OTEDeepSeiko.this.getComputeCardMultiplier());
 
-                    return Math.max(20, Math.round(ticks / OTEDeepSeiko.this.getThroughputFactor()));
+                    return Math.round(ticks / OTEDeepSeiko.this.getThroughputFactor());
                 }
                 return super.getDuration();
             }
