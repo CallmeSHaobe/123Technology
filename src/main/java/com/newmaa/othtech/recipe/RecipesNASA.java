@@ -1,5 +1,6 @@
 package com.newmaa.othtech.recipe;
 
+import static bartworks.system.material.WerkstoffLoader.RhodiumPlatedPalladium;
 import static bartworks.system.material.WerkstoffLoader.Ruridit;
 import static com.newmaa.othtech.common.recipemap.Recipemaps.NASA;
 import static com.newmaa.othtech.utils.Utils.isStackValid;
@@ -36,6 +37,7 @@ import com.newmaa.othtech.utils.RecipeStacks;
 import com.newmaa.othtech.utils.Utils;
 
 import galaxyspace.core.recipe.RocketRecipes;
+import goodgenerator.items.GGMaterial;
 import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.ItemList;
@@ -57,6 +59,7 @@ public class RecipesNASA implements IRecipePool {
     private static final int ROCKET_DURATION = 100;
     private static final int ROCKET_EUT = 100;
     private static final int PLATING_BATCH_SIZE = 64;
+    private static final int UNIVERSAL_PLATING_EUT = 31_457_280;
     private static final int BULK_PLATING_DURATION = 15 * SECONDS * 32;
 
     @Override
@@ -360,6 +363,20 @@ public class RecipesNASA implements IRecipePool {
         ItemStack tier7 = NHItemList.HeavyDutyPlateTier7.get();
         ItemStack tier8 = NHItemList.HeavyDutyPlateTier8.get();
 
+        registerUniversalPlate(tier8);
+        registerPlateConversion(1, tier1, Materials.Aluminium);
+        registerPlateConversion(2, tier2, Materials.StainlessSteel);
+        registerPlateConversion(3, tier3, Materials.Titanium);
+        registerPlateConversion(4, tier4, Materials.TungstenSteel);
+        registerPlateConversion(
+            5,
+            tier5,
+            RhodiumPlatedPalladium.get(OrePrefixes.plate, PLATING_BATCH_SIZE),
+            RhodiumPlatedPalladium.get(OrePrefixes.screw, PLATING_BATCH_SIZE));
+        registerPlateConversion(6, tier6, Materials.Iridium);
+        registerPlateConversion(7, tier7, Materials.Neutronium);
+        registerPlateConversion(8, tier8, Materials.CosmicNeutronium);
+
         // Keep the preceding armor tier. Flatten only this tier's compressed plates to ordinary plates.
         // EU/t and fluid come from the alloy ingot recipe; the final armor plate replaces the ingot as output.
         registerBulkPlating(
@@ -437,6 +454,55 @@ public class RecipesNASA implements IRecipePool {
                 Materials.Kevlar.getPlates(14),
                 GTOreDictUnificator.get(OrePrefixes.screw, Materials.TengamAttuned, 12));
         }
+    }
+
+    private static void registerUniversalPlate(ItemStack tier8) {
+        if (!isStackValid(tier8) || !gregtech.api.enums.Mods.GoodGenerator.isModLoaded()) return;
+
+        // The T8 plate is a reusable input in the item bus, not a rocket schematic.
+        ItemStack[] inputs = { setStackSize(tier8.copy(), 0), Materials.Infinity.getPlates(1),
+            GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.BlackPlutonium, 4),
+            GTModHandler.getModItem(IC2.MODID, "itemPartAlloy", 64), ItemList.Ingot_IridiumAlloy.get(16),
+            OTHItemList.dustIrOsSmM.get(1) };
+        FluidStack steel = GGMaterial.marCeM200.getMolten(1_152);
+        FluidStack solder = FluidRegistry
+            .getFluidStack(RecipeFluids.gtppMoltenName(MaterialsAlloy.INDALLOY_140), 9_216);
+        if (steel == null || solder == null
+            || !Arrays.stream(inputs)
+                .allMatch(Utils::isStackValid)) {
+            OTHTechnology.LOG.warn("NASA: missing input for universal armor plates");
+            return;
+        }
+        if (GTRecipeBuilder.builder()
+            .itemInputs(inputs)
+            .fluidInputs(steel, solder)
+            .itemOutputs(OTHItemList.UniversalArmorPlate.get(PLATING_BATCH_SIZE))
+            .duration(300 * SECONDS)
+            .eut(UNIVERSAL_PLATING_EUT)
+            .addTo(NASA)
+            .isEmpty()) OTHTechnology.LOG.warn("NASA: universal armor plate recipe was not registered");
+    }
+
+    private static void registerPlateConversion(int tier, ItemStack output, Materials material) {
+        registerPlateConversion(
+            tier,
+            output,
+            material.getPlates(PLATING_BATCH_SIZE),
+            GTOreDictUnificator.get(OrePrefixes.screw, material, PLATING_BATCH_SIZE));
+    }
+
+    private static void registerPlateConversion(int tier, ItemStack output, ItemStack plates, ItemStack screws) {
+        if (!isStackValid(output) || !isStackValid(plates) || !isStackValid(screws)) {
+            OTHTechnology.LOG.warn("NASA: missing item for T{} universal plate conversion", tier);
+            return;
+        }
+        if (GTRecipeBuilder.builder()
+            .itemInputs(OTHItemList.UniversalArmorPlate.get(8 * tier), plates, screws)
+            .itemOutputs(setStackSize(output.copy(), PLATING_BATCH_SIZE))
+            .duration(60 * SECONDS)
+            .eut(UNIVERSAL_PLATING_EUT)
+            .addTo(NASA)
+            .isEmpty()) OTHTechnology.LOG.warn("NASA: T{} universal plate conversion was not registered", tier);
     }
 
     private static void registerBulkPlating(int tier, ItemStack output, long eut, FluidStack fluid,

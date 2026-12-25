@@ -62,6 +62,7 @@ public enum OTHItemList {
     ExoticEntanglementResolverArray,
     AlephExoticComputationMatrix,
     AlephExoticResolverCore,
+    UniversalArmorPlate,
     IsaNEI,
     ISAIOS,
     ISAHYP,
