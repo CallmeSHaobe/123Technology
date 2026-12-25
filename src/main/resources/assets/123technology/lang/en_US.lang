@@ -730,7 +730,7 @@ otht.waila.perfectoc=Perfect Overclocking Enabled
 otht.waila.bin.input=Current Singularity Mode Total Item Input
 otht.waila.tier=Current Machine Tier
 otht.waila.isa.tier=Current Isa Tier
-otht.waila.oc.amount=Current Overclock Count
+otht.waila.oc.amount=Max Overclocks
 otht.waila.bonus.output=Current Output Multiplier
 otht.waila.gen.wire=Current Wired Generation
 otht.waila.gen.wireless=Current Wireless Generation
@@ -845,7 +845,8 @@ ote.tm.imba.7=§4§lPerformance? Maxed out! Cost? Suspiciously low!
 ote.tm.imba.8=§cYou might find yourself asking, 'Wait, are we actually allowed to build this?'
 ote.tm.imba.9=§9No more shortages, bottlenecks or power cuts. Now you can wreak havoc on the server §mand laugh at everyone in the group chat!!
 ote.tm.imba.10=§6It's not a tool, it's a player's dream, a DEV's nightmare!
-ote.cm.imba.0=Too OP.
+ote.cm.imba.0=1 - Top output hatches, 2 - Top center muffler, 3 - Bottom input/output buses and hatches and exactly one maintenance hatch. No energy hatch required.
+ote.imba.output.top=Fluid outputs, any top-layer casing
 
 #Laoba
 ote.tm.chem.0=§e§lLaodeng's Ultimate Creation - Lao Ba's Rh-Pd Reactor (Chemical Reactor & Chemical Plant)
@@ -1006,9 +1007,9 @@ ote.tm.mifo.mode.1=Space Assembly Mode
 #MegaNqFF
 ote.tm.mnf.0=§z§lAn Epic Machine That Puts Eight Giant Steam Machines to Shame - Compressed Naquadah Fuel Refinery
 ote.tm.mnf.1=§l§oDonut Happy Plus Series
-ote.tm.mnf.2=Higher tier coils allow more parallel and acceleration:
-ote.tm.mnf.3=Tier 1 Coil: 16 parallel, overclock once; Tier 2 Coil: 32 parallel, overclock twice;
-ote.tm.mnf.4=Tier 3 Coil: 64 parallel, overclock thrice; Tier 4 Coil: 256 parallel, overclock four times.
+ote.tm.mnf.2=Spare power after parallel processing allows overclocks. Each uses 4x EU/t for 1/4 the time.
+ote.tm.mnf.3=Tier 1 Coil: 16 parallel, up to 1 overclock; Tier 2 Coil: 32 parallel, up to 2 overclocks.
+ote.tm.mnf.4=Tier 3 Coil: 64 parallel, up to 3 overclocks; Tier 4 Coil: 1919810 parallel, up to 123 overclocks.
 ote.tm.mnf.5=Tier 4 coils unlock the §cexclusive recipe pool.
 ote.tm.mnf.6=§bUse the GUI mode button to switch modes. The §cexclusive recipe pool§b allows higher-tier single-step recipes.
 ote.cm.mnf.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Naquadah Fuel Refinery Casing, supports TecTech Energy Hatch.
@@ -1307,7 +1308,7 @@ ote.tm.ds.5b=§d■ Condensate: unlock the ultimate upgrade for full performance
 ote.tm.ds.perf2=§7Supports multi-amp energy hatches and laser hatches
 ote.ds.struct.0=Controller: center of the snout tip (structure char ~)
 ote.ds.struct.1=Hatch slot (universal position, structure character H) = any standard GT hatch: buses, input/output hatches, energy hatches, laser hatches, etc.
-ote.ds.struct.2=Blocks: blubber casing / assembly chamber casing (belly + 7 underside cells) / baleen grille / tail fin frame / condensate adapter
+ote.ds.struct.2=Structure blocks: Blubber Casing (standard, light blue and dark), Assembly Chamber Casing and Baleen Grille
 ote.ds.struct.3=Three fin channels: left (time), right (space) and top (stability). Each channel has levels 1-10. All blocks within a channel must match.
 ote.ds.struct.4=Hatch positions: the ring around the machine head; right below the controller is also a hatch slot
 ote.ds.hatch.universal=any standard GT hatch (bus / input-output / energy / laser etc.)
@@ -1360,9 +1361,9 @@ tile.solarCasing.11.name=Polarization Core (UXV)
 tile.solarCasing.12.name=Lagrange Phase Locker
 tile.solarCasing.13.name=Event Horizon Confluence Valve
 tile.solarCrystalWindow.name=Solar Core Crystal Observation Window
-channels.123technology.ds_left_fin=Left Fin channel (1 = Left Fin block; 2–10 = Crude through Gallifreyan Time Dilation Field Generator)
-channels.123technology.ds_right_fin=Right Fin channel (1 = Right Fin block; 2–10 = Crude through Gallifreyan Spacetime Compression Field Generator)
-channels.123technology.ds_top_fin=Top Fin channel (1 = Top Fin block; 2–10 = Crude through Gallifreyan Stabilisation Field Generator)
+channels.123technology.ds_left_fin=Left Fin channel (1 = Blubber Casing; 2–10 = Crude through Gallifreyan Time Dilation Field Generator)
+channels.123technology.ds_right_fin=Right Fin channel (1 = Blubber Casing; 2–10 = Crude through Gallifreyan Spacetime Compression Field Generator)
+channels.123technology.ds_top_fin=Top Fin channel (1 = Blubber Casing; 2–10 = Crude through Gallifreyan Stabilisation Field Generator)
 
 #DeepSeiko recipe failure messages (SimpleCheckRecipeResult keys are prefixed with GT5U.gui.text.recipe_result.)
 GT5U.gui.text.recipe_result.ds_need_adapter=Condensate mode is locked (spend 4 Condensate Adapters in the Machine Upgrade panel)
@@ -1413,7 +1414,7 @@ tt.ds.singularity.1=§7Requires the Pseudostable Black Hole Containment Field (s
 GT5U.gui.text.recipe_result.ds_need_card=Condensate mode needs a compute card in the controller slot (debug token also counts)
 ote.tm.ds.hint.controller=Controller: center of the snout tip
 ote.tm.ds.hint.bays=Standard hatch bays around the head ring; accepts any hatch
-ote.tm.ds.hint.rings.2=Each channel ranges from 1 to 10: 1 = fin block; 2–10 = matching field generator (Crude through Gallifreyan)
+ote.tm.ds.hint.rings.2=Each channel ranges from 1 to 10: 1 = Blubber Casing; 2–10 = matching field generator (Crude through Gallifreyan)
 ote.tm.ds.hint.rings.6=§bTop Fin (stability)§7: §a+2.5% speed§7 and §b-2.5% EU§7 per effective level above 1, up to §a×1.20 §7/ §b×0.80
 ote.tm.ds.hint.rings.5=§7Right Fin (space): §b-5% EU§7 per effective level above 1, plus an extra 10% reduction at max for §b×0.50
 ote.tm.ds.hint.rings.4=§7Left Fin (time): §a+5% speed§7 per effective level above 1, plus an extra 10% at max for §a×1.50

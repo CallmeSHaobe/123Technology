@@ -164,15 +164,15 @@ public class ChunkProviderAntimonia extends ChunkProviderSpaceLakes {
     }
 
     protected BlockMetaPair getGrassBlock() {
-        return new BlockMetaPair(AntimoniaBlocks.antimoniaBlockGrass, (byte) 0);
+        return new BlockMetaPair(AntimoniaBlocks.blockAntimonias, AntimoniaBlocks.GRASS);
     }
 
     protected BlockMetaPair getDirtBlock() {
-        return new BlockMetaPair(AntimoniaBlocks.antimoniaBlockDirt, (byte) 0);
+        return new BlockMetaPair(AntimoniaBlocks.blockAntimonias, AntimoniaBlocks.DIRT);
     }
 
     protected BlockMetaPair getStoneBlock() {
-        return new BlockMetaPair(AntimoniaBlocks.antimoniaBlockStone, (byte) 0);
+        return new BlockMetaPair(AntimoniaBlocks.blockAntimonias, AntimoniaBlocks.STONE);
     }
 
     protected boolean enableBiomeGenBaseBlock() {

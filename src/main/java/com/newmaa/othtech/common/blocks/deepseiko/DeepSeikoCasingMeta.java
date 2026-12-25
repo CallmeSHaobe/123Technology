@@ -2,26 +2,22 @@ package com.newmaa.othtech.common.blocks.deepseiko;
 
 public final class DeepSeikoCasingMeta {
 
-    public static final int BLUBBER_CASING = 0; // 鲸脂外壳
-    public static final int BLUBBER_FILLER = 1; // 鲸脂填充块（P0 占位，P2 换凝聚态适配舱）
-    public static final int BALEEN_GRILLE = 2; // 鲸须格栅
-    public static final int TAIL_FIN_FRAME = 3; // 尾鳍加强框
-    public static final int ASSEMBLY_CASING = 4; // 装配腔方块
-    /** meta 5 旧「装配腔外壳（UXV）」已停用：编号保留（不能挪 meta），但结构/配方/创造栏都不再出现 */
-    public static final int ASSEMBLY_CASING_UXV_RETIRED = 5;
-    public static final int CONDENSATE_ADAPTER = 6; // 凝聚态适配舱（P2）
-    public static final int BLUBBER_LIGHT = 7; // 鲸脂外壳·浅蓝（体侧，参考鲸 L）
-    public static final int BLUBBER_DARK = 8; // 鲸脂外壳·墨黑（眼/细节，参考鲸 K）
+    public static final int BLUBBER_CASING = 0;
+    public static final int BALEEN_GRILLE = 2;
+    public static final int ASSEMBLY_CASING = 4;
+    public static final int CONDENSATE_ADAPTER = 6;
+    public static final int BLUBBER_LIGHT = 7;
+    public static final int BLUBBER_DARK = 8;
 
-    // —— 三个鳍：三环信道各自的 1 级方块（外观与 casing_0 一致，只是名字不同） ——
-    public static final int FIN_TIME = 9; // 左鳍（时间膨胀信道 1 级）
-    public static final int FIN_SPACE = 10; // 右鳍（压缩时空信道 1 级）
-    public static final int FIN_STAB = 11; // 顶鳍（稳定力场信道 1 级）
+    // 1 (filler), 3 (tail frame) and 5 (UXV) retain their old textures for existing builds.
+    static final int TEXTURE_COUNT = BLUBBER_DARK + 1;
+    static final int[] ACTIVE = { BLUBBER_CASING, BALEEN_GRILLE, ASSEMBLY_CASING, CONDENSATE_ADAPTER, BLUBBER_LIGHT,
+        BLUBBER_DARK };
 
-    /** 用独立贴图的 meta 数量（9~11 复用 casing_0 的贴图） */
-    public static final int TEXTURE_COUNT = 9;
-
-    public static final int[] VALUES = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 };
+    /** Old left, right and top fins are interchangeable level-one casings. */
+    public static int canonical(int meta) {
+        return meta >= 9 && meta <= 11 ? BLUBBER_CASING : meta;
+    }
 
     private DeepSeikoCasingMeta() {}
 }

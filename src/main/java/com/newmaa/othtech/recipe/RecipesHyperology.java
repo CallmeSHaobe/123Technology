@@ -145,7 +145,7 @@ public final class RecipesHyperology implements IRecipePool {
             GTOreDictUnificator.get(OrePrefixes.dust, Materials.Sulfur, 64),
             GTOreDictUnificator.get(OrePrefixes.dust, Materials.Carbon, 32))
                 .fluidOutputs(new FluidStack(GTPPFluids.CarbonDisulfide, 32000))
-                .addTo(BOTH_REACTORS);
+                .addTo(LARGE_HYPEROLOGY_REACTOR);
         concentrate(HyperologyTier.HV, 1, Materials.HydrochloricAcid, OTHMaterials.HCl10);
         concentrate(HyperologyTier.EV, 2, OTHMaterials.HCl10, OTHMaterials.HCl100);
         concentrate(HyperologyTier.IV, 4, OTHMaterials.HCl100, OTHMaterials.HCl1000);

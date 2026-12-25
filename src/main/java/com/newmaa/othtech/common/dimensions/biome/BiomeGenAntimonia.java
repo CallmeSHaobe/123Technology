@@ -10,12 +10,12 @@ public class BiomeGenAntimonia extends BiomeGenBaseAntimonia {
         super(var1);
         this.enableRain = false;
         this.enableSnow = true;
-        this.topBlock = AntimoniaBlocks.antimoniaBlockGrass;
-        this.topMeta = 0;
-        this.fillerBlock = AntimoniaBlocks.antimoniaBlockDirt;
-        this.fillerMeta = 0;
-        this.stoneBlock = AntimoniaBlocks.antimoniaBlockStone;
-        this.stoneMeta = 0;
+        this.topBlock = AntimoniaBlocks.blockAntimonias;
+        this.topMeta = AntimoniaBlocks.GRASS;
+        this.fillerBlock = AntimoniaBlocks.blockAntimonias;
+        this.fillerMeta = AntimoniaBlocks.DIRT;
+        this.stoneBlock = AntimoniaBlocks.blockAntimonias;
+        this.stoneMeta = AntimoniaBlocks.STONE;
         this.spawnableCaveCreatureList.clear();
         this.spawnableCreatureList.clear();
         this.spawnableMonsterList.clear();

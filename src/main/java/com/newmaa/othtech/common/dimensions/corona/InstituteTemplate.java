@@ -82,7 +82,7 @@ final class InstituteTemplate {
 
     static void stamp(Block[] blocks, byte[] metadata, Site site, int slot, long age) {
         Part part = part(site, slot);
-        Block rock = AntimoniaBlocks.antimoniaBlockStone;
+        Block rock = AntimoniaBlocks.blockAntimonias;
         for (int x = 0; x < 16; x++) {
             for (int z = 0; z < 16; z++) {
                 int dx = (slot % 16 - 8) * 16 + x;
@@ -91,6 +91,7 @@ final class InstituteTemplate {
                 // Seal the perimeter against LCL, leaving the three basement levels clear.
                 int top = Math.abs(dx) > 82 || Math.abs(dz) > 77 ? CoronaSites.GROUND : CoronaSites.BASE;
                 Arrays.fill(blocks, base + 2, base + top, rock);
+                Arrays.fill(metadata, base + 2, base + top, AntimoniaBlocks.STONE);
             }
         }
         for (int cell : part.fixed) put(blocks, metadata, cell >>> 8, cell & 255);

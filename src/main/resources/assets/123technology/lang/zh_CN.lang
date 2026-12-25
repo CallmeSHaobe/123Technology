@@ -727,7 +727,7 @@ otht.waila.perfectoc=当前是否启用无损超频
 otht.waila.bin.input=当前奇点模式物品输入总量
 otht.waila.tier=当前机器等级
 otht.waila.isa.tier=当前艾萨等级
-otht.waila.oc.amount=当前超频次数
+otht.waila.oc.amount=最大超频次数
 otht.waila.bonus.output=当前产出倍率
 otht.waila.gen.wire=当前有线发电
 otht.waila.gen.wireless=当前无线发电
@@ -844,7 +844,8 @@ ote.tm.imba.8=§c甚至你会怀疑, '我靠, 这东西真的允许造出来吗?
 ote.tm.imba.9=§9只要有它, 资源匮乏, 效率低下, 能量不足统统不存在. 它不仅能让你在服务器里翻天覆地, §m还能让你在群聊里发出嘲讽的哈哈哈哈!!
 ote.tm.imba.10=§6它不是工具, 它是玩家的梦想, 是DEV的噩梦!
 ote.tm.imba.12= §4§l§m勃艮第公爵, 疯狂的女继承人§4§l - §c§lSafariXiu☆
-ote.cm.imba.0=太吊炸天了.
+ote.cm.imba.0=1 - 顶层输出仓, 2 - 顶部中央消声仓, 3 - 底层输入输出总线, 输入输出仓和1个维护仓. 无需能源仓.
+ote.imba.output.top=流体输出, 任意顶层机械方块
 
 #Laoba
 ote.tm.chem.0=§e§l老登的终极造物 - 铑钯反应釜(化学反应釜 & 化工厂)
@@ -1005,9 +1006,9 @@ ote.tm.mifo.mode.1=太空组装模式
 #MegaNqFF
 ote.tm.mnf.0=§z§l秒杀八台巨蒸的史诗级机器 - 压缩硅岩燃料精炼厂
 ote.tm.mnf.1=§l§o甜甜圈喜加一系列
-ote.tm.mnf.2=更高级的线圈允许并行与加速 :
-ote.tm.mnf.3=一级线圈 : 16并行, 超频一次; 二级线圈 : 32并行, 超频二次;
-ote.tm.mnf.4=三级线圈 : 64并行, 超频三次; 四级线圈 : 256并行, 超频四次
+ote.tm.mnf.2=并行后剩余功率决定实际超频次数, 每次耗电功率乘4, 耗时除以4.
+ote.tm.mnf.3=一级线圈: 16并行, 最多超频1次; 二级线圈: 32并行, 最多超频2次.
+ote.tm.mnf.4=三级线圈: 64并行, 最多超频3次; 四级线圈: 1919810并行, 最多超频123次.
 ote.tm.mnf.5=四级线圈解锁§c独有配方池
 ote.tm.mnf.6=§b用界面按钮切换模式, §c独有配方池§b允许更高级的单步配方.
 ote.cm.mnf.0=1 - 消声仓, 能源仓, 输入输出总线, 输入输出仓 : 替换硅岩燃料精炼机械方块, 支持TecTech能源仓
@@ -1306,7 +1307,7 @@ ote.tm.ds.5b=§d■ 凝聚态:解锁终极升级获得全部性能
 ote.tm.ds.perf2=§7支持多A能源仓和激光仓
 ote.ds.struct.0=控制器:吻部尖端中心(结构字符 ~)
 ote.ds.struct.1=舱位(万能位, 结构字符 H)= 任意 GT 标准舱室:总线 / 输入输出仓 / 能源 / 激光等
-ote.ds.struct.2=结构方块:鲸脂外壳 / 装配腔方块(腹褶 + 肚皮底 7 格)/ 鲸须格栅 / 尾鳍加强框 / 凝聚态适配舱
+ote.ds.struct.2=结构方块: 鲸脂外壳 (普通 / 浅蓝 / 墨黑), 装配腔方块和鲸须格栅
 ote.ds.struct.3=三环 = 三条鳍信道:左鳍(时间) / 右鳍(空间) / 顶鳍(稳定), 1~10 级; 同一信道里的方块必须同级
 ote.ds.struct.4=舱位位置:机器头一圈, 控制器正下方也是舱位
 ote.ds.hatch.universal=任意 GT 标准舱室(总线 / 输入输出仓 / 能源 / 激光等)
@@ -1359,9 +1360,9 @@ tile.solarCasing.11.name=极化核心 UXV
 tile.solarCasing.12.name=拉格朗日锁相器
 tile.solarCasing.13.name=视界汇流阀
 tile.solarCrystalWindow.name=日核凝晶观察窗
-channels.123technology.ds_left_fin=左鳍信道(1 = 左鳍方块; 2~10 = 时间膨胀场发生器 粗制~鸿蒙)
-channels.123technology.ds_right_fin=右鳍信道(1 = 右鳍方块; 2~10 = 压缩时空场发生器 粗制~鸿蒙)
-channels.123technology.ds_top_fin=顶鳍信道(1 = 顶鳍方块; 2~10 = 稳定力场发生器 粗制~鸿蒙)
+channels.123technology.ds_left_fin=左鳍信道 (1 = 鲸脂外壳; 2~10 = 时间膨胀场发生器 粗制~鸿蒙)
+channels.123technology.ds_right_fin=右鳍信道 (1 = 鲸脂外壳; 2~10 = 压缩时空场发生器 粗制~鸿蒙)
+channels.123technology.ds_top_fin=顶鳍信道 (1 = 鲸脂外壳; 2~10 = 稳定力场发生器 粗制~鸿蒙)
 
 #DeepSeiko 配方失败提示(SimpleCheckRecipeResult key 前缀固定为 GT5U.gui.text.recipe_result.)
 GT5U.gui.text.recipe_result.ds_need_adapter=凝聚态模式尚未解锁 (在"机体升级"面板消耗 4 个凝聚态适配舱)
@@ -1417,7 +1418,7 @@ tt.ds.singularity.1=§7需要亚稳态黑洞遏制场(稳定的黑洞)才能压�
 GT5U.gui.text.recipe_result.ds_need_card=凝聚态模式需要一张算力卡(控制器算力槽)
 ote.tm.ds.hint.controller=控制器: 吻部尖端中心
 ote.tm.ds.hint.bays=头部一圈标准舱位, 任意舱室
-ote.tm.ds.hint.rings.2=每个信道 1~10 级:1 = 鳍方块, 2~10 = 对应场发生器(粗制~鸿蒙)
+ote.tm.ds.hint.rings.2=每个信道 1~10 级: 1 = 鲸脂外壳, 2~10 = 对应场发生器 (粗制~鸿蒙)
 ote.tm.ds.hint.rings.6=§b顶鳍 (稳定)§7: 有效等级从 1 级起每提升一级, 速度 §a+2.5%§7, 耗电 §b-2.5%§7. 满级速度 §a×1.20 §7/ 耗电 §b×0.80
 ote.tm.ds.hint.rings.5=§7右鳍 (空间): 有效等级从 1 级起每提升一级, 耗电 §b-5%§7. 满级额外降低 10%, 合计 §b×0.50
 ote.tm.ds.hint.rings.4=§7左鳍 (时间): 有效等级从 1 级起每提升一级, 速度 §a+5%§7. 满级额外加速 10%, 合计 §a×1.50
@@ -1513,7 +1514,7 @@ otht.recipe.AbstractSanctumCraft=奈隆圣地 - 制作
 otht.recipe.AbstractSanctumDuplicate=奈隆圣地 - 复制
 ote.ds.nei.nanite.line1=§b需要机体升级纳米蜂群
 ote.ds.nei.nanite.line2=§b达到 %s 级
-GT5U.gui.text.recipe_result.ote_no_schematic=§4机器因为缺少设计芯片仓而憋憋
+GT5U.gui.text.recipe_result.ote_no_schematic=§4机器因为缺少设计图芯片而憋憋
 ote.tn.rocket_schematic_hatch=设计芯片仓
 ote.tt.rocket_schematic_hatch.0=8 个槽位, 仅接受 T1-T8 火箭设计图
 ote.tt.rocket_schematic_hatch.1=为"火"箭装配车间提供配方设计芯片, 不消耗.

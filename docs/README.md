@@ -4,6 +4,7 @@
 
 | 要做什么 | 从哪里开始 |
 | --- | --- |
+| 核查 Mixin 注入与精简方案 | [Mixin 必要性核查](mixin-audit.md) |
 | 新建或修改机器 | [Vibe 开发约定](vibe.md) · [OTE 模板](../src/main/java/com/newmaa/othtech/common/machine/_OTEMachinePattern.java) · [DeepSeiko](machines/deepseiko.md) · [黑日系列](machines/blacksun.md) |
 | 超理学机器、配方与材料 | [超理学总览](hyperology.md) · [机械方块](hyperology.md#机械方块) · [大型超理学反应器](hyperology.md#大型超理学反应器) · [锑场设置](hyperology.md#锑场设置与运行) · [双环设计稿](hyperology.md#早期双环设计稿) · [旧版动画预览](machines/antimony-field.html) |
 | 注册 GT 材料、调整零件耗时与功率、限制手工合成 | [GT Materials 注册与自动加工配方](gt-materials.md) |

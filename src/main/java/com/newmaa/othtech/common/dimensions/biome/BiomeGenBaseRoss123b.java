@@ -50,11 +50,12 @@ public class BiomeGenBaseRoss123b extends BiomeGenBaseAntimonia {
         super(id);
         this.setBiomeName(name);
         this.setHeight(new BiomeGenBase.Height(baseHeight, variation));
-        this.topBlock = terrainType == BiomeDictionary.Type.BEACH ? AntimoniaBlocks.antimoniaBlockSand
-            : AntimoniaBlocks.antimoniaBlockGrass;
-        this.fillerBlock = terrainType == BiomeDictionary.Type.BEACH ? AntimoniaBlocks.antimoniaBlockSand
-            : AntimoniaBlocks.antimoniaBlockDirt;
-        this.stoneBlock = AntimoniaBlocks.antimoniaBlockStone;
+        this.topBlock = AntimoniaBlocks.blockAntimonias;
+        this.topMeta = terrainType == BiomeDictionary.Type.BEACH ? AntimoniaBlocks.SAND : AntimoniaBlocks.GRASS;
+        this.fillerBlock = AntimoniaBlocks.blockAntimonias;
+        this.fillerMeta = terrainType == BiomeDictionary.Type.BEACH ? AntimoniaBlocks.SAND : AntimoniaBlocks.DIRT;
+        this.stoneBlock = AntimoniaBlocks.blockAntimonias;
+        this.stoneMeta = AntimoniaBlocks.STONE;
         this.spawnableCaveCreatureList.clear();
         this.spawnableCreatureList.clear();
         this.spawnableMonsterList.clear();
