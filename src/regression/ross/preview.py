@@ -35,7 +35,7 @@ stub('net.minecraft.block', 'Block', '''public String name; public Block(String 
     public static Block blockRegistry=new Block(""); public java.util.Set<String> getKeys(){return java.util.Set.of();}
     public Object getObject(String key){return null;}''')
 stub('net.minecraft.init', 'Blocks', ''.join(f'public static Block {n}=new Block("{n}");' for n in names))
-stub('com.newmaa.othtech.common.blocks.antimonia', 'AntimoniaBlocks', 'public static Block antimoniaBlockSand=new Block("sand");')
+stub('com.newmaa.othtech.common.blocks.antimonia', 'AntimoniaBlocks', 'public static Block blockAntimonias=new Block("sand"); public static final byte SAND=3;')
 stub('cpw.mods.fml.common.registry', 'GameRegistry', '''
     static final java.util.Map<String,Block> chisel = java.util.Map.of(
         "factoryblock", new Block("factoryblock"), "factoryblock2", new Block("factoryblock2"),

@@ -1,5 +1,6 @@
 package com.newmaa.othtech.common.machine;
 
+import static com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoCasingMeta.*;
 import static gregtech.api.enums.HatchElement.*;
 
 import java.util.ArrayList;
@@ -32,7 +33,6 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.gtnewhorizon.structurelib.structure.StructureUtility;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
-import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoCasingMeta;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoIcons;
 import com.newmaa.othtech.common.blocks.deepseiko.TEDeepSeikoHolo;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoToken;
@@ -431,15 +431,15 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     public IStructureDefinition<OTEDeepSeiko> getStructureDefinition() {
         if (STRUCTURE_DEFINITION == null) {
-            int casingIndex = GTUtility.getCasingTextureIndex(DeepSeikoBlocks.dsCasing, 0);
+            int casingIndex = GTUtility.getCasingTextureIndex(DeepSeikoBlocks.dsCasing, BLUBBER_CASING);
             STRUCTURE_DEFINITION = StructureDefinition.<OTEDeepSeiko>builder()
                 .addShape(
                     STRUCTURE_PIECE_MAIN,
                     ShapeLoader.loadCompressed("/assets/123technology/structures/ote/OTEDeepSeiko_main.shape.gz"))
-                .addElement('A', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 0))
-                .addElement('L', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 7))
-                .addElement('K', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 8))
-                .addElement('B', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 2))
+                .addElement('A', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, BLUBBER_CASING))
+                .addElement('L', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, BLUBBER_LIGHT))
+                .addElement('K', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, BLUBBER_DARK))
+                .addElement('B', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, BALEEN_GRILLE))
                 .addElement(
                     'H',
                     GTStructureUtility.buildHatchAdder(OTEDeepSeiko.class)
@@ -447,37 +447,17 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                         .adder(OTEDeepSeiko::addToMachineList)
                         .hint(1)
                         .casingIndex(casingIndex)
-                        .buildAndChain(DeepSeikoBlocks.dsCasing, 0))
-                .addElement('C', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 4))
+                        .buildAndChain(DeepSeikoBlocks.dsCasing, BLUBBER_CASING))
+                .addElement('C', StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, ASSEMBLY_CASING))
                 .addElement(
                     'T',
-                    finSlot(
-                        CH_FIN_TIME,
-                        DeepSeikoCasingMeta.FIN_TIME,
-                        TIME_GENS,
-                        (t, lvl) -> { t.timeTier = lvl.intValue(); },
-                        t -> t.timeTier))
+                    finSlot(CH_FIN_TIME, TIME_GENS, (t, lvl) -> { t.timeTier = lvl.intValue(); }, t -> t.timeTier))
                 .addElement(
                     'S',
-                    finSlot(
-                        CH_FIN_SPACE,
-                        DeepSeikoCasingMeta.FIN_SPACE,
-                        SPACE_GENS,
-                        (t, lvl) -> { t.spaceTier = lvl.intValue(); },
-                        t -> t.spaceTier))
+                    finSlot(CH_FIN_SPACE, SPACE_GENS, (t, lvl) -> { t.spaceTier = lvl.intValue(); }, t -> t.spaceTier))
                 .addElement(
                     'R',
-                    finSlot(
-                        CH_FIN_STAB,
-                        DeepSeikoCasingMeta.FIN_STAB,
-                        STAB_GENS,
-                        (t, lvl) -> { t.stabTier = lvl.intValue(); },
-                        t -> t.stabTier))
-                .addElement(
-                    'V',
-                    StructureUtility.ofChain(
-                        StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 1),
-                        StructureUtility.ofBlock(DeepSeikoBlocks.dsCasing, 6)))
+                    finSlot(CH_FIN_STAB, STAB_GENS, (t, lvl) -> { t.stabTier = lvl.intValue(); }, t -> t.stabTier))
                 .addChannel(CH_FIN_TIME, 1, 10)
                 .addChannel(CH_FIN_SPACE, 1, 10)
                 .addChannel(CH_FIN_STAB, 1, 10)
@@ -785,7 +765,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     private static void resolveRequirements() {
         if (sReqResolved) return;
         sReqResolved = true;
-        sReqBec = new ItemStack(DeepSeikoBlocks.dsCasing, 4, 6);
+        sReqBec = new ItemStack(DeepSeikoBlocks.dsCasing, 4, CONDENSATE_ADAPTER);
         sReqNanite = null;
 
         for (NaniteTier tier : NaniteTier.values()) {
@@ -1274,12 +1254,12 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         return base == null ? ExtendedFacing.DEFAULT : ExtendedFacing.of(base.getFrontFacing());
     }
 
-    private static IStructureElement<OTEDeepSeiko> finSlot(String channel, int finMeta, IItemContainer[] gens,
+    private static IStructureElement<OTEDeepSeiko> finSlot(String channel, IItemContainer[] gens,
         java.util.function.BiConsumer<OTEDeepSeiko, Integer> setter,
         java.util.function.ToIntFunction<OTEDeepSeiko> getter) {
         List<Pair<Block, Integer>> reps = new ArrayList<>();
 
-        reps.add(Pair.of(DeepSeikoBlocks.dsCasing, finMeta));
+        reps.add(Pair.of(DeepSeikoBlocks.dsCasing, BLUBBER_CASING));
 
         for (int i = 0; i < gens.length; ++i) {
             ItemStack stack = gens[i].get(1L, new Object[0]);
@@ -1289,14 +1269,15 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             reps.add(Pair.of(block, stack.getItemDamage()));
         }
         IStructureElement<OTEDeepSeiko> tiered = StructureUtility.ofBlocksTiered((block, meta) -> {
+            int actualMeta = block == DeepSeikoBlocks.dsCasing ? canonical(meta) : meta;
             for (int i = 0; i < reps.size(); ++i) {
                 Pair<Block, Integer> p = reps.get(i);
-                if (p.getLeft() == block && p.getRight() == meta) return Integer.valueOf(i + 1);
+                if (p.getLeft() == block && p.getRight() == actualMeta) return Integer.valueOf(i + 1);
             }
             return null;
         }, reps, Integer.valueOf(0), setter, t -> Integer.valueOf(getter.applyAsInt(t)));
 
-        // A casing fallback would let a missing fin pass structure validation.
+        // Keep level one inside the tier check so a casing cannot fill a gap in an upgraded fin.
         return StructureUtility.withChannel(channel, tiered);
     }
 
@@ -1349,18 +1330,21 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     private static void registerFinChannels() {
         try {
-            registerFinChannel(CH_FIN_TIME, DeepSeikoCasingMeta.FIN_TIME, TIME_GENS);
-            registerFinChannel(CH_FIN_SPACE, DeepSeikoCasingMeta.FIN_SPACE, SPACE_GENS);
-            registerFinChannel(CH_FIN_STAB, DeepSeikoCasingMeta.FIN_STAB, STAB_GENS);
+            registerFinChannel(CH_FIN_TIME, TIME_GENS);
+            registerFinChannel(CH_FIN_SPACE, SPACE_GENS);
+            registerFinChannel(CH_FIN_STAB, STAB_GENS);
         } catch (Throwable ignored) {
 
         }
     }
 
-    private static void registerFinChannel(String channel, int finMeta, IItemContainer[] gens) {
+    private static void registerFinChannel(String channel, IItemContainer[] gens) {
         StructureLibAPI.registerChannelDescription(channel, "123technology", "channels.123technology." + channel);
-        StructureLibAPI
-            .registerChannelItem(channel, "123technology", 1, new ItemStack(DeepSeikoBlocks.dsCasing, 1, finMeta));
+        StructureLibAPI.registerChannelItem(
+            channel,
+            "123technology",
+            1,
+            new ItemStack(DeepSeikoBlocks.dsCasing, 1, BLUBBER_CASING));
         for (int i = 0; i < gens.length; ++i) {
             ItemStack stack = gens[i].get(1L, new Object[0]);
             if (stack != null) {

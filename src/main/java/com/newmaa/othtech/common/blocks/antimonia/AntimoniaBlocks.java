@@ -1,27 +1,23 @@
 package com.newmaa.othtech.common.blocks.antimonia;
 
+import net.minecraftforge.common.MinecraftForge;
+
 import cpw.mods.fml.common.registry.GameRegistry;
 
-public class AntimoniaBlocks {
+public final class AntimoniaBlocks {
 
-    public static BlockAntimoniaGrass antimoniaBlockGrass;
-    public static BlockAntimoniaDirt antimoniaBlockDirt;
-    public static BlockAntimoniaStone antimoniaBlockStone;
-    public static BlockAntimoniaSand antimoniaBlockSand;
+    // Saved metadata. Old stone can be remapped directly because its damage was already zero.
+    public static final byte STONE = 0;
+    public static final byte GRASS = 1;
+    public static final byte DIRT = 2;
+    public static final byte SAND = 3;
+    public static BlockAntimonias blockAntimonias;
 
-    public AntimoniaBlocks() {}
+    private AntimoniaBlocks() {}
 
     public static void initialize() {
-        antimoniaBlockGrass = new BlockAntimoniaGrass();
-        antimoniaBlockDirt = new BlockAntimoniaDirt();
-        antimoniaBlockStone = new BlockAntimoniaStone();
-        antimoniaBlockSand = new BlockAntimoniaSand();
-        GameRegistry.registerBlock(antimoniaBlockGrass, "antimoniaGrassBlock");
-        GameRegistry.registerBlock(antimoniaBlockDirt, "antimoniaDirtBlock");
-        GameRegistry.registerBlock(antimoniaBlockStone, "antimoniaStoneBlock");
-        GameRegistry.registerBlock(antimoniaBlockSand, "antimoniaSandBlock");
-        oreDictRegistration();
+        blockAntimonias = new BlockAntimonias();
+        GameRegistry.registerBlock(blockAntimonias, BlockAntimonias.Item.class, "blockAntimonias");
+        MinecraftForge.EVENT_BUS.register(new LegacyAntimoniaBlocks());
     }
-
-    public static void oreDictRegistration() {}
 }

@@ -35,13 +35,12 @@ import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.recipe.RecipeMap;
 import gregtech.api.recipe.check.CheckRecipeResult;
-import gregtech.api.recipe.check.CheckRecipeResultRegistry;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
-import gregtech.api.util.ParallelHelper;
+import gregtech.api.util.OverclockCalculator;
 import micdoodle8.mods.galacticraft.core.util.GCCoreUtil;
 import tectech.thing.metaTileEntity.multi.base.INameFunction;
 import tectech.thing.metaTileEntity.multi.base.IStatusFunction;
@@ -76,10 +75,12 @@ public class OTEHeatExchanger extends OTHTTMultiMachineBaseEM implements ISurviv
 
     public OTEHeatExchanger(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
+        useLongPower = true;
     }
 
     public OTEHeatExchanger(String aName) {
         super(aName);
+        useLongPower = true;
     }
 
     // ===================== Machine Parameters =====================
@@ -97,45 +98,18 @@ public class OTEHeatExchanger extends OTHTTMultiMachineBaseEM implements ISurviv
 
             @NotNull
             @Override
-            public CheckRecipeResult process() {
-                setOverclock(1, 8);
-                CheckRecipeResult result = super.process();
-                // 读档时那一轮只验算不消耗，判完必须清标记，否则之后永远不消耗输入
-                if (mRunningOnLoad) mRunningOnLoad = false;
-                return result;
+            protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
+                // 交换时间由主机参数决定, 增加供电不应提高配方功率.
+                return super.createOverclockCalculator(recipe).setNoOverclock(true);
             }
-
-            @NotNull
-            @Override
-            protected ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
-                return super.createParallelHelper(recipe).setConsumption(!mRunningOnLoad);
-            }
-
-            @NotNull
-            @Override
-            protected CheckRecipeResult validateRecipe(@NotNull GTRecipe recipe) {
-                lEUt = 0;
-                return CheckRecipeResultRegistry.SUCCESSFUL;
-            }
-
         };
     }
 
     @Override
     @NotNull
     public CheckRecipeResult checkProcessing_EM() {
-        setupProcessingLogic(processingLogic);
-        CheckRecipeResult result = doCheckRecipe();
-        result = postCheckRecipe(result, processingLogic);
-        updateSlots();
-        if (!result.wasSuccessful()) return result;
-        mEUt = 123;
-        mEfficiency = 10000;
-        mEfficiencyIncrease = 10000;
-        mMaxProgresstime = (int) time.get();
-        mOutputItems = processingLogic.getOutputItems();
-        mOutputFluids = processingLogic.getOutputFluids();
-        setEnergyUsage(processingLogic);
+        CheckRecipeResult result = super.checkProcessing_EM();
+        if (result.wasSuccessful()) mMaxProgresstime = Math.max(1, (int) time.get());
         return result;
     }
 

@@ -224,17 +224,17 @@ public class ChunkProviderRoss123b extends ChunkProviderSpaceLakes {
 
     @Override
     protected BlockMetaPair getGrassBlock() {
-        return new BlockMetaPair(AntimoniaBlocks.antimoniaBlockGrass, (byte) 0);
+        return new BlockMetaPair(AntimoniaBlocks.blockAntimonias, AntimoniaBlocks.GRASS);
     }
 
     @Override
     protected BlockMetaPair getDirtBlock() {
-        return new BlockMetaPair(AntimoniaBlocks.antimoniaBlockDirt, (byte) 0);
+        return new BlockMetaPair(AntimoniaBlocks.blockAntimonias, AntimoniaBlocks.DIRT);
     }
 
     @Override
     protected BlockMetaPair getStoneBlock() {
-        return new BlockMetaPair(AntimoniaBlocks.antimoniaBlockStone, (byte) 0);
+        return new BlockMetaPair(AntimoniaBlocks.blockAntimonias, AntimoniaBlocks.STONE);
     }
 
     @Override

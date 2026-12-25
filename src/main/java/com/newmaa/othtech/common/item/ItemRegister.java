@@ -13,6 +13,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 
 public class ItemRegister {
 
+    public static final int UNIVERSAL_ARMOR_PLATE_META = 34;
     public static final int PRIMITIVE_RARE_EARTH_CATALYST_META = 65;
 
     public static void registryItems() {
@@ -69,6 +70,7 @@ public class ItemRegister {
         OTHItemList.ExoticEntanglementResolverArray.set(initItem("Exotic Entanglement Resolver Array", 31));
         OTHItemList.AlephExoticComputationMatrix.set(initItem("\"Aleph\" Exotic Computation Matrix", 32));
         OTHItemList.AlephExoticResolverCore.set(initItem("\"Aleph\" Exotic Resolver Core", 33));
+        OTHItemList.UniversalArmorPlate.set(initItem("Universal Armor Plate", UNIVERSAL_ARMOR_PLATE_META));
         OTHItemList.AntimoniaPlanetDust
             .set(initItem("antimoniaPlanetDust", 64, new String[] { texter("antimoniaPlanetDust", "tt.ani") }));
         OTHItemList.PrimitiveRareEarthCatalyst

@@ -11,6 +11,7 @@ import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
+import net.minecraft.world.World;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -20,8 +21,6 @@ import gregtech.api.render.TextureFactory;
 import gregtech.api.util.GTUtility;
 
 public class BlockDeepSeikoCasing extends Block implements IHasIndexedTexture {
-
-    public static final int METACOUNT = DeepSeikoCasingMeta.VALUES.length;
 
     /** GT casing 贴图页（0-127）：TST 占 115，我们用 114；GT 官方占用低段（0/1/2/8/16/17/20/42）。 */
     public static final byte TEXTURE_PAGE = 114;
@@ -43,48 +42,50 @@ public class BlockDeepSeikoCasing extends Block implements IHasIndexedTexture {
         this.setHarvestLevel("pickaxe", 2);
         // 结构方块自带亮度（约 light 9），鲸体内部不至于黑漆漆
         this.setLightLevel(0.625F);
-        for (int i = 0; i < METACOUNT; i++) {
+        for (int i = 0; i < DeepSeikoCasingMeta.TEXTURE_COUNT; i++) {
             Textures.BlockIcons.setCasingTextureForId(getTextureIndex(i), TextureFactory.of(this, i));
         }
     }
 
     @Override
     public int getTextureIndex(int aMeta) {
-        if (aMeta < 0 || aMeta >= METACOUNT) return Textures.BlockIcons.ERROR_TEXTURE_INDEX;
+        aMeta = DeepSeikoCasingMeta.canonical(aMeta);
+        if (aMeta < 0 || aMeta >= DeepSeikoCasingMeta.TEXTURE_COUNT) return Textures.BlockIcons.ERROR_TEXTURE_INDEX;
         return (TEXTURE_PAGE << 7) + aMeta;
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void registerBlockIcons(IIconRegister register) {
-        icons = new IIcon[METACOUNT];
-        for (int i = 0; i < METACOUNT; i++) {
-            // 9~11 是三个「鳍」：外观和鲸脂外壳（casing_0）完全一样，只是名字不同
-            int tex = i < DeepSeikoCasingMeta.TEXTURE_COUNT ? i : 0;
-            icons[i] = register.registerIcon("123technology:deepseiko/casing_" + tex);
+        icons = new IIcon[DeepSeikoCasingMeta.TEXTURE_COUNT];
+        for (int i = 0; i < DeepSeikoCasingMeta.TEXTURE_COUNT; i++) {
+            icons[i] = register.registerIcon("123technology:deepseiko/casing_" + i);
         }
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public IIcon getIcon(int side, int meta) {
-        meta = Math.max(0, Math.min(METACOUNT - 1, meta));
-        return icons[meta];
+        meta = DeepSeikoCasingMeta.canonical(meta);
+        return icons[meta >= 0 && meta < icons.length ? meta : 0];
     }
 
     @Override
     @SideOnly(Side.CLIENT)
     public void getSubBlocks(Item item, CreativeTabs tab, List list) {
-        for (int i = 0; i < METACOUNT; i++) {
-            // meta 5 = 已停用的装配腔外壳（UXV）：保留编号（不能挪 meta），但不在创造栏/NEI 里出现
-            if (i == DeepSeikoCasingMeta.ASSEMBLY_CASING_UXV_RETIRED) continue;
-            list.add(new ItemStack(item, 1, i));
+        for (int meta : DeepSeikoCasingMeta.ACTIVE) {
+            list.add(new ItemStack(item, 1, meta));
         }
     }
 
     @Override
     public int damageDropped(int meta) {
-        return meta;
+        return DeepSeikoCasingMeta.canonical(meta);
+    }
+
+    @Override
+    public int getDamageValue(World world, int x, int y, int z) {
+        return damageDropped(world.getBlockMetadata(x, y, z));
     }
 
     @Override

@@ -1,6 +1,7 @@
 package com.newmaa.othtech.recipe;
 
 import static com.newmaa.othtech.utils.Utils.setStackSize;
+import static gregtech.api.enums.Mods.GregTech;
 import static gregtech.api.enums.TierEU.RECIPE_HV;
 
 import net.minecraftforge.fluids.Fluid;
@@ -301,7 +302,24 @@ public class RecipesSINOPEC implements IRecipePool {
             .duration(180 * 20)
             .eut(TierEU.HV)
             .addTo(SINOPEC);
+        // Bios
+        GTValues.RA.stdBuilder()
+            .fluidInputs(FluidRegistry.getFluidStack(FluidRegistry.WATER.getName(), 123750))
+            .fluidOutputs(
+                Materials.Ammonia.getGas(19800),
+                Materials.AceticAcid.getFluid(4950),
+                Materials.Methanol.getFluid(29700),
+                Materials.Methane.getGas(118800),
+                FluidRegistry.getFluidStack(RecipeFluids.registryName(Materials.Ethanol.mFluid), 29700),
+                Materials.CarbonDioxide.getGas(79200))
+            .itemOutputs(setStackSize(GTModHandler.getModItem("IC2", "itemFertilizer", 1), 198))
+            .itemInputs(
+                GTUtility.getIntegratedCircuit(23),
+                setStackSize(GTModHandler.getModItem(GregTech.ID, "gt.metaitem.02", 1, 32020), 96))
 
+            .duration(180 * 20)
+            .eut(TierEU.HV)
+            .addTo(SINOPEC);
         GTValues.RA.stdBuilder()
             .fluidInputs(Materials.SulfuricAcid.getFluid(24000))
             .fluidOutputs(

@@ -133,14 +133,12 @@ public class RecipesDeepSeiko implements IRecipePool {
     @Override
     public void loadRecipes() {
         addRiceRecipe();
-        addCasingRecipes();
         addRiceSingularityRecipe();
         addSpacetimeCoolingCore();
         addDeepSeikoBecRecipe();
         addDsCasingAssemblyLineRecipe();
         addAssemblyCasingAssemblyLineRecipe();
         addExoticCasingRecipes();
-        addFinCasingRecipes();
         addCondensateAdapterBecRecipe();
         addComputeCenterBecRecipes();
         addUpgradeRecipes();
@@ -212,28 +210,6 @@ public class RecipesDeepSeiko implements IRecipePool {
     }
 
     // ===================== [Casings and Machine Components] =====================
-
-    private void addCasingRecipes() {
-        ItemStack[][] casings = {
-            { stack(DeepSeikoCasingMeta.BLUBBER_FILLER, 4), stack(DeepSeikoCasingMeta.BLUBBER_CASING, 4),
-                GTOreDictUnificator.get(OrePrefixes.plate, Materials.Lead, 8) },
-            { stack(DeepSeikoCasingMeta.TAIL_FIN_FRAME, 4), stack(DeepSeikoCasingMeta.BLUBBER_CASING, 4),
-                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.Titanium, 4) }, };
-        for (ItemStack[] recipe : casings) {
-            if (hasNullItem((Object[]) recipe)) continue;
-            GTValues.RA.stdBuilder()
-                .itemInputs(tail(recipe))
-                .fluidInputs(
-                    new FluidStack(
-                        FluidRegistry.getFluid(
-                            RecipeFluids.registryName(Materials.Polytetrafluoroethylene.mStandardMoltenFluid)),
-                        288))
-                .itemOutputs(recipe[0])
-                .duration(100)
-                .eut(TierEU.RECIPE_IV)
-                .addTo(RecipeMaps.assemblerRecipes);
-        }
-    }
 
     private void addDsCasingAssemblyLineRecipe() {
         ItemStack[] inputs = new ItemStack[] {
@@ -431,33 +407,6 @@ public class RecipesDeepSeiko implements IRecipePool {
         } else {
             OTHTechnology.LOG.warn("[DeepSeiko] Baleen Grille recipe skipped: missing item inputs");
         }
-    }
-
-    private void addFinCasingRecipes() {
-        int[] circuits = { 2, 3, 4 };
-        int[] metas = { DeepSeikoCasingMeta.FIN_TIME, DeepSeikoCasingMeta.FIN_SPACE, DeepSeikoCasingMeta.FIN_STAB };
-        String[] names = { "Left Fin (time)", "Right Fin (space)", "Top Fin (stability)" };
-        for (int i = 0; i < metas.length; ++i) {
-            ItemStack casing = new ItemStack(DeepSeikoBlocks.dsCasing, 1, DeepSeikoCasingMeta.BLUBBER_CASING);
-            ItemStack rice = OTHItemList.WhiteRice.get(1);
-            ItemStack output = new ItemStack(DeepSeikoBlocks.dsCasing, 1, metas[i]);
-            if (hasNullItem(casing, rice, output)) {
-                OTHTechnology.LOG.warn("[DeepSeiko] {} recipe skipped: missing item inputs", names[i]);
-                continue;
-            }
-            try {
-                GTValues.RA.stdBuilder()
-                    .itemInputs(casing, rice, GTUtility.getIntegratedCircuit(circuits[i]))
-                    .itemOutputs(output)
-                    .duration(20 * 30)
-                    .eut(RECIPE_UMV)
-                    .addTo(RecipeMaps.assemblerRecipes);
-            } catch (Throwable t) {
-                OTHTechnology.LOG.error("[DeepSeiko] Failed to register {} recipe", names[i], t);
-            }
-        }
-        OTHTechnology.LOG.info(
-            "[DeepSeiko] Registered all three fin recipes (programmed circuits: Left Fin 2 / Right Fin 3 / Top Fin 4)");
     }
 
     // ===================== [Condensate Assembly Recipes] =====================
@@ -836,16 +785,6 @@ public class RecipesDeepSeiko implements IRecipePool {
         ItemStack copy = base.copy();
         copy.setItemDamage(meta);
         return copy;
-    }
-
-    private static ItemStack stack(int casingMeta, int amount) {
-        return new ItemStack(DeepSeikoBlocks.dsCasing, amount, casingMeta);
-    }
-
-    private static ItemStack[] tail(ItemStack[] all) {
-        ItemStack[] rest = new ItemStack[all.length - 1];
-        System.arraycopy(all, 1, rest, 0, rest.length);
-        return rest;
     }
 
     // ===================== [Assembly Line Import] =====================
