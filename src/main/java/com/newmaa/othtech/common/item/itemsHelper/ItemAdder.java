@@ -16,6 +16,7 @@ import net.minecraft.util.IIcon;
 
 import com.newmaa.othtech.common.item.ItemRegister;
 import com.newmaa.othtech.utils.MetaItemStackUtils;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -99,6 +100,9 @@ public class ItemAdder extends ItemAdder_Basic {
     public void addInformation(ItemStack aItemStack, EntityPlayer p_77624_2_, List theTooltipsList,
         boolean p_77624_4_) {
         int meta = aItemStack.getItemDamage();
+        if (meta == ItemRegister.UNIVERSAL_ARMOR_PLATE_META) {
+            theTooltipsList.add(OTHLocalization.text("MetaItemOTH.34.tooltip"));
+        }
         if (null != MetaItemTooltipsMap.get(meta)) {
             String[] tooltips = MetaItemTooltipsMap.get(meta);
             theTooltipsList.addAll(Arrays.asList(tooltips));
