@@ -140,6 +140,17 @@ public class RecipesMain implements IRecipePool {
 
         GTValues.RA.stdBuilder()
             .itemInputs(
+                ItemList.Hatch_Input_UMV.get(64),
+                OTHItemList.ingotDogM.get(1),
+                OTHItemList.RiceSingularity.get(1))
+            .fluidInputs(Materials.WhiteDwarfMatter.getMolten(67))
+            .itemOutputs(OTHItemList.GiantInputHatch.get(1))
+            .duration(1021 * 20)
+            .eut(125_829_120)
+            .addTo(Assem);
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(
                 Materials.Samarium.getBlocks(64),
                 Materials.Cerium.getDust(64),
                 Materials.Europium.getIngots(64),

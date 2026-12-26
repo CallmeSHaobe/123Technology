@@ -270,32 +270,26 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
         sm.syncValue("ds_sp_tok", vTokLeft);
 
         ModularPanel p = slimPanel("ds_speed_panel", parent, SW, SH, -1, "ote.ds.gui.speed");
-        p.child(
-            IKey.dynamic(vTotal::getStringValue)
-                .style(EnumChatFormatting.DARK_BLUE)
-                .asWidget()
-                .left(5)
-                .top(16)
-                .size(SW - 10, 16));
-
         IntSyncValue vMode = new IntSyncValue(multiblock::getModeId);
         sm.syncValue("ds_sp_mode", vMode);
-        // 装配线模式：没有算力，只有三环（「终极」行始终 ×1.00，已按用户要求删掉）
-        slimRow(p, 36, translateToLocal("ote.ds.gui.compute"), vCompute);
-        slimRow(p, 58, translateToLocal("ote.ds.gui.boost"), vRing);
-        slimRow(p, 80, translateToLocal("ote.ds.gui.power"), vEu);
-        slimRowText(
+
+        // 总倍率、分项、推进速率和三环等级分组。速率独占一行，避免单位折行。
+        section(p, 16, 19);
+        slimRow(p, 21, "ote.ds.gui.total", vTotal);
+        slimRow(p, 40, "ote.ds.gui.compute", vCompute);
+        slimRow(p, 55, "ote.ds.gui.boost", vRing);
+        slimRow(p, 70, "ote.ds.gui.power", vEu);
+        section(p, 84, 30);
+        status(
             p,
-            102,
-            translateToLocal("ote.ds.gui.rate"),
+            88,
+            "ote.ds.gui.rate",
             () -> vMode.getIntValue() == 0 ? "—"
                 : vRate.getStringValue() + " " + translateToLocal("ote.ds.info.perTick"));
 
-        p.child(box(5, 116, SW - 10, 1, solid(C_LINE)));
-
-        slimRow(p, 124, translateToLocal("ote.ds.gui.ring.time"), vT);
-        slimRow(p, 138, translateToLocal("ote.ds.gui.ring.space"), vS);
-        slimRow(p, 152, translateToLocal("ote.ds.gui.ring.stab"), vB);
+        slimRow(p, 120, "ote.ds.gui.ring.time", vT);
+        slimRow(p, 135, "ote.ds.gui.ring.space", vS);
+        slimRow(p, 150, "ote.ds.gui.ring.stab", vB);
 
         // 底部居中：调试币动画（未插卡时压暗，插卡后点亮）
         p.child(
@@ -322,30 +316,37 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
 
         ModularPanel p = slimPanel("ds_upgrade_panel", parent, SW, SH, 1, "ote.ds.gui.upgrade");
 
-        slimRowText(
+        section(p, 16, 29);
+        status(
             p,
-            36,
-            translateToLocal("ote.ds.gui.mode.bec"),
+            20,
+            "ote.ds.gui.mode.bec",
             () -> vBec.getIntValue() == 1 ? translateToLocal("ote.ds.gui.state.unlocked")
                 : translateToLocal("ote.ds.gui.state.locked"));
-        slimRowText(p, 58, translateToLocal("ote.ds.gui.nanite"), () -> "T" + vNan.getIntValue() + "/10");
-        slimRowText(
+        section(p, 49, 32);
+        status(p, 52, "ote.ds.gui.nanite", () -> "T" + vNan.getIntValue() + "/10");
+        for (int tier = 1; tier <= 10; tier++) {
+            final int level = tier;
+            p.child(
+                box(
+                    8 + (tier - 1) * 7,
+                    75,
+                    6,
+                    3,
+                    new DynamicDrawable(() -> solid(vNan.getIntValue() >= level ? C_ACCENT : 0xFF93B6D2))));
+        }
+        section(p, 85, 29);
+        status(
             p,
-            80,
-            translateToLocal("ote.ds.gui.ultimate"),
+            89,
+            "ote.ds.gui.ultimate",
             () -> vUlt.getIntValue() == 1 ? translateToLocal("ote.ds.gui.state.done")
                 : translateToLocal("ote.ds.gui.state.todo"));
-        IntSyncValue vMode = new IntSyncValue(multiblock::getModeId);
-        sm.syncValue("ds_up_mode", vMode);
         p.child(
-            new ButtonWidget<>().size(SW - 10, 26)
-                .pos(5, 126)
-                .overlay(
-                    IKey.dynamic(
-                        () -> vMode.getIntValue() == 0 ? translateToLocal("ote.ds.gui.alNoUpgrade")
-                            : translateToLocal("ote.ds.gui.btn.openUpgrade")))
+            new ButtonWidget<>().size(SW - 10, 24)
+                .pos(5, 127)
+                .overlay(IKey.lang("ote.ds.gui.btn.openUpgrade"))
                 .onMousePressed(d -> {
-                    if (vMode.getIntValue() == 0) return true; // 装配线模式没有升级
                     if (!overlayRef[0].isPanelOpen()) overlayRef[0].openPanel();
                     return true;
                 }));
@@ -377,8 +378,11 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
         p.child(box(4, 3, 2, 7, solid(0xFFC9A227)));
         p.child(
             IKey.lang("ote.ds.upg.title")
+                .style(EnumChatFormatting.AQUA)
                 .asWidget()
                 .left(8)
+                .right(16)
+                .scale(0.9F)
                 .top(2));
 
         p.child(
@@ -559,45 +563,52 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
         p.child(box(1, 11, w - 2, 1, solid(C_LINE)));
         p.child(box(4, 3, 2, 6, solid(C_ACCENT)));
         p.child(
-            IKey.str(translateToLocal(side < 0 ? "ote.ds.gui.speed" : "ote.ds.gui.upgrade"))
+            IKey.lang(titleKey)
+                .style(EnumChatFormatting.AQUA)
                 .asWidget()
                 .left(8)
                 .top(1));
         return p;
     }
 
-    private void slimRow(ModularPanel p, int y, String label, StringSyncValue value) {
+    private void section(ModularPanel p, int y, int height) {
+        p.child(box(4, y, SW - 8, height, solid(0x99F2FAFF)));
+    }
+
+    private void slimRow(ModularPanel p, int y, String labelKey, StringSyncValue value) {
         p.child(
-            IKey.str(label)
+            IKey.lang(labelKey)
                 .style(EnumChatFormatting.DARK_GRAY)
                 .asWidget()
-                .left(4)
+                .left(5)
                 .top(y));
         p.child(
             IKey.dynamic(value::getStringValue)
                 .style(EnumChatFormatting.DARK_BLUE)
                 .asWidget()
                 .alignment(Alignment.CenterRight)
-                .left(SW - 48)
+                .left(5)
                 .top(y)
-                .size(44, 9));
+                .size(SW - 10, 9));
     }
 
-    private void slimRowText(ModularPanel p, int y, String label, java.util.function.Supplier<String> value) {
+    private void status(ModularPanel p, int y, String labelKey, java.util.function.Supplier<String> value) {
         p.child(
-            IKey.str(label)
+            IKey.lang(labelKey)
                 .style(EnumChatFormatting.DARK_GRAY)
                 .asWidget()
-                .left(4)
-                .top(y));
+                .alignment(Alignment.Center)
+                .left(5)
+                .top(y)
+                .size(SW - 10, 9));
         p.child(
             IKey.dynamic(value)
                 .style(EnumChatFormatting.DARK_BLUE)
                 .asWidget()
-                .alignment(Alignment.CenterRight)
-                .left(SW - 48)
-                .top(y)
-                .size(44, 9));
+                .alignment(Alignment.Center)
+                .left(5)
+                .top(y + 12)
+                .size(SW - 10, 9));
     }
 
     private static String fmtNum(float v) {

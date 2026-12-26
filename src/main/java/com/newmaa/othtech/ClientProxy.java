@@ -16,6 +16,7 @@ import net.minecraftforge.fluids.FluidRegistry;
 
 import com.newmaa.othtech.client.AngelicaStartupReload;
 import com.newmaa.othtech.client.AyanamiDialogueClient;
+import com.newmaa.othtech.client.CosmicSoCRenderer;
 import com.newmaa.othtech.client.OTEEntangledFluidRenderer;
 import com.newmaa.othtech.client.OTEMaterialRenderEffects;
 import com.newmaa.othtech.client.OTEVoidNexusClientEffects;
@@ -127,6 +128,7 @@ public class ClientProxy extends CommonProxy {
         new ItemModelTallHatRender();
 
         registerRenderers();
+        MinecraftForgeClient.registerItemRenderer(OTHItemList.socCosmicM.getItem(), new CosmicSoCRenderer());
         MinecraftForgeClient.registerItemRenderer(OTHItemList.PositronCannon.getItem(), new RenderPositronCannon());
         MinecraftForgeClient.registerItemRenderer(OTHItemList.Longinus.getItem(), new RenderLonginusItem());
         MinecraftForgeClient.registerItemRenderer(OTHItemList.SuicideDronePig.getItem(), new RenderDrone(1));

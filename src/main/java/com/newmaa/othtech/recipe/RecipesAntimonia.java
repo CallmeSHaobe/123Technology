@@ -54,7 +54,7 @@ public class RecipesAntimonia implements IRecipePool {
             .duration(123 * 20)
             .addTo(RecipeMaps.centrifugeNonCellRecipes);
         GTValues.RA.stdBuilder()
-            .itemInputsUnsafe(RecipeStacks.exact(1, AntimoniaBlocks.antimoniaBlockDirt, 0))
+            .itemInputsUnsafe(RecipeStacks.exact(1, AntimoniaBlocks.blockAntimonias, AntimoniaBlocks.DIRT))
             .itemOutputs(
                 OTHItemList.AntimoniaPlanetDust.get(1),
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Antimony, 3))
@@ -63,7 +63,7 @@ public class RecipesAntimonia implements IRecipePool {
             .duration(100)
             .addTo(RecipeMaps.maceratorRecipes);
         GTValues.RA.stdBuilder()
-            .itemInputsUnsafe(RecipeStacks.exact(1, AntimoniaBlocks.antimoniaBlockGrass, 0))
+            .itemInputsUnsafe(RecipeStacks.exact(1, AntimoniaBlocks.blockAntimonias, AntimoniaBlocks.GRASS))
             .itemOutputs(
                 OTHItemList.AntimoniaPlanetDust.get(1),
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Antimony, 3))
@@ -72,7 +72,7 @@ public class RecipesAntimonia implements IRecipePool {
             .duration(100)
             .addTo(RecipeMaps.maceratorRecipes);
         GTValues.RA.stdBuilder()
-            .itemInputsUnsafe(RecipeStacks.exact(1, AntimoniaBlocks.antimoniaBlockStone, 0))
+            .itemInputsUnsafe(RecipeStacks.exact(1, AntimoniaBlocks.blockAntimonias, AntimoniaBlocks.STONE))
             .itemOutputs(
                 OTHItemList.AntimoniaPlanetDust.get(1),
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Antimony, 3))
@@ -81,7 +81,7 @@ public class RecipesAntimonia implements IRecipePool {
             .duration(100)
             .addTo(RecipeMaps.maceratorRecipes);
         GTValues.RA.stdBuilder()
-            .itemInputsUnsafe(RecipeStacks.exact(1, AntimoniaBlocks.antimoniaBlockSand, 0))
+            .itemInputsUnsafe(RecipeStacks.exact(1, AntimoniaBlocks.blockAntimonias, AntimoniaBlocks.SAND))
             .itemOutputs(
                 OTHItemList.AntimoniaPlanetDust.get(1),
                 GTOreDictUnificator.get(OrePrefixes.dust, Materials.Antimony, 3))

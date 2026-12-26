@@ -2,6 +2,7 @@ package com.newmaa.othtech;
 
 import static com.newmaa.othtech.CommonProxy.RocketRenderBlock;
 import static com.newmaa.othtech.common.OTHItemList.SpaceElevatorModulePumpT4;
+import static com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks.*;
 
 import net.minecraft.block.Block;
 import net.minecraft.item.Item;
@@ -18,12 +19,12 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.OreDictionaryLoader;
 import com.newmaa.othtech.common.beeyonds.OTHBeeyonds;
 import com.newmaa.othtech.common.blocks.BlockEva00EntryPlug;
-import com.newmaa.othtech.common.blocks.BlockRocketRender;
 import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.fluids.AntimoniaFluids;
 import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
+import com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
 import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
 import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
@@ -69,6 +70,7 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.common.registry.GameRegistry.Type;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.OrePrefixes;
+import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gtnhintergalactic.recipe.SpacePumpingRecipes;
 
@@ -158,6 +160,7 @@ public class OTHTechnology {
         AntimoniaFluids.initialize();
         RossFluids.initialize();
         DeepSeikoBlocks.initialize();
+        HyperologyCasings.initialize();
         NailongCasings.initialize();
         SolarMachineBlockLoader.initialize();
         com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent.init();
@@ -186,13 +189,43 @@ public class OTHTechnology {
         API.hideItem(new ItemStack(AntimoniaFluids.BlockAquaRegia));
         API.hideItem(new ItemStack(RossFluids.BlockLCL));
         API.hideItem(new ItemStack(RossFluids.BlockRawLCL));
-        API.hideItem(new ItemStack(new BlockRocketRender()));
+        API.hideItem(new ItemStack(RocketRenderBlock));
+        API.hideItem(
+            new ItemStack(
+                GTModHandler.getModItem(MODID, "antimoniaGrassBlock")
+                    .getItem()));
+        API.hideItem(
+            new ItemStack(
+                GTModHandler.getModItem(MODID, "antimoniaSandBlock")
+                    .getItem()));
+        API.hideItem(
+            new ItemStack(
+                GTModHandler.getModItem(MODID, "antimoniaDirtBlock")
+                    .getItem()));
     }
 
     @Mod.EventHandler
     public void remapLegacyRegistrations(FMLMissingMappingsEvent event) {
         String legacyPrefix = LEGACY_MODID + ":";
         for (FMLMissingMappingsEvent.MissingMapping mapping : event.getAll()) {
+            if ((MODID + ":antimoniaStoneBlock").equals(mapping.name)
+                || (LEGACY_MODID + ":antimoniaStoneBlock").equals(mapping.name)) {
+                if (mapping.type == Type.BLOCK) {
+                    mapping.remap(AntimoniaBlocks.blockAntimonias);
+                } else if (mapping.type == Type.ITEM) {
+                    mapping.remap(Item.getItemFromBlock(AntimoniaBlocks.blockAntimonias));
+                }
+                continue;
+            }
+            if ((MODID + ":blockCasingsHypero").equals(mapping.name)
+                || (LEGACY_MODID + ":blockCasingsHypero").equals(mapping.name)) {
+                if (mapping.type == Type.BLOCK) {
+                    mapping.remap(HyperologyCasings.hyperologyCasings);
+                } else if (mapping.type == Type.ITEM) {
+                    mapping.remap(Item.getItemFromBlock(HyperologyCasings.hyperologyCasings));
+                }
+                continue;
+            }
             if (mapping.type == Type.ITEM
                 && (mapping.name.startsWith(MODID + ":") || mapping.name.startsWith(legacyPrefix))) {
                 // Retired records have no replacement, under either spelling of the mod ID.

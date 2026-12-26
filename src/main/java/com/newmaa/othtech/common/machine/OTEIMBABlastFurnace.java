@@ -1,5 +1,6 @@
 package com.newmaa.othtech.common.machine;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Textures.BlockIcons.*;
@@ -11,8 +12,12 @@ import java.util.List;
 
 import javax.annotation.Nonnull;
 
+import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NBTTagCompound;
+import net.minecraft.tileentity.TileEntity;
 import net.minecraft.util.EnumChatFormatting;
+import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
@@ -25,10 +30,12 @@ import gregtech.api.GregTechAPI;
 import gregtech.api.enums.HeatingCoilLevel;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
+import gregtech.api.interfaces.tileentity.IGregTechDeviceInformation;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.logic.ProcessingLogic;
 import gregtech.api.render.TextureFactory;
 import gregtech.api.structure.error.StructureError;
+import gregtech.api.structure.error.StructureErrorRegistry;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
@@ -38,7 +45,7 @@ import gregtech.common.tileentities.machines.multi.MTEElectricBlastFurnace;
 @IMetaTileEntity.SkipGenerateDescription
 public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
 
-    private int mHeatingCapacity = 0;
+    private static final int PROCESSING_TICKS = 10;
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
 
@@ -53,17 +60,7 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
                     .loadCompressed("/assets/123technology/structures/ote/OTEIMBABlastFurnace_1.shape.gz")))
         .addElement(
             't',
-            buildHatchAdder(MTEElectricBlastFurnace.class)
-                .atLeast(OutputHatch.withAdder((instance, hatchTileEntity, textureIndex) -> {
-                    if (instance instanceof OTEIMBABlastFurnace) {
-                        OTEIMBABlastFurnace blastFurnace = (OTEIMBABlastFurnace) instance;
-                        int hatchCount = blastFurnace.getPollutionOutputHatchCount();
-                        if (hatchCount > 0 && hatchTileEntity != null) {
-                            return true;
-                        }
-                    }
-                    return false;
-                }))
+            buildHatchAdder(MTEElectricBlastFurnace.class).atLeast(OutputHatch)
                 .casingIndex(CASING_INDEX)
                 .hint(1)
                 .buildAndChain(GregTechAPI.sBlockCasings1, CASING_INDEX))
@@ -78,7 +75,7 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
             buildHatchAdder(MTEElectricBlastFurnace.class)
                 .atLeast(InputHatch, OutputHatch, InputBus, OutputBus, Maintenance)
                 .casingIndex(CASING_INDEX)
-                .hint(1)
+                .hint(3)
                 .buildAndChain(GregTechAPI.sBlockCasings1, CASING_INDEX))
         .build();
 
@@ -92,47 +89,47 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
         super(aName);
     }
 
+    // ===================== Machine Parameters =====================
+
+    @Override
+    public int getMaxParallelRecipes() {
+        return Integer.MAX_VALUE;
+    }
+
     // ===================== Processing Logic =====================
 
     @Override
     protected ProcessingLogic createProcessingLogic() {
+        // 无能源仓时电压为 0, GT 仍独立检查配方电压和总功率. 两项都必须按免电处理.
         return new OTHProcessingLogic() {
 
             @Nonnull
             @Override
-            protected ParallelHelper createParallelHelper(@Nonnull GTRecipe recipe) {
-                return new ParallelHelper().setRecipe(recipe)
-                    .setItemInputs(inputItems)
-                    .setFluidInputs(inputFluids)
-                    .setAvailableEUt(Integer.MAX_VALUE)
-                    .setMachine(machine, protectItems, protectFluids)
-                    .setRecipeLocked(recipeLockableMachine, isRecipeLocked)
-                    .setMaxParallel(Integer.MAX_VALUE)
-                    .setEUtModifier(0)
-                    .enableBatchMode(batchSize)
-                    .setConsumption(true)
-                    .setOutputCalculation(true);
+            protected OverclockCalculator createOverclockCalculator(@Nonnull GTRecipe recipe) {
+                return super.createOverclockCalculator(recipe).setNoOverclock(true);
             }
 
             @Override
             protected double calculateDuration(@Nonnull GTRecipe recipe, @Nonnull ParallelHelper helper,
                 @Nonnull OverclockCalculator calculator) {
-                return 10;
+                return PROCESSING_TICKS;
             }
-        };
+        }.setUnlimitedTierSkips()
+            .setEuModifier(0)
+            .setMaxParallelSupplier(this::getTrueParallel);
     }
 
     // ===================== Structure =====================
 
     @Override
     public void checkMachine(IGregTechTileEntity aBaseMetaTileEntity, ItemStack aStack, List<StructureError> errors) {
-        this.mHeatingCapacity = 0;
         setCoilLevel(HeatingCoilLevel.None);
         mMufflerHatches.clear();
         if (!checkPiece(STRUCTURE_PIECE_MAIN, 2, 3, 0, errors)) return;
-        if (getCoilLevel() == HeatingCoilLevel.None) return;
-        if (mMaintenanceHatches.size() != 1) return;
-        this.mHeatingCapacity = 20001;
+        if (getCoilLevel() == HeatingCoilLevel.None) errors.add(StructureErrorRegistry.COIL_LEVEL_NOT_ENOUGH);
+        checkOneMaintenanceHatch(errors);
+        checkHasAnyInput(errors);
+        checkHasAnyOutput(errors);
     }
 
     @Override
@@ -176,7 +173,7 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(5, 4, 5, true)
             .addController(OTHLocalization.text("oth.hint.front_bottom"))
-            .addCasingInfoRange(OTHLocalization.text("oth.hint.heat_proof_casing"), 0, 15, false)
+            .addCasingInfoRange(OTHLocalization.text("oth.hint.heat_proof_casing"), 0, 45, false)
             .addOtherStructurePart(
                 OTHLocalization.text("oth.hint.heating_coils"),
                 OTHLocalization.text("oth.hint.two_middle_layers"))
@@ -185,8 +182,8 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
             .addInputBus(OTHLocalization.text("oth.hint.any_bottom_casing"), 3)
             .addInputHatch(OTHLocalization.text("oth.hint.any_bottom_casing"), 3)
             .addOutputBus(OTHLocalization.text("oth.hint.any_bottom_casing"), 3)
-            .addOutputHatch(OTHLocalization.text("oth.hint.fluid_outputs_bottom"))
-            .addOutputHatch(OTHLocalization.text("oth.hint.pollution_gases_top"), 1)
+            .addOutputHatch(OTHLocalization.text("oth.hint.fluid_outputs_bottom"), 3)
+            .addOutputHatch(OTHLocalization.text("ote.imba.output.top"), 1)
             .addStructureInfo(OTHLocalization.text("oth.hint.pollution_scales_muffler"))
             .addSeparator()
             .addInfo("§4§l123Technology - IMBA")
@@ -233,15 +230,17 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
     // ===================== Misc =====================
 
     @Override
-    public boolean drainEnergyInput(long aEUt) {
-        return true;
+    public void getExtraInfoData(List<String> info) {
+        info.add(IGregTechDeviceInformation.encode("GT5U.EBF.heat.s", formatNumber(getmHeatingCapacity())));
     }
 
-    public int getPollutionOutputHatchCount() {
-        return this.mMufflerHatches.size();
+    @Override
+    public void getExtraWailaNBT(EntityPlayerMP player, TileEntity tile, NBTTagCompound tag, World world, int x, int y,
+        int z) {
+        tag.setInteger("heatingCapacity", getmHeatingCapacity());
     }
 
     public int getmHeatingCapacity() {
-        return mHeatingCapacity;
+        return mMachine ? Integer.MAX_VALUE : 0;
     }
 }

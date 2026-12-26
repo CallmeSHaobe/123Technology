@@ -13,12 +13,16 @@ public class ItemBlockDeepSeikoCasing extends ItemBlock {
 
     @Override
     public int getMetadata(int damage) {
-        return damage;
+        return DeepSeikoCasingMeta.canonical(damage);
+    }
+
+    @Override
+    public int getDamage(ItemStack stack) {
+        return DeepSeikoCasingMeta.canonical(super.getDamage(stack));
     }
 
     @Override
     public String getUnlocalizedName(ItemStack stack) {
-        int meta = Math.max(0, Math.min(BlockDeepSeikoCasing.METACOUNT - 1, stack.getItemDamage()));
-        return "tile.dsCasing." + meta;
+        return "tile.dsCasing." + stack.getItemDamage();
     }
 }

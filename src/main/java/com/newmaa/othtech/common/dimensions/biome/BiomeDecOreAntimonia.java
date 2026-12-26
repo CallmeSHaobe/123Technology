@@ -22,7 +22,7 @@ public class BiomeDecOreAntimonia extends BiomeDecoratorSpace {
 
     public BiomeDecOreAntimonia() {
 
-        final Block antiStone = AntimoniaBlocks.antimoniaBlockStone;
+        final Block antiStone = AntimoniaBlocks.blockAntimonias;
         this.blockAntimony = new WorldGenMinable(sBlockMetal1, 4, 2, antiStone);
         this.blockNiobium = new WorldGenMinable(sBlockMetal5, 5, 2, antiStone);
         this.oreSalfur = new WorldGenMinable(sBlockReinforced, 5, 20, antiStone);

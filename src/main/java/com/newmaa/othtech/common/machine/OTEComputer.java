@@ -68,6 +68,7 @@ import gregtech.api.structure.error.StructureError;
 import gregtech.api.util.IGTHatchAdder;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.shutdown.ShutDownReason;
+import gregtech.api.util.shutdown.ShutDownReasonRegistry;
 import gregtech.common.WirelessComputationPacket;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
@@ -107,8 +108,6 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
 
     // private final ArrayList<MTEHatchInput> eCoolantInputs = new ArrayList<>();
     private int coolantConsumptionRate = 0;
-
-    private boolean hasInsufficientCoolant = false;
 
     @SuppressWarnings("SpellCheckingInspection")
     private final String[][] shapeMain = com.newmaa.othtech.utils.ShapeLoader
@@ -186,6 +185,7 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
 
     public OTEComputer(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
+        useLongPower = true;
         eCertainMode = 5;
         eCertainStatus = -128; // no-brain value
         eAvailableData = 0;
@@ -193,6 +193,7 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
 
     public OTEComputer(String aName) {
         super(aName);
+        useLongPower = true;
         eCertainMode = 5;
         eCertainStatus = -128; // no-brain value
         eAvailableData = 0;
@@ -204,6 +205,7 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
     public void saveNBTData(NBTTagCompound aNBT) {
         super.saveNBTData(aNBT);
         aNBT.setDouble("computation", availableData.get());
+        aNBT.setInteger("coolantConsumptionRate", coolantConsumptionRate);
         aNBT.setBoolean("wirelessModeEnabled", wirelessModeEnabled);
     }
 
@@ -213,6 +215,14 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
         if (availableData != null) {
             availableData.set(aNBT.getDouble("computation"));
             eAvailableData = (long) availableData.get();
+        }
+        coolantConsumptionRate = aNBT.getInteger("coolantConsumptionRate");
+        // 旧档没有保存本轮的冷却液需求和长整型功率, 重新计算这一轮.
+        if (mMaxProgresstime > 0 && !aNBT.hasKey("coolantConsumptionRate")) {
+            mProgresstime = 0;
+            mMaxProgresstime = 0;
+            eAvailableData = 0;
+            if (availableData != null) availableData.set(0);
         }
         if (aNBT.hasKey("wirelessModeEnabled")) {
             wirelessModeEnabled = aNBT.getBoolean("wirelessModeEnabled");
@@ -248,9 +258,8 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
         if (overclock.getStatus(true).isOk && overvolt.getStatus(true).isOk) {
             float eut = Math.max(V[6], V[7] * (float) overClockRatio * (float) overVoltageRatio);
             if (eut < Integer.MAX_VALUE - 7) {
-                mEUt = -(int) eut;
+                setPowerFlow(-(long) eut);
             } else {
-                mEUt = -(int) V[7];
                 return CheckRecipeResultRegistry.POWER_OVERFLOW;
             }
             short thingsActive = 0;
@@ -280,7 +289,6 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
                 if (!tryConsumeFluid(true)) {
                     return SimpleCheckRecipeResult.ofFailure("ote.computer.noliquid");
                 }
-                hasInsufficientCoolant = false;
                 thingsActive += eOutputData.size();
                 eAmpereFlow = 1 + (thingsActive >> 2);
                 mMaxProgresstime = 20;
@@ -289,32 +297,34 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
                 return SimpleCheckRecipeResult.ofSuccess("computing");
             } else {
                 eAvailableData = 0;
-                mEUt = -(int) V[7];
+                setPowerFlow(-V[7]);
                 eAmpereFlow = 1;
                 mMaxProgresstime = 20;
                 mEfficiencyIncrease = 10000;
                 coolantConsumptionRate = 0;
-                hasInsufficientCoolant = false;
                 availableData.set(eAvailableData);
                 return SimpleCheckRecipeResult.ofSuccess("no_computing");
             }
         }
-        if (hasInsufficientCoolant) return SimpleCheckRecipeResult.ofFailure("ote.computer.noliquid");
         return SimpleCheckRecipeResult.ofFailure("no_computing");
     }
 
     @Override
     public boolean onRunningTick(ItemStack aStack) {
+        if (coolantConsumptionRate <= 0) return super.onRunningTick(aStack);
         startRecipeProcessing();
-        if (!tryConsumeFluid(true)) {
-            hasInsufficientCoolant = true;
+        try {
+            if (tryConsumeFluid(true)) {
+                if (!super.onRunningTick(aStack)) return false;
+                if (tryConsumeFluid(false)) return true;
+            }
+            stopMachine(
+                ShutDownReasonRegistry
+                    .outOfFluid(new FluidStack(Materials.SuperCoolant.mFluid, coolantConsumptionRate)));
+            return false;
+        } finally {
             endRecipeProcessing();
-            return true;
         }
-        tryConsumeFluid(false);
-        hasInsufficientCoolant = false;
-        endRecipeProcessing();
-        return true;
     }
 
     @Override
@@ -329,6 +339,7 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
     public void stopMachine(@Nonnull ShutDownReason reason) {
         super.stopMachine(reason);
         eAvailableData = 0;
+        if (availableData != null) availableData.set(0);
         for (OTEHatchRack rack : validMTEList(eRacks)) {
             rack.getBaseMetaTileEntity()
                 .setActive(false);
@@ -336,7 +347,6 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
 
         // 重置冷却液消耗率
         coolantConsumptionRate = 0;
-        hasInsufficientCoolant = false;
     }
 
     // ===================== Structure =====================
@@ -662,6 +672,8 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
     @Override
     protected void afterRecipeCheckFailed() {
         super.afterRecipeCheckFailed();
+        setPowerFlow(0);
+        coolantConsumptionRate = 0;
         // 确保检查失败时完全清空输出数据
         eAvailableData = 0;
         if (availableData != null) {

@@ -250,6 +250,7 @@ public final class MusicJsonCodec implements MusicCodec {
                         integer("id"),
                         optional("name", ""),
                         optional("locked", false),
+                        optional("solo", false),
                         integer("volume", 100),
                         integer("panning", 100));
                     break;

@@ -16,8 +16,8 @@ public abstract class GTStoneTypeOTHMixin {
 
     @Inject(method = "contains", at = @At("HEAD"), cancellable = true, remap = false)
     private void oth$antiStoneCountsAsMoon(Block block, int meta, CallbackInfoReturnable<Boolean> cir) {
-        final Block antiStone = AntimoniaBlocks.antimoniaBlockStone;
-        if (antiStone == null || block != antiStone) {
+        final Block antiStone = AntimoniaBlocks.blockAntimonias;
+        if (antiStone == null || block != antiStone || meta != AntimoniaBlocks.STONE) {
             return;
         }
         if ((StoneType) (Object) this != StoneType.Moon) {

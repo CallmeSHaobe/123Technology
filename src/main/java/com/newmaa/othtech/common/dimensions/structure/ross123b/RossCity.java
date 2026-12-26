@@ -489,7 +489,7 @@ public final class RossCity {
                     && RossTerrain.hasLclShore(stamper.seed, column.waterLevel, worldX, worldZ);
                 if (beach) {
                     for (int y = Math.max(BASEMENT_BOTTOM, height - 3); y <= height; y++) {
-                        stamper.put(worldX, y, worldZ, AntimoniaBlocks.antimoniaBlockSand, 0);
+                        stamper.put(worldX, y, worldZ, AntimoniaBlocks.blockAntimonias, AntimoniaBlocks.SAND);
                     }
                 } else {
                     stamper.put(worldX, height - 1, worldZ, terrain.soil, terrain.soilMeta);

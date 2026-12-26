@@ -141,15 +141,16 @@ final class NbsReader {
         List<MusicLayer> layers = new ArrayList<>();
         boolean layerSection = input.hasRemaining();
         for (int i = 0; i < height; i++) {
-            layers.add(
-                layerSection
-                    ? new MusicLayer(
-                        i,
-                        text(),
-                        v >= 4 && flag(),
-                        level("volume", 100),
-                        v >= 2 ? level("layer panning", 200) : 100)
-                    : new MusicLayer(i, "", false, 100, 100));
+            if (!layerSection) {
+                layers.add(new MusicLayer(i, "", false, 100, 100));
+                continue;
+            }
+            String name = text();
+            int state = v >= 4 ? u8() : 0;
+            require(state <= 2, "Invalid NBS layer state " + state + " on layer " + i);
+            int volume = level("volume", 100);
+            int panning = v >= 2 ? level("layer panning", 200) : 100;
+            layers.add(new MusicLayer(i, name, state == 1, state == 2, volume, panning));
         }
         List<MusicInstrument> instruments = new ArrayList<>();
         int count = input.hasRemaining() ? u8() : 0;

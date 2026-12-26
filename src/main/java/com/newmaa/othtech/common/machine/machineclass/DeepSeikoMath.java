@@ -73,8 +73,6 @@ public final class DeepSeikoMath {
     public static final float BEC_POINTS_PER_TICK = 21340f; // 19400 × 1.1
     /** 终极后：基础推进（点/tick） */
     public static final float BEC_POINTS_PER_TICK_ULT = 500000f;
-    /** 单件硬下限（秒）：任何加成也突破不了 */
-    public static final float BEC_MIN_SECONDS = 1.0f;
     /** 单件 tick 下限：未终极 20 tick（1 秒）；终极解锁后 4 tick（0.2 秒） */
     public static final int BEC_MIN_TICKS = 20;
     public static final int BEC_MIN_TICKS_ULT = 4;
@@ -85,18 +83,18 @@ public final class DeepSeikoMath {
 
     public static int becDurationTicks(long points, int parallel, boolean ultimate, int timeLevel, int stabLevel,
         float cardMult) {
-        float base = ultimate ? BEC_POINTS_PER_TICK_ULT : BEC_POINTS_PER_TICK;
-        float perTick = base * ringSpeedFactor(timeLevel) * ringStabSpeedFactor(stabLevel) * Math.max(1f, cardMult);
-        float floorSec = Math.max(0.1f, BEC_MIN_SECONDS / Math.max(1f, cardMult));
-        float singleSec = Math.max(floorSec, (float) points / perTick / 20f);
+        int minTicks = ultimate ? BEC_MIN_TICKS_ULT : BEC_MIN_TICKS;
+        double perTick = becPointsPerTick(ultimate, timeLevel, stabLevel, cardMult);
+        // 算力卡可降低批量计时的单件基准，整批仍受当前升级阶段的下限约束。
+        double floorTicks = Math.max(2.0, minTicks / (double) Math.max(1f, cardMult));
+        double singleTicks = Math.max(floorTicks, points / perTick);
         double alpha = ultimate ? BEC_ALPHA_ULT : BEC_ALPHA;
         int p = effectiveParallelForTime(parallel);
-        double batchSec = singleSec * Math.pow(p, 1.0 - alpha);
-        int minTicks = ultimate ? BEC_MIN_TICKS_ULT : BEC_MIN_TICKS;
-        return Math.max(minTicks, (int) Math.ceil(batchSec * 20.0));
+        double batchTicks = singleTicks * Math.pow(p, 1.0 - alpha);
+        return Math.max(minTicks, (int) Math.ceil(batchTicks));
     }
 
-    /** GUI 用：当前 BEC 推进（点/tick） */
+    /** 当前 BEC 推进（点/tick） */
     public static float becPointsPerTick(boolean ultimate, int timeLevel, int stabLevel, float cardMult) {
         float base = ultimate ? BEC_POINTS_PER_TICK_ULT : BEC_POINTS_PER_TICK;
         return base * ringSpeedFactor(timeLevel) * ringStabSpeedFactor(stabLevel) * Math.max(1f, cardMult);

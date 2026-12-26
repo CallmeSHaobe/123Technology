@@ -58,7 +58,6 @@ import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTUtility;
 import gregtech.api.util.MultiblockTooltipBuilder;
 import gregtech.api.util.OverclockCalculator;
-import gregtech.api.util.ParallelHelper;
 import mcp.mobius.waila.api.IWailaConfigHandler;
 import mcp.mobius.waila.api.IWailaDataAccessor;
 
@@ -81,10 +80,12 @@ public class OTEMegaNQFuelFactory extends OTHTTMultiMachineBaseEM implements ICo
 
     public OTEMegaNQFuelFactory(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
+        useLongPower = true;
     }
 
     public OTEMegaNQFuelFactory(String aName) {
         super(aName);
+        useLongPower = true;
     }
 
     // ===================== NBT =====================
@@ -153,6 +154,10 @@ public class OTEMegaNQFuelFactory extends OTHTTMultiMachineBaseEM implements ICo
         return true;
     }
 
+    private int getCoilOverclockLimit() {
+        return tier == 4 ? 123 : Math.max(0, tier);
+    }
+
     // ===================== Processing Logic =====================
 
     @Override
@@ -161,24 +166,8 @@ public class OTEMegaNQFuelFactory extends OTHTTMultiMachineBaseEM implements ICo
 
             @NotNull
             @Override
-            protected ParallelHelper createParallelHelper(@NotNull GTRecipe recipe) {
-                return super.createParallelHelper(recipe).setConsumption(!mRunningOnLoad);
-            }
-
-            @NotNull
-            @Override
-            public CheckRecipeResult process() {
-                CheckRecipeResult result = super.process();
-                // 读档时那一轮只验算不消耗，判完必须清标记，否则之后永远不消耗输入
-                if (mRunningOnLoad) mRunningOnLoad = false;
-                return result;
-            }
-
-            @NotNull
-            @Override
             protected OverclockCalculator createOverclockCalculator(@NotNull GTRecipe recipe) {
-                int overclockAmount = tier;
-                return super.createOverclockCalculator(recipe).setMaxOverclocks(overclockAmount);
+                return super.createOverclockCalculator(recipe).setMaxOverclocks(getCoilOverclockLimit());
             }
 
             @NotNull
@@ -187,7 +176,6 @@ public class OTEMegaNQFuelFactory extends OTHTTMultiMachineBaseEM implements ICo
                 if (recipe.mSpecialValue > tier) {
                     return CheckRecipeResultRegistry.insufficientMachineTier(recipe.mSpecialValue);
                 }
-                lEUt = processingLogic.getCalculatedEut() * processingLogic.getCurrentParallels();
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
 
@@ -373,10 +361,9 @@ public class OTEMegaNQFuelFactory extends OTHTTMultiMachineBaseEM implements ICo
         final IGregTechTileEntity tileEntity = getBaseMetaTileEntity();
         if (tileEntity != null) {
             String Mode = GTUtility.formatShortenedLong(mode);
-            String OC = GTUtility.formatShortenedLong(this.tier);
             tag.setString("Tier", Mode);
-            tag.setString("OC", OC);
-            tag.setString("Parallel", String.valueOf(maxParallel));
+            tag.setString("OC", Integer.toString(getCoilOverclockLimit()));
+            tag.setString("Parallel", String.valueOf(getParallel()));
         }
     }
 
@@ -439,7 +426,7 @@ public class OTEMegaNQFuelFactory extends OTHTTMultiMachineBaseEM implements ICo
             return 64;
         }
         if (this.tier == 4) {
-            return 256;
+            return 1919810;
         }
         return 0;
     }

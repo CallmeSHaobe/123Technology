@@ -65,8 +65,6 @@ public class OTEFoodGenerator extends OTHTTMultiMachineBaseEM implements IConstr
 
     public int casingTier = 1;
 
-    private long tStored;
-
     private HeatingCoilLevel coilLevel;
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
@@ -88,10 +86,12 @@ public class OTEFoodGenerator extends OTHTTMultiMachineBaseEM implements IConstr
 
     public OTEFoodGenerator(int aID, String aName, String aNameRegional) {
         super(aID, aName, aNameRegional);
+        useLongPower = true;
     }
 
     public OTEFoodGenerator(String aName) {
         super(aName);
+        useLongPower = true;
     }
 
     // ===================== NBT =====================
@@ -171,53 +171,30 @@ public class OTEFoodGenerator extends OTHTTMultiMachineBaseEM implements IConstr
 
     @Override
     public @NotNull CheckRecipeResult checkProcessing_EM() {
-        List<ItemStack> inputStacks = getStoredInputs();
-
-        if (inputStacks == null || inputStacks.isEmpty()) {
-            return CheckRecipeResultRegistry.NO_RECIPE;
-        }
-
-        for (int i = 0; i < inputStacks.size(); i++) {
-            ItemStack itemStack = inputStacks.get(i);
-
-            if (itemStack == null || itemStack.stackSize <= 0) {
-                inputStacks.set(i, null);
-                continue;
-            }
-
+        setPowerFlow(0);
+        for (ItemStack itemStack : getStoredInputs()) {
+            if (itemStack == null || itemStack.stackSize <= 0) continue;
             FoodValues foodValues = FoodValues.get(itemStack);
-            if (foodValues == null) {
-                continue;
-            }
+            if (foodValues == null || foodValues.hunger <= 0) continue;
 
+            int count = Math.min(itemStack.stackSize, getMaxParallelRecipes());
             valveFood = (int) Math.min(Math.pow(foodValues.hunger, 2), Integer.MAX_VALUE);
+            long generatedEU = (long) valveFood * getCoilTier() * count * casingTier * 2;
+            if (generatedEU <= 0) continue;
 
-            long generatedEU = (long) ((long) valveFood * getCoilTier() * itemStack.stackSize * casingTier * 2);
-            mEUt = (int) Math.min(generatedEU, Integer.MAX_VALUE);
-            itemStack.stackSize = 0;
-            inputStacks.set(i, null);
-
+            setPowerFlow(Math.min(generatedEU, Integer.MAX_VALUE));
+            itemStack.stackSize -= count;
             updateSlots();
-
-            break;
+            mEfficiency = 10000;
+            mMaxProgresstime = 1;
+            return CheckRecipeResultRegistry.GENERATING;
         }
-
-        inputStacks.removeIf(item -> item == null || item.stackSize <= 0);
-
-        if (mEUt == 0) {
-            return CheckRecipeResultRegistry.NO_RECIPE;
-        }
-
-        tStored = mEUt;
-        mEfficiency = 10000;
-        mMaxProgresstime = 1;
-        updateSlots();
-
-        return CheckRecipeResultRegistry.GENERATING;
+        return CheckRecipeResultRegistry.NO_RECIPE;
     }
 
     @Override
     public boolean onRunningTick(ItemStack stack) {
+        long tStored = getPowerFlow();
         if (tStored > 0) {
             // push eu to dynamo
             for (MTEHatchDynamo eDynamo : super.mDynamoHatches) {
@@ -423,7 +400,7 @@ public class OTEFoodGenerator extends OTHTTMultiMachineBaseEM implements IConstr
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
         final IGregTechTileEntity tileEntity = getBaseMetaTileEntity();
         if (tileEntity != null) {
-            String bonus = GTUtility.formatShortenedLong(mEUt);
+            String bonus = GTUtility.formatShortenedLong(mMaxProgresstime > 0 ? getPowerFlow() : 0);
             tag.setString("bonus", bonus);
         }
     }

@@ -9,6 +9,11 @@ on:
 
 jobs:
   build-and-test:
+    permissions:
+      actions: read
+      contents: read
+      pull-requests: write
+      statuses: write
     uses: GTNewHorizons/GTNH-Actions-Workflows/.github/workflows/build-and-test.yml@master
     with:
       timeout: 180

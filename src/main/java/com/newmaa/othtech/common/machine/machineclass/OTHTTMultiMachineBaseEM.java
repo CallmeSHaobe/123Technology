@@ -11,6 +11,8 @@ import com.newmaa.othtech.Config;
 import com.newmaa.othtech.common.machine.gui.OTHGuiBranding;
 
 import gregtech.api.interfaces.ISecondaryDescribable;
+import gregtech.api.logic.ProcessingLogic;
+import gregtech.api.metatileentity.implementations.MTEHatchEnergyDebug;
 import gregtech.common.pollution.Pollution;
 import tectech.TecTech;
 import tectech.thing.metaTileEntity.multi.base.TTMultiblockBase;
@@ -23,6 +25,14 @@ public abstract class OTHTTMultiMachineBaseEM extends TTMultiblockBase implement
 
     public OTHTTMultiMachineBaseEM(String aName) {
         super(aName);
+    }
+
+    @Override
+    protected void setProcessingLogicPower(ProcessingLogic logic) {
+        // TT 的通用加仓路径直接写入 mEnergyHatches, 不会设置 GT 判断单仓 1A 限制用的标记.
+        debugEnergyPresent = mEnergyHatches.stream()
+            .anyMatch(MTEHatchEnergyDebug.class::isInstance);
+        super.setProcessingLogicPower(logic);
     }
 
     @Override
