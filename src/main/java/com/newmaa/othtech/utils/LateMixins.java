@@ -79,10 +79,7 @@ public class LateMixins implements ILateMixinLoader {
             .getSide() == Side.CLIENT) {
             mixins.add("IC2ChaosLocaleMixin");
         }
-        if (loadedMods.contains("Thaumcraft") && FMLCommonHandler.instance()
-            .getSide() == Side.CLIENT) {
-            mixins.add("VoidNexusResearchPaginationMixin");
-        }
+        if (loadedMods.contains("Thaumcraft")) mixins.add("VoidNexusResearchNotesMixin");
         if (loadedMods.contains(BLOCK_RENDERER_MODID) && FMLCommonHandler.instance()
             .getSide() == Side.CLIENT) {
             mixins.add("VoidNexusStructureScanMixin");

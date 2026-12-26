@@ -73,6 +73,9 @@ val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTa
         include("resource/ScoreManifest.java", "resource/ScoreCache.java", "session/**")
     })
     source("src/main/java/com/newmaa/othtech/common/machine/machineclass/blacksun/BlackSunMath.java")
+    source("src/main/java/com/newmaa/othtech/common/machine/single/WarpGeneratorCycle.java")
+    source("src/main/java/com/newmaa/othtech/common/machine/single/WarpTaintArea.java")
+    source("src/regression/warp/WarpGeneratorCheck.java")
     source("src/main/java/com/newmaa/othtech/client/effects/BlackSunAnimation.java")
     source("src/main/java/com/newmaa/othtech/client/StartupShaderReload.java")
     source("src/main/java/com/newmaa/othtech/common/dimensions/antimonia/farlands/AntimoniaFarLands.java")
@@ -221,8 +224,41 @@ val blackSunCheck = tasks.register<JavaExec>("blackSunCheck") {
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.machine.machineclass.blacksun.BlackSunCheck")
 }
+val warpGeneratorCheck = tasks.register<JavaExec>("warpGeneratorCheck") {
+    group = "verification"
+    description = "Check Warp selection, generator cycles, overload and taint coverage."
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.machine.single.WarpGeneratorCheck")
+}
 // Only this forked JVM shadows the GT parent. Keep the fixture outside all mod source sets.
 val blackSunNbtClasspath = sourceSets.main.get().let { it.output.classesDirs + it.compileClasspath }
+val compileNuclearBlastCheck = tasks.register<JavaCompile>("compileNuclearBlastCheck") {
+    source("src/regression/nuclear/NuclearBlastCheck.java")
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("nuclearBlastCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+val nuclearBlastCheck = tasks.register<JavaExec>("nuclearBlastCheck") {
+    group = "verification"
+    description = "Check nuclear fuel recovery, blast attenuation and the six battery subtypes without starting Forge."
+    classpath = files(compileNuclearBlastCheck) + blackSunNbtClasspath
+    mainClass.set("com.newmaa.othtech.common.item.itemMisc.NuclearBlastCheck")
+}
+val compileEndOfReincarnationCheck = tasks.register<JavaCompile>("compileEndOfReincarnationCheck") {
+    source(fileTree("src/regression/voidnexus") { include("**/*.java") })
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("endOfReincarnationCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+val endOfReincarnationCheck = tasks.register<JavaExec>("endOfReincarnationCheck") {
+    group = "verification"
+    description = "Check the final matrix contract and the free manifestation batch without starting Forge."
+    classpath = files(compileEndOfReincarnationCheck) + blackSunNbtClasspath
+    mainClass.set("EndOfReincarnationCheck")
+}
 val compileBlackSunNbtCheck = tasks.register<JavaCompile>("compileBlackSunNbtCheck") {
     source(fileTree("src/regression/blacksun/nbt") { include("**/*.java") })
     // This fixture is plain Java 8. Do not discover Jabel without the main compiler's plugin dependencies.
@@ -332,6 +368,7 @@ tasks.named("check") {
     dependsOn("musicSynthCheck")
     dependsOn(musicCodecCheck, musicApiCheck)
     dependsOn(blackSunCheck)
+    dependsOn(nuclearBlastCheck, warpGeneratorCheck, endOfReincarnationCheck)
     dependsOn(solarBlockCheck)
     dependsOn(compileSolarRegistryCheck)
     dependsOn(northTransitCheck, dogmaTransitCheck, rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,

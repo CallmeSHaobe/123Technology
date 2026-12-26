@@ -27,6 +27,7 @@ import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.oredict.OreDictionary;
 
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.common.compat.thaumcraft.ThaumcraftResearchCompat;
 import com.newmaa.othtech.common.compat.thaumcraft.VoidNexusFuelProfiles;
 import com.newmaa.othtech.common.materials.AbstractSanctumContent;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
@@ -519,6 +520,8 @@ public class RecipesAbstractSanctum implements IRecipePool {
     }
 
     private void addInfusionRecipe(InfusionRecipe source) {
+        // The automated copy cannot verify the player's forbidden research.
+        if (ThaumcraftResearchCompat.WARP_GENERATOR_RESEARCH.equals(source.getResearch())) return;
         ItemStack centerInput = source.getRecipeInput();
         if (centerInput == null || centerInput.getItem() == null) return;
         Object rawOutput = source.getRecipeOutput(centerInput);

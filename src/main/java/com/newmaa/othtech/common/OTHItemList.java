@@ -130,6 +130,13 @@ public enum OTHItemList {
     ManifestedPsionics,
     /** 可放入主机输入总线的灵能稳定器 */
     PsionicStabilizer,
+    TrueEndOfReincarnation,
+    NuclearBlastBatteryEV,
+    NuclearBlastBatteryIV,
+    NuclearBlastBatteryLuV,
+    NuclearBlastBatteryZPM,
+    NuclearBlastBatteryUV,
+    NuclearBlastBatteryUHV,
     /** 可从矩阵取出或存入的虚境势能 */
     VoidPotential,
     PsychicWrappedCasing,
@@ -207,6 +214,8 @@ public enum OTHItemList {
     PlaceholderProof,
     LargeQuHub, //
     VoidNexusMatrix,
+    NuclearBlastGenerator,
+    WarpGenerator,
     PsionicManifestationModule,
     VoidNexusEssentiaBus,
     LargeEssentiaGenerator,

@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoCasingMeta;
+import com.newmaa.othtech.common.item.itemMisc.ItemTrueEndOfReincarnation;
 import com.newmaa.othtech.common.recipemap.formatter.MISASpecialValueFormatter;
 import com.newmaa.othtech.common.recipemap.formatter.VoidNexusHeatFormatter;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.AbstractSanctumFrontend;
@@ -249,7 +250,18 @@ public class Recipemaps {
         .dontUseProgressBar()
         .addSpecialTexture(59, 20, 58, 42, GGUITextures.PICTURE_NAQUADAH_REACTOR)
         .build();
-    public static final RecipeMap<RecipeMapBackend> VOID_NEXUS = RecipeMapBuilder.of("otht.recipe.void_nexus")
+    public static final RecipeMap<RecipeMapBackend> VOID_NEXUS = RecipeMapBuilder
+        .<RecipeMapBackend>of("otht.recipe.void_nexus", properties -> new RecipeMapBackend(properties) {
+
+            @Override
+            public boolean containsInput(ItemStack item) {
+                // Standard GT input buses filter automation through this map, including fuels without a heat entry.
+                if (item == null) return false;
+                if (item.getItem() instanceof ItemTrueEndOfReincarnation)
+                    return ItemTrueEndOfReincarnation.isFuel(item);
+                return super.containsInput(item);
+            }
+        })
         .maxIO(1, 0, 0, 0)
         .minInputs(1, 0)
         .dontUseProgressBar()

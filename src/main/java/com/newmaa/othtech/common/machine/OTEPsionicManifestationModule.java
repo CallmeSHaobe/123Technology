@@ -30,6 +30,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureDefinition;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.compat.thaumcraft.VoidNexusUpgrade;
+import com.newmaa.othtech.common.item.itemMisc.ItemTrueEndOfReincarnation.Contract;
 import com.newmaa.othtech.common.machine.gui.OTEPsionicManifestationModuleGui;
 import com.newmaa.othtech.common.machine.machineclass.OTHTTMultiMachineBaseEM;
 import com.newmaa.othtech.common.machine.machineclass.voidnexus.PsionicOutputQueue;
@@ -94,6 +95,8 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
     private int lastOverclockDivisor = 2;
     private final PsionicOutputQueue pendingOutputs = new PsionicOutputQueue();
     private boolean recipePreflight;
+    private boolean checkingFinalRound;
+    private boolean finalRoundBatch;
 
     public OTEPsionicManifestationModule(int id, String name, String regionalName) {
         super(id, name, regionalName);
@@ -209,6 +212,26 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
         // TT restores paid progress and outputs from NBT before the matrix has scanned its structure.
         // Returning false pauses the in-flight recipe without charging EU or clearing those outputs.
         if (!isConnected()) return false;
+        if (isFinalRoundActive()) {
+            // Finish a previously paid batch once before switching recipes. Do not draw from the EU buffer.
+            if (!finalRoundBatch) {
+                lEUt = 0;
+                mEUt = 0;
+                mProgresstime = mMaxProgresstime - 1;
+            }
+            return true;
+        }
+        if (finalRoundBatch) {
+            // The contract ended between scheduling and delivery. Leave completed, queued output intact.
+            finalRoundBatch = false;
+            mOutputItems = null;
+            mMaxProgresstime = 0;
+            mProgresstime = 0;
+            lastParallel = 0;
+            scheduleRecipeCheckImmediate();
+            markDirty();
+            return false;
+        }
         long usage = Math.max(0L, -lEUt);
         if (usage <= 0L) return true;
         return drainEnergyInput(usage, 1L);
@@ -355,7 +378,56 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
         }.setMaxParallelSupplier(this::getParallelLimit);
     }
 
+    // ===================== End of Reincarnation =====================
+
+    public boolean isFinalRoundActive() {
+        return isConnected() && host.isFinalRoundRunning() && host.isUpgradeActive(VoidNexusUpgrade.PSIONIC_HARMONY);
+    }
+
+    @Override
+    protected boolean shouldCheckRecipeThisTick(long tick) {
+        return super.shouldCheckRecipeThisTick(tick) || (pendingOutputs.isEmpty() && isFinalRoundActive());
+    }
+
+    // This recipe has no inputs. In particular, an offline ME input bus must not abort its commit.
+    @Override
+    public void startRecipeProcessing() {
+        checkingFinalRound = isFinalRoundActive();
+        if (!checkingFinalRound) super.startRecipeProcessing();
+    }
+
+    @Override
+    public void endRecipeProcessing() {
+        if (!checkingFinalRound) super.endRecipeProcessing();
+        checkingFinalRound = false;
+    }
+
+    private CheckRecipeResult beginFinalRoundBatch() {
+        ItemStack ingots = Contract.moduleOutput();
+        if (ingots == null) return CheckRecipeResultRegistry.NO_RECIPE;
+        finalRoundBatch = true;
+        lastOverclockSteps = 0;
+        lastOverclockDivisor = 2;
+        lastParallel = Contract.MODULE_PARALLEL;
+        mEfficiency = 10_000;
+        mEfficiencyIncrease = 10_000;
+        mMaxProgresstime = Contract.MODULE_TICKS;
+        mOutputItems = new ItemStack[] { ingots };
+        mOutputFluids = null;
+        lEUt = Contract.MODULE_EUT;
+        mEUt = Contract.MODULE_EUT;
+        return CheckRecipeResultRegistry.SUCCESSFUL;
+    }
+
+    // ===================== Processing Logic =====================
+
+    @Override
+    public int getMaxParallelRecipes() {
+        return isFinalRoundActive() ? Contract.MODULE_PARALLEL : super.getMaxParallelRecipes();
+    }
+
     public int getParallelLimit() {
+        if (isFinalRoundActive()) return Contract.MODULE_PARALLEL;
         if (!isConnected() || !host.isUpgradeActive(VoidNexusUpgrade.TOOL_CONTRACT)) return 1;
         long parallel = host.getGeneratedPower() / GTUtility.mulSafe(GTValues.V[VoltageIndex.MAX], 100L);
         return (int) Math.min(Integer.MAX_VALUE, Math.max(0L, parallel) + 4L);
@@ -363,9 +435,14 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
 
     @Override
     public @NotNull CheckRecipeResult checkProcessing_EM() {
+        if (finalRoundBatch) {
+            finalRoundBatch = false;
+            lastParallel = 0;
+        }
         if (!pendingOutputs.isEmpty()) return CheckRecipeResultRegistry.ITEM_OUTPUT_FULL;
         if (!isConnected()) return MODULE_NOT_CONNECTED;
         clearPendingOverclock();
+        if (isFinalRoundActive()) return beginFinalRoundBatch();
         CheckRecipeResult result = postCheckRecipe(runRecipeCheck(true), processingLogic);
         if (!result.wasSuccessful()) {
             clearPendingOverclock();
@@ -516,6 +593,7 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
     @Override
     public void saveNBTData(NBTTagCompound tag) {
         super.saveNBTData(tag);
+        tag.setBoolean("psionicFinalRoundBatch", finalRoundBatch);
         tag.setInteger("psionicLastOverclockSteps", lastOverclockSteps);
         tag.setInteger("psionicLastOverclockDivisor", lastOverclockDivisor);
         pendingOutputs.writeToNBT(tag);
@@ -530,6 +608,7 @@ public class OTEPsionicManifestationModule extends OTHTTMultiMachineBaseEM
     @Override
     public void loadNBTData(NBTTagCompound tag) {
         super.loadNBTData(tag);
+        finalRoundBatch = tag.getBoolean("psionicFinalRoundBatch");
         lastOverclockSteps = Math.max(0, tag.getInteger("psionicLastOverclockSteps"));
         lastOverclockDivisor = tag.hasKey("psionicLastOverclockDivisor")
             ? Math.max(2, tag.getInteger("psionicLastOverclockDivisor"))
