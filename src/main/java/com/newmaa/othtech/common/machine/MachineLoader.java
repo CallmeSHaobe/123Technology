@@ -378,20 +378,34 @@ public class MachineLoader {
 
         OTHItemList.WirelessCharger
             .set(new OTEWirelessCharger(IDs + 91, "OTEWirelessCharger", translateToLocal("ote.tn.wlc")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.WirelessCharger.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         for (HyperologyTier tier : HyperologyTier.values()) {
             tier.item.set(new OTESmallHyperologyReactor(tier));
+            AnimatedTooltipHandler.addItemTooltip(tier.item.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
         }
+
         OTHItemList.GiantInputHatch.set(new OTEGiantInputHatch(IDs + 100));
         OTHItemList.LargeHyperologyReactor
             .set(new OTELargeHyperologyReactor(IDs + 99, "LargeHyperologyReactor", translateToLocal("ote.tn.lhr")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.LargeHyperologyReactor.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+
         OTHItemList.NuclearBlastGenerator
             .set(new OTENuclearBlastGenerator(23700, "OTENuclearBlastGenerator", translateToLocal("ote.tn.nbg")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.NuclearBlastGenerator.get(1),
+            AuthorAnimation.getTooltipSupplierNormal("§z§l§bNMC终焉的神秘使 - 0g123451"));
+
         if (Mods.Thaumcraft.isModLoaded()) {
             OTHItemList.WarpGenerator
                 .set(new OTEWarpGenerator(23701, "OTEWarpGenerator", translateToLocal("ote.tn.wg")));
         }
-        addExternalMachineCredits();
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.WarpGenerator.get(1),
+            AuthorAnimation.getTooltipSupplierNormal("§z§l§bNMC终焉的神秘使 - 0g123451"));
+
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.GiantInputHatch.get(1),
             AnimatedTooltipHandler.translatedAnimatedText(
@@ -407,10 +421,7 @@ public class MachineLoader {
                 "§d"));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.GiantInputHatch.get(1),
-            AnimatedTooltipHandler.translatedText("ote.tm.giant_input_hatch.2"));
-        AnimatedTooltipHandler.addItemTooltip(
-            OTHItemList.GiantInputHatch.get(1),
-            AnimatedTooltipHandler.translatedText("ote.tm.giant_input_hatch.3"));
+            AuthorAnimation.getTooltipSupplierNormal("§bLokisidus"));
         addExternalMachineCredits();
 
     }
@@ -418,6 +429,7 @@ public class MachineLoader {
     private static void addExternalMachineCredits() {
         // These registrations reuse upstream classes, so brand only our own item stacks.
         addMachineCredits(
+            OTHItemList.GiantInputHatch,
             OTHItemList.inf_WirelessHatch,
             OTHItemList.LargeSteamHatch,
             OTHItemList.legendary_WirelessHatch,
