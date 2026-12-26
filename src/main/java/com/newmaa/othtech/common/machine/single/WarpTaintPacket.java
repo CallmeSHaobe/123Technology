@@ -68,25 +68,29 @@ public final class WarpTaintPacket implements IMessage {
 
         @Override
         public IMessage onMessage(WarpTaintPacket packet, MessageContext ctx) {
-            packet.scheduleUpdate();
+            Client.scheduleUpdate(packet);
             return null;
         }
     }
 
+    // Forge registers the packet and handler on both sides. Keep javac's synthetic lambda client-only too.
     @SideOnly(Side.CLIENT)
-    private void scheduleUpdate() {
-        Minecraft client = Minecraft.getMinecraft();
-        client.func_152344_a(() -> {
-            World world = client.theWorld;
-            if (world == null || world.provider.dimensionId != dimension
-                || !world.getChunkProvider()
-                    .chunkExists(chunkX, chunkZ))
-                return;
-            Chunk chunk = world.getChunkFromChunkCoords(chunkX, chunkZ);
-            if (!chunk.isChunkLoaded || !WarpTaintSavedData.paint(chunk, BitSet.valueOf(columns))) return;
-            int x = chunkX << 4;
-            int z = chunkZ << 4;
-            world.markBlockRangeForRenderUpdate(x, 0, z, x + 15, 255, z + 15);
-        });
+    private static final class Client {
+
+        static void scheduleUpdate(WarpTaintPacket packet) {
+            Minecraft client = Minecraft.getMinecraft();
+            client.func_152344_a(() -> {
+                World world = client.theWorld;
+                if (world == null || world.provider.dimensionId != packet.dimension
+                    || !world.getChunkProvider()
+                        .chunkExists(packet.chunkX, packet.chunkZ))
+                    return;
+                Chunk chunk = world.getChunkFromChunkCoords(packet.chunkX, packet.chunkZ);
+                if (!chunk.isChunkLoaded || !WarpTaintSavedData.paint(chunk, BitSet.valueOf(packet.columns))) return;
+                int x = packet.chunkX << 4;
+                int z = packet.chunkZ << 4;
+                world.markBlockRangeForRenderUpdate(x, 0, z, x + 15, 255, z + 15);
+            });
+        }
     }
 }
