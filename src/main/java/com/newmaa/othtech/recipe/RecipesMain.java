@@ -31,6 +31,7 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasingMeta;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
 import com.newmaa.othtech.common.item.ItemLoader;
+import com.newmaa.othtech.common.item.itemMisc.NuclearBlastBatteryTier;
 import com.newmaa.othtech.common.materials.BWLiquids;
 import com.newmaa.othtech.common.materials.BWMaterials;
 import com.newmaa.othtech.common.materials.OTHMaterials;
@@ -122,9 +123,55 @@ public class RecipesMain implements IRecipePool {
             (int) RECIPE_UIV);
     }
 
+    private static void addNuclearBlastGeneratorRecipe() {
+        // Casings.getBlock() throws if an optional block is absent. Resolve the exact warded glass first.
+        ItemStack glass = Thaumcraft.isModLoaded() ? getModItem(Thaumcraft.ID, "blockCosmeticOpaque", 4, 2) : null;
+        if (GTUtility.isStackInvalid(glass)) {
+            OTHTechnology.LOG.warn("Skipping Nuclear Blast Generator: missing Thaumcraft warded glass");
+            return;
+        }
+        Object evCircuit = OrePrefixes.circuit.get(Materials.EV);
+        if (GTOreDictUnificator.getOresImmutable(evCircuit)
+            .stream()
+            .noneMatch(GTUtility::isStackValid)) {
+            OTHTechnology.LOG.warn("Skipping Nuclear Blast Generator: missing {}", evCircuit);
+            return;
+        }
+
+        ItemStack charger = RecipeStacks.exact(1, ItemList.Battery_Charger_4by4_EV);
+        ItemStack coils = RecipeStacks.exact(4, ItemList.EV_Coil);
+        ItemStack chips = RecipeStacks.exact(4, ItemList.Circuit_Chip_PIC);
+        ItemStack lead = GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Lead, 2);
+        ItemStack selector = ItemList.Circuit_Integrated.hasBeenSet() ? GTUtility.getIntegratedCircuit(23) : null;
+        ItemStack controller = RecipeStacks.exact(1, OTHItemList.NuclearBlastGenerator);
+        FluidStack solder = Materials.SolderingAlloy.getMolten(4 * INGOTS);
+        if (hasNullItem(charger, coils, chips, lead, selector, controller) || !GTUtility.isStackValid(solder)) {
+            OTHTechnology.LOG.warn(
+                "Skipping Nuclear Blast Generator: charger={}, coils={}, PIC={}, lead={}, mode={}, out={}, solder={}",
+                charger,
+                coils,
+                chips,
+                lead,
+                selector,
+                controller,
+                solder);
+            return;
+        }
+
+        GTValues.RA.stdBuilder()
+            .itemInputs(charger, coils, chips, new Object[] { evCircuit, 8 }, lead, glass, selector)
+            .fluidInputs(solder)
+            .itemOutputs(controller)
+            .duration(60 * SECONDS)
+            .eut(RECIPE_EV)
+            .addTo(assemblerRecipes);
+    }
+
     @Override
     public void loadRecipes() {
         addEntanglementModuleRecipes();
+        addNuclearBlastGeneratorRecipe();
+        NuclearBlastBatteryTier.registerRecipes();
 
         Fluid water = FluidRegistry.getFluid(FluidRegistry.WATER.getName());
         Fluid Ewater = FluidRegistry.getFluid(RecipeFluids.registryName(Materials.Grade8PurifiedWater.mFluid));

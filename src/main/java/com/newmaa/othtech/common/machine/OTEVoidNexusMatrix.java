@@ -1,8 +1,10 @@
 package com.newmaa.othtech.common.machine;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.newmaa.othtech.common.compat.thaumcraft.VoidNexusUpgrade.*;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static goodgenerator.loader.Loaders.gravityStabilizationCasing;
 import static goodgenerator.loader.Loaders.magicCasing;
 import static gregtech.api.GregTechAPI.*;
@@ -59,6 +61,9 @@ import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
 import com.newmaa.othtech.common.compat.thaumcraft.VoidNexusFuelProfiles;
 import com.newmaa.othtech.common.compat.thaumcraft.VoidNexusUpgrade;
 import com.newmaa.othtech.common.item.ItemLoader;
+import com.newmaa.othtech.common.item.itemMisc.ItemTrueEndOfReincarnation;
+import com.newmaa.othtech.common.item.itemMisc.ItemTrueEndOfReincarnation.Contract;
+import com.newmaa.othtech.common.item.itemMisc.ItemTrueEndOfReincarnation.ReincarnationSavedData;
 import com.newmaa.othtech.common.machine.gui.OTEVoidNexusMatrixGui;
 import com.newmaa.othtech.common.machine.hatch.OTEEssentiaStockingInputBusME;
 import com.newmaa.othtech.common.machine.machineclass.OTHTTMultiMachineBaseEM;
@@ -70,7 +75,7 @@ import com.newmaa.othtech.common.machine.machineclass.voidnexus.VoidNexusInputBu
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.recipe.RecipesVoidNexusUpgradePreview;
 import com.newmaa.othtech.recipe.RecipesVoidNexusUpgradePreview.UpgradeMaterial;
-import com.newmaa.othtech.utils.OTHLocalization;
+import com.newmaa.othtech.utils.OTHMachineTooltip;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import appeng.api.config.Actionable;
@@ -146,7 +151,6 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     private static final int HORIZONTAL_OFFSET = 133;
     private static final int VERTICAL_OFFSET = 115;
     private static final int DEPTH_OFFSET = 129;
-    private static final int VOID_NEXUS_TOOLTIP_LINES = 31;
     private static final int TAIRITSU_ADVANCED_CASING_META = 10106;
     private static final int METASTABLE_OGANESSON_ADVANCED_CASING_META = 10111;
     private static final String AVARITIA_COSMIC_NEUTRONIUM_MOLTEN_FLUID = "molten.cosmicneutronium";
@@ -185,6 +189,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     private VoidNexusCalculator.Stage stage = VoidNexusCalculator.Stage.UHV;
     private final VoidNexusEssentiaBuffer bufferedEssentia = new VoidNexusEssentiaBuffer();
     private final VoidNexusInputBuffer paidInputs = new VoidNexusInputBuffer();
+    private final Contract finalRound = new Contract();
     private BooleanSupplier pendingRound;
     private boolean stargateCoreVerified;
     private int structureTier;
@@ -295,6 +300,8 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         tag.setBoolean("voidCatalystBlocked", activeCatalystBlocked);
         tag.setBoolean("voidBalanced", activeBalanced);
         tag.setBoolean("voidStarArray", activeStarArray);
+        tag.setInteger("voidFinalRoundDuration", finalRound.duration());
+        tag.setInteger("voidFinalRoundRefillTicks", finalRound.refillTicks());
         tag.setDouble("voidDeviation", lastDeviation);
         tag.setDouble("voidAverageHeat", lastAverageHeat);
         tag.setLong("voidU26Uptime", u26UptimeTicks);
@@ -343,6 +350,9 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         activeCatalystBlocked = tag.getBoolean("voidCatalystBlocked");
         activeBalanced = tag.getBoolean("voidBalanced");
         activeStarArray = tag.getBoolean("voidStarArray");
+        finalRound.restore(
+            Math.min(ReincarnationSavedData.DURATION, tag.getInteger("voidFinalRoundDuration")),
+            tag.getInteger("voidFinalRoundRefillTicks"));
         lastDeviation = Math.max(0.0D, Math.min(1.0D, tag.getDouble("voidDeviation")));
         lastAverageHeat = Math.max(0.0D, tag.getDouble("voidAverageHeat"));
         u26UptimeTicks = tag.getLong("voidU26Uptime");
@@ -364,6 +374,14 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     public void onFirstTick_EM(IGregTechTileEntity base) {
         super.onFirstTick_EM(base);
         ownerUUID = base.getOwnerUuid();
+        if (base.isServerSide()) {
+            long remaining = ReincarnationSavedData.remaining(base);
+            if (remaining > 0L && !finalRound.active()) {
+                // A world save can precede the controller's first chunk save after joining.
+                finalRound.restore((int) remaining, 0);
+                stopRoundBeforeStart();
+            }
+        }
     }
 
     @Override
@@ -375,6 +393,11 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     @Override
     public void onRemoval() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base != null && base.isServerSide()) {
+            if (finalRound.active()) eDismantleBoom = false;
+            ReincarnationSavedData.removed(base);
+        }
         disconnectPsionicModules();
         super.onRemoval();
     }
@@ -440,8 +463,24 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             stopRoundBeforeStart();
             return THEORY_REQUIRED;
         }
+        if (finalRound.active()) {
+            long remaining = ReincarnationSavedData.remaining(getBaseMetaTileEntity());
+            if (remaining <= 0L) return CheckRecipeResultRegistry.NO_FUEL_FOUND;
+            resumeFinalRound(remaining);
+            return CheckRecipeResultRegistry.GENERATING;
+        }
         Map<ItemStack, MTEHatchInputBusME> meSources = new IdentityHashMap<>();
         List<ItemStack> storedInputs = collectRoundItems(meSources);
+        // The special fuel preempts all other inputs, including idle generation, in either input mode.
+        ItemStack contractFuel = finalRound.firstFuel(storedInputs, OTEVoidNexusMatrix::isFinalRoundFuel);
+        if (contractFuel != null) {
+            if (!canUseHostWand(1)) {
+                stopRoundBeforeStart();
+                return WAND_CHARGE_MISSING;
+            }
+            pendingRound = () -> startFinalRound(contractFuel, meSources);
+            return CheckRecipeResultRegistry.GENERATING;
+        }
         refreshStargateCoreState();
 
         ItemStack stabilizerStack = null;
@@ -473,6 +512,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             for (ItemStack stack : storedInputs) {
                 if (stack == null || stack.getItem() == null
                     || stack.stackSize <= 0
+                    || stack.getItem() instanceof ItemTrueEndOfReincarnation
                     || isPsionicStabilizer(stack)
                     || isVoidPotential(stack)
                     || isStarArray(stack)
@@ -556,20 +596,29 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             }
             for (StackConsumption cost : catalystPlan.items) cost.consume();
             paidInputs.finish(catalystPlan.fluids);
-            if (!catalystPlan.items.isEmpty()) {
-                for (MTEHatchInputBus bus : filterValidMTEs(mInputBusses)) {
-                    bus.getBaseMetaTileEntity()
-                        .markDirty();
-                }
-            }
+            if (!catalystPlan.items.isEmpty()) markInputBussesDirty();
             beginRound(result, catalystPlan, nextRound, starArray, idleMode, duration);
             return true;
         };
         return CheckRecipeResultRegistry.GENERATING;
     }
 
+    private void markInputBussesDirty() {
+        for (MTEHatchInputBus bus : filterValidMTEs(mInputBusses)) {
+            bus.getBaseMetaTileEntity()
+                .markDirty();
+        }
+    }
+
+    @Override
+    public void startRecipeProcessing() {
+        if (!finalRound.active()) super.startRecipeProcessing();
+    }
+
     @Override
     public void endRecipeProcessing() {
+        // Resuming a paid contract does not depend on the original ME buses still being online.
+        if (finalRound.active()) return;
         BooleanSupplier commit = pendingRound;
         pendingRound = null;
         super.endRecipeProcessing();
@@ -684,11 +733,81 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         mEfficiency = 10_000;
     }
 
+    // ===================== End of Reincarnation =====================
+
+    private boolean startFinalRound(ItemStack stack, Map<ItemStack, MTEHatchInputBusME> meSources) {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (!mMachine || base == null
+            || !base.isAllowedToWork()
+            || !ReincarnationSavedData.canStart(base)
+            || !isFinalRoundFuel(stack)
+            || !canUseHostWand(1)) return false;
+
+        // After GT closes its read transaction, reserve exactly one real item. A failed ME commit stays in
+        // paidInputs, ahead of fresh offers, so a retry cannot withdraw the same cost again.
+        StackConsumption cost = new StackConsumption(stack, 1);
+        if (!finalRound.start(
+            () -> reserveItems(Collections.singletonList(cost), meSources),
+            () -> ReincarnationSavedData.start(base) ? ReincarnationSavedData.remaining(base) : 0L,
+            cost::consume)) return false;
+        paidInputs.finish(Collections.emptyMap());
+        markInputBussesDirty();
+
+        roundCounter = saturatingAdd(roundCounter, 1L);
+        resumeFinalRound(finalRound.duration());
+        return true;
+    }
+
+    private void resumeFinalRound(long remaining) {
+        stopRoundBeforeStart();
+        lastDeviation = 0.0D;
+        lastAverageHeat = 0.0D;
+        mMaxProgresstime = finalRound.duration();
+        mProgresstime = finalRound.elapsed(remaining);
+        mEfficiency = 10_000;
+    }
+
+    public long getFinalRoundSeconds() {
+        if (!finalRound.active()) return 0L;
+        return (ReincarnationSavedData.remaining(getBaseMetaTileEntity()) + 19L) / 20L;
+    }
+
+    public boolean isFinalRoundRunning() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        return finalRound.active() && mMachine
+            && mMaxProgresstime > 0
+            && base != null
+            && base.isAllowedToWork()
+            && ReincarnationSavedData.remaining(base) > 0L;
+    }
+
+    @Override
+    protected void chargeController_EM(IGregTechTileEntity base) {
+        if (!finalRound.active()) super.chargeController_EM(base);
+    }
+
+    @Override
+    protected void dischargeController_EM(IGregTechTileEntity base) {
+        if (!finalRound.active()) super.dischargeController_EM(base);
+    }
+
+    @Override
+    protected void incrementProgressTime() {
+        if (!finalRound.active()) super.incrementProgressTime();
+        else mProgresstime = finalRound.elapsed(ReincarnationSavedData.remaining(getBaseMetaTileEntity()));
+    }
+
     // ===================== Runtime Ticks and Bonuses =====================
 
     @Override
     public boolean onRunningTick(ItemStack stack) {
         if (getBaseMetaTileEntity() == null || !getBaseMetaTileEntity().isServerSide()) return true;
+
+        if (finalRound.active()) {
+            if (!isFinalRoundRunning()) return false;
+            if (finalRound.tick()) addVirtualPotential(Contract.REFILL_AMOUNT);
+            return true;
+        }
 
         if (!consumeHostWandVisPerTick()) {
             runningTickSeen = false;
@@ -714,6 +833,16 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     @Override
     public void onPostTick(IGregTechTileEntity base, long tick) {
+        if (base.isServerSide() && finalRound.active()
+            && !finalRound.paused()
+            && ReincarnationSavedData.remaining(base) <= 0L) {
+            // Stop before TT can automatically chain a new round on the settlement tick.
+            finalRound.restore(0, 0);
+            stopRoundBeforeStart();
+            mProgresstime = 0;
+            base.disableWorking();
+            markDirty();
+        }
         super.onPostTick(base, tick);
         if (!base.isServerSide()) return;
 
@@ -726,6 +855,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             lastSentRenderActive = renderActive;
             sendRenderDataToClient(this);
         }
+        if (finalRound.active()) return;
         // A newly loaded controller has no validated structure or hatch list until the TT startup scan.
         if (mStartUpCheck >= 0 || !mMachine || structureTier <= 0) return;
         refreshStargateCoreState();
@@ -1131,6 +1261,10 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             : null;
     }
 
+    private static boolean isFinalRoundFuel(ItemStack stack) {
+        return ItemTrueEndOfReincarnation.isFuel(stack) && stack.stackSize > 0;
+    }
+
     private boolean isPsionicStabilizer(ItemStack stack) {
         return stack != null && RoundItems.STABILIZER != null && GTUtility.areStacksEqual(stack, RoundItems.STABILIZER);
     }
@@ -1504,6 +1638,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             return;
         }
         connectPsionicModules();
+        if (finalRound.active()) return;
         long available = getConnectedInputEnergyStoredEU();
         if (available <= 0L || psionicModules.isEmpty()) return;
 
@@ -1563,6 +1698,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
     }
 
     public long getPsionicModulePowerShareEU() {
+        if (finalRound.active()) return 0L;
         long inputPower = ExoticEnergyInputHelper.getTotalEuMulti(getExoticAndNormalEnergyHatchList());
         int modules = 0;
         for (OTEPsionicManifestationModule module : psionicModules) {
@@ -1698,12 +1834,6 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
             if (tile != null) world.setTileEntity(x, y, z, tile);
         }
         setGeneratedBlockMetadata(world, x, y, z, target.meta);
-    }
-
-    @Override
-    public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con"),
-            OTHLocalization.text("ote.vnm.struct.description") };
     }
 
     @Override
@@ -2221,24 +2351,33 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
 
     // ===================== Tooltip =====================
 
+    private static final String STRUCTURE_HINTS = "ote.cm.vnm.";
+    private static final String BUILD_HINT = "ote.vnm.struct.description";
+
+    @Override
+    public String[] getStructureDescription(ItemStack stackSize) {
+        return OTHMachineTooltip.structureDescription("ote.tn.vnm", STRUCTURE_HINTS, BUILD_HINT);
+    }
+
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        MultiblockTooltipBuilder tooltip = new MultiblockTooltipBuilder();
-        tooltip.addMachineType(OTHLocalization.text("ote.tt.vnm"));
-        for (int line = 1; line <= VOID_NEXUS_TOOLTIP_LINES; line++) {
-            tooltip.addInfo(OTHLocalization.text("ote.tm.vnm." + line));
-        }
-        tooltip.addTecTechHatchInfo()
+        final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
+        tt.addMachineType(text("ote.tt.vnm"));
+        OTHMachineTooltip.addInfoLines(tt, "ote.tm.vnm.");
+        tt.addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - Void Nexus Matrix")
-            .addController(OTHLocalization.text("ote.tt.vnm"))
             .beginStructureBlock(266, 233, 266, false)
-            .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
-            .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)
-            .addEnergyHatch(OTHLocalization.text("ote.vnm.struct.module_power"), 1)
-            .addDynamoHatch(OTHLocalization.text("ote.vnm.struct.laser_only"), 1)
+            .addController(text("ote.tn.vnm"));
+        OTHMachineTooltip.addStructureLines(tt, STRUCTURE_HINTS);
+        tt.addStructureInfo(text(BUILD_HINT))
+            .addInputBus(text("ote.cm.vnm.input_bus"), 1)
+            .addInputHatch(text("ote.cm.vnm.input_hatch"), 1)
+            .addOutputBus(text("ote.cm.vnm.output_bus"), 1)
+            .addEnergyHatch(text("ote.vnm.struct.module_power"), 1)
+            .addDynamoHatch(text("ote.cm.vnm.dynamo"), 1)
             .toolTipFinisher();
-        return tooltip;
+        return tt;
     }
 
     // ===================== Textures =====================
@@ -2256,6 +2395,7 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         int z) {
         super.getWailaNBTData(player, tile, tag, world, x, y, z);
         tag.setString("vnPower", GTUtility.formatShortenedLong(activeGeneratedPower));
+        tag.setLong("vnContractSeconds", getFinalRoundSeconds());
         tag.setString("vnStage", stage.name());
         tag.setLong("vnPotential", virtualPotential);
         tag.setDouble("vnDeviation", lastDeviation);
@@ -2273,6 +2413,11 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         IWailaConfigHandler config) {
         super.getWailaBody(itemStack, currentTip, accessor, config);
         NBTTagCompound tag = accessor.getNBTData();
+        if (tag.getLong("vnContractSeconds") > 0L) {
+            currentTip.add(
+                translateToLocal("ote.vnm.gui.contract_seconds") + formatNumber(tag.getLong("vnContractSeconds"))
+                    + " s");
+        }
         currentTip.add(
             translateToLocal("ote.vnm.waila.power") + ": "
                 + EnumChatFormatting.GOLD

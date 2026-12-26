@@ -68,6 +68,12 @@ public class Config {
             "默认屏蔽: AE2 创造ME存储元件/创造ME流体存储元件, 源质元件, ExU2 漆黑之门, 储物抽屉 创造模式取出升级.\n" + "改完需要重新进入世界或重启游戏(池子是启动后构建一次并缓存的).");
         is_Abstract_Sanctum_HAHAHAH = configuration
             .getBoolean("OTHTechnology : 开启奈隆圣地的诡异大笑, true为是, false为否", "A", is_Abstract_Sanctum_HAHAHAH, "A");
+        enableTrueEndOfReincarnation = configuration.getBoolean(
+            "enableTrueEndOfReincarnation",
+            "voidnexus",
+            false,
+            "开启真 - 轮回之终末的终极工作台配方, 并允许虚境链接矩阵消耗它. 到期或移除任一参与主机将清空全服无线电网, 玩家背包及强加载区块内的 ME 驱动器, "
+                + "并在所有参与主机原址引发混沌水晶爆炸. 关闭时暂停已有契约及离线补清, 重新开启后继续. 修改后重启服务端或游戏生效.");
         renderFullVoidNexusPreview = configuration.getBoolean(
             "renderFullVoidNexusPreview",
             "client",
@@ -185,6 +191,7 @@ public class Config {
     public static int musicUploadLimit, broadcastVolume;
     public static boolean renderDeepSeikoRiceBowl = true;
     public static boolean renderFullVoidNexusPreview = false;
+    public static boolean enableTrueEndOfReincarnation = false;
     public static boolean DEFAULT_BATCH_MODE = false;
     public static boolean NEIFrontend = true;
     public static boolean is_TT_Boom = true;

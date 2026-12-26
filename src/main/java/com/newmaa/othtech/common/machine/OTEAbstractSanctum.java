@@ -4,6 +4,7 @@ import static com.gtnewhorizon.cropsnh.utility.ModUtils.ModIDs.GregTech;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlockUnlocalizedName;
 import static com.newmaa.othtech.utils.ModsEnum.ThaumicBases;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.ExoticEnergy;
 import static gregtech.api.enums.HatchElement.InputBus;
@@ -63,7 +64,7 @@ import com.newmaa.othtech.common.machine.machineclass.OTHProcessingLogic;
 import com.newmaa.othtech.common.materials.AbstractSanctumContent;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.recipe.RecipesAbstractSanctum;
-import com.newmaa.othtech.utils.OTHLocalization;
+import com.newmaa.othtech.utils.OTHMachineTooltip;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 import cpw.mods.fml.relauncher.Side;
@@ -668,39 +669,30 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
 
     // ===================== Tooltip =====================
 
+    private static final String STRUCTURE_HINTS = "ote.cm.abstract_sanctum.";
+    private static final String BUILD_HINT = "ote.cm.abstract_sanctum.build";
+
+    @Override
+    public String[] getStructureDescription(ItemStack stackSize) {
+        return OTHMachineTooltip.structureDescription("ote.tn.abstract_sanctum", STRUCTURE_HINTS, BUILD_HINT);
+    }
+
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.abstract_sanctum.tooltip.0"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.1"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.2"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.3"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.4"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.5"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.6"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.7"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.8"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.9"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.10"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.11"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.12"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.13"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.14"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.15"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.16"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.17"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.18"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.20"))
-            .addInfo(OTHLocalization.text("ote.abstract_sanctum.tooltip.21"))
+        tt.addMachineType(text("ote.abstract_sanctum.tooltip.0"));
+        OTHMachineTooltip.addInfoLines(tt, "ote.abstract_sanctum.tooltip.");
+        tt.addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - AbstractSanctum")
-
-            .addController(OTHLocalization.text("ote.tn.abstract_sanctum"))
             .beginStructureBlock(41, 27, 41, false)
-            .addInputBus(OTHLocalization.text("oth.hint.input_bus"), 1)
-            .addOutputBus(OTHLocalization.text("oth.hint.output_bus"), 1)
-            .addInputHatch(OTHLocalization.text("oth.hint.fluid_input_hatch"), 1)
-            .addEnergyHatch(OTHLocalization.text("oth.hint.energy_hatch"), 1)
+            .addController(text("ote.tn.abstract_sanctum"));
+        OTHMachineTooltip.addStructureLines(tt, STRUCTURE_HINTS);
+        tt.addStructureInfo(text(BUILD_HINT))
+            .addInputBus(text("ote.cm.abstract_sanctum.input_bus"), 1)
+            .addOutputBus(text("ote.cm.abstract_sanctum.output_bus"), 1)
+            .addInputHatch(text("ote.cm.abstract_sanctum.input_hatch"), 1)
+            .addEnergyHatch(text("ote.cm.abstract_sanctum.energy"), 1)
             .toolTipFinisher();
         return tt;
     }

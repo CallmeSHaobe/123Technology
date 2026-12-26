@@ -27,11 +27,14 @@ import thaumcraft.api.crafting.InfusionRecipe;
 import thaumcraft.api.research.ResearchCategories;
 import thaumcraft.api.research.ResearchItem;
 import thaumcraft.api.research.ResearchPage;
+import thaumcraft.common.config.ConfigItems;
 
 /**
  * Thaumcraft integration registered after Thaumcraft's own research initialization.
  */
 public final class ThaumcraftResearchCompat {
+
+    public static final String WARP_GENERATOR_RESEARCH = "OTH_WARP_GENERATOR";
 
     private static final String CATEGORY = "123technology";
     private static final String PEACH_CAN_RESEARCH = "OTH_PEACH_CAN_INFUSION";
@@ -40,8 +43,10 @@ public final class ThaumcraftResearchCompat {
     private static final String ICHOR_RESEARCH = "ICHOR";
     private static final String ASPECT_TAG = "sechsieben";
     private static final int INFUSION_INSTABILITY = 8;
+    private static final int WARP_GENERATOR_INSTABILITY = 4;
     private static final int LOW_WARP = 2;
     private static final int VERY_DANGEROUS_WARP = 4;
+    private static final int TABOO_WARP = 5;
 
     private static Aspect sechsieben;
     private static Aspect vesania;
@@ -53,7 +58,11 @@ public final class ThaumcraftResearchCompat {
             OTHTechnology.LOG.info("Thaumcraft not loaded; skipping Thaumonomicon integration.");
             return;
         }
-        if (!Loader.isModLoaded("ForbiddenMagic")) {
+        // The generator branch does not require Forbidden Magic.
+        boolean forbiddenMagic = Loader.isModLoaded("ForbiddenMagic");
+        registerCategory(forbiddenMagic);
+        registerWarpGeneratorResearch();
+        if (!forbiddenMagic) {
             OTHTechnology.LOG.warn("ForbiddenMagic not loaded; Gula/Desidia aspects are unavailable.");
             return;
         }
@@ -67,7 +76,6 @@ public final class ThaumcraftResearchCompat {
         if (sechsieben == null) return;
 
         registerYellowPeachAspect();
-        registerCategory();
         registerNailongInfusionResearch();
         registerPeachCanInfusionResearch();
         registerAbstractSanctumResearch();
@@ -105,13 +113,86 @@ public final class ThaumcraftResearchCompat {
         ThaumcraftApi.registerObjectTag(peach, aspects);
     }
 
-    private static void registerCategory() {
+    private static void registerCategory(boolean forbiddenMagic) {
         if (ResearchCategories.getResearchList(CATEGORY) != null) return;
 
         ResearchCategories.registerCategory(
             CATEGORY,
-            new ResourceLocation(OTHTechnology.MODID, "textures/aspects/sechsieben.png"),
+            forbiddenMagic ? new ResourceLocation(OTHTechnology.MODID, "textures/aspects/sechsieben.png")
+                : new ResourceLocation("thaumcraft", "textures/aspects/vacuos.png"),
             new ResourceLocation("thaumcraft", "textures/gui/gui_researchback.png"));
+    }
+
+    private static void registerWarpGeneratorResearch() {
+        if (ResearchCategories.getResearch(WARP_GENERATOR_RESEARCH) != null) return;
+        if (!OTHItemList.WarpGenerator.hasBeenSet()) return;
+        ItemStack generator = OTHItemList.WarpGenerator.get(1);
+        if (generator == null || generator.getItem() == null) return;
+
+        ItemStack hull = ItemList.Hull_HV.get(1);
+        ItemStack coil = ItemList.HV_Coil.get(1);
+        ItemStack fieldGenerator = ItemList.Field_Generator_HV.get(1);
+        ItemStack voidPlate = GTOreDictUnificator.get(OrePrefixes.plate, Materials.Void, 1);
+        RecipeIngredient circuit = circuitIngredient(Materials.EV);
+        if (hull == null || hull.getItem() == null
+            || coil == null
+            || coil.getItem() == null
+            || fieldGenerator == null
+            || fieldGenerator.getItem() == null
+            || voidPlate == null
+            || voidPlate.getItem() == null
+            || circuit == null
+            || ConfigItems.itemZombieBrain == null) {
+            OTHTechnology.LOG
+                .error("Cannot register {}: one or more infusion components are unavailable.", WARP_GENERATOR_RESEARCH);
+            return;
+        }
+        ItemStack brain = new ItemStack(ConfigItems.itemZombieBrain);
+        AspectList infusionAspects = new AspectList().add(Aspect.MIND, 64)
+            .add(Aspect.ELDRITCH, 64)
+            .add(Aspect.ENERGY, 64)
+            .add(Aspect.MECHANISM, 64)
+            .add(Aspect.TAINT, 64);
+        // Repeat the seven pedestals in the same order so opposite positions match.
+        InfusionRecipe recipe = InfusionRecipeExt.get()
+            .addInfusionCraftingRecipe(
+                WARP_GENERATOR_RESEARCH,
+                generator,
+                WARP_GENERATOR_INSTABILITY,
+                infusionAspects,
+                hull,
+                fieldGenerator,
+                circuit,
+                voidPlate,
+                coil,
+                brain,
+                circuit,
+                voidPlate,
+                fieldGenerator,
+                circuit,
+                voidPlate,
+                coil,
+                brain,
+                circuit,
+                voidPlate);
+        if (recipe == null) {
+            OTHTechnology.LOG.error("Failed to register infusion recipe for {}.", WARP_GENERATOR_RESEARCH);
+            return;
+        }
+
+        AspectList aspects = new AspectList().add(Aspect.MIND, 8)
+            .add(Aspect.ELDRITCH, 8)
+            .add(Aspect.TAINT, 8)
+            .add(Aspect.ENERGY, 8)
+            .add(Aspect.MECHANISM, 8);
+        // ELDRITCHMINOR opens the Eldritch tab. A primary research item requires a research note.
+        new ResearchItem(WARP_GENERATOR_RESEARCH, CATEGORY, aspects, -2, 0, 3, generator).setParents("ELDRITCHMINOR")
+            .setPages(
+                new ResearchPage("tc.research_page." + WARP_GENERATOR_RESEARCH + ".1"),
+                new ResearchPage("tc.research_page." + WARP_GENERATOR_RESEARCH + ".2"),
+                new ResearchPage(recipe))
+            .registerResearchItem();
+        ThaumcraftApi.addWarpToResearch(WARP_GENERATOR_RESEARCH, TABOO_WARP);
     }
 
     private static void registerPeachCanInfusionResearch() {
