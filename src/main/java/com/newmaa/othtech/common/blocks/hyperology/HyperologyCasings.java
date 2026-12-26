@@ -24,6 +24,7 @@ public final class HyperologyCasings {
         register(OTHItemList.IndustrialFieldConcentrator, BlockCasingsHypero.CONCENTRATOR);
         register(OTHItemList.HyperologyElectronGenerator, BlockCasingsHypero.ELECTRON_GENERATOR);
         register(OTHItemList.AntimonyFieldCollimator, BlockCasingsHypero.COLLIMATOR);
+        register(OTHItemList.GadoliniumBerylliumCasing, BlockCasingsHypero.GADOLINIUM_BERYLLIUM);
     }
 
     private static void register(OTHItemList item, int meta) {

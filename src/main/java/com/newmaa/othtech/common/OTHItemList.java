@@ -30,6 +30,7 @@ public enum OTHItemList {
     IndustrialFieldConcentrator,
     HyperologyElectronGenerator,
     AntimonyFieldCollimator,
+    GadoliniumBerylliumCasing,
     Tallhat,
     TallHatBlock,
     Brains,
