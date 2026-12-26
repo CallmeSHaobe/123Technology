@@ -19,11 +19,13 @@ import com.newmaa.othtech.common.item.itemFoods.ItemZhangww;
 import com.newmaa.othtech.common.item.itemMisc.ItemComputeCenter;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoToken;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoTokenSilver;
+import com.newmaa.othtech.common.item.itemMisc.ItemNuclearBlastBattery;
 import com.newmaa.othtech.common.item.itemMisc.ItemPortableMusicPlayer;
 import com.newmaa.othtech.common.item.itemMisc.ItemPsionicStabilizer;
 import com.newmaa.othtech.common.item.itemMisc.ItemRiceSingularity;
 import com.newmaa.othtech.common.item.itemMisc.ItemSpacetimeCoolingCore;
 import com.newmaa.othtech.common.item.itemMisc.ItemSuicideDrone;
+import com.newmaa.othtech.common.item.itemMisc.ItemTrueEndOfReincarnation;
 import com.newmaa.othtech.common.item.itemMisc.ItemVoidPotential;
 import com.newmaa.othtech.common.item.itemSpawnEgg.ItemDogSpawnEgg;
 import com.newmaa.othtech.common.item.itemTools.Dasima;
@@ -63,6 +65,7 @@ public class ItemLoader {
     public static Item itemSpacetimeCoolingCore = new ItemSpacetimeCoolingCore();
     public static Item itemPsionicStabilizer = new ItemPsionicStabilizer();
     public static Item itemVoidPotential = new ItemVoidPotential();
+    public static final ItemTrueEndOfReincarnation itemTrueEndOfReincarnation = new ItemTrueEndOfReincarnation();
     public static Item dogSpawnEgg = new ItemDogSpawnEgg();
     public static Item suicideDronePig = new ItemSuicideDrone(
         "SuicideDronePig",
@@ -123,6 +126,9 @@ public class ItemLoader {
         OTHItemList.SpacetimeCoolingCore.set(registryAndCallback(itemSpacetimeCoolingCore, "SpacetimeCoolingCore"));
         OTHItemList.PsionicStabilizer.set(registryAndCallback(itemPsionicStabilizer, "PsionicStabilizer"));
         OTHItemList.VoidPotential.set(registryAndCallback(itemVoidPotential, "VoidPotential"));
+        OTHItemList.TrueEndOfReincarnation
+            .set(registryAndCallback(itemTrueEndOfReincarnation, "TrueEndOfReincarnation"));
+        ItemNuclearBlastBattery.init();
 
         OTHItemList.SuicideDronePig.set(registryAndCallback(suicideDronePig, "suicideDronePig"));
         OTHItemList.SuicideDroneAngelica.set(registryAndCallback(suicideDroneAngelica, "suicideDroneAngelica"));

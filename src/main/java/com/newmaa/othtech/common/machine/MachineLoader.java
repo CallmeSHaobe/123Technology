@@ -16,11 +16,13 @@ import com.newmaa.othtech.common.machine.single.HyperologyTier;
 import com.newmaa.othtech.common.machine.single.OTERedstoneMusicPlayer;
 import com.newmaa.othtech.common.machine.single.OTESmallHyperologyReactor;
 import com.newmaa.othtech.common.machine.single.OTESpeakingStone;
+import com.newmaa.othtech.common.machine.single.OTEWarpGenerator;
 import com.newmaa.othtech.common.materials.AxoniumMaterials;
 import com.newmaa.othtech.utils.AuthorAnimation;
 import com.newmaa.othtech.utils.ModsEnum;
 
 import gregtech.api.enums.Materials;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.TierEU;
 import gtPlusPlus.xmod.gregtech.api.metatileentity.implementations.base.MTEHatchCustomFluidBase;
 import tectech.thing.metaTileEntity.hatch.MTEHatchDynamoMulti;
@@ -383,6 +385,12 @@ public class MachineLoader {
         OTHItemList.GiantInputHatch.set(new OTEGiantInputHatch(IDs + 100));
         OTHItemList.LargeHyperologyReactor
             .set(new OTELargeHyperologyReactor(IDs + 99, "LargeHyperologyReactor", translateToLocal("ote.tn.lhr")));
+        OTHItemList.NuclearBlastGenerator
+            .set(new OTENuclearBlastGenerator(23700, "OTENuclearBlastGenerator", translateToLocal("ote.tn.nbg")));
+        if (Mods.Thaumcraft.isModLoaded()) {
+            OTHItemList.WarpGenerator
+                .set(new OTEWarpGenerator(23701, "OTEWarpGenerator", translateToLocal("ote.tn.wg")));
+        }
         addExternalMachineCredits();
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.GiantInputHatch.get(1),

@@ -31,7 +31,6 @@ import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
 import com.newmaa.othtech.common.blocks.te.OTERocketRender;
 import com.newmaa.othtech.common.compat.thaumcraft.EssentiaGeneratorCompat;
 import com.newmaa.othtech.common.compat.thaumcraft.ThaumcraftResearchCompat;
-import com.newmaa.othtech.common.compat.thaumcraft.VoidNexusResearchCompat;
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
 import com.newmaa.othtech.common.dialogue.AyanamiDialogue;
 import com.newmaa.othtech.common.dimensions.OTHDimensionIntegration;
@@ -302,7 +301,6 @@ public class OTHTechnology {
         safeStep("RecipeLoader.loadRecipes", RecipeLoader::loadRecipes);
         safeStep("RecipesDeepSeiko.loadCondensateRecipes", RecipesDeepSeiko::loadCondensateRecipes);
         safeStep("RecipesDeepSeiko.loadAssemblyLineRecipes", RecipesDeepSeiko::loadAssemblyLineRecipes);
-        safeStep("VoidNexusResearchCompat", VoidNexusResearchCompat::register);
         safeStep("EssentiaGeneratorResearch", EssentiaGeneratorCompat::registerResearch);
         safeStep("OTHBeeyonds", OTHBeeyonds::new);
         new RecipesBee().loadRecipes();

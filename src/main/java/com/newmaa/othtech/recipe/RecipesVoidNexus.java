@@ -13,6 +13,7 @@ import net.minecraftforge.fluids.FluidStack;
 
 import com.gtnewhorizons.aspectrecipeindex.ModItems;
 import com.gtnewhorizons.aspectrecipeindex.common.items.ItemAspect;
+import com.newmaa.othtech.Config;
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasingMeta;
@@ -24,6 +25,7 @@ import com.newmaa.othtech.utils.ModsEnum;
 import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;
 
+import fox.spiteful.avaritia.crafting.ExtremeCraftingManager;
 import fox.spiteful.avaritia.items.LudicrousItems;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.CondensateType;
@@ -65,6 +67,48 @@ public class RecipesVoidNexus implements IRecipePool {
         registerPsionicStabilizerRecipe();
         registerManifestedPsionicModuleRecipe();
         RecipesVoidNexusUpgradePreview.register();
+        registerTrueEndOfReincarnationRecipe();
+    }
+
+    private static void registerTrueEndOfReincarnationRecipe() {
+        if (!Config.enableTrueEndOfReincarnation) return;
+
+        ItemStack contract = RecipeStacks.exact(1, OTHItemList.TrueEndOfReincarnation);
+        ItemStack potential = RecipeStacks.exact(1, OTHItemList.VoidPotential);
+        ItemStack glass = RecipeStacks.exact(1, OTHItemList.SpacetimePotentialGlass);
+        ItemStack plate = manifested(OrePrefixes.plateSuperdense, 1);
+        ItemStack record = itemStackOrNull(LudicrousItems.akashic_record, 1);
+        ItemStack star = CustomItemList.astralArrayFabricator.hasBeenSet()
+            ? itemStackOrNull(CustomItemList.astralArrayFabricator.getItem(), 1)
+            : null;
+        if (containsNullInputs(contract, potential, glass, plate, record, star)) {
+            OTHTechnology.LOG.warn("True End of Reincarnation recipe skipped: missing ingredient or output.");
+            return;
+        }
+
+        // One grain of Void Potential for each of the contract's fifty years.
+        ExtremeCraftingManager.getInstance()
+            .addRecipe(
+                contract,
+                "PPPPPPPPP",
+                "GPPPPPPPG",
+                "BGPPPPPGB",
+                "B GPPPG B",
+                "A  PSP  A",
+                "B GPPPG B",
+                "BGPPPPPGB",
+                "GPPPPPPPG",
+                "PPPPPPPPP",
+                'P',
+                potential,
+                'G',
+                glass,
+                'B',
+                plate,
+                'A',
+                record,
+                'S',
+                star);
     }
 
     private void registerFuelPreviewRecipes() {

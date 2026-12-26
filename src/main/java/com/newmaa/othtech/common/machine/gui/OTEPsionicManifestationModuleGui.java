@@ -39,6 +39,7 @@ public class OTEPsionicManifestationModuleGui extends MTEMultiBlockBaseGui<OTEPs
     protected void registerSyncValues(PanelSyncManager syncManager) {
         super.registerSyncValues(syncManager);
         syncManager.syncValue("psionicConnected", new BooleanSyncValue(multiblock::isConnected));
+        syncManager.syncValue("psionicFinalRound", new BooleanSyncValue(multiblock::isFinalRoundActive));
         syncManager.syncValue("psionicBuffer", new LongSyncValue(multiblock::getModuleStoredEU));
         syncManager.syncValue("psionicBufferMax", new LongSyncValue(multiblock::getModuleMaxEU));
         syncManager.syncValue("psionicRecipePower", new LongSyncValue(multiblock::getCurrentRecipePower));
@@ -73,6 +74,7 @@ public class OTEPsionicManifestationModuleGui extends MTEMultiBlockBaseGui<OTEPs
     @Override
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager syncManager, ModularPanel parent) {
         BooleanSyncValue connected = syncManager.findSyncHandler("psionicConnected", BooleanSyncValue.class);
+        BooleanSyncValue finalRound = syncManager.findSyncHandler("psionicFinalRound", BooleanSyncValue.class);
         LongSyncValue buffer = syncManager.findSyncHandler("psionicBuffer", LongSyncValue.class);
         LongSyncValue bufferMax = syncManager.findSyncHandler("psionicBufferMax", LongSyncValue.class);
         LongSyncValue recipePower = syncManager.findSyncHandler("psionicRecipePower", LongSyncValue.class);
@@ -144,7 +146,10 @@ public class OTEPsionicManifestationModuleGui extends MTEMultiBlockBaseGui<OTEPs
                 statusLine(
                     "ote.pmm.gui.overclock",
                     () -> overclockSteps.getIntValue() + " rounds  |  /" + overclockDivisor.getIntValue()))
-            .child(statusLine("ote.pmm.gui.final_duration", finalDuration::getValue))
+            .child(
+                statusLine(
+                    "ote.pmm.gui.final_duration",
+                    () -> finalRound.getBoolValue() ? "1 tick" : finalDuration.getValue()))
             .child(
                 statusLine(
                     "ote.pmm.gui.progress",

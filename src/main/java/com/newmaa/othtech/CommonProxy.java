@@ -13,6 +13,8 @@ import com.newmaa.othtech.common.entity.EntityAyanami;
 import com.newmaa.othtech.common.entity.EntityLoader;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiHostileTargeting;
 import com.newmaa.othtech.common.entity.droneclass.DroneChunkLoader;
+import com.newmaa.othtech.common.item.ItemLoader;
+import com.newmaa.othtech.common.machine.single.WarpTaintSavedData;
 import com.newmaa.othtech.event.EventEvaPlugCrash;
 
 import cpw.mods.fml.common.event.FMLInitializationEvent;
@@ -20,6 +22,7 @@ import cpw.mods.fml.common.event.FMLLoadCompleteEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.event.FMLServerStartingEvent;
+import gregtech.api.enums.Mods;
 
 public class CommonProxy {
 
@@ -50,6 +53,8 @@ public class CommonProxy {
         MinecraftForge.EVENT_BUS.register(new AyanamiHostileTargeting());
         MinecraftForge.EVENT_BUS.register(new Ross123bSpawnHandler());
         MinecraftForge.EVENT_BUS.register(new Ross123bBiomeMigration());
+        ItemLoader.itemTrueEndOfReincarnation.registerEvents();
+        if (Mods.Thaumcraft.isModLoaded()) WarpTaintSavedData.register();
     }
 
     public void postInit(FMLPostInitializationEvent event) {}

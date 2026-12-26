@@ -1,5 +1,7 @@
 package com.newmaa.othtech.common.machine.gui;
 
+import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+
 import java.util.Locale;
 
 import net.minecraft.util.EnumChatFormatting;
@@ -94,6 +96,7 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
     protected void registerSyncValues(PanelSyncManager syncManager) {
         super.registerSyncValues(syncManager);
         syncManager.syncValue("voidPower", new LongSyncValue(multiblock::getActivePower));
+        syncManager.syncValue("voidContractSeconds", new LongSyncValue(multiblock::getFinalRoundSeconds));
         syncManager.syncValue("voidParallel", new LongSyncValue(multiblock::getMaxVoidParallel));
         syncManager.syncValue("voidConsumed", new LongSyncValue(multiblock::getLastConsumedEssentia));
         LongSyncValue potential = new LongSyncValue(multiblock::getVirtualPotential);
@@ -199,6 +202,7 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
     @Override
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager syncManager, ModularPanel parent) {
         LongSyncValue power = syncManager.findSyncHandler("voidPower", LongSyncValue.class);
+        LongSyncValue contractSeconds = syncManager.findSyncHandler("voidContractSeconds", LongSyncValue.class);
         LongSyncValue parallel = syncManager.findSyncHandler("voidParallel", LongSyncValue.class);
         LongSyncValue consumed = syncManager.findSyncHandler("voidConsumed", LongSyncValue.class);
         LongSyncValue potential = syncManager.findSyncHandler("voidPotential", LongSyncValue.class);
@@ -216,6 +220,11 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
         BooleanSyncValue material = syncManager.findSyncHandler("voidMaterialInput", BooleanSyncValue.class);
 
         return super.createTerminalTextWidget(syncManager, parent).child(statusLine("ote.vnm.gui.header"))
+            .child(
+                statusLine(
+                    "ote.vnm.gui.contract_seconds",
+                    () -> formatNumber(contractSeconds.getLongValue()) + " s",
+                    () -> contractSeconds.getLongValue() > 0L))
             .child(statusLine("ote.vnm.gui.stage", () -> "T" + tier.getIntValue() + " // " + stage.getValue()))
             .child(
                 statusLine(
