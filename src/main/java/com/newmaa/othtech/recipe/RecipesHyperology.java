@@ -196,6 +196,12 @@ public final class RecipesHyperology implements IRecipePool {
             .eut(RECIPE_EV)
             .duration(3 * 20)
             .addTo(RecipeMaps.mixerNonCellRecipes);
+        GTRecipeBuilder.builder()
+            .itemInputs(Materials.Gadolinium.getDust(1), Materials.Beryllium.getDust(1))
+            .itemOutputs(BWMaterials.GadoliniumBerylliumAlloy.get(OrePrefixes.dust, 2))
+            .eut(RECIPE_IV)
+            .duration(3 * GTRecipeBuilder.SECONDS)
+            .addTo(RecipeMaps.mixerRecipes, RecipeMaps.mixerNonCellRecipes);
     }
 
     private static void registerAntimonyDiamondRecipes() {
@@ -260,6 +266,17 @@ public final class RecipesHyperology implements IRecipePool {
             .itemOutputs(OTHItemList.PlutoniumAntimonyCasing.get(4))
             .duration(10 * GTRecipeBuilder.SECONDS)
             .eut(RECIPE_EV)
+            .addTo(RecipeMaps.assemblerRecipes);
+
+        GTRecipeBuilder.builder()
+            .itemInputs(
+                BWMaterials.GadoliniumBerylliumAlloy.get(OrePrefixes.plate, 6),
+                GTOreDictUnificator.get(OrePrefixes.frameGt, Materials.TungstenSteel, 1),
+                polymer.getPlates(2))
+            .fluidInputs(Materials.SolderingAlloy.getMolten(144))
+            .itemOutputs(OTHItemList.GadoliniumBerylliumCasing.get(4))
+            .duration(10 * GTRecipeBuilder.SECONDS)
+            .eut(RECIPE_IV)
             .addTo(RecipeMaps.assemblerRecipes);
 
         GTRecipeBuilder.builder()
