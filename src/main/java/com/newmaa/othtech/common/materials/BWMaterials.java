@@ -27,6 +27,7 @@ public final class BWMaterials implements Runnable {
     public static Werkstoff AnhydrousAntimonySuperchloride;
     public static Werkstoff AmorphousAntimony;
     public static Werkstoff ExcitedAntimony;
+    public static Werkstoff GadoliniumBerylliumAlloy;
 
     private BWMaterials() {}
 
@@ -123,6 +124,17 @@ public final class BWMaterials implements Runnable {
                 .addCells(),
             12347,
             TextureSet.SET_FLUID);
+        GadoliniumBerylliumAlloy = new Werkstoff(
+            new short[] { 164, 201, 188, 0 },
+            "GadoliniumBerylliumAlloy",
+            "GdBe",
+            new Werkstoff.Stats(),
+            Werkstoff.Types.MIXTURE,
+            alloyForms(),
+            12348,
+            TextureSet.SET_METALLIC,
+            Pair.of(Materials.Gadolinium, 1),
+            Pair.of(Materials.Beryllium, 1));
     }
 
     private static Werkstoff.Stats antimonideStats(int atoms) {

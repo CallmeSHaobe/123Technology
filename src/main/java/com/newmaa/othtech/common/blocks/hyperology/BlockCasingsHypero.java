@@ -44,7 +44,8 @@ public final class BlockCasingsHypero extends Block
     public static final int CONCENTRATOR = 6;
     public static final int ELECTRON_GENERATOR = 7;
     public static final int COLLIMATOR = 8;
-    private static final int COUNT = COLLIMATOR + 1;
+    public static final int GADOLINIUM_BERYLLIUM = 9;
+    private static final int COUNT = GADOLINIUM_BERYLLIUM + 1;
     private static final int FIRST_TEXTURE = (BlockDeepSeikoCasing.TEXTURE_PAGE << 7) + 64;
     private final IIconContainer[] icons = new IIconContainer[COUNT];
     private final ITexture[][][] textures = new ITexture[COUNT * 2][][];
@@ -66,6 +67,7 @@ public final class BlockCasingsHypero extends Block
                 case CONCENTRATOR -> "field_concentrator";
                 case ELECTRON_GENERATOR -> "electron_generator";
                 case COLLIMATOR -> "field_collimator";
+                case GADOLINIUM_BERYLLIUM -> "gdbe_casing";
                 default -> throw new IllegalArgumentException("Unknown hyperology casing " + meta);
             };
             icons[meta] = Textures.BlockIcons.custom(OTHTechnology.MODID, path);
