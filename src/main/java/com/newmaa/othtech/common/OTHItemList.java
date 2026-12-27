@@ -21,6 +21,9 @@ public enum OTHItemList {
     HyperologyLuV,
     HyperologyZPM,
     LargeHyperologyReactor,
+    ExtraLargeAntimonyFieldGenerator,
+    AntimonyFieldTransmitterHatch,
+    AntimonyFieldReceiverHatch,
     RodinCoilIV,
     RodinCoilLuV,
     RodinCoilZPM,
@@ -100,6 +103,7 @@ public enum OTHItemList {
     Dasima,
     ShikanokoNoko,
     SunLighter,
+    Chives,
     LeekBox,
     itemTST,
     NukeThrowable,
@@ -229,6 +233,7 @@ public enum OTHItemList {
     RocketSchematicHatch,
     BBPlasmaForgeModule,
     WirelessCharger,
+    SuperconductorWire,
 
     // Solar Core structural blocks
     SolaronFluxYoke,

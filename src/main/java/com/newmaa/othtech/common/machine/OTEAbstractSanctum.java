@@ -30,7 +30,6 @@ import java.util.stream.Stream;
 
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.TextureMap;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.init.Blocks;
@@ -38,7 +37,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
-import net.minecraft.util.IIcon;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -56,6 +54,7 @@ import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.Config;
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.common.blocks.nailong.NailongCasingMeta;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
 import com.newmaa.othtech.common.machine.gui.OTEAbstractSanctumGui;
 import com.newmaa.othtech.common.machine.machineclass.ForcedCompletionSoundLoop;
@@ -70,8 +69,8 @@ import com.newmaa.othtech.utils.ShapeLoader;
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
 import fox.spiteful.avaritia.items.LudicrousItems;
+import gregtech.api.enums.Textures;
 import gregtech.api.enums.VoltageIndex;
-import gregtech.api.interfaces.IIconContainer;
 import gregtech.api.interfaces.ITexture;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
@@ -641,7 +640,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                 .addElement('S', ofBlock(WayofTime.alchemicalWizardry.ModBlocks.ritualStone, 0))
                 .addElement('T', ofBlock(WayofTime.alchemicalWizardry.ModBlocks.runeOfSelfSacrifice, 0))
                 // U：原砂岩位置，替换为奈隆机械方块，也允许放置仓室。
-                .addElement('U', nailongCasingWithHatches(0))
+                .addElement('U', nailongCasingWithHatches(NailongCasingMeta.NAILONG))
                 .addElement('V', ofBlock(WayofTime.alchemicalWizardry.ModBlocks.speedRune, 0))
                 // W：神秘基础学虚空方块。
                 .addElement(
@@ -651,7 +650,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                 // X/Z：神秘时代魔杖基座和普通基座。
                 .addElement('X', ofBlock(ConfigBlocks.blockStoneDevice, 5))
                 // Y：原 GT 仓室位置；允许仓室，也可用奈隆机械方块。
-                .addElement('Y', nailongCasingWithHatches(0))
+                .addElement('Y', nailongCasingWithHatches(NailongCasingMeta.NAILONG))
                 .addElement('Z', ofBlock(ConfigBlocks.blockStoneDevice, 1))
                 .build();
         }
@@ -706,31 +705,13 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
 
     // ===================== Textures =====================
 
-    // Casing meta 0 is opaque, although the shared casing block renders in the translucent pass for its glass variants.
-    // Use its atlas icon directly so the controller base and front overlays draw in the same pass, in layer order.
-    private static final ITexture CONTROLLER_CASING = TextureFactory.of(new IIconContainer() {
-
-        @Override
-        public IIcon getIcon() {
-            return NailongCasings.nailongCasing.getIcon(ForgeDirection.SOUTH.ordinal(), 0);
-        }
-
-        @Override
-        public IIcon getOverlayIcon() {
-            return null;
-        }
-
-        @Override
-        public ResourceLocation getTextureFile() {
-            return TextureMap.locationBlocksTexture;
-        }
-    });
-
     @Override
     public ITexture[] getTexture(IGregTechTileEntity baseMetaTileEntity, ForgeDirection sideDirection,
         ForgeDirection facing, int colorIndex, boolean active, boolean redstone) {
+        ITexture casing = Textures.BlockIcons
+            .getCasingTextureForId(NailongCasings.nailongCasing.getTextureIndex(NailongCasingMeta.NAILONG));
         if (sideDirection == facing) {
-            if (active) return new ITexture[] { CONTROLLER_CASING, TextureFactory.builder()
+            if (active) return new ITexture[] { casing, TextureFactory.builder()
                 .addIcon(OVERLAY_FRONT_ASSEMBLY_LINE_ACTIVE)
                 .extFacing()
                 .build(),
@@ -739,7 +720,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                     .extFacing()
                     .glow()
                     .build() };
-            return new ITexture[] { CONTROLLER_CASING, TextureFactory.builder()
+            return new ITexture[] { casing, TextureFactory.builder()
                 .addIcon(OVERLAY_FRONT_ASSEMBLY_LINE)
                 .extFacing()
                 .build(),
@@ -749,7 +730,7 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
                     .glow()
                     .build() };
         }
-        return new ITexture[] { CONTROLLER_CASING };
+        return new ITexture[] { casing };
     }
 
     // ===================== Misc =====================

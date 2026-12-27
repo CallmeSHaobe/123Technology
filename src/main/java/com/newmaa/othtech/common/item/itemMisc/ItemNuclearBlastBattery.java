@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.item.itemMisc;
 
 import java.util.List;
+import java.util.Locale;
 
 import net.minecraft.creativetab.CreativeTabs;
 import net.minecraft.entity.EntityLivingBase;
@@ -191,7 +192,15 @@ public final class ItemNuclearBlastBattery extends Item implements ISpecialElect
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
+    public void addInformation(ItemStack stack, EntityPlayer player, List<String> tooltip, boolean advanced) {
+        NuclearBlastBatteryTier tier = tierOf(stack);
+        if (tier != null) tooltip.add(String.format(Locale.ROOT, "%,d / %,d EU", storedEU(stack), tier.capacityEU));
+    }
+
+    @Override
     public String getToolTip(ItemStack stack) {
+        // IC2's NEI handler would append a second line after addInformation.
         return null;
     }
 

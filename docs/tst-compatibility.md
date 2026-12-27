@@ -116,13 +116,41 @@ GT5U `5.09.54.265` 的 `Casings.java:970-983` 中 C/D/E 的枚举名与实际物
 
 TecTech `MainLoader.java:67` 调用 `BaseRecipeLoader.run()`；后者在安装 NewHorizonsCoreMod 时注册组装机和装配线配方, 项目 `dependencies.gradle` 已引入该依赖。上述路径均不依赖 TST, 两个分支共用原生配方, 无需补方。此为源码核对, 不代表已在游戏内验证。
 
+## 珍妮纺线机・超导版
+
+[控制器 23621](../src/main/java/com/newmaa/othtech/common/machine/OTESuperconductorWire.java)在有无 TST 时均使用同一套原生结构。TT:0、TT:4 和 BA0:6 至 8 的产出见上表。舱底中心使用 TT:4，旧试搭底座仅保留注册供旧档读取。
+
+| 部件 | 无 TST 时的取得途径 |
+| --- | --- |
+| BA0:5 LuV 初级绕组 | GT5U 的 TecTech `Assembler` 在 LuV 组装机中用 8 根 LuV 超导双线、28 张云母绝缘箔和 144 L 熔融铟制作 1 个。可先用原组装机路线生产超导线。 |
+| 40 块同级部件装配线外壳 | 最低 UV（Meta 7）。GT5U 的 `ComponentAssemblyLineMiscRecipes` 用 ZPM 外壳研究后在装配线制作 UV 外壳。`BECRecipes.addBec` 提供 UMV 外壳（Meta 11）。 |
+| 84 块同级加热线圈 | GTNH Core Mod 的 `AssemblerRecipes.makeCoilRecipes` 用 8 根白铜双线、12 份硅酸铝棉、288 L 熔融锡和 3 号电路组装白铜线圈。 |
+| 98 块同级玻璃 | 使用 `GTStructureUtility.chainAllGlasses`，可用下节的 GT 强化玻璃。更高等级的配方需要相应等级玻璃。 |
+
+[快速超导制造](../src/main/java/com/newmaa/othtech/recipe/RecipesSuperconductorWire.java)从组装机复制符合条件的单倍成品线配方，保留原生产路线，无需注册 TST 替代物或补方。
+
 ## 大型超理学反应器
 
 [中环蓝图](hyperology.md#大型超理学反应器)使用 88 块 GT 强化玻璃。GT5U 5.09.54.265 的 `Casings.ReinforcedGlass` 和 `BlockGlass1` 均指向 `sBlockGlass1:10`。`ProcessingPlate.registerPlateAlloy` 在合金炉中用 1 份 `plateAlloyCarbon` 加 3 块玻璃或 3 份玻璃粉产出 4 块，4 EU/t、20 秒，无需 TST。其余 B 至 G 均为 OTH 自有方块，使用 `hyperologyCasings` 的 Meta 0、3、4、5、6、8。[RecipesHyperology](../src/main/java/com/newmaa/othtech/recipe/RecipesHyperology.java) 在两种环境共用的加载流程中登记 IV 主机和[九种专用方块](hyperology.md#机械方块组装)的组装机配方，无需 TST 补方。双环境验收时检查鉲箔、熔融聚甲烷、两种合金及[首批锑刚石](hyperology.md#合金与锑刚石生产)的实际获取路径。
 
-### 特大锑场发生器预留机壳
+## 特大锑场发生器
 
 [钆铍机械方块](hyperology.md#机械方块组装)使用 `hyperologyCasings:9`。普通和无单元搅拌机均可用钆粉与铍粉合成钆铍合金粉。BW 提供熔炼和压板配方，IV 组装机用合金板、钨钢框架、聚甲烷板和熔融焊锡制作机壳。材料和机壳在有无 TST 时走同一注册路径。现有中环蓝图仍用钚锑合金机械方块，不能用钆铍机械方块替换。
+
+[八塔蓝图](hyperology.md#特大锑场发生器)的数字字符直接对应 `hyperologyCasings` 的 Meta 0 至 9。下表按 GT5U 5.09.54.265 和 NewHorizonsCoreMod 2.9.99 的注册与配方源码核对外部方块。两种环境均使用原生方块和配方，无需 TST 替代物或补方。
+
+| 字符与数量 | 方块与实际 Meta | 无 TST 时的产出路径 |
+| --- | --- | --- |
+| A ×2,000 | 一体化框架 III，`blockCasingsTieredGTPP:7` | GT++ `RecipesMachinesTiered`，ZPM 组装机，20 号电路，输出 `GTPP_Casing_ZPM` |
+| B ×512 | 计算机机械方块，`sBlockCasingsTT:1` | TecTech `Assembler`，ZPM 组装机用超能机械方块等制作 `eM_Computer_Casing` |
+| C ×32 | ZPM 元件装配线机械方块，`componentAssemblylineCasing:6` | Good Generator `ComponentAssemblyLineMiscRecipes`，扫描 LuV 机壳后用装配线以 LuV 功率制作 `Compassline_Casing_ZPM` |
+| D ×1,232 | ZPM 特斯拉初级绕组，`sBlockCasingsBA0:9` | TecTech `Assembler`，ZPM 组装机用 ZPM 超导双线、云母绝缘箔和熔融硅岩制作 `tM_TeslaPrimary_6` |
+| E ×64 | Trinium 线圈，`sBlockCasings5:10` | NHCore `com.dreammaster.gthandler.recipes.AssemblerRecipes`，ZPM 组装机，3 号电路，输出 `Casing_Coil_Trinium` |
+| F ×32 | ZPM 钒氧化还原电池，`blockCasings3Misc:6` | GT++ `RecipesMachinesCustom`，LuV 组装机用 LuV 电池、铱合金板、电路、超导线和氩气升级 |
+| G ×6,026 | 锇强化硼硅玻璃，`bw_glasses[0]:5` | BartWorks `FluidSolidifier`，ZPM 流体固化机，每块基础硼硅玻璃消耗 1,152 L 熔融锇 |
+| H ×512 | 聚变机械方块 Mk-II，`sBlockCasings4:8` | GT `gregtech.loaders.postload.recipes.AssemblerRecipes`，LuV 组装机升级初级聚变机壳，输出 `Casing_Fusion2` |
+
+TecTech 的两条组装机配方依赖项目已引入的 NHCore。D 位按 `BlockGTCasingsBA0` 的实际注册检查，`Casings.ZPMSuperconductorPrimaryTeslaWindings` 在此版本会误取基座 Meta 6。双环境验收时应检查用基座替换绕组或拆掉任一玻璃后都不能成形。控制器自身的合成配方待定。
 
 ## 双环境验收
 

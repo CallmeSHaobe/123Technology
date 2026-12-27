@@ -19,6 +19,7 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.OreDictionaryLoader;
 import com.newmaa.othtech.common.beeyonds.OTHBeeyonds;
 import com.newmaa.othtech.common.blocks.BlockEva00EntryPlug;
+import com.newmaa.othtech.common.blocks.BlockWireChamberTest;
 import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.fluids.AntimoniaFluids;
@@ -29,6 +30,7 @@ import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
 import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
 import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
 import com.newmaa.othtech.common.blocks.te.OTERocketRender;
+import com.newmaa.othtech.common.blocks.te.WireChamberTestTile;
 import com.newmaa.othtech.common.compat.thaumcraft.EssentiaGeneratorCompat;
 import com.newmaa.othtech.common.compat.thaumcraft.ThaumcraftResearchCompat;
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
@@ -40,6 +42,7 @@ import com.newmaa.othtech.common.dimensions.gtoregen.VisualProspectingOreVeinBri
 import com.newmaa.othtech.common.dimensions.ross123b.Ross123bUndergroundFluids;
 import com.newmaa.othtech.common.item.ItemLoader;
 import com.newmaa.othtech.common.machine.MachineLoader;
+import com.newmaa.othtech.common.machine.machineclass.OTHCreativeBuild;
 import com.newmaa.othtech.common.machine.machineclass.OTHMobHandlerLoader;
 import com.newmaa.othtech.common.materials.MaterialsLoader;
 import com.newmaa.othtech.common.materials.OTHMaterials;
@@ -142,6 +145,8 @@ public class OTHTechnology {
         }
 
         new CreativeTabsLoader(event);
+        GameRegistry.registerBlock(new BlockWireChamberTest(), BlockWireChamberTest.NAME);
+        GameRegistry.registerTileEntity(WireChamberTestTile.class, MODID + ":" + BlockWireChamberTest.NAME);
         cpw.mods.fml.common.registry.GameRegistry
             .registerBlock(BlockEva00EntryPlug.INSTANCE, BlockEva00EntryPlug.REGISTRY_NAME);
         cpw.mods.fml.common.registry.GameRegistry
@@ -179,6 +184,7 @@ public class OTHTechnology {
             if (psionicIngot != null) OTHItemList.ManifestedPsionics.set(psionicIngot);
         }
         MachineLoader.loadMachines();
+        OTHCreativeBuild.register();
         new RegisterDimensions().init();
         com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.init();
         AntimoniaUndergroundFluids.register();

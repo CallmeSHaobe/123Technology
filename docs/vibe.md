@@ -24,6 +24,14 @@
 - `Transposed Scan` 按原始层序存储，在 `addShape` 处 `transpose` 一次。已是 `[深度][高度][宽度]` 的资源直接传入。检查、普通建造和生存建造复用同一分件名和偏移；沿用模板的生存建造预算，低于 200 时放大 5 倍且不超过 200，原预算达到 200 时保持原值。
 - 扫描器标出的特殊 Tile 只说明扫描当时放了什么。若仓位允许替换同类外壳，将其并入对应外壳字符，用 `buildHatchAdder` 和 `buildAndChain` 定义仓型与默认外壳，并单独校验最低仓数。确实要求固定位置的仓才保留专用字符。用实际方块和 Meta 核对搭建提示、Tooltip 和产出路径。
 
+### 大型结构的静默创造搭建
+
+目前仅[特大锑场发生器](hyperology.md#静默创造搭建)接入。控制器在 `construct` 中仅为非投影请求调用 [OTHCreativeBuild.submit](../src/main/java/com/newmaa/othtech/common/machine/machineclass/OTHCreativeBuild.java)。提交返回 `false` 时仍执行原来的 `buildPiece`，让 NEI 等模拟世界同步得到完整结构。保留生存搭建、结构定义及 GT 正常成形检查，不向 StructureLib 注入 Mixin。
+
+- [CreativeBuildCursor](../src/main/java/com/newmaa/othtech/common/machine/machineclass/CreativeBuildCursor.java) 按 `getStructureFor` 的编译结果推进，记录数组下标和局部坐标，沿用原分件偏移与 `ExtendedFacing`。任务只驻留内存，服务器主线程在 tick 末尾轮转，每轮每台最多推进 64 个元素。全服共享每 tick 5 ms 软预算及 2,048 个放置位置上限。单个方块回调和 GT 自身的复检可能超过时间预算。
+- 只接入确认过 `couldBeValid` 能准确识别默认机壳的结构。该接口默认返回真，带副作用的 `check` 也不能用作逐格预检。遇到方块实体一律保留。仓位需显式指定创造放置策略。GT 的仓室元素在尝试放置后会触发整机复检，不能在所有候选位反复试放。八塔的 16,996 个候选位默认复用原链尾机壳，开启自动装仓才限次调用 GT 仓室元素。
+- 修改跳步或升级 StructureLib 时，运行 `gradlew.bat creativeBuildCursorCheck`，用 [CreativeBuildCursorCheck](../src/regression/creative/CreativeBuildCursorCheck.java) 对照八塔蓝图的四个水平朝向。游戏内另验重复点击、已装仓室、区块卸载、旋转取消、多台并建和完工复检。
+
 ## Java 类命名
 
 **按类的职责和所在包命名，不给所有类统一加 `OTE`。** 新类用 `UpperCamelCase`，公开顶层类名与文件名一致。项目已有缩写按同一功能族保留原拼法，例如 `EIO`、`BB`、`ME`、`NBT` 和 `Ross123b`；同一机器的主机、模块、GUI 和辅助类尽量使用一致的功能词干。

@@ -38,6 +38,13 @@ import gregtech.nei.formatter.SimpleSpecialValueFormatter;
 
 public class Recipemaps {
 
+    public static final RecipeMap<RecipeMapBackend> FAST_SUPERCONDUCTOR = RecipeMapBuilder
+        .of("otht.recipe.fast_superconductor")
+        .maxIO(4, 1, 1, 0)
+        .frontend(OTH_GeneralFrontend::new)
+        .neiHandlerInfo(builder -> builder.setDisplayStack(OTHItemList.SuperconductorWire.get(1)))
+        .build();
+
     public static final RecipeMap<RecipeMapBackend> LARGE_HYPEROLOGY_REACTOR = RecipeMapBuilder
         .of("otht.recipe.large_hyperology")
         .maxIO(4, 2, 2, 2)

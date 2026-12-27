@@ -29,6 +29,7 @@ public final class LargeHyperologyReactorGui extends OTHMultiMachineGui<OTELarge
     private final IntSyncValue tier;
     private final IntSyncValue remaining;
     private final IntSyncValue required;
+    private final IntSyncValue wireless;
 
     public LargeHyperologyReactorGui(OTELargeHyperologyReactor machine) {
         super(machine);
@@ -38,6 +39,7 @@ public final class LargeHyperologyReactorGui extends OTHMultiMachineGui<OTELarge
         tier = new IntSyncValue(machine::energyTier);
         remaining = new IntSyncValue(machine::getFieldTicks);
         required = new IntSyncValue(machine::getRequiredStrength);
+        wireless = new IntSyncValue(machine::getWirelessBs);
     }
 
     @Override
@@ -49,6 +51,7 @@ public final class LargeHyperologyReactorGui extends OTHMultiMachineGui<OTELarge
         sync.syncValue("sbTier", tier);
         sync.syncValue("sbTicks", remaining);
         sync.syncValue("sbRequired", required);
+        sync.syncValue("sbWireless", wireless);
     }
 
     @Override
@@ -59,7 +62,7 @@ public final class LargeHyperologyReactorGui extends OTHMultiMachineGui<OTELarge
         return super.createRightPanelGapRow(parent, sync).child(
             new ButtonWidget<>().size(18)
                 .overlay((context, x, y, w, h, theme) -> {
-                    float v = HyperologyFieldIcon.frameStart(remaining.getIntValue() > 0);
+                    float v = HyperologyFieldIcon.frameStart(remaining.getIntValue() > 0 || wireless.getIntValue() > 0);
                     icon.drawSubArea(x, y, w, h, 0, v, 1, v + HyperologyFieldIcon.FRAME_HEIGHT, theme);
                 })
                 .onMousePressed(button -> {
@@ -69,7 +72,12 @@ public final class LargeHyperologyReactorGui extends OTHMultiMachineGui<OTELarge
                 })
                 .tooltipBuilder(
                     t -> t.addLine(IKey.lang(KEY + "title"))
-                        .addLine(IKey.dynamic(() -> format(KEY + "remaining", seconds(remaining.getIntValue()))))));
+                        .addLine(IKey.dynamic(this::fieldStatus))));
+    }
+
+    private String fieldStatus() {
+        return wireless.getIntValue() > 0 ? format(KEY + "wireless", wireless.getIntValue())
+            : format(KEY + "remaining", seconds(remaining.getIntValue()));
     }
 
     private ModularPanel settingsPanel(ModularPanel parent, Runnable close) {
@@ -94,26 +102,31 @@ public final class LargeHyperologyReactorGui extends OTHMultiMachineGui<OTELarge
             .child(row("sulfur", sulfur, 2, Integer.MAX_VALUE, 48))
             .child(row("boron", boron, 2, Integer.MAX_VALUE, 69))
             .child(
-                IKey.dynamic(() -> format(KEY + "power", AntimonyField.idleEUt(strength.getIntValue())))
+                IKey.dynamic(
+                    () -> format(
+                        KEY + "power",
+                        wireless.getIntValue() > 0 ? 0 : AntimonyField.idleEUt(strength.getIntValue())))
                     .asWidget()
                     .pos(10, 93))
             .child(
                 IKey.dynamic(
-                    () -> format(
-                        KEY + "estimate",
-                        seconds(
-                            AntimonyField
-                                .durationTicks(tier.getIntValue(), sulfur.getIntValue(), boron.getIntValue()))))
+                    () -> wireless.getIntValue() > 0 ? format(KEY + "standby")
+                        : format(
+                            KEY + "estimate",
+                            seconds(
+                                AntimonyField
+                                    .durationTicks(tier.getIntValue(), sulfur.getIntValue(), boron.getIntValue()))))
                     .asWidget()
                     .pos(10, 110))
             .child(
-                IKey.dynamic(() -> format(KEY + "remaining", seconds(remaining.getIntValue())))
+                IKey.dynamic(this::fieldStatus)
                     .asWidget()
                     .pos(10, 127))
             .child(
                 IKey.dynamic(
                     () -> required.getIntValue() == 0 ? ""
-                        : (strength.getIntValue() < required.getIntValue() ? "§c" : "")
+                        : ((wireless.getIntValue() > 0 ? wireless.getIntValue() : strength.getIntValue())
+                            < required.getIntValue() ? "§c" : "")
                             + format("ote.hyperology.required", required.getIntValue()))
                     .asWidget()
                     .pos(10, 144));

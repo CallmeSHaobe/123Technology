@@ -6,6 +6,7 @@ import java.util.List;
 import net.minecraft.item.ItemStack;
 
 import gregtech.api.enums.ItemList;
+import gregtech.api.items.ItemBreederCell;
 import gregtech.api.items.ItemRadioactiveCellIC;
 import ic2.api.reactor.IReactor;
 import ic2.api.reactor.IReactorComponent;
@@ -17,32 +18,32 @@ import ic2.core.util.ConfigUtil;
 /** A six-chamber IC2 reactor. Only the final server tick commits a batch. */
 public final class NuclearBlastFuel {
 
+    public static final long GLOWSTONE_ROD_EU = 100_000L;
     private static final int WIDTH = 9;
     private static final int HEIGHT = 6;
 
     private final List<Rod> rods = new ArrayList<>();
+    private long requiredEU;
     private double remainingEU;
     private float blastPower;
 
     private NuclearBlastFuel() {}
 
-    public static boolean hasFuel(IReactor reactor) {
-        for (int y = 0; y < HEIGHT; y++) {
-            for (int x = 0; x < WIDTH; x++) {
-                if (readRod(reactor, x, y) != null) return true;
-            }
-        }
-        return false;
-    }
-
-    public static NuclearBlastFuel consume(IReactor reactor) {
+    public static NuclearBlastFuel scan(IReactor reactor) {
         NuclearBlastFuel batch = new NuclearBlastFuel();
         int cycleTicks = reactor.getTickRate();
         float multiplier = ConfigUtil.getFloat(MainConfig.get(), "balance/energy/generator/nuclear");
-        // Read every contribution before writing depleted stacks. No live stack survives into the next tick.
         for (int y = 0; y < HEIGHT; y++) {
             for (int x = 0; x < WIDTH; x++) {
-                Rod rod = readRod(reactor, x, y);
+                ItemStack stack = reactor.getItemAt(x, y);
+                if (stack == null || stack.stackSize != 1) continue;
+                // Damage tracks breeding progress. Only glowstone, not every breeder, can be finished for EU.
+                if (stack.getItem() == ItemList.RodGlowstone.getItem()) {
+                    batch.requiredEU += GLOWSTONE_ROD_EU;
+                    batch.rods.add(new Rod(x, y, 0, 0, 0, 0, ItemList.DepletedRodGlowstone.get(1)));
+                    continue;
+                }
+                Rod rod = readRod(reactor, stack, x, y);
                 if (rod == null) continue;
                 batch.rods.add(rod);
                 batch.remainingEU += NuclearBlastCalculator
@@ -50,10 +51,31 @@ public final class NuclearBlastFuel {
                 batch.blastPower += rod.blastPower;
             }
         }
-        for (Rod rod : batch.rods) {
+        return batch;
+    }
+
+    public long requiredEU() {
+        return requiredEU;
+    }
+
+    public void deplete(IReactor reactor) {
+        for (Rod rod : rods) {
             reactor.setItemAt(rod.x, rod.y, rod.depleted.copy());
         }
-        return batch;
+    }
+
+    public static void destroyFuel(IReactor reactor) {
+        // Depleted GT rods also extend ItemRadioactiveCellIC, but have no further depletion product.
+        for (int y = 0; y < HEIGHT; y++) {
+            for (int x = 0; x < WIDTH; x++) {
+                ItemStack stack = reactor.getItemAt(x, y);
+                if (stack == null) continue;
+                if (stack.getItem() instanceof ItemBreederCell || stack.getItem() instanceof ItemReactorUranium
+                    || (stack.getItem() instanceof ItemRadioactiveCellIC gt && gt.sDepleted != null)) {
+                    reactor.setItemAt(x, y, null);
+                }
+            }
+        }
     }
 
     public boolean isEmpty() {
@@ -71,9 +93,7 @@ public final class NuclearBlastFuel {
             ConfigUtil.getFloat(MainConfig.get(), "protection/nukeExplosionPowerLimit"));
     }
 
-    private static Rod readRod(IReactor reactor, int x, int y) {
-        ItemStack stack = reactor.getItemAt(x, y);
-        if (stack == null || stack.stackSize != 1) return null;
+    private static Rod readRod(IReactor reactor, ItemStack stack, int x, int y) {
         int cells;
         int remaining;
         float pulseOutput;

@@ -13,9 +13,12 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.IBlockAccess;
 import net.minecraft.world.World;
+import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+
+import com.newmaa.othtech.OTHTechnology;
 
 import cpw.mods.fml.relauncher.Side;
 import cpw.mods.fml.relauncher.SideOnly;
@@ -60,10 +63,17 @@ public class BlockNailongCasing extends Block implements IHasIndexedTexture {
         // so the shared Nailong casing block uses the same rendering rules.
         this.setLightOpacity(0);
         for (int i = 0; i < METACOUNT; i++) {
+            // Copying the shared block would draw the opaque Nailong base after the hatch's front overlay.
             Textures.BlockIcons.setCasingTextureForId(
                 getTextureIndex(i),
-                TextureFactory.of(this, i, net.minecraftforge.common.util.ForgeDirection.SOUTH, getCasingTint(i)));
+                i == NailongCasingMeta.NAILONG
+                    ? TextureFactory.of(Textures.BlockIcons.custom(OTHTechnology.MODID, iconPath(i)), getCasingTint(i))
+                    : TextureFactory.of(this, i, ForgeDirection.SOUTH, getCasingTint(i)));
         }
+    }
+
+    private static String iconPath(int meta) {
+        return "nailong/casing_" + meta;
     }
 
     public static int getCasingColor(int meta) {
@@ -86,7 +96,7 @@ public class BlockNailongCasing extends Block implements IHasIndexedTexture {
     public void registerBlockIcons(IIconRegister register) {
         icons = new IIcon[METACOUNT];
         for (int i = 0; i < METACOUNT; i++) {
-            icons[i] = register.registerIcon("123technology:nailong/casing_" + i);
+            icons[i] = register.registerIcon(OTHTechnology.MODID + ":" + iconPath(i));
         }
     }
 

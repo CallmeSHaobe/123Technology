@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.crops;
 
 import static com.gtnewhorizon.cropsnh.api.CropsNHMutationPools.EDIBLE;
+import static com.gtnewhorizon.cropsnh.api.CropsNHMutationPools.GREEN;
 import static com.gtnewhorizon.cropsnh.api.CropsNHMutationPools.LEAFY;
 import static com.gtnewhorizon.cropsnh.api.CropsNHMutationPools.WHEAT;
 import static com.gtnewhorizon.cropsnh.api.CropsNHMutationPools.YELLOW;
@@ -40,6 +41,14 @@ public final class CropsNHLoader {
             return;
         }
         GameRegistry.addRecipe(new ShapelessOreRecipe(rice.getSeedItem(SeedStats.DEFAULT_ANALYZED), "seedRice"));
+    }
+
+    public static void registerChives() {
+        ICropCard chives = new CropChives();
+        CropRegistry.instance.register(chives);
+        OTHTechnology.LOG.info("Registered crop: {}", chives.getId());
+        MutationRegistry.instance.register(chives, GREEN, LEAFY, EDIBLE);
+        new CropMutation(chives, CropsNHCrops.Wheat, CropsNHCrops.Onion).register();
     }
 
     public static void registerPeachGrass() {
