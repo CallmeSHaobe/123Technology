@@ -433,5 +433,16 @@ public class RecipesMegaQFT implements IRecipePool {
             .duration(123 * 20)
             .eut(RECIPE_UIV)
             .addTo(MQFT);
+        GTValues.RA.stdBuilder()
+            .itemInputsUnsafe(
+                setStackSize(Materials.Netherrack.getDust(1), 1_021),
+                GTModHandler.getModItem(Mods.ThaumicTinkerer.ID, "kamiResource", 64, 6),
+                Materials.InfusedFire.getDust(64),
+                Materials.Thaumium.getDust(64))
+            .fluidInputs(Materials.NetherAir.getFluid(1_440_000), Materials.Lava.getFluid(2_880_000))
+            .itemOutputs(setStackSize(RecipeStacks.exact(1, ItemList.Intensely_Bonded_Netherite_Nanoparticles), 666))
+            .duration(123 * 20)
+            .eut(7_864_320)
+            .addTo(MQFT);
     }
 }
