@@ -1366,6 +1366,26 @@ tile.solarCasing.11.name=Polarization Core (UXV)
 tile.solarCasing.12.name=Lagrange Phase Locker
 tile.solarCasing.13.name=Event Horizon Confluence Valve
 tile.solarCrystalWindow.name=Solar Core Crystal Observation Window
+tile.123technology.wire_chamber_test.name=Superconducting Wire Animation Test Block
+ote.tn.swc=Spinning Jenny - Superconductor Edition
+otht.recipe.fast_superconductor=Rapid Superconductor Manufacturing
+ote.tm.swc.0=The First Automatic Wire Maker
+ote.tm.swc.1=It ushers in a new era of superconducting wire production
+ote.tm.swc.2=Requires at least UV Component Assembly Line Casings. 1024 parallels at UV, 4x per tier above UV
+ote.tm.swc.3=Each coil tier cuts 6% of the base duration
+ote.tm.swc.4=Eternal Coils and UMV or higher casings unlock perfect overclocking
+ote.tm.swc.6=Glass tier limits the voltage tier of recipes you can run
+ote.gui.swc.disable=Disable chamber animation
+ote.gui.swc.enable=Enable chamber animation
+ote.cm.swc.0=Center the controller on the second layer from the bottom, facing outward horizontally
+ote.cm.swc.1=Place a Molecular Casing 11 blocks behind and 3 blocks above the controller
+ote.cm.swc.2=Leave the 7x7x7 space above it empty
+ote.cm.swc.3=Both windows need 98 glass blocks in total. Match tiers across materials
+ote.cm.swc.4=Roof: 40 Component Assembly Line Casings of one tier, UV (tier 8) or higher
+ote.cm.swc.5=Use 42 heating coils per spindle. All 84 must be the same tier
+ote.cm.swc.6=Any Tesla Base Casing on the bottom layer
+ote.cm.swc.7=Any Molecular Casing on the third layer from the bottom
+ote.cm.swc.minimum_casing=Requires UV Component Assembly Line Casings or higher (component_casing ≥ 8).
 channels.123technology.ds_left_fin=Left Fin channel (1 = Blubber Casing; 2–10 = Crude through Gallifreyan Time Dilation Field Generator)
 channels.123technology.ds_right_fin=Right Fin channel (1 = Blubber Casing; 2–10 = Crude through Gallifreyan Spacetime Compression Field Generator)
 channels.123technology.ds_top_fin=Top Fin channel (1 = Blubber Casing; 2–10 = Crude through Gallifreyan Stabilisation Field Generator)
