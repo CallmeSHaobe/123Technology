@@ -1365,6 +1365,26 @@ tile.solarCasing.11.name=极化核心 UXV
 tile.solarCasing.12.name=拉格朗日锁相器
 tile.solarCasing.13.name=视界汇流阀
 tile.solarCrystalWindow.name=日核凝晶观察窗
+tile.123technology.wire_chamber_test.name=超导导线特效测试方块
+ote.tn.swc=珍妮纺线机・超导版
+otht.recipe.fast_superconductor=快速超导制造
+ote.tm.swc.0=第一台自动导线机
+ote.tm.swc.1=它让超导导线的制造进入新时代
+ote.tm.swc.2=最低需要 UV 部件装配线外壳, 并行 1024, 每提高一级乘以 4
+ote.tm.swc.3=线圈每级缩短 6% 的基础耗时
+ote.tm.swc.4=永恒线圈搭配 UMV 及以上外壳解锁无损超频
+ote.tm.swc.6=玻璃等级限制可执行配方电压等级
+ote.gui.swc.disable=关闭舱内动画
+ote.gui.swc.enable=开启舱内动画
+ote.cm.swc.0=控制器放在正面第二层正中, 水平朝外
+ote.cm.swc.1=在控制器后方 11 格, 上方 3 格处放一个分子机械方块
+ote.cm.swc.2=该方块上方的 7x7x7 区域留空
+ote.cm.swc.3=前后窗共 98 块玻璃, 须同级, 可混用不同材质
+ote.cm.swc.4=舱顶用 40 块同级部件装配线外壳, 最低 UV (8 级)
+ote.cm.swc.5=左右纺锤各用 42 块加热线圈, 84 块须同级
+ote.cm.swc.6=底层任意特斯拉基座机械方块
+ote.cm.swc.7=从底部数第三层的任意分子机械方块
+ote.cm.swc.minimum_casing=最低需要 UV 部件装配线外壳 (component_casing ≥ 8).
 channels.123technology.ds_left_fin=左鳍信道 (1 = 鲸脂外壳; 2~10 = 时间膨胀场发生器 粗制~鸿蒙)
 channels.123technology.ds_right_fin=右鳍信道 (1 = 鲸脂外壳; 2~10 = 压缩时空场发生器 粗制~鸿蒙)
 channels.123technology.ds_top_fin=顶鳍信道 (1 = 鲸脂外壳; 2~10 = 稳定力场发生器 粗制~鸿蒙)

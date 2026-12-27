@@ -167,8 +167,28 @@ public class RecipesMain implements IRecipePool {
             .addTo(assemblerRecipes);
     }
 
+    private static void addSpinningJennyRecipe() {
+        GTValues.RA.stdBuilder()
+            .itemInputs(
+                GTUtility.getIntegratedCircuit(10),
+                ItemList.AssemblingMachineUV.get(64),
+                ItemList.WiremillUV.get(64),
+                GTOreDictUnificator.get(OrePrefixes.plateDense, Materials.Neutronium, 64),
+                ItemList.Field_Generator_UV.get(32),
+                GTOreDictUnificator.get(OrePrefixes.circuit, Materials.UHV, 32),
+                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorUV, 16),
+                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorZPM, 32),
+                GTOreDictUnificator.get(OrePrefixes.wireGt16, Materials.SuperconductorLuV, 64))
+            .fluidInputs(Materials.SolderingAlloy.getMolten(1_440))
+            .itemOutputs(OTHItemList.SuperconductorWire.get(1))
+            .duration(120 * SECONDS)
+            .eut(RECIPE_UV)
+            .addTo(assemblerRecipes);
+    }
+
     @Override
     public void loadRecipes() {
+        addSpinningJennyRecipe();
         addEntanglementModuleRecipes();
         addNuclearBlastGeneratorRecipe();
         NuclearBlastBatteryTier.registerRecipes();

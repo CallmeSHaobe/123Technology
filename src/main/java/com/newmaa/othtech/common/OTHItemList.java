@@ -229,6 +229,7 @@ public enum OTHItemList {
     RocketSchematicHatch,
     BBPlasmaForgeModule,
     WirelessCharger,
+    SuperconductorWire,
 
     // Solar Core structural blocks
     SolaronFluxYoke,

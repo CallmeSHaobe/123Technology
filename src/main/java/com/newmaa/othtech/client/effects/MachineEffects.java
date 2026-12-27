@@ -38,6 +38,11 @@ public final class MachineEffects {
 
     private MachineEffects() {}
 
+    /** Shared animation clock for GT controllers whose client tile ticks may be suspended. */
+    public static long clientTicks() {
+        return INSTANCE.ticks;
+    }
+
     public static void init() {
         MachineEffectSettings.init();
         MinecraftForge.EVENT_BUS.register(INSTANCE);

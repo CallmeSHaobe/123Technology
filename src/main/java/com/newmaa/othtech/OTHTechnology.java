@@ -19,6 +19,7 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.OreDictionaryLoader;
 import com.newmaa.othtech.common.beeyonds.OTHBeeyonds;
 import com.newmaa.othtech.common.blocks.BlockEva00EntryPlug;
+import com.newmaa.othtech.common.blocks.BlockWireChamberTest;
 import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.fluids.AntimoniaFluids;
@@ -29,6 +30,7 @@ import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
 import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
 import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
 import com.newmaa.othtech.common.blocks.te.OTERocketRender;
+import com.newmaa.othtech.common.blocks.te.WireChamberTestTile;
 import com.newmaa.othtech.common.compat.thaumcraft.EssentiaGeneratorCompat;
 import com.newmaa.othtech.common.compat.thaumcraft.ThaumcraftResearchCompat;
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
@@ -142,6 +144,8 @@ public class OTHTechnology {
         }
 
         new CreativeTabsLoader(event);
+        GameRegistry.registerBlock(new BlockWireChamberTest(), BlockWireChamberTest.NAME);
+        GameRegistry.registerTileEntity(WireChamberTestTile.class, MODID + ":" + BlockWireChamberTest.NAME);
         cpw.mods.fml.common.registry.GameRegistry
             .registerBlock(BlockEva00EntryPlug.INSTANCE, BlockEva00EntryPlug.REGISTRY_NAME);
         cpw.mods.fml.common.registry.GameRegistry

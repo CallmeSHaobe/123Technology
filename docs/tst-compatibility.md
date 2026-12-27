@@ -116,6 +116,19 @@ GT5U `5.09.54.265` 的 `Casings.java:970-983` 中 C/D/E 的枚举名与实际物
 
 TecTech `MainLoader.java:67` 调用 `BaseRecipeLoader.run()`；后者在安装 NewHorizonsCoreMod 时注册组装机和装配线配方, 项目 `dependencies.gradle` 已引入该依赖。上述路径均不依赖 TST, 两个分支共用原生配方, 无需补方。此为源码核对, 不代表已在游戏内验证。
 
+## 珍妮纺线机・超导版
+
+[控制器 23621](../src/main/java/com/newmaa/othtech/common/machine/OTESuperconductorWire.java)在有无 TST 时均使用同一套原生结构。TT:0、TT:4 和 BA0:6 至 8 的产出见上表。舱底中心使用 TT:4，旧试搭底座仅保留注册供旧档读取。
+
+| 部件 | 无 TST 时的取得途径 |
+| --- | --- |
+| BA0:5 LuV 初级绕组 | GT5U 的 TecTech `Assembler` 在 LuV 组装机中用 8 根 LuV 超导双线、28 张云母绝缘箔和 144 L 熔融铟制作 1 个。可先用原组装机路线生产超导线。 |
+| 40 块同级部件装配线外壳 | 最低 UV（Meta 7）。GT5U 的 `ComponentAssemblyLineMiscRecipes` 用 ZPM 外壳研究后在装配线制作 UV 外壳。`BECRecipes.addBec` 提供 UMV 外壳（Meta 11）。 |
+| 84 块同级加热线圈 | GTNH Core Mod 的 `AssemblerRecipes.makeCoilRecipes` 用 8 根白铜双线、12 份硅酸铝棉、288 L 熔融锡和 3 号电路组装白铜线圈。 |
+| 98 块同级玻璃 | 使用 `GTStructureUtility.chainAllGlasses`，可用下节的 GT 强化玻璃。更高等级的配方需要相应等级玻璃。 |
+
+[快速超导制造](../src/main/java/com/newmaa/othtech/recipe/RecipesSuperconductorWire.java)从组装机复制符合条件的单倍成品线配方，保留原生产路线，无需注册 TST 替代物或补方。
+
 ## 大型超理学反应器
 
 [中环蓝图](hyperology.md#大型超理学反应器)使用 88 块 GT 强化玻璃。GT5U 5.09.54.265 的 `Casings.ReinforcedGlass` 和 `BlockGlass1` 均指向 `sBlockGlass1:10`。`ProcessingPlate.registerPlateAlloy` 在合金炉中用 1 份 `plateAlloyCarbon` 加 3 块玻璃或 3 份玻璃粉产出 4 块，4 EU/t、20 秒，无需 TST。其余 B 至 G 均为 OTH 自有方块，使用 `hyperologyCasings` 的 Meta 0、3、4、5、6、8。[RecipesHyperology](../src/main/java/com/newmaa/othtech/recipe/RecipesHyperology.java) 在两种环境共用的加载流程中登记 IV 主机和[九种专用方块](hyperology.md#机械方块组装)的组装机配方，无需 TST 补方。双环境验收时检查鉲箔、熔融聚甲烷、两种合金及[首批锑刚石](hyperology.md#合金与锑刚石生产)的实际获取路径。

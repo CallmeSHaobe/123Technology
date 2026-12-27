@@ -392,6 +392,9 @@ public class MachineLoader {
         AnimatedTooltipHandler
             .addItemTooltip(OTHItemList.LargeHyperologyReactor.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
+        OTHItemList.SuperconductorWire
+            .set(new OTESuperconductorWire(IDs + 101, "OTESuperconductorWire", translateToLocal("ote.tn.swc")));
+
         OTHItemList.NuclearBlastGenerator
             .set(new OTENuclearBlastGenerator(23700, "OTENuclearBlastGenerator", translateToLocal("ote.tn.nbg")));
         AnimatedTooltipHandler.addItemTooltip(
