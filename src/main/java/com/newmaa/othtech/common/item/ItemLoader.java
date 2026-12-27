@@ -3,9 +3,11 @@ package com.newmaa.othtech.common.item;
 import static net.minecraft.item.ItemArmor.ArmorMaterial.DIAMOND;
 
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemFood;
 import net.minecraft.item.ItemStack;
 
 import com.newmaa.othtech.common.OTHItemList;
+import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
 import com.newmaa.othtech.common.item.itemArmor.ItemHelmTallHatLaodeng;
 import com.newmaa.othtech.common.item.itemArmor.ItemPoweredElytra;
 import com.newmaa.othtech.common.item.itemFoods.IngotHotDog;
@@ -102,6 +104,10 @@ public class ItemLoader {
         OTHItemList.Dasima.set(registryAndCallback(Dasima, "Dasima"));
         OTHItemList.ShikanokoNoko.set(registryAndCallback(ShikanokoNoko, "ShikanokoNoko"));
         OTHItemList.SunLighter.set(registryAndCallback(itemSunLighter, "itemSunLighter"));
+        Item chives = new ItemFood(1, 0.3F, false).setUnlocalizedName("Chives")
+            .setCreativeTab(CreativeTabsLoader.tabothtech)
+            .setTextureName("123technology:Chives");
+        OTHItemList.Chives.set(registryAndCallback(chives, "Chives"));
         OTHItemList.LeekBox.set(registryAndCallback(itemLeekBox, "itemLeekBox"));
         OTHItemList.NukeThrowable.set(registryAndCallback(itemNukeThrowable, "itemNukeThrowable"));
         OTHItemList.PositronCannon.set(registryAndCallback(itemPositronCannon, "itemPositronCannon"));

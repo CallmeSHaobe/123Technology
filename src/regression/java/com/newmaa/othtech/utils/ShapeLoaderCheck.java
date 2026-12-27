@@ -48,6 +48,7 @@ public final class ShapeLoaderCheck {
         }
         checkDronePlatformPieces();
         checkWirelessCharger();
+        checkAntimonyFieldGenerator();
         checkIsaPerimeterColumns();
         checkBBPlasmaModulePieces();
         System.out.println(
@@ -56,38 +57,85 @@ public final class ShapeLoaderCheck {
     }
 
     private static void checkWirelessCharger() {
+        // Transposed scans are stored as height, depth, width.
         String prefix = "/assets/123technology/structures/ote/OTEWirelessCharger_shape";
         String[][] t1 = ShapeLoader.loadCompressed(prefix + "T1.shape.gz");
-        checkChargerScan(t1, 13, 10, 9, "ABCDE~ ", new int[] { 37, 8, 47, 78, 7, 1, 992 });
+        checkScan(t1, 10, 9, 13, "ABCDE~ ", new int[] { 37, 8, 47, 78, 7, 1, 992 });
         if (t1[9][0].charAt(6) != '~' || t1[9][1].charAt(6) != 'A' || t1[9][8].charAt(6) != 'C') {
             throw new AssertionError("Wrong T1 controller, tier marker or rear casing");
         }
         String[][] t2 = ShapeLoader.loadCompressed(prefix + "T2.shape.gz");
-        checkChargerScan(t2, 25, 19, 21, "PMWGH~ ", new int[] { 374, 321, 86, 108, 12, 1, 9073 });
+        checkScan(t2, 19, 21, 25, "PMWGH~ ", new int[] { 374, 321, 86, 108, 12, 1, 9073 });
         if (!t2[18][0].startsWith("HHH~HHH", 9) || !t2[18][20].startsWith("HHHMHHH", 9)
             || t2[18][1].charAt(12) != 'M') {
             throw new AssertionError("Wrong T2 controller, tier marker or energy hatch positions");
         }
     }
 
-    private static void checkChargerScan(String[][] scan, int width, int height, int depth, String symbols,
-        int[] expected) {
-        // Raw transposed scan: height, depth, width. StructureLib transposes at registration.
-        if (scan.length != height) throw new AssertionError("Wrong charger height");
+    private static void checkAntimonyFieldGenerator() {
+        // This scan is already in StructureLib order: depth, height, width.
+        String[][] scan = ShapeLoader.loadCompressed(
+            "/assets/123technology/structures/ote/OTEExtraLargeAntimonyFieldGenerator_shapeMain.shape.gz");
+        checkScan(
+            scan,
+            81,
+            73,
+            81,
+            "0123456789ABCDEFGH~ ",
+            new int[] { 256, 128, 512, 8812, 24107, 2624, 32, 312, 1416, 16996, 2000, 512, 32, 1232, 64, 32, 6026, 512,
+                1, 413347 });
+        if (!scan[0][72].startsWith("44~44", 38)) throw new AssertionError("Wrong generator controller position");
+        checkGeneratorRings(scan);
+        for (int i = -18; i <= 18; i++) {
+            char expected = Math.abs(i) == 18 ? 'G' : ' ';
+            if (at(scan, 40 + i, 36, 40) != expected || at(scan, 40, 36 + i, 40) != expected
+                || at(scan, 40, 36, 40 + i) != expected) {
+                throw new AssertionError("Wrong antimony field cavity or glass shell at offset " + i);
+            }
+        }
+    }
+
+    private static void checkGeneratorRings(String[][] scan) {
+        // Compare a quarter turn around the field axis, treating the controller as its original pipe casing.
+        for (int y = -36; y <= 36; y++) {
+            for (int x = -40; x <= 40; x++) {
+                double radius = Math.hypot(x, y);
+                for (int z = -40; z <= 40; z++) {
+                    char block = at(scan, 40 + x, 36 - y, 40 - z);
+                    char rotated = at(scan, 40 + z, 36 - y, 40 + x);
+                    if ((block == '~' ? '4' : block) != (rotated == '~' ? '4' : rotated)) {
+                        throw new AssertionError("Generator faces differ at " + x + ", " + y + ", " + z);
+                    }
+                    if (radius < 17.5 && block != ' ' && block != 'G') {
+                        throw new AssertionError("Obstructed generator aperture at " + x + ", " + y + ", " + z);
+                    }
+                }
+                // The solid backing plate is 36 blocks from the field centre.
+                if (Math.abs(x) > 24 || Math.abs(y) > 24) continue;
+                boolean onRing = radius >= 17.5 && radius < 24.5;
+                if (onRing != (at(scan, 40 + x, 36 - y, 4) != ' ')) {
+                    throw new AssertionError("Wrong generator ring profile at " + x + ", " + y);
+                }
+            }
+        }
+    }
+
+    private static void checkScan(String[][] scan, int layers, int rows, int width, String symbols, int[] expected) {
+        if (scan.length != layers) throw new AssertionError("Wrong scan layer count");
         int[] counts = new int[symbols.length()];
         for (String[] layer : scan) {
-            if (layer.length != depth) throw new AssertionError("Wrong charger depth");
+            if (layer.length != rows) throw new AssertionError("Wrong scan row count");
             for (String row : layer) {
-                if (row.length() != width) throw new AssertionError("Wrong charger width");
+                if (row.length() != width) throw new AssertionError("Wrong scan width");
                 for (char c : row.toCharArray()) {
                     int index = symbols.indexOf(c);
-                    if (index < 0) throw new AssertionError("Unknown charger symbol: " + c);
+                    if (index < 0) throw new AssertionError("Unknown scan symbol: " + c);
                     counts[index]++;
                 }
             }
         }
         if (!Arrays.equals(counts, expected)) {
-            throw new AssertionError("Wrong charger block counts: " + Arrays.toString(counts));
+            throw new AssertionError("Wrong scan block counts: " + Arrays.toString(counts));
         }
     }
 

@@ -193,8 +193,9 @@ public final class OTEWarpGenerator extends MTETieredMachineBlock {
 
     @Override
     public String[] getDescription() {
-        return new String[] { "§5§o" + text("ote.tm.wg.1"), text("ote.tm.wg.2"), text("ote.tm.wg.3"),
-            text("ote.tm.wg.4"), text("ote.tm.wg.5"), "§5§o" + text("ote.tm.wg.6"), "§e123Technology" };
+        return new String[] { "§5§o" + text("ote.tm.wg.1"), "§5§o" + text("ote.tm.wg.7"), text("ote.tm.wg.2"),
+            text("ote.tm.wg.3"), text("ote.tm.wg.4"), text("ote.tm.wg.5"), "§5§o" + text("ote.tm.wg.6"),
+            "§e123Technology" };
     }
 
     // ===================== Standard Overrides =====================

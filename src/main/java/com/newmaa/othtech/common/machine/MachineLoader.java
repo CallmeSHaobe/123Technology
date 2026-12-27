@@ -6,6 +6,8 @@ import net.minecraft.util.EnumChatFormatting;
 
 import com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler;
 import com.newmaa.othtech.common.OTHItemList;
+import com.newmaa.othtech.common.machine.hatch.OTEAntimonyFieldReceiverHatch;
+import com.newmaa.othtech.common.machine.hatch.OTEAntimonyFieldTransmitterHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEEssentiaStockingInputBusME;
 import com.newmaa.othtech.common.machine.hatch.OTEGiantInputHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEHatchRack;
@@ -394,6 +396,28 @@ public class MachineLoader {
 
         OTHItemList.SuperconductorWire
             .set(new OTESuperconductorWire(IDs + 101, "OTESuperconductorWire", translateToLocal("ote.tn.swc")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.SuperconductorWire.get(1), AuthorAnimation.getTooltipSupplier("Lokisidus"));
+
+        OTHItemList.ExtraLargeAntimonyFieldGenerator.set(
+            new OTEExtraLargeAntimonyFieldGenerator(
+                IDs + 104,
+                "ExtraLargeAntimonyFieldGenerator",
+                translateToLocal("ote.tn.xlafg")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.ExtraLargeAntimonyFieldGenerator.get(1),
+            AuthorAnimation.getTooltipSupplier("NewMaa"));
+
+        OTHItemList.AntimonyFieldTransmitterHatch.set(
+            new OTEAntimonyFieldTransmitterHatch(
+                IDs + 102,
+                "AntimonyFieldTransmitterHatch",
+                translateToLocal("ote.tn.waft")));
+        OTHItemList.AntimonyFieldReceiverHatch.set(
+            new OTEAntimonyFieldReceiverHatch(
+                IDs + 103,
+                "AntimonyFieldReceiverHatch",
+                translateToLocal("ote.tn.wafr")));
 
         OTHItemList.NuclearBlastGenerator
             .set(new OTENuclearBlastGenerator(23700, "OTENuclearBlastGenerator", translateToLocal("ote.tn.nbg")));

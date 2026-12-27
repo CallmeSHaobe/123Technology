@@ -476,11 +476,11 @@ public class OTESuperconductorWire extends OTHMultiMachineBase<OTESuperconductor
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(text("ote.tm.swc.0"))
             .addInfo(text("ote.tm.swc.1"))
+            .addInfo(text("ote.tm.swc.7"))
             .addInfo(text("ote.tm.swc.6"))
             .addInfo(text("ote.tm.swc.2"))
             .addInfo(text("ote.tm.swc.3"))
             .addInfo(text("ote.tm.swc.4"))
-            .addInfo(text("oth.tooltip.author") + " §bLokisidus")
             .addTecTechHatchInfo()
             .addSeparator()
             .addInfo("§a123Technology - §bSpinning Jenny - Superconductor Edition")

@@ -30,15 +30,13 @@ public final class OTESuperconductorWireGui extends OTHMultiMachineGui<OTESuperc
     @Override
     protected Flow createLeftPanelGapRow(ModularPanel parent, PanelSyncManager sync) {
         return super.createLeftPanelGapRow(parent, sync).child(
-            OTHWirelessModeButton
-                .createModeButton(
-                    sync,
-                    ANIMATION,
-                    () -> true,
-                    GTGuiTextures.OVERLAY_BUTTON_LMA_ANIMATION_OFF,
-                    GTGuiTextures.OVERLAY_BUTTON_LMA_ANIMATION_ON,
-                    (tooltip, enabled) -> tooltip
-                        .addLine(IKey.lang(enabled ? "ote.gui.swc.disable" : "ote.gui.swc.enable")))
-                .size(16));
+            OTHWirelessModeButton.createModeButton(
+                sync,
+                ANIMATION,
+                () -> true,
+                GTGuiTextures.OVERLAY_BUTTON_LMA_ANIMATION_OFF,
+                GTGuiTextures.OVERLAY_BUTTON_LMA_ANIMATION_ON,
+                (tooltip, enabled) -> tooltip
+                    .addLine(IKey.lang(enabled ? "ote.gui.swc.disable" : "ote.gui.swc.enable"))));
     }
 }

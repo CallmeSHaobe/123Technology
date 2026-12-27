@@ -42,6 +42,7 @@ import com.newmaa.othtech.common.dimensions.gtoregen.VisualProspectingOreVeinBri
 import com.newmaa.othtech.common.dimensions.ross123b.Ross123bUndergroundFluids;
 import com.newmaa.othtech.common.item.ItemLoader;
 import com.newmaa.othtech.common.machine.MachineLoader;
+import com.newmaa.othtech.common.machine.machineclass.OTHCreativeBuild;
 import com.newmaa.othtech.common.machine.machineclass.OTHMobHandlerLoader;
 import com.newmaa.othtech.common.materials.MaterialsLoader;
 import com.newmaa.othtech.common.materials.OTHMaterials;
@@ -183,6 +184,7 @@ public class OTHTechnology {
             if (psionicIngot != null) OTHItemList.ManifestedPsionics.set(psionicIngot);
         }
         MachineLoader.loadMachines();
+        OTHCreativeBuild.register();
         new RegisterDimensions().init();
         com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.init();
         AntimoniaUndergroundFluids.register();

@@ -63,6 +63,7 @@ public final class RecipesHyperology implements IRecipePool {
         registerMaterialsRecipes();
         registerAntimonyDiamondRecipes();
         registerCasingsRecipes();
+        registerFieldGeneratorRecipes();
         for (HyperologyTier tier : HyperologyTier.values()) {
             Materials cable = switch (tier) {
                 case MV -> Materials.Copper;
@@ -90,6 +91,48 @@ public final class RecipesHyperology implements IRecipePool {
             .itemOutputs(OTHItemList.LargeHyperologyReactor.get(1))
             .duration(51 * GTRecipeBuilder.SECONDS)
             .eut(RECIPE_IV)
+            .addTo(RecipeMaps.assemblerRecipes);
+    }
+
+    private static void registerFieldGeneratorRecipes() {
+        GTRecipeBuilder.builder()
+            .itemInputs(
+                OTHItemList.LargeHyperologyReactor.get(8),
+                OTHItemList.HyperologyZPM.get(8),
+                OTHItemList.GadoliniumBerylliumCasing.get(16),
+                OTHItemList.RodinCoilZPM.get(16),
+                ItemList.Field_Generator_ZPM.get(8),
+                new Object[] { OrePrefixes.circuit.get(Materials.ZPM), 51 })
+            .fluidInputs(BWMaterials.ExcitedAntimony.getFluidOrGas(5100))
+            .itemOutputs(OTHItemList.ExtraLargeAntimonyFieldGenerator.get(1))
+            .duration(510 * GTRecipeBuilder.SECONDS)
+            .eut(RECIPE_ZPM)
+            .addTo(RecipeMaps.assemblerRecipes);
+
+        GTRecipeBuilder.builder()
+            .itemInputs(
+                ItemList.Hatch_Output_ZPM.get(1),
+                OTHItemList.GadoliniumBerylliumCasing.get(1),
+                OTHItemList.AntimonyFieldCollimator.get(4),
+                ItemList.Emitter_ZPM.get(2),
+                new Object[] { OrePrefixes.circuit.get(Materials.ZPM), 4 })
+            .fluidInputs(BWMaterials.ExcitedAntimony.getFluidOrGas(510))
+            .itemOutputs(OTHItemList.AntimonyFieldTransmitterHatch.get(1))
+            .duration(51 * GTRecipeBuilder.SECONDS)
+            .eut(RECIPE_ZPM)
+            .addTo(RecipeMaps.assemblerRecipes);
+
+        GTRecipeBuilder.builder()
+            .itemInputs(
+                ItemList.Hatch_Input_ZPM.get(1),
+                OTHItemList.GadoliniumBerylliumCasing.get(1),
+                OTHItemList.IndustrialFieldConcentrator.get(1),
+                ItemList.Sensor_ZPM.get(2),
+                new Object[] { OrePrefixes.circuit.get(Materials.ZPM), 4 })
+            .fluidInputs(BWMaterials.ExcitedAntimony.getFluidOrGas(510))
+            .itemOutputs(OTHItemList.AntimonyFieldReceiverHatch.get(1))
+            .duration(51 * GTRecipeBuilder.SECONDS)
+            .eut(RECIPE_ZPM)
             .addTo(RecipeMaps.assemblerRecipes);
     }
 

@@ -133,9 +133,24 @@ TecTech `MainLoader.java:67` 调用 `BaseRecipeLoader.run()`；后者在安装 N
 
 [中环蓝图](hyperology.md#大型超理学反应器)使用 88 块 GT 强化玻璃。GT5U 5.09.54.265 的 `Casings.ReinforcedGlass` 和 `BlockGlass1` 均指向 `sBlockGlass1:10`。`ProcessingPlate.registerPlateAlloy` 在合金炉中用 1 份 `plateAlloyCarbon` 加 3 块玻璃或 3 份玻璃粉产出 4 块，4 EU/t、20 秒，无需 TST。其余 B 至 G 均为 OTH 自有方块，使用 `hyperologyCasings` 的 Meta 0、3、4、5、6、8。[RecipesHyperology](../src/main/java/com/newmaa/othtech/recipe/RecipesHyperology.java) 在两种环境共用的加载流程中登记 IV 主机和[九种专用方块](hyperology.md#机械方块组装)的组装机配方，无需 TST 补方。双环境验收时检查鉲箔、熔融聚甲烷、两种合金及[首批锑刚石](hyperology.md#合金与锑刚石生产)的实际获取路径。
 
-### 特大锑场发生器预留机壳
+## 特大锑场发生器
 
 [钆铍机械方块](hyperology.md#机械方块组装)使用 `hyperologyCasings:9`。普通和无单元搅拌机均可用钆粉与铍粉合成钆铍合金粉。BW 提供熔炼和压板配方，IV 组装机用合金板、钨钢框架、聚甲烷板和熔融焊锡制作机壳。材料和机壳在有无 TST 时走同一注册路径。现有中环蓝图仍用钚锑合金机械方块，不能用钆铍机械方块替换。
+
+[八塔蓝图](hyperology.md#特大锑场发生器)的数字字符直接对应 `hyperologyCasings` 的 Meta 0 至 9。下表按 GT5U 5.09.54.265 和 NewHorizonsCoreMod 2.9.99 的注册与配方源码核对外部方块。两种环境均使用原生方块和配方，无需 TST 替代物或补方。
+
+| 字符与数量 | 方块与实际 Meta | 无 TST 时的产出路径 |
+| --- | --- | --- |
+| A ×2,000 | 一体化框架 III，`blockCasingsTieredGTPP:7` | GT++ `RecipesMachinesTiered`，ZPM 组装机，20 号电路，输出 `GTPP_Casing_ZPM` |
+| B ×512 | 计算机机械方块，`sBlockCasingsTT:1` | TecTech `Assembler`，ZPM 组装机用超能机械方块等制作 `eM_Computer_Casing` |
+| C ×32 | ZPM 元件装配线机械方块，`componentAssemblylineCasing:6` | Good Generator `ComponentAssemblyLineMiscRecipes`，扫描 LuV 机壳后用装配线以 LuV 功率制作 `Compassline_Casing_ZPM` |
+| D ×1,232 | ZPM 特斯拉初级绕组，`sBlockCasingsBA0:9` | TecTech `Assembler`，ZPM 组装机用 ZPM 超导双线、云母绝缘箔和熔融硅岩制作 `tM_TeslaPrimary_6` |
+| E ×64 | Trinium 线圈，`sBlockCasings5:10` | NHCore `com.dreammaster.gthandler.recipes.AssemblerRecipes`，ZPM 组装机，3 号电路，输出 `Casing_Coil_Trinium` |
+| F ×32 | ZPM 钒氧化还原电池，`blockCasings3Misc:6` | GT++ `RecipesMachinesCustom`，LuV 组装机用 LuV 电池、铱合金板、电路、超导线和氩气升级 |
+| G ×6,026 | 锇强化硼硅玻璃，`bw_glasses[0]:5` | BartWorks `FluidSolidifier`，ZPM 流体固化机，每块基础硼硅玻璃消耗 1,152 L 熔融锇 |
+| H ×512 | 聚变机械方块 Mk-II，`sBlockCasings4:8` | GT `gregtech.loaders.postload.recipes.AssemblerRecipes`，LuV 组装机升级初级聚变机壳，输出 `Casing_Fusion2` |
+
+TecTech 的两条组装机配方依赖项目已引入的 NHCore。D 位按 `BlockGTCasingsBA0` 的实际注册检查，`Casings.ZPMSuperconductorPrimaryTeslaWindings` 在此版本会误取基座 Meta 6。双环境验收时应检查用基座替换绕组或拆掉任一玻璃后都不能成形。控制器自身的合成配方待定。
 
 ## 双环境验收
 

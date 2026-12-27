@@ -48,6 +48,7 @@ import gregtech.api.enums.GTValues;
 import gregtech.api.enums.ItemList;
 import gregtech.api.enums.Materials;
 import gregtech.api.enums.MetaTileEntityIDs;
+import gregtech.api.enums.Mods;
 import gregtech.api.enums.OrePrefixes;
 import gregtech.api.enums.TierEU;
 import gregtech.api.recipe.RecipeMap;
@@ -123,15 +124,17 @@ public class RecipesMain implements IRecipePool {
             (int) RECIPE_UIV);
     }
 
-    private static void addNuclearBlastGeneratorRecipe() {
-        // Casings.getBlock() throws if an optional block is absent. Resolve the exact warded glass first.
-        ItemStack glass = Thaumcraft.isModLoaded() ? getModItem(Thaumcraft.ID, "blockCosmeticOpaque", 4, 2) : null;
-        if (GTUtility.isStackInvalid(glass)) {
-            OTHTechnology.LOG.warn("Skipping Nuclear Blast Generator: missing Thaumcraft warded glass");
+    private static void addNuclearBlastGeneratorRecipe(Mods mod, String blockName, int meta) {
+        if (!mod.isModLoaded()) return;
+        ItemStack shielding = getModItem(mod.ID, blockName, 4, meta);
+        if (GTUtility.isStackInvalid(shielding)) {
+            OTHTechnology.LOG
+                .warn("Skipping Nuclear Blast Generator recipe: missing {}:{}:{}", mod.ID, blockName, meta);
             return;
         }
         Object evCircuit = OrePrefixes.circuit.get(Materials.EV);
-        if (GTOreDictUnificator.getOresImmutable(evCircuit)
+        // Use the same ore list copy as GTRecipeBuilder. Forge's wrapped list can stream as empty.
+        if (GTOreDictUnificator.getOres(evCircuit)
             .stream()
             .noneMatch(GTUtility::isStackValid)) {
             OTHTechnology.LOG.warn("Skipping Nuclear Blast Generator: missing {}", evCircuit);
@@ -159,7 +162,7 @@ public class RecipesMain implements IRecipePool {
         }
 
         GTValues.RA.stdBuilder()
-            .itemInputs(charger, coils, chips, new Object[] { evCircuit, 8 }, lead, glass, selector)
+            .itemInputs(charger, coils, chips, new Object[] { evCircuit, 8 }, lead, shielding, selector)
             .fluidInputs(solder)
             .itemOutputs(controller)
             .duration(60 * SECONDS)
@@ -190,8 +193,13 @@ public class RecipesMain implements IRecipePool {
     public void loadRecipes() {
         addSpinningJennyRecipe();
         addEntanglementModuleRecipes();
-        addNuclearBlastGeneratorRecipe();
+        addNuclearBlastGeneratorRecipe(Thaumcraft, "blockCosmeticOpaque", 2);
+        addNuclearBlastGeneratorRecipe(EnderIO, "blockReinforcedObsidian", 0);
         NuclearBlastBatteryTier.registerRecipes();
+
+        addShapelessCraftingRecipe(
+            OTHItemList.LeekBox.get(1),
+            new Object[] { ItemList.Food_Flat_Dough.get(1), OTHItemList.Chives.get(1), new ItemStack(Items.egg) });
 
         Fluid water = FluidRegistry.getFluid(FluidRegistry.WATER.getName());
         Fluid Ewater = FluidRegistry.getFluid(RecipeFluids.registryName(Materials.Grade8PurifiedWater.mFluid));
