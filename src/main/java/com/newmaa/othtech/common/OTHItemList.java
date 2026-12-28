@@ -234,6 +234,13 @@ public enum OTHItemList {
     BBPlasmaForgeModule,
     WirelessCharger,
     SuperconductorWire,
+    MicrocosmCabinet,
+    MicrocosmControl,
+    MicrocosmCellBus,
+    MicrocosmInputHatch,
+    MicrocosmDebugCell,
+    MicrocosmDebugCeres,
+    MicrocosmDebugProteus,
 
     // Solar Core structural blocks
     SolaronFluxYoke,

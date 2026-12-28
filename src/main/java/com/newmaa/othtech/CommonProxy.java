@@ -61,6 +61,7 @@ public class CommonProxy {
 
     public void serverStarting(FMLServerStartingEvent event) {
         event.registerServerCommand(new EventEvaPlugCrash.Command());
+        event.registerServerCommand(new com.newmaa.othtech.common.machine.MicrocosmReviewCommand());
     }
 
     public Object createAyanamiHandGui(EntityPlayer player, EntityAyanami npc) {

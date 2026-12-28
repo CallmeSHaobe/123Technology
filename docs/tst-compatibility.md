@@ -152,6 +152,25 @@ TecTech `MainLoader.java:67` 调用 `BaseRecipeLoader.run()`；后者在安装 N
 
 TecTech 的两条组装机配方依赖项目已引入的 NHCore。D 位按 `BlockGTCasingsBA0` 的实际注册检查，`Casings.ZPMSuperconductorPrimaryTeslaWindings` 在此版本会误取基座 Meta 6。双环境验收时应检查用基座替换绕组或拆掉任一玻璃后都不能成形。控制器自身的合成配方待定。
 
+## 微型宇宙收藏家的展柜（星翼 V2）
+
+[展柜](../src/main/resources/assets/123technology/guidenh/_zh_cn/microcosm/structure.md)使用原生 BA0:11 强化空间外壳和 BA0:10 强化时间外壳。GT5U 5.09.54.265 的 `BECRecipes.addEyeOfHarmonyCasings` 为两者分别登记每批 4 个的配方。星翼、环梁和灯带使用下表中的三种正式材料。32 个可选仓位允许用 BA0:11 封住，八个球心留空。两个环境均无需替代注册或补方。
+
+[RecipesMicrocosmCabinet](../src/main/java/com/newmaa/othtech/recipe/RecipesMicrocosmCabinet.java) 在两个环境均注册两条 UXV 组装机配方、控制方块装配线和主控 BEC 配方。不依赖 TST 专属材料，不给调试盘加配方。
+
+- 2026-12-28 在含 TST 0.8.3 和无 TST 两套 GTNH 2.9.0 隔离服中核对。23626 用 AE2 人造宇宙物品元件，23627 用 AE2FC 人造宇宙流体元件，两者在太空组装机产出。进阶存储输入仓 (ME) 由组装机制作。拉格朗日稳定器、引力透镜矩阵和视界汇流阀均有黑日装配线配方。
+- 无 TST 时，控制方块用到的机械奇点和最终棱镜来自艾萨锻炉，磁物质框架、承重分配机械方块和两种势能方块有组装机配方。主控的两种星门水晶可从神之锻炉取得。四种星门方块由 Avaritia 的 `ExtremeCraftingManager` 提供，已逐个核对 `stargateRing:0/1`、`stargateBase:0` 和 `stargateController:0`。安装 TST 时还能在它的终极合成展示表中查到这四项。普通星门辐射防护板和历史版本 `PolychromeGatePlate` 是不同物品，后者有装配线配方。
+- 两个环境的主控均为 2,013,265,912 EU/t、199,999,980 tick，核对 16 个输入槽、16 个纳米蜂群等级和四种纠缠态物质。深度精工照常导入装配线和 BEC。两种环境均未发现配方竞争。
+
+| 字符与数量 | 方块 | 无 TST 的制作路线 |
+| --- | --- | --- |
+| `@` ×98 | 微型宇宙控制方块 `123technology:microcosmControl:0` | 在 UMV 扫描仪研究收纳总线，120 秒。UXV 装配线使用专用仓和总线各 1 件等 16 项物品及 4 种流体，200,000 tick 产 16 块。 |
+| `y` ×41,038 | 白矮星物质块 `gregtech:gt.blockmetal9:6` | 原生鸿蒙之眼可产熔融白矮星物质，铸锭后每 9 锭用 UXV 压缩机压成 1 块，196 tick。 |
+| `z` ×10,515 | 无尽冷却机械方块 `gregtech:gt.blockcasings8:14` | GT5U `PCBFactoryRecipes` 用 1 个 Hypogen 框架、2 个无尽转子、6 张铥板和 1,152 mB 熔融时空在 UMV 组装机制作 1 块，200 tick。 |
+| `*` ×163 | 日核凝晶导光板 `123technology:solarCasing:5` | [黑日系列](machines/blacksun.md)的太阳核心提供日耀素和日核凝晶。[RecipesBlackSun](../src/main/java/com/newmaa/othtech/recipe/RecipesBlackSun.java) 第 13 条用普通和无瑕凝晶、2,304 mB 日耀素等在 UMV 组装机制作 4 块，240 tick。 |
+
+2026-12-28 在含 TST 0.8.3 的隔离服和未安装 TST 的独立新世界读取 GT 配方表，两边均有表中 y、z、* 三种材料的产出，白矮星物质块另有挤压机路线。三个配方均不需要展柜本身。含 TST 的存档副本已验证换材成形和原盘续作。无 TST 环境仅核对注册，未实测建造与生存生产。
+
 ## 双环境验收
 
 `compileOnly` 始终保留 TST；`-PwithTst=true` 额外引入开发运行依赖，默认关闭。`-PwithTst=false` 不会移除实例中已有的 JAR，也不改整合包锁文件。检查实际加载日志、运行类路径和发布元数据。公共类不能在签名或静态初始化时强制解析可选类型。

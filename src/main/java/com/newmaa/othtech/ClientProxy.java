@@ -50,6 +50,7 @@ import com.newmaa.othtech.common.item.itemBlock.ItemModelAyanamiRender;
 import com.newmaa.othtech.common.item.itemBlock.ItemModelTallHatRender;
 import com.newmaa.othtech.common.item.itemMisc.ItemSuicideDrone;
 import com.newmaa.othtech.common.item.itemWeapons.RenderPositronCannon;
+import com.newmaa.othtech.common.machine.OTEMicrocosmCabinet;
 import com.newmaa.othtech.common.machine.machineclass.OTHBlackSunMachineBase;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.render.eva.RenderAyanamiEntity;
@@ -121,6 +122,7 @@ public class ClientProxy extends CommonProxy {
         com.newmaa.othtech.common.dimensions.corona.CoronaLoader.clientInit();
         com.newmaa.othtech.client.effects.MachineEffects.init();
         OTHBlackSunMachineBase.registerFronts();
+        OTEMicrocosmCabinet.registerCabinetTextures();
         new RenderRocketRenderOTH();
 
         new ItemModelAyanamiRender();

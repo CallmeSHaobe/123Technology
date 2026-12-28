@@ -43,3 +43,6 @@
 *.[pP][sS]1             text eol=crlf
 
 *[aA][uU][tT][oO][gG][eE][nN][eE][rR][aA][tT][eE][dD]* binary
+
+# Preserve the tested texture metadata byte-for-byte.
+src/main/resources/assets/123technology/textures/model/microcosm/*.png.mcmeta -text whitespace=cr-at-eol
