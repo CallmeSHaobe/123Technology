@@ -289,6 +289,19 @@ val endOfReincarnationCheck = tasks.register<JavaExec>("endOfReincarnationCheck"
     classpath = files(compileEndOfReincarnationCheck) + blackSunNbtClasspath
     mainClass.set("EndOfReincarnationCheck")
 }
+val compileMicrocosmCheck = tasks.register<JavaCompile>("compileMicrocosmCheck") {
+    source(fileTree("src/regression/microcosm") { include("**/*.java") })
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("microcosmCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+val microcosmCheck = tasks.register<JavaExec>("microcosmCheck") {
+    group = "verification"
+    description = "Check eight-column fluid accounting, interrupted transfers and the Microcosm animation clock."
+    classpath = files(compileMicrocosmCheck) + blackSunNbtClasspath
+    mainClass.set("com.newmaa.othtech.common.machine.machineclass.microcosm.MicrocosmCheck")
+}
 val compileBlackSunNbtCheck = tasks.register<JavaCompile>("compileBlackSunNbtCheck") {
     source(fileTree("src/regression/blacksun/nbt") { include("**/*.java") })
     // This fixture is plain Java 8. Do not discover Jabel without the main compiler's plugin dependencies.
@@ -397,7 +410,7 @@ listOf("musicRender", "musicSampleInfo", "musicSynthCheck").forEach { command ->
 tasks.named("check") {
     dependsOn("musicSynthCheck")
     dependsOn(musicCodecCheck, musicApiCheck)
-    dependsOn(blackSunCheck)
+    dependsOn(blackSunCheck, microcosmCheck)
     dependsOn(antimonyFieldGeneratorCheck, wirelessAntimonyFieldCheck, creativeBuildCursorCheck)
     dependsOn(nuclearBlastCheck, warpGeneratorCheck, endOfReincarnationCheck)
     dependsOn(solarBlockCheck)

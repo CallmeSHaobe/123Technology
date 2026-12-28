@@ -12,6 +12,8 @@ import com.newmaa.othtech.common.machine.hatch.OTEEssentiaStockingInputBusME;
 import com.newmaa.othtech.common.machine.hatch.OTEGiantInputHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEHatchRack;
 import com.newmaa.othtech.common.machine.hatch.OTEManaHatch;
+import com.newmaa.othtech.common.machine.hatch.OTEMicrocosmCellBus;
+import com.newmaa.othtech.common.machine.hatch.OTEMicrocosmInputHatch;
 import com.newmaa.othtech.common.machine.hatch.OTERocketSchematicHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEWTFHatch;
 import com.newmaa.othtech.common.machine.single.HyperologyTier;
@@ -418,6 +420,14 @@ public class MachineLoader {
                 IDs + 103,
                 "AntimonyFieldReceiverHatch",
                 translateToLocal("ote.tn.wafr")));
+
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new MicrocosmBreakGuard());
+        OTHItemList.MicrocosmCabinet
+            .set(new OTEMicrocosmCabinet(IDs + 105, "OTEMicrocosmCabinet", translateToLocal("ote.tn.mcc")));
+        OTHItemList.MicrocosmCellBus
+            .set(new OTEMicrocosmCellBus(IDs + 106, "OTEMicrocosmCellBus", translateToLocal("ote.tn.mcc.bus")));
+        OTHItemList.MicrocosmInputHatch
+            .set(new OTEMicrocosmInputHatch(IDs + 107, "OTEMicrocosmInputHatch", translateToLocal("ote.tn.mcc.input")));
 
         OTHItemList.NuclearBlastGenerator
             .set(new OTENuclearBlastGenerator(23700, "OTENuclearBlastGenerator", translateToLocal("ote.tn.nbg")));

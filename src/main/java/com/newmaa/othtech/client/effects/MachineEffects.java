@@ -46,6 +46,7 @@ public final class MachineEffects {
     public static void init() {
         MachineEffectSettings.init();
         MinecraftForge.EVENT_BUS.register(INSTANCE);
+        MinecraftForge.EVENT_BUS.register(new MicrocosmDisplays());
         FMLCommonHandler.instance()
             .bus()
             .register(INSTANCE);

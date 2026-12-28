@@ -19,6 +19,7 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.OreDictionaryLoader;
 import com.newmaa.othtech.common.beeyonds.OTHBeeyonds;
 import com.newmaa.othtech.common.blocks.BlockEva00EntryPlug;
+import com.newmaa.othtech.common.blocks.BlockMicrocosmControl;
 import com.newmaa.othtech.common.blocks.BlockWireChamberTest;
 import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
@@ -167,6 +168,7 @@ public class OTHTechnology {
         HyperologyCasings.initialize();
         NailongCasings.initialize();
         SolarMachineBlockLoader.initialize();
+        BlockMicrocosmControl.initialize();
         com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent.init();
         BlackSunFluids.initialize();
         com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.preInit(event);

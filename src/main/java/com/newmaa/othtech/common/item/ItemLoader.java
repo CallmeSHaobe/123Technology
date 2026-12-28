@@ -21,6 +21,7 @@ import com.newmaa.othtech.common.item.itemFoods.ItemZhangww;
 import com.newmaa.othtech.common.item.itemMisc.ItemComputeCenter;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoToken;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoTokenSilver;
+import com.newmaa.othtech.common.item.itemMisc.ItemMicrocosmDebugCell;
 import com.newmaa.othtech.common.item.itemMisc.ItemNuclearBlastBattery;
 import com.newmaa.othtech.common.item.itemMisc.ItemPortableMusicPlayer;
 import com.newmaa.othtech.common.item.itemMisc.ItemPsionicStabilizer;
@@ -66,6 +67,18 @@ public class ItemLoader {
     public static Item itemRiceSingularity = new ItemRiceSingularity();
     public static Item itemSpacetimeCoolingCore = new ItemSpacetimeCoolingCore();
     public static Item itemPsionicStabilizer = new ItemPsionicStabilizer();
+    public static final Item itemMicrocosmDebugCell = new ItemMicrocosmDebugCell(
+        "MicrocosmDebugCell",
+        "ender_eye",
+        null);
+    public static final Item itemMicrocosmDebugCeres = new ItemMicrocosmDebugCell(
+        "MicrocosmDebugCeres",
+        "magma_cream",
+        "Ce");
+    public static final Item itemMicrocosmDebugProteus = new ItemMicrocosmDebugCell(
+        "MicrocosmDebugProteus",
+        "snowball",
+        "Pr");
     public static Item itemVoidPotential = new ItemVoidPotential();
     public static final ItemTrueEndOfReincarnation itemTrueEndOfReincarnation = new ItemTrueEndOfReincarnation();
     public static Item dogSpawnEgg = new ItemDogSpawnEgg();
@@ -131,6 +144,9 @@ public class ItemLoader {
         OTHItemList.RiceSingularity.set(registryAndCallback(itemRiceSingularity, "RiceSingularity"));
         OTHItemList.SpacetimeCoolingCore.set(registryAndCallback(itemSpacetimeCoolingCore, "SpacetimeCoolingCore"));
         OTHItemList.PsionicStabilizer.set(registryAndCallback(itemPsionicStabilizer, "PsionicStabilizer"));
+        OTHItemList.MicrocosmDebugCell.set(registryAndCallback(itemMicrocosmDebugCell, "MicrocosmDebugCell"));
+        OTHItemList.MicrocosmDebugCeres.set(registryAndCallback(itemMicrocosmDebugCeres, "MicrocosmDebugCeres"));
+        OTHItemList.MicrocosmDebugProteus.set(registryAndCallback(itemMicrocosmDebugProteus, "MicrocosmDebugProteus"));
         OTHItemList.VoidPotential.set(registryAndCallback(itemVoidPotential, "VoidPotential"));
         OTHItemList.TrueEndOfReincarnation
             .set(registryAndCallback(itemTrueEndOfReincarnation, "TrueEndOfReincarnation"));
