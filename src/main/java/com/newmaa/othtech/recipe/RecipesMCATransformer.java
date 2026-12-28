@@ -2,6 +2,9 @@ package com.newmaa.othtech.recipe;
 
 import static com.newmaa.othtech.common.recipemap.Recipemaps.MegaCAL;
 
+import java.util.IdentityHashMap;
+import java.util.Map;
+
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -11,28 +14,23 @@ import gregtech.api.util.GTRecipe;
 public final class RecipesMCATransformer {
 
     private static final Logger LOG = LogManager.getLogger("123Technology/MegaCAL");
+    // GTNL removes and re-adds recipes, including multiple variants with the same output.
+    private static final Map<GTRecipe, GTRecipe> CAL_COPIES = new IdentityHashMap<>();
 
     private RecipesMCATransformer() {}
 
     public static void load() {
-        MegaCAL.getBackend()
-            .clearRecipes();
-        int copied = copyCalRecipes();
-        if (copied == 0) {
-            LOG.warn("CAL recipe pool is empty, MegaCAL will have no recipes");
-        }
-
-        LOG.info("MegaCAL recipe pool filled with {} recipes", copied);
-    }
-
-    private static int copyCalRecipes() {
+        Map<GTRecipe, GTRecipe> obsolete = new IdentityHashMap<>(CAL_COPIES);
         int copied = 0;
         for (GTRecipe recipe : BartWorksRecipeMaps.circuitAssemblyLineRecipes.getAllRecipes()) {
             if (!usable(recipe)) continue;
+            obsolete.remove(recipe);
+            if (CAL_COPIES.containsKey(recipe)) continue;
             try {
                 GTRecipe copy = recipe.copy();
                 copy.mSpecialItems = null;
                 if (MegaCAL.add(copy) != null) {
+                    CAL_COPIES.put(recipe, copy);
                     copied++;
                     logSample(copy);
                 }
@@ -40,7 +38,15 @@ public final class RecipesMCATransformer {
                 LOG.warn("Failed to copy a CAL recipe into MegaCAL", t);
             }
         }
-        return copied;
+        // Leave recipes registered directly in MegaCAL alone. Batch removal also rebuilds the GT lookup.
+        if (!obsolete.isEmpty()) {
+            MegaCAL.getBackend()
+                .removeRecipes(obsolete.values());
+            CAL_COPIES.keySet()
+                .removeAll(obsolete.keySet());
+        }
+        if (CAL_COPIES.isEmpty()) LOG.warn("No usable CAL recipes were copied into MegaCAL");
+        LOG.info("MegaCAL synced {} CAL recipes (added {}, removed {})", CAL_COPIES.size(), copied, obsolete.size());
     }
 
     private static boolean usable(GTRecipe recipe) {

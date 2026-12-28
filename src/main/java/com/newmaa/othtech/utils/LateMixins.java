@@ -69,6 +69,7 @@ public class LateMixins implements ILateMixinLoader {
             mixins.add("SolarDysonMixin");
             mixins.add("SolarOreProcessingMixin");
         }
+        if (loadedMods.contains(ModsEnum.modsID.GTNL)) mixins.add("GtnlCircuitAssemblyLineMixin");
         if (loadedMods.contains("etfuturum")) {
             mixins.add("EtFuturumUndergroundMixin");
             if (FMLCommonHandler.instance()
