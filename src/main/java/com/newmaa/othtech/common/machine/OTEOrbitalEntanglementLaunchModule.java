@@ -1,5 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+
 import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
@@ -367,9 +369,10 @@ public final class OTEOrbitalEntanglementLaunchModule extends TileEntityModuleBa
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return new MultiblockTooltipBuilder().addMachineType(OTHLocalization.text("ote.entanglement.machine_type"))
+        return new MultiblockTooltipBuilder()
+            .addMachineType(LIGHT_PURPLE + OTHLocalization.format("ote.entanglement.machine_type", RED, EXTENDED_H))
             .addInfo(OTHLocalization.text("ote.tm.la.0"))
-            .addInfo(OTHLocalization.text("ote.tm.la.7"))
+            .addInfo(LIGHT_PURPLE + BOLD + OTHLocalization.text("ote.tm.la.7"))
             .addInfo(OTHLocalization.text("ote.tm.la.3"))
             .addInfo(OTHLocalization.text("ote.tm.la.4"))
             .addInfo(
@@ -380,7 +383,7 @@ public final class OTEOrbitalEntanglementLaunchModule extends TileEntityModuleBa
             .addInfo(OTHLocalization.text("ote.tm.la.2"))
             .addInfo(OTHLocalization.text("gt.blockmachines.multimachine.project.ig.motorT4"))
             .addSeparator()
-            .addInfo(EnumChatFormatting.LIGHT_PURPLE + "§o§l123Technology - ProjectExotic : Launcher")
+            .addInfo(EnumChatFormatting.LIGHT_PURPLE + ITALIC + BOLD + "123Technology - ProjectExotic : Launcher")
             .beginStructureBlock(1, 5, 2, false)
             .addController(OTHLocalization.text("ote.entanglement.structure"))
             .addCasingInfoRange(OTHLocalization.text("ote.tm.pump.9"), 0, 9, false)

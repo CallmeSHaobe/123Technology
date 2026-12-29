@@ -3,6 +3,8 @@ package com.newmaa.othtech.common.machine;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.newmaa.othtech.common.blocks.hyperology.BlockCasingsHypero.*;
 import static com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings.hyperologyCasings;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.format;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -18,7 +20,6 @@ import javax.annotation.Nonnull;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
@@ -471,8 +472,8 @@ public class OTEExtraLargeAntimonyFieldGenerator extends OTHMultiMachineBase<OTE
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + text("otht.con") + ":", text("ote.cm.xlafg.0"),
-            text("ote.cm.xlafg.2"), text("ote.tn.waft") + ": " + text("ote.cm.xlafg.1") };
+        return new String[] { AQUA + text("otht.con") + ":", text("ote.cm.xlafg.0"), text("ote.cm.xlafg.2"),
+            text("ote.tn.waft") + ": " + text("ote.cm.xlafg.1") };
     }
 
     // GT 的仓室 placeBlock 即使拒绝放置也会强制整机复检。普通创造搭建直接复用链尾机壳。
@@ -563,22 +564,22 @@ public class OTEExtraLargeAntimonyFieldGenerator extends OTHMultiMachineBase<OTE
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(text("ote.tm.xlafg.0"))
-            .addInfo(text("ote.tm.xlafg.1"))
-            .addInfo(text("ote.tm.xlafg.2"))
-            .addInfo(text("ote.tm.xlafg.3"))
-            .addInfo(text("ote.tm.xlafg.4"))
-            .addInfo(text("ote.tm.xlafg.5"))
-            .addInfo(text("ote.tm.xlafg.6"))
-            .addInfo(text("ote.tm.xlafg.8"))
-            .addInfo(text("ote.tm.xlafg.7"))
-            .addInfo(text("ote.tm.xlafg.9"))
-            .addInfo(text("ote.tm.xlafg.10"))
-            .addInfo(text("ote.tm.xlafg.11"))
-            .addInfo(text("ote.tm.xlafg.12"))
+        tt.addMachineType(DARK_PURPLE + BOLD + text("ote.tm.xlafg.0"))
+            .addInfo(AQUA + STRIKETHROUGH + text("ote.tm.xlafg.1"))
+            .addInfo(RED + text("ote.tm.xlafg.2"))
+            .addInfo(RED + text("ote.tm.xlafg.3"))
+            .addInfo(RED + text("ote.tm.xlafg.4"))
+            .addInfo(RED + text("ote.tm.xlafg.5"))
+            .addInfo(YELLOW + format("ote.tm.xlafg.6", RAINBOW, YELLOW))
+            .addInfo(YELLOW + text("ote.tm.xlafg.8"))
+            .addInfo(YELLOW + text("ote.tm.xlafg.7"))
+            .addInfo(YELLOW + text("ote.tm.xlafg.9"))
+            .addInfo(YELLOW + text("ote.tm.xlafg.10"))
+            .addInfo(RED + text("ote.tm.xlafg.11"))
+            .addInfo(YELLOW + text("ote.tm.xlafg.12"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - §bExtraLargeAntimonyFieldGenerator")
+            .addInfo(GREEN + "123Technology - " + AQUA + "ExtraLargeAntimonyFieldGenerator")
             .addController(text("ote.tn.xlafg"))
             .beginStructureBlock(81, 73, 81, false)
             .addEnergyHatch(text("oth.hint.any_energy_hatch"), 1)

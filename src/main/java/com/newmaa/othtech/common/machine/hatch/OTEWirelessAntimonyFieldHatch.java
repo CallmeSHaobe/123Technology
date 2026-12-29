@@ -1,5 +1,6 @@
 package com.newmaa.othtech.common.machine.hatch;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 
 import java.util.Map;
@@ -108,8 +109,8 @@ abstract class OTEWirelessAntimonyFieldHatch extends MTEHatch {
 
     @Override
     public String[] getDescription() {
-        return new String[] { text(tooltipKey), text("ote.tm.waf.1"), text("ote.tm.waf.2"), text("ote.tm.waf.3"),
-            "§a123Technology - §bHyperology" };
+        return new String[] { YELLOW + text(tooltipKey), text("ote.tm.waf.1"), text("ote.tm.waf.2"),
+            text("ote.tm.waf.3"), GREEN + "123Technology - " + AQUA + "Hyperology" };
     }
 
     // ===================== Textures =====================

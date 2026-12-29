@@ -1,5 +1,7 @@
 package com.newmaa.othtech.common.item.itemMisc;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -76,10 +78,10 @@ public final class ItemTrueEndOfReincarnation extends Item {
     @SideOnly(Side.CLIENT)
     @SuppressWarnings({ "unchecked", "rawtypes" })
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
-        tooltip.add(OTHLocalization.text("tt.true_end_of_reincarnation.1"));
-        tooltip.add(OTHLocalization.text("tt.true_end_of_reincarnation.2"));
-        tooltip.add(OTHLocalization.text("tt.true_end_of_reincarnation.3"));
-        tooltip.add(OTHLocalization.text("tt.true_end_of_reincarnation.4"));
+        tooltip.add(DARK_PURPLE + ITALIC + OTHLocalization.text("tt.true_end_of_reincarnation.1"));
+        tooltip.add(AQUA + OTHLocalization.format("tt.true_end_of_reincarnation.2", GRAY));
+        tooltip.add(LIGHT_PURPLE + OTHLocalization.text("tt.true_end_of_reincarnation.3"));
+        tooltip.add(DARK_GRAY + ITALIC + OTHLocalization.text("tt.true_end_of_reincarnation.4"));
     }
 
     public static boolean isFuel(ItemStack stack) {

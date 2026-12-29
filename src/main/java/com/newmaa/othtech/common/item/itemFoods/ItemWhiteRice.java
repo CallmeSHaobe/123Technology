@@ -1,5 +1,6 @@
 package com.newmaa.othtech.common.item.itemFoods;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
@@ -7,7 +8,6 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemFood;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
 
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
 
@@ -28,7 +28,7 @@ public class ItemWhiteRice extends ItemFood {
     @SideOnly(Side.CLIENT)
     public void addInformation(final ItemStack itemStack, final EntityPlayer player, final List toolTip,
         final boolean advancedToolTips) {
-        toolTip.add(EnumChatFormatting.AQUA + translateToLocal("tt.ds.rice.0"));
-        toolTip.add(EnumChatFormatting.GRAY + translateToLocal("tt.ds.rice.1"));
+        toolTip.add(AQUA + translateToLocal("tt.ds.rice.0"));
+        toolTip.add(GRAY + translateToLocal("tt.ds.rice.1"));
     }
 }

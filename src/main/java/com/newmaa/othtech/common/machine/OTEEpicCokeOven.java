@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.Utils.metaItemEqual;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.enums.HatchElement.*;
@@ -20,7 +21,6 @@ import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -251,8 +251,7 @@ public class OTEEpicCokeOven extends OTHMultiMachineBase<OTEEpicCokeOven> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.cocc.0") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.cocc.0") };
     }
 
     @Override
@@ -294,16 +293,16 @@ public class OTEEpicCokeOven extends OTHMultiMachineBase<OTEEpicCokeOven> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.cocc.0"))
-            .addInfo(OTHLocalization.text("ote.tm.cocc.1"))
-            .addInfo(OTHLocalization.text("ote.tm.cocc.2"))
-            .addInfo(OTHLocalization.text("ote.tm.cocc.3"))
-            .addInfo(OTHLocalization.text("ote.tm.cocc.4"))
-            .addInfo(OTHLocalization.text("ote.tm.cocc.5"))
-            .addInfo(OTHLocalization.text("ote.tm.cocc.6"))
+        tt.addMachineType(LIGHT_PURPLE + UNDERLINE + OTHLocalization.text("ote.tm.cocc.0"))
+            .addInfo(UNDERLINE + RED + OTHLocalization.text("ote.tm.cocc.1"))
+            .addInfo(ITALIC + OTHLocalization.text("ote.tm.cocc.2"))
+            .addInfo(ITALIC + OTHLocalization.text("ote.tm.cocc.3"))
+            .addInfo(YELLOW + OTHLocalization.text("ote.tm.cocc.4"))
+            .addInfo(YELLOW + OTHLocalization.text("ote.tm.cocc.5"))
+            .addInfo(RED + BOLD + OTHLocalization.text("ote.tm.cocc.6"))
             .addPollutionAmount(114514)
             .addSeparator()
-            .addInfo("§a123Technology - CoccOven")
+            .addInfo(GREEN + "123Technology - CoccOven")
             .addController(OTHLocalization.text("ote.tn.cocc"))
             .beginStructureBlock(97, 11, 97, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

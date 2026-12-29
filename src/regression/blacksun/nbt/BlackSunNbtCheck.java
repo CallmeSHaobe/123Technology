@@ -30,6 +30,10 @@ import gregtech.api.util.MultiblockTooltipBuilder;
 /** Exercise the compiled controllers and Minecraft NBT without a world, hatches or wireless network. */
 public final class BlackSunNbtCheck {
 
+    private static String formattedLine(String template) {
+        return String.format(template, "§7", "§b", "§a", "§e", "§6", "§d", "§c", "§8", "§o", "§l", "§n", "§r");
+    }
+
     private static final String KEY = "oth.blackSun.process";
     private static final String[] MACHINE_KEYS = { "target exactParallel demand shares",
         "stock active activeLimit reflux seedTarget rateLimit channels idle frozen mediumCredit mediumType "
@@ -355,11 +359,11 @@ public final class BlackSunNbtCheck {
             equal(true, info[0].contains(lang.get(prefix + "0")));
             int row = 1;
             while (lang.containsKey(prefix + row)) {
-                String line = lang.get(prefix + row);
+                String line = formattedLine(lang.get(prefix + row));
                 equal("---".equals(line) ? " " : line, info[row]);
                 row++;
             }
-            equal(lang.get("oth.hint.blacksun.wireless"), info[row + 1]);
+            equal(EnumChatFormatting.GRAY + lang.get("oth.hint.blacksun.wireless"), info[row + 1]);
             String structure = String.join("\n", tt.getStructureInformation());
             equal(true, EnumChatFormatting.getTextWithoutFormattingCodes(structure).contains(sizes[i]));
             String name = lang.get("ote.tn." + ids[i]);
@@ -368,12 +372,12 @@ public final class BlackSunNbtCheck {
             String construction = "ote.cm." + ids[i] + ".";
             int hint = 1;
             while (lang.containsKey(construction + (hint - 1))) {
-                equal(lang.get(construction + (hint - 1)), build[hint]);
+                equal(formattedLine(lang.get(construction + (hint - 1))), build[hint]);
                 equal(true, structure.contains(build[hint++]));
             }
-            equal(lang.get("oth.hint.blacksun.tier_lock"), build[hint++]);
-            equal(lang.get("oth.hint.blacksun.ports"), build[hint++]);
-            equal(lang.get(i == 0 ? "ote.cm.sdmsa.build" : "oth.hint.blacksun.build"), build[hint++]);
+            equal(EnumChatFormatting.RED + lang.get("oth.hint.blacksun.tier_lock"), build[hint++]);
+            equal(EnumChatFormatting.GRAY + lang.get("oth.hint.blacksun.ports"), build[hint++]);
+            equal(EnumChatFormatting.GRAY + lang.get(i == 0 ? "ote.cm.sdmsa.build" : "oth.hint.blacksun.build"), build[hint++]);
             equal(true, structure.contains(lang.get(i == 0 ? "ote.cm.sdmsa.input" : "oth.hint.blacksun.input")));
             equal(i == 2, structure.contains(lang.get("ote.cm.sclac.seed_bus")));
             if (i == 2) equal(lang.get("ote.cm.sclac.seed_bus"), build[hint++]);

@@ -1,8 +1,10 @@
 package com.newmaa.othtech.common.machine.gui;
 
-import java.util.Locale;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.format;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
 
-import net.minecraft.util.StatCollector;
+import java.util.Locale;
 
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
@@ -94,49 +96,62 @@ public class OTEPsionicManifestationModuleGui extends MTEMultiBlockBaseGui<OTEPs
         IntSyncValue progress = syncManager.findSyncHandler("psionicProgress", IntSyncValue.class);
         IntSyncValue progressMax = syncManager.findSyncHandler("psionicProgressMax", IntSyncValue.class);
 
-        return super.createTerminalTextWidget(syncManager, parent).child(statusLine("ote.pmm.gui.header"))
+        return super.createTerminalTextWidget(syncManager, parent).child(statusLine("ote.pmm.gui.header", AQUA))
             .child(
                 statusLine(
                     "ote.pmm.gui.link",
-                    () -> StatCollector
-                        .translateToLocal(connected.getBoolValue() ? "ote.pmm.gui.linked" : "ote.pmm.gui.unlinked")))
-            .child(statusLine("ote.pmm.gui.host", () -> "T" + hostTier.getIntValue() + " // " + hostStage.getValue()))
+                    WHITE,
+                    () -> connected.getBoolValue() ? GREEN + text("ote.pmm.gui.linked")
+                        : RED + text("ote.pmm.gui.unlinked")))
+            .child(
+                statusLine(
+                    "ote.pmm.gui.host",
+                    WHITE,
+                    () -> "T" + hostTier.getIntValue() + " // " + hostStage.getValue()))
             .child(
                 statusLine(
                     "ote.pmm.gui.parallel_limit",
+                    AQUA,
                     () -> GTUtility.formatShortenedLong(parallelLimit.getIntValue())))
             .child(
                 statusLine(
                     "ote.pmm.gui.rated",
+                    YELLOW,
                     () -> "1A UXV (" + GTUtility.formatShortenedLong(536_870_912L) + " EU/t)"))
             .child(
                 statusLine(
                     "ote.pmm.gui.oc_limit",
+                    YELLOW,
                     () -> GTUtility.formatShortenedLong(availableAmperage.getLongValue()) + "A UXV"))
             .child(
                 statusLine(
                     "ote.pmm.gui.host_buffer",
+                    GOLD,
                     () -> GTUtility.formatShortenedLong(hostPower.getLongValue()) + " EU"))
             .child(
                 statusLine(
                     "ote.pmm.gui.buffer",
+                    GOLD,
                     () -> GTUtility.formatShortenedLong(buffer.getLongValue()) + " / "
                         + GTUtility.formatShortenedLong(bufferMax.getLongValue())
                         + " EU"))
             .child(
                 statusLine(
                     "ote.pmm.gui.usage",
+                    RED,
                     () -> GTUtility.formatShortenedLong(recipePower.getLongValue()) + " EU/t"))
-            .child(statusLine("ote.pmm.gui.separator"))
+            .child(statusLine("ote.pmm.gui.separator", DARK_GRAY))
             .child(
                 statusLine(
                     "ote.pmm.gui.nanite",
+                    GREEN,
                     () -> "T" + naniteTier.getIntValue() + "  +" + nanitePct.getIntValue() + "%"))
-            .child(statusLine("ote.pmm.gui.potential", () -> "+" + potentialPct.getIntValue() + "%"))
-            .child(statusLine("ote.pmm.gui.permanent", () -> "+" + permanentPct.getIntValue() + "%"))
+            .child(statusLine("ote.pmm.gui.potential", LIGHT_PURPLE, () -> "+" + potentialPct.getIntValue() + "%"))
+            .child(statusLine("ote.pmm.gui.permanent", LIGHT_PURPLE, () -> "+" + permanentPct.getIntValue() + "%"))
             .child(
                 statusLine(
                     "ote.pmm.gui.total_speed",
+                    AQUA,
                     () -> String.format(
                         Locale.ROOT,
                         "+%d%%  |  %s",
@@ -145,14 +160,17 @@ public class OTEPsionicManifestationModuleGui extends MTEMultiBlockBaseGui<OTEPs
             .child(
                 statusLine(
                     "ote.pmm.gui.overclock",
+                    YELLOW,
                     () -> overclockSteps.getIntValue() + " rounds  |  /" + overclockDivisor.getIntValue()))
             .child(
                 statusLine(
                     "ote.pmm.gui.final_duration",
+                    AQUA,
                     () -> finalRound.getBoolValue() ? "1 tick" : finalDuration.getValue()))
             .child(
                 statusLine(
                     "ote.pmm.gui.progress",
+                    WHITE,
                     () -> progress.getIntValue() + " / " + progressMax.getIntValue() + " ticks"));
     }
 
@@ -160,15 +178,15 @@ public class OTEPsionicManifestationModuleGui extends MTEMultiBlockBaseGui<OTEPs
         return String.format(Locale.ROOT, "x%.6g", multiplier);
     }
 
-    private static IWidget statusLine(String key) {
-        return IKey.lang(key)
+    private static IWidget statusLine(String key, String color) {
+        return IKey.dynamic(() -> color + text(key))
             .asWidget()
             .fullWidth()
             .marginBottom(1);
     }
 
-    private static IWidget statusLine(String key, java.util.function.Supplier<String> value) {
-        return IKey.dynamic(() -> StatCollector.translateToLocal(key) + value.get())
+    private static IWidget statusLine(String key, String valueColor, java.util.function.Supplier<String> value) {
+        return IKey.dynamic(() -> GRAY + format(key, valueColor) + value.get())
             .asWidget()
             .fullWidth()
             .marginBottom(1);

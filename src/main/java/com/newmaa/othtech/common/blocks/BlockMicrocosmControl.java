@@ -1,5 +1,6 @@
 package com.newmaa.othtech.common.blocks;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 
 import java.util.List;
@@ -55,7 +56,7 @@ public final class BlockMicrocosmControl extends Block {
         @Override
         @SideOnly(Side.CLIENT)
         public void addInformation(ItemStack stack, EntityPlayer player, List<String> lines, boolean detailed) {
-            lines.add(text("ote.tt.mcc.control.0"));
+            lines.add(DARK_PURPLE + text("ote.tt.mcc.control.0") + RESET);
         }
     }
 

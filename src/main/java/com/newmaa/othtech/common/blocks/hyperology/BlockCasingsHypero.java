@@ -45,7 +45,13 @@ public final class BlockCasingsHypero extends Block
     public static final int ELECTRON_GENERATOR = 7;
     public static final int COLLIMATOR = 8;
     public static final int GADOLINIUM_BERYLLIUM = 9;
-    private static final int COUNT = GADOLINIUM_BERYLLIUM + 1;
+    public static final int RODIN_UHV = 10;
+    public static final int RODIN_UIV = 11;
+    public static final int RODIN_UXV = 12;
+    public static final int PARTICLE_PIPE = 13;
+    public static final int CRITICAL_RESTRAINT = 14;
+    public static final int OBSERVATION = 15;
+    private static final int COUNT = OBSERVATION + 1;
     private static final int FIRST_TEXTURE = (BlockDeepSeikoCasing.TEXTURE_PAGE << 7) + 64;
     private final IIconContainer[] icons = new IIconContainer[COUNT];
     private final ITexture[][][] textures = new ITexture[COUNT * 2][][];
@@ -68,12 +74,18 @@ public final class BlockCasingsHypero extends Block
                 case ELECTRON_GENERATOR -> "electron_generator";
                 case COLLIMATOR -> "field_collimator";
                 case GADOLINIUM_BERYLLIUM -> "gdbe_casing";
+                case RODIN_UHV -> "rodin_4";
+                case RODIN_UIV -> "rodin_5";
+                case RODIN_UXV -> "rodin_6";
+                case PARTICLE_PIPE -> "particle_pipe";
+                case CRITICAL_RESTRAINT -> "critical_restraint";
+                case OBSERVATION -> "observer";
                 default -> throw new IllegalArgumentException("Unknown hyperology casing " + meta);
             };
             icons[meta] = Textures.BlockIcons.custom(OTHTechnology.MODID, path);
             ITexture base = TextureFactory.of(icons[meta]);
             textures[meta] = allSides(base);
-            if (meta <= RODIN_ZPM) {
+            if (isCoil(meta)) {
                 IIconContainer glow = Textures.BlockIcons.custom(OTHTechnology.MODID, path + "_glow");
                 textures[meta + COUNT] = allSides(
                     base,
@@ -96,7 +108,11 @@ public final class BlockCasingsHypero extends Block
     @Override
     public int getClientMeta(World world, int x, int y, int z) {
         int meta = world.getBlockMetadata(x, y, z);
-        return meta <= RODIN_ZPM && GTCoilTracker.isCoilActive(world, x, y, z) ? meta + ACTIVE_OFFSET : meta;
+        return isCoil(meta) && GTCoilTracker.isCoilActive(world, x, y, z) ? meta + ACTIVE_OFFSET : meta;
+    }
+
+    private static boolean isCoil(int meta) {
+        return meta <= RODIN_ZPM || (meta >= RODIN_UHV && meta <= RODIN_UXV);
     }
 
     @Override

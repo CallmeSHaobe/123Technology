@@ -1,5 +1,6 @@
 package com.newmaa.othtech.common.item.itemMisc;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
@@ -7,7 +8,6 @@ import java.util.List;
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
 
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
 
@@ -28,8 +28,8 @@ public class ItemRiceSingularity extends Item {
     @SideOnly(Side.CLIENT)
     @SuppressWarnings({ "unchecked", "rawtypes" })
     public void addInformation(ItemStack stack, EntityPlayer player, List tooltip, boolean advanced) {
-        tooltip.add(EnumChatFormatting.LIGHT_PURPLE + translateToLocal("tt.ds.singularity.0"));
-        tooltip.add(EnumChatFormatting.GRAY + translateToLocal("tt.ds.singularity.1"));
+        tooltip.add(AQUA + translateToLocal("tt.ds.singularity.0"));
+        tooltip.add(GRAY + translateToLocal("tt.ds.singularity.1"));
     }
 
     @Override

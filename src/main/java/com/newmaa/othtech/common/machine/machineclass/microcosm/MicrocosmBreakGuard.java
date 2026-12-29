@@ -1,8 +1,9 @@
-package com.newmaa.othtech.common.machine;
+package com.newmaa.othtech.common.machine.machineclass.microcosm;
 
 import net.minecraft.util.ChatComponentTranslation;
 import net.minecraftforge.event.world.BlockEvent;
 
+import com.newmaa.othtech.common.machine.OTEMicrocosmCabinet;
 import com.newmaa.othtech.common.machine.hatch.OTEMicrocosmCellBus;
 
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;

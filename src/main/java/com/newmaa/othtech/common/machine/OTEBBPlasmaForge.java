@@ -2,6 +2,7 @@ package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.enums.GTValues.VN;
 import static gregtech.api.enums.HatchElement.*;
@@ -437,7 +438,7 @@ public class OTEBBPlasmaForge extends OTHMultiMachineBase<OTEBBPlasmaForge> impl
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.bbpf.0"))
+        tt.addMachineType(LIGHT_PURPLE + BOLD + OTHLocalization.text("ote.bbpf.0"))
             .addInfo(OTHLocalization.text("ote.tm.bbpf.1"))
             .beginStructureBlock(47, 11, 47, false)
             .toolTipFinisher();

@@ -5,6 +5,8 @@ import net.minecraft.client.model.ModelBiped;
 import net.minecraft.client.particle.EntitySmokeFX;
 import net.minecraft.client.renderer.entity.RenderSnowball;
 import net.minecraft.entity.player.EntityPlayer;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.IIcon;
 import net.minecraft.world.World;
 import net.minecraftforge.client.MinecraftForgeClient;
@@ -50,6 +52,7 @@ import com.newmaa.othtech.common.item.itemBlock.ItemModelAyanamiRender;
 import com.newmaa.othtech.common.item.itemBlock.ItemModelTallHatRender;
 import com.newmaa.othtech.common.item.itemMisc.ItemSuicideDrone;
 import com.newmaa.othtech.common.item.itemWeapons.RenderPositronCannon;
+import com.newmaa.othtech.common.machine.OTEHyperologyPart;
 import com.newmaa.othtech.common.machine.OTEMicrocosmCabinet;
 import com.newmaa.othtech.common.machine.machineclass.OTHBlackSunMachineBase;
 import com.newmaa.othtech.common.materials.OTHMaterials;
@@ -67,6 +70,7 @@ import com.newmaa.othtech.common.render.misc.RenderRiceBowl;
 import com.newmaa.othtech.common.render.misc.RenderRocketRenderOTH;
 import com.newmaa.othtech.common.render.misc.RenderSuicideDrone;
 
+import codechicken.nei.api.API;
 import cpw.mods.fml.client.registry.ClientRegistry;
 import cpw.mods.fml.client.registry.RenderingRegistry;
 import cpw.mods.fml.common.FMLCommonHandler;
@@ -75,6 +79,7 @@ import cpw.mods.fml.common.event.FMLInitializationEvent;
 import cpw.mods.fml.common.event.FMLPostInitializationEvent;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
 import cpw.mods.fml.common.eventhandler.SubscribeEvent;
+import gregtech.api.enums.GTValues;
 
 public class ClientProxy extends CommonProxy {
 
@@ -116,12 +121,21 @@ public class ClientProxy extends CommonProxy {
     @Override
     public void init(FMLInitializationEvent event) {
         super.init(event);
+        if (!GTValues.DEVENV) {
+            // Keep saved cells registered. NEI enumerates items independently of creative tabs.
+            for (Item cell : new Item[] { ItemLoader.itemMicrocosmDebugCell, ItemLoader.itemMicrocosmDebugCeres,
+                ItemLoader.itemMicrocosmDebugProteus }) {
+                cell.setCreativeTab(null);
+                API.hideItem(new ItemStack(cell));
+            }
+        }
         if (OTHMaterials.OTHAxonium != null) {
             OTHMaterials.OTHAxonium.renderer = new gregtech.common.render.items.InfinityRenderer();
         }
         com.newmaa.othtech.common.dimensions.corona.CoronaLoader.clientInit();
         com.newmaa.othtech.client.effects.MachineEffects.init();
         OTHBlackSunMachineBase.registerFronts();
+        OTEHyperologyPart.registerFronts();
         OTEMicrocosmCabinet.registerCabinetTextures();
         new RenderRocketRenderOTH();
 

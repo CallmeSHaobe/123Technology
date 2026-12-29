@@ -1,5 +1,7 @@
 package com.newmaa.othtech.common.recipemap.formatter;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,6 +11,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 
 import com.newmaa.othtech.common.compat.thaumcraft.VoidNexusFuelProfiles;
+import com.newmaa.othtech.utils.OTHLocalization;
 
 import gregtech.api.util.MethodsReturnNonnullByDefault;
 import gregtech.nei.RecipeDisplayInfo;
@@ -29,14 +32,14 @@ public class VoidNexusHeatFormatter implements INEISpecialInfoFormatter {
         Aspect aspect = findAspect(recipeInfo.recipe.mInputs);
         if (aspect != null) {
             lines.add(
-                StatCollector
-                    .translateToLocalFormatted("otht.nei.void_nexus.aspect", aspect.getName(), aspect.getTag()));
+                GRAY + OTHLocalization
+                    .format("otht.nei.void_nexus.aspect", aspect.getName(), aspect.getTag(), AQUA, DARK_GRAY));
             lines.add(
-                StatCollector
-                    .translateToLocalFormatted("otht.nei.void_nexus.level", VoidNexusFuelProfiles.getLevel(aspect)));
+                GRAY + OTHLocalization
+                    .format("otht.nei.void_nexus.level", VoidNexusFuelProfiles.getLevel(aspect), LIGHT_PURPLE));
         }
-        lines.add(StatCollector.translateToLocalFormatted("otht.nei.void_nexus.heat", recipeInfo.recipe.mSpecialValue));
-        lines.add(StatCollector.translateToLocal("otht.nei.void_nexus.note"));
+        lines.add(GRAY + OTHLocalization.format("otht.nei.void_nexus.heat", recipeInfo.recipe.mSpecialValue, GOLD));
+        lines.add(DARK_GRAY + StatCollector.translateToLocal("otht.nei.void_nexus.note"));
         return lines;
     }
 

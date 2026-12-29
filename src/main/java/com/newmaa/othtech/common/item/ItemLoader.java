@@ -142,6 +142,12 @@ public class ItemLoader {
         OTHItemList.DeepSeikoTokenSilver.set(registryAndCallback(itemDeepSeikoTokenSilver, "DeepSeikoTokenSilver"));
         OTHItemList.ComputeCenter.set(registryAndCallback(itemComputeCenter, "ComputeCenter"));
         OTHItemList.RiceSingularity.set(registryAndCallback(itemRiceSingularity, "RiceSingularity"));
+        OTHItemList.LogPrecursor.set(
+            registryAndCallback(
+                new Item().setUnlocalizedName("logPrecursor")
+                    .setTextureName("123technology:logPrecursor")
+                    .setCreativeTab(CreativeTabsLoader.tabothtech),
+                "logPrecursor"));
         OTHItemList.SpacetimeCoolingCore.set(registryAndCallback(itemSpacetimeCoolingCore, "SpacetimeCoolingCore"));
         OTHItemList.PsionicStabilizer.set(registryAndCallback(itemPsionicStabilizer, "PsionicStabilizer"));
         OTHItemList.MicrocosmDebugCell.set(registryAndCallback(itemMicrocosmDebugCell, "MicrocosmDebugCell"));

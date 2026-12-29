@@ -1,10 +1,12 @@
 package com.newmaa.othtech.common.machine.gui;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.format;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
 
 import java.util.Locale;
 
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.StatCollector;
 
@@ -219,87 +221,111 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
         BooleanSyncValue wireless = syncManager.findSyncHandler("voidWireless", BooleanSyncValue.class);
         BooleanSyncValue material = syncManager.findSyncHandler("voidMaterialInput", BooleanSyncValue.class);
 
-        return super.createTerminalTextWidget(syncManager, parent).child(statusLine("ote.vnm.gui.header"))
+        return super.createTerminalTextWidget(syncManager, parent).child(statusLine("ote.vnm.gui.header", AQUA))
             .child(
                 statusLine(
                     "ote.vnm.gui.contract_seconds",
+                    LIGHT_PURPLE,
                     () -> formatNumber(contractSeconds.getLongValue()) + " s",
                     () -> contractSeconds.getLongValue() > 0L))
-            .child(statusLine("ote.vnm.gui.stage", () -> "T" + tier.getIntValue() + " // " + stage.getValue()))
+            .child(statusLine("ote.vnm.gui.stage", WHITE, () -> "T" + tier.getIntValue() + " // " + stage.getValue()))
             .child(
                 statusLine(
                     "ote.vnm.gui.modules",
+                    AQUA,
                     () -> String.valueOf(modules.getIntValue()),
                     () -> isPurchased(upgrades, VoidNexusUpgrade.PSIONIC_HARMONY)))
             .child(
-                statusLine("ote.vnm.gui.output", () -> GTUtility.formatShortenedLong(power.getLongValue()) + " EU/t"))
+                statusLine(
+                    "ote.vnm.gui.output",
+                    GOLD,
+                    () -> GTUtility.formatShortenedLong(power.getLongValue()) + " EU/t"))
             .child(
                 statusLine(
                     "ote.vnm.gui.phase",
+                    DARK_PURPLE,
                     () -> "Δ " + deviation.getValue()
-                        + "  §8|  "
-                        + StatCollector.translateToLocal("ote.vnm.gui.heat_short")
+                        + "  "
+                        + DARK_GRAY
+                        + "|  "
+                        + GRAY
+                        + text("ote.vnm.gui.heat_short")
+                        + " "
+                        + LIGHT_PURPLE
                         + heat.getValue()
                         + " EU"))
             .child(
                 statusLine(
                     "ote.vnm.gui.grid",
+                    AQUA,
                     () -> GTUtility.formatShortenedLong(consumed.getLongValue()) + " / "
                         + GTUtility.formatShortenedLong(parallel.getLongValue())))
             .child(
                 statusLine(
                     "ote.vnm.gui.veil",
+                    LIGHT_PURPLE,
                     () -> potential.getLongValue() + " / "
                         + OTEVoidNexusMatrix.MAX_VIRTUAL_POTENTIAL
-                        + "  §8|  "
-                        + StatCollector.translateToLocal("ote.vnm.gui.wand_short")
+                        + "  "
+                        + DARK_GRAY
+                        + "|  "
+                        + GRAY
+                        + text("ote.vnm.gui.wand_short")
+                        + " "
+                        + GREEN
                         + wandVis.getValue()
                         + " vis"))
             .child(
                 statusLine(
                     "ote.vnm.gui.star_array",
-                    () -> StatCollector.translateToLocal(
-                        starArray.getBoolValue() ? "ote.vnm.gui.star_array.on" : "ote.vnm.gui.star_array.off"),
+                    YELLOW,
+                    () -> text(starArray.getBoolValue() ? "ote.vnm.gui.star_array.on" : "ote.vnm.gui.star_array.off"),
                     () -> isPurchased(upgrades, VoidNexusUpgrade.END_OF_REINCARNATION)))
             .child(
                 statusLine(
                     "ote.vnm.gui.core_crystal",
-                    () -> StatCollector.translateToLocal(
+                    YELLOW,
+                    () -> text(
                         stargateCore.getBoolValue() ? "ote.vnm.gui.core_crystal.on" : "ote.vnm.gui.core_crystal.off"),
                     () -> isPurchased(upgrades, VoidNexusUpgrade.WHISPER_OF_VOID)))
             .child(
                 statusLine(
                     "ote.vnm.gui.stargate",
+                    YELLOW,
                     () -> imagePercent(u26.getValue()),
                     () -> isPurchased(upgrades, VoidNexusUpgrade.WHISPER_OF_VOID)))
-            .child(statusLine("ote.vnm.gui.separator"))
+            .child(statusLine("ote.vnm.gui.separator", DARK_GRAY))
             .child(
                 statusLine(
                     "ote.vnm.gui.link",
-                    () -> StatCollector.translateToLocal(
-                        wireless.getBoolValue() ? "ote.vnm.gui.wireless_on" : "ote.vnm.gui.wireless_off") + " §8| "
-                        + StatCollector.translateToLocal(
-                            material.getBoolValue() ? "ote.vnm.gui.material_on" : "ote.vnm.gui.material_off")));
+                    WHITE,
+                    () -> (wireless.getBoolValue() ? AQUA + text("ote.vnm.gui.wireless_on")
+                        : DARK_GRAY + text("ote.vnm.gui.wireless_off")) + " "
+                        + DARK_GRAY
+                        + "| "
+                        + (material.getBoolValue() ? LIGHT_PURPLE + text("ote.vnm.gui.material_on")
+                            : AQUA + text("ote.vnm.gui.material_off"))));
     }
 
-    private static IWidget statusLine(String translationKey, java.util.function.Supplier<String> value) {
-        return IKey.dynamic(() -> StatCollector.translateToLocal(translationKey) + value.get())
+    private static IWidget statusLine(String translationKey, String valueColor,
+        java.util.function.Supplier<String> value) {
+        return IKey.dynamic(() -> GRAY + format(translationKey, valueColor) + value.get())
             .asWidget()
             .fullWidth()
             .marginBottom(1);
     }
 
-    private static IWidget statusLine(String translationKey, java.util.function.Supplier<String> value,
-        java.util.function.Supplier<Boolean> visible) {
-        return IKey.dynamic(() -> StatCollector.translateToLocal(translationKey) + value.get())
+    private static IWidget statusLine(String translationKey, String valueColor,
+        java.util.function.Supplier<String> value, java.util.function.Supplier<Boolean> visible) {
+        return IKey.dynamic(() -> GRAY + format(translationKey, valueColor) + value.get())
             .asWidget()
             .fullWidth()
             .marginBottom(1)
             .setEnabledIf(widget -> visible.get());
     }
 
-    private static IWidget statusLine(String translationKey) {
-        return IKey.lang(translationKey)
+    private static IWidget statusLine(String translationKey, String color) {
+        return IKey.dynamic(() -> color + text(translationKey))
             .asWidget()
             .fullWidth()
             .marginBottom(1);
@@ -313,8 +339,7 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
                 .tooltipBuilder(
                     tooltip -> tooltip.addLine(
                         IKey.dynamic(
-                            () -> StatCollector.translateToLocal(
-                                baseMetaTileEntity.isActive() ? "ote.vnm.gui.active" : "ote.vnm.gui.idle"))));
+                            () -> text(baseMetaTileEntity.isActive() ? "ote.vnm.gui.active" : "ote.vnm.gui.idle"))));
     }
 
     @Override
@@ -361,7 +386,7 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
 
     private static String potentialStatusText(StringSyncValue status) {
         return status.getValue()
-            .isEmpty() ? "" : EnumChatFormatting.GRAY + StatCollector.translateToLocal(status.getValue());
+            .isEmpty() ? "" : GRAY + text(status.getValue());
     }
 
     private IWidget createPotentialPanelButton(PanelSyncManager syncManager) {
@@ -373,7 +398,7 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
         panelHolder[0] = potentialPanel;
         LongSyncValue potential = syncManager.findSyncHandler("voidPotential", LongSyncValue.class);
         return voidButton(new ButtonWidget<>()).size(16)
-            .overlay(glyph("§d◆"))
+            .overlay(glyph(LIGHT_PURPLE + "◆"))
             .onMousePressed(button -> {
                 if (potentialPanel.isPanelOpen()) potentialPanel.closePanel();
                 else potentialPanel.openPanel();
@@ -383,7 +408,9 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
                 tooltip -> tooltip.addLine(IKey.lang("ote.vnm.gui.potential.title"))
                     .addLine(
                         IKey.dynamic(
-                            () -> StatCollector.translateToLocal("ote.vnm.gui.potential.value")
+                            () -> GRAY + text("ote.vnm.gui.potential.value")
+                                + "  "
+                                + LIGHT_PURPLE
                                 + potential.getLongValue()
                                 + " / "
                                 + OTEVoidNexusMatrix.MAX_VIRTUAL_POTENTIAL))
@@ -406,7 +433,7 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
             voidButton(new ButtonWidget<>()).right(8)
                 .top(9)
                 .size(14)
-                .overlay(glyph("§f×"))
+                .overlay(glyph(WHITE + "×"))
                 .onMousePressed(button -> {
                     if (panelHolder[0] != null) panelHolder[0].closePanel();
                     return true;
@@ -422,7 +449,10 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
 
         panel.child(
             IKey.dynamic(
-                () -> StatCollector.translateToLocal("ote.vnm.gui.potential.value") + potential.getLongValue()
+                () -> GRAY + text("ote.vnm.gui.potential.value")
+                    + "  "
+                    + LIGHT_PURPLE
+                    + potential.getLongValue()
                     + " / "
                     + OTEVoidNexusMatrix.MAX_VIRTUAL_POTENTIAL)
                 .asWidget()
@@ -455,7 +485,7 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
             IKey.dynamic(
                 () -> isUpgradeActive(upgrades, tier, stage, VoidNexusUpgrade.FIND_ONES_OWN_PATH)
                     ? potentialStatusText(potentialStatus)
-                    : StatCollector.translateToLocal("ote.vnm.gui.potential.u28_required"))
+                    : text("ote.vnm.gui.potential.u28_required"))
                 .asWidget()
                 .left(11)
                 .right(11)
@@ -483,8 +513,8 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
                         isUpgradeActive(upgrades, tier, stage, VoidNexusUpgrade.FIND_ONES_OWN_PATH))))
             .overlay(
                 IKey.dynamic(
-                    () -> (isUpgradeActive(upgrades, tier, stage, VoidNexusUpgrade.FIND_ONES_OWN_PATH) ? "" : "§8")
-                        + StatCollector.translateToLocal(
+                    () -> (isUpgradeActive(upgrades, tier, stage, VoidNexusUpgrade.FIND_ONES_OWN_PATH) ? "" : DARK_GRAY)
+                        + text(
                             autoPotential.getBoolValue() ? "ote.vnm.gui.potential.auto_on"
                                 : "ote.vnm.gui.potential.auto_off"))
                     .scale(0.82F)
@@ -520,8 +550,8 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
                         isUpgradeActive(upgrades, tier, stage, VoidNexusUpgrade.FIND_ONES_OWN_PATH))))
             .overlay(
                 IKey.dynamic(
-                    () -> (isUpgradeActive(upgrades, tier, stage, VoidNexusUpgrade.FIND_ONES_OWN_PATH) ? "" : "§8")
-                        + StatCollector.translateToLocal(labelKey))
+                    () -> (isUpgradeActive(upgrades, tier, stage, VoidNexusUpgrade.FIND_ONES_OWN_PATH) ? "" : DARK_GRAY)
+                        + text(labelKey))
                     .scale(0.82F)
                     .alignment(Alignment.Center))
             .onMousePressed(button -> {
@@ -622,7 +652,7 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
             voidButton(new ButtonWidget<>()).right(7)
                 .top(7)
                 .size(12)
-                .overlay(glyph("§f×"))
+                .overlay(glyph(WHITE + "×"))
                 .onMousePressed(button -> {
                     if (panelHolder[0] != null) panelHolder[0].closePanel();
                     return true;
@@ -638,19 +668,22 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
 
         panel.child(
             IKey.dynamic(
-                () -> StatCollector.translateToLocalFormatted(
+                () -> LIGHT_PURPLE + format(
                     "ote.vnm.gui.grid_summary",
                     activeNodeCount(upgrades.getLongValue()),
                     GTUtility.formatShortenedLong(parallel.getLongValue()),
-                    GTUtility.formatShortenedLong(potential.getLongValue())))
+                    GTUtility.formatShortenedLong(potential.getLongValue()),
+                    GRAY,
+                    DARK_GRAY,
+                    AQUA,
+                    LIGHT_PURPLE))
                 .asWidget()
                 .left(10)
                 .top(19));
         panel.child(
             IKey.dynamic(
                 () -> status.getValue()
-                    .isEmpty() ? ""
-                        : EnumChatFormatting.LIGHT_PURPLE + StatCollector.translateToLocal(status.getValue()))
+                    .isEmpty() ? "" : LIGHT_PURPLE + text(status.getValue()))
                 .asWidget()
                 .left(10)
                 .bottom(8));
@@ -726,7 +759,7 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
                 new DynamicDrawable(
                     () -> isUpgradeActive(upgrades, tier, stage, upgrade) ? (mainline ? NODE_MAIN_ON : NODE_BRANCH_ON)
                         : NODE_OFF),
-                IKey.str("§f" + upgrade.id)
+                IKey.str(WHITE + upgrade.id)
                     .scale(0.68F)
                     .alignment(Alignment.Center))
             .onMousePressed(button -> {
@@ -745,69 +778,68 @@ public class OTEVoidNexusMatrixGui extends MTEMultiBlockBaseGui<OTEVoidNexusMatr
         boolean tierMet = tier.getIntValue() >= upgrade.minimumStructureTier;
         boolean prerequisitesMet = upgrade.hasPrerequisites(upgrades.getLongValue());
         boolean active = purchased && stageMet && tierMet && prerequisitesMet;
-        tooltip.addLine(IKey.str("§d✦ U" + upgrade.id + "  §f" + researchName(upgrade)))
+        tooltip.addLine(IKey.str(LIGHT_PURPLE + "✦ U" + upgrade.id + "  " + WHITE + researchName(upgrade)))
             .addLine(
                 IKey.str(
-                    "§8" + StatCollector.translateToLocal("ote.vnm.gui.required_stage")
+                    DARK_GRAY + text("ote.vnm.gui.required_stage")
                         + ": "
-                        + (stageMet ? "§a" : "§c")
+                        + (stageMet ? GREEN : RED)
                         + upgrade.minimumStage
-                        + " §8/ "
-                        + StatCollector.translateToLocal("ote.vnm.gui.current_stage")
+                        + " "
+                        + DARK_GRAY
+                        + "/ "
+                        + text("ote.vnm.gui.current_stage")
                         + " "
                         + stage.getValue()))
             .addLine(
                 IKey.str(
-                    (tierMet ? "§a" : "§c") + StatCollector.translateToLocalFormatted(
+                    (tierMet ? GREEN : RED) + StatCollector.translateToLocalFormatted(
                         "ote.vnm.gui.required_structure_tier",
                         upgrade.minimumStructureTier,
                         tier.getIntValue())));
         if (upgrade.getPrerequisiteIds().length > 0) {
             tooltip.addLine(
                 IKey.str(
-                    (prerequisitesMet ? "§a" : "§c") + StatCollector
+                    (prerequisitesMet ? GREEN : RED) + StatCollector
                         .translateToLocalFormatted("ote.vnm.gui.prerequisites", prerequisiteLabel(upgrade))));
         }
         tooltip
             .addLine(
                 IKey.str(
                     purchased
-                        ? "§b" + StatCollector
-                            .translateToLocal(active ? "ote.vnm.gui.purchased" : "ote.vnm.gui.purchased_inactive")
+                        ? (active ? AQUA + text("ote.vnm.gui.purchased")
+                            : YELLOW + text("ote.vnm.gui.purchased_inactive"))
                         : ""))
             .addLine(IKey.str(""))
-            .addLine(IKey.str("§d◆ " + StatCollector.translateToLocal("ote.vnm.gui.lore")))
+            .addLine(IKey.str(LIGHT_PURPLE + "◆ " + text("ote.vnm.gui.lore")))
             .addLine(IKey.str(""));
-        addLocalizedResearchText(tooltip, upgrade.getDescriptionKey(), "§7");
+        addLocalizedResearchText(tooltip, upgrade.getDescriptionKey(), GRAY);
         tooltip.addLine(IKey.str(""))
-            .addLine(IKey.str("§b◆ " + StatCollector.translateToLocal("ote.vnm.gui.effect")))
+            .addLine(IKey.str(AQUA + "◆ " + text("ote.vnm.gui.effect")))
             .addLine(IKey.str(""));
-        addLocalizedResearchText(tooltip, upgrade.getEffectKey(), "§b");
+        addLocalizedResearchText(tooltip, upgrade.getEffectKey(), AQUA);
         tooltip.addLine(IKey.str(""));
         if (active) {
-            tooltip.addLine(IKey.str("§b" + StatCollector.translateToLocal("ote.vnm.gui.synchronized")));
-        } else if (purchased) {
-            tooltip.addLine(IKey.str("§e" + StatCollector.translateToLocal("ote.vnm.gui.purchase.requirements")));
-        } else if (!stageMet || !tierMet || !prerequisitesMet) {
-            tooltip.addLine(IKey.str("§c" + StatCollector.translateToLocal("ote.vnm.gui.purchase.requirements")));
+            tooltip.addLine(IKey.str(AQUA + text("ote.vnm.gui.synchronized")));
+        } else if (purchased || !stageMet || !tierMet || !prerequisitesMet) {
+            tooltip.addLine(IKey.str(RED + text("ote.vnm.gui.purchase.requirements")));
         } else {
-            tooltip.addLine(IKey.str("§e" + StatCollector.translateToLocal("ote.vnm.gui.purchase.click")));
+            tooltip.addLine(IKey.str(YELLOW + text("ote.vnm.gui.purchase.click")));
         }
         if (!status.getValue()
             .isEmpty()) {
-            tooltip.addLine(IKey.str("§8" + StatCollector.translateToLocal(status.getValue())));
+            tooltip.addLine(IKey.str(DARK_GRAY + text(status.getValue())));
         }
     }
 
     private static void addLocalizedResearchText(RichTooltip tooltip, String key, String color) {
-        String text = StatCollector.translateToLocal(key);
-        for (String line : text.split("<BR>")) {
+        for (String line : text(key).split("<BR>")) {
             if (!line.isEmpty()) tooltip.addLine(IKey.str(color + line));
         }
     }
 
     private static String researchName(VoidNexusUpgrade upgrade) {
-        return StatCollector.translateToLocal("tc.research_name." + upgrade.getResearchKey());
+        return text("tc.research_name." + upgrade.getResearchKey());
     }
 
     private static boolean isStageMet(VoidNexusUpgrade upgrade, String stageName) {

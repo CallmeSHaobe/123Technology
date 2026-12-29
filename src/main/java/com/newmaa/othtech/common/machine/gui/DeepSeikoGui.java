@@ -1,5 +1,7 @@
 package com.newmaa.othtech.common.machine.gui;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.format;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import net.minecraft.util.EnumChatFormatting;
@@ -126,10 +128,10 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
         lastClickAt = now;
         ++clickStreak;
         if (clickStreak >= 3) {
-            bubbleText = translateToLocal("ote.ds.gui.avatar2");
+            bubbleText = DARK_BLUE + translateToLocal("ote.ds.gui.avatar2");
             clickStreak = 0;
         } else {
-            bubbleText = translateToLocal("ote.ds.gui.avatar1");
+            bubbleText = DARK_BLUE + translateToLocal("ote.ds.gui.avatar1");
         }
         bubbleUntil = now + 3000L;
     }
@@ -193,7 +195,7 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
                     .setEnabledIf(w -> mode.getIntValue() == 1))
             // 处理速度（仅凝聚态）
             .child(
-                IKey.dynamic(() -> String.format(translateToLocal("ote.ds.gui.throughput"), rate.getStringValue()))
+                IKey.dynamic(() -> LIGHT_PURPLE + format("ote.ds.gui.throughput", rate.getStringValue()))
                     .asWidget()
                     .marginBottom(1)
                     .fullWidth()
@@ -230,7 +232,7 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
         this.upgradeHandler = upgRef[0];
         return new ButtonWidget<>().size(18)
             .overlay(GuiTextures.GEAR)
-            .tooltip(t -> t.addLine(EnumChatFormatting.AQUA + translateToLocal("ote.ds.gui.btn.console")))
+            .tooltip(t -> t.addLine(AQUA + translateToLocal("ote.ds.gui.btn.console")))
             .tooltipShowUpTimer(0)
             .onMousePressed(d -> {
                 if (speedRef[0].isPanelOpen()) {
@@ -416,7 +418,7 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
         final int bx = ow - 78;
         p.child(
             overlayButton(
-                () -> vBec.getIntValue() == 1 ? translateToLocal("ote.ds.upg.done.bec")
+                () -> vBec.getIntValue() == 1 ? GOLD + translateToLocal("ote.ds.upg.done.bec")
                     : translateToLocal("ote.ds.upg.bec"),
                 1,
                 sm,
@@ -424,7 +426,7 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
                 13));
         p.child(
             overlayButton(
-                () -> vNan.getIntValue() >= 10 ? translateToLocal("ote.ds.upg.done.nanite")
+                () -> vNan.getIntValue() >= 10 ? GOLD + translateToLocal("ote.ds.upg.done.nanite")
                     : translateToLocal("ote.ds.upg.nanite"),
                 2,
                 sm,
@@ -432,7 +434,7 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
                 33));
         p.child(
             overlayButton(
-                () -> vUlt.getIntValue() == 1 ? translateToLocal("ote.ds.upg.done.ultimate")
+                () -> vUlt.getIntValue() == 1 ? GOLD + translateToLocal("ote.ds.upg.done.ultimate")
                     : translateToLocal("ote.ds.upg.ultimate"),
                 3,
                 sm,
@@ -441,7 +443,7 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
         p.child(
             overlayButton(
                 () -> vBec.getIntValue() == 1 && vNan.getIntValue() >= 10 && vUlt.getIntValue() == 1
-                    ? translateToLocal("ote.ds.upg.allDone")
+                    ? GOLD + translateToLocal("ote.ds.upg.allDone")
                     : translateToLocal("ote.ds.upg.fill"),
                 4,
                 sm,

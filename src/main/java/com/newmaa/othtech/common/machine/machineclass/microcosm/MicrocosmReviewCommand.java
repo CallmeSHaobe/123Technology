@@ -1,4 +1,4 @@
-package com.newmaa.othtech.common.machine;
+package com.newmaa.othtech.common.machine.machineclass.microcosm;
 
 import net.minecraft.command.CommandBase;
 import net.minecraft.command.ICommandSender;
@@ -6,6 +6,8 @@ import net.minecraft.command.WrongUsageException;
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.util.ChatComponentText;
 import net.minecraft.util.ChatComponentTranslation;
+
+import com.newmaa.othtech.common.machine.OTEMicrocosmCabinet;
 
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 
@@ -39,8 +41,7 @@ public final class MicrocosmReviewCommand extends CommandBase {
             sender.addChatMessage(new ChatComponentTranslation("ote.mcc.offline"));
             return;
         }
-        var cycle = cabinet.reviewColumn(index);
-        String evidence = cycle == null ? "" : cycle.evidence();
+        String evidence = cabinet.reviewEvidence(index);
         if (evidence.isEmpty()) {
             sender.addChatMessage(new ChatComponentTranslation("ote.mcc.review.denied"));
             return;
@@ -49,7 +50,7 @@ public final class MicrocosmReviewCommand extends CommandBase {
         if (args.length == 4) return;
         try {
             long batch = Long.parseLong(args[4]), amount = Long.parseLong(args[6]);
-            String result = cycle.review(tile, player.getUniqueID(), batch, args[5], amount, args.length == 8);
+            String result = cabinet.reviewColumn(index, player.getUniqueID(), batch, args[5], amount, args.length == 8);
             if ("done".equals(result)) com.newmaa.othtech.OTHTechnology.LOG.warn(
                 "Microcosm review by {} at {} [{},{},{}] column {} {} applied={}",
                 player.getUniqueID(),

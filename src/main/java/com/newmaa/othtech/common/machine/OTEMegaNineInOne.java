@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.ExoticEnergy;
 import static gregtech.api.enums.HatchElement.InputBus;
@@ -27,7 +28,6 @@ import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntityBeacon;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -383,9 +383,9 @@ public class OTEMegaNineInOne extends OTHMultiMachineBase<OTEMegaNineInOne> {
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
         return new String[] {
-            EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.mnio.0"),
-            EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.cm.mnio.1"),
-            EnumChatFormatting.GOLD + OTHLocalization.text("ote.cm.mnio.2") };
+            AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.mnio.0"),
+            LIGHT_PURPLE + OTHLocalization.text("ote.cm.mnio.1"),
+            GOLD + OTHLocalization.text("ote.cm.mnio.2") };
     }
 
     @Override
@@ -504,25 +504,25 @@ public class OTEMegaNineInOne extends OTHMultiMachineBase<OTEMegaNineInOne> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("oth.tm.mnio.0"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.1"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.2"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.3"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.4"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.5"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.6"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.7"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.8"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.9"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.10"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.11"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.12"))
-            .addInfo(OTHLocalization.text("oth.tm.mnio.13"))
-            .addInfo(OTHLocalization.text("oth.tm.pollution"))
+        tt.addMachineType(RED + BOLD + OTHLocalization.text("oth.tm.mnio.0"))
+            .addInfo(GREEN + OTHLocalization.text("oth.tm.mnio.1"))
+            .addInfo(GREEN + OTHLocalization.text("oth.tm.mnio.2"))
+            .addInfo(GREEN + OTHLocalization.text("oth.tm.mnio.3"))
+            .addInfo(GREEN + OTHLocalization.text("oth.tm.mnio.4"))
+            .addInfo(GREEN + OTHLocalization.text("oth.tm.mnio.5"))
+            .addInfo(GREEN + OTHLocalization.text("oth.tm.mnio.6"))
+            .addInfo(AQUA + OTHLocalization.format("oth.tm.mnio.7", BLUE))
+            .addInfo(AQUA + OTHLocalization.text("oth.tm.mnio.8"))
+            .addInfo(AQUA + OTHLocalization.text("oth.tm.mnio.9"))
+            .addInfo(AQUA + OTHLocalization.text("oth.tm.mnio.10"))
+            .addInfo(AQUA + OTHLocalization.text("oth.tm.mnio.11"))
+            .addInfo(AQUA + OTHLocalization.text("oth.tm.mnio.12"))
+            .addInfo(YELLOW + OTHLocalization.text("oth.tm.mnio.13"))
+            .addInfo(RED + OTHLocalization.text("oth.tm.pollution"))
             .addPollutionAmount(123)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - For The Best Machine")
+            .addInfo(GREEN + "123Technology - For The Best Machine")
             .addController(OTHLocalization.text("ote.tn.mnio"))
             .beginStructureBlock(49, 8, 49, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

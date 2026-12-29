@@ -3,6 +3,7 @@ package com.newmaa.othtech.common.machine;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
 import static com.newmaa.othtech.common.recipemap.Recipemaps.MegaCAL;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.sBlockCasings2;
 import static gregtech.api.GregTechAPI.sBlockCasings8;
 import static gregtech.api.GregTechAPI.sBlockCasings9;
@@ -200,8 +201,7 @@ public class OTEMegaCircuitAssLine extends OTHMultiMachineBase<OTEMegaCircuitAss
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.mca.0") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.mca.0") };
     }
 
     @Override
@@ -259,15 +259,15 @@ public class OTEMegaCircuitAssLine extends OTHMultiMachineBase<OTEMegaCircuitAss
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.mca.0"))
-            .addInfo(OTHLocalization.text("ote.tm.mca.1"))
-            .addInfo(OTHLocalization.text("ote.tm.mca.2"))
-            .addInfo(OTHLocalization.text("ote.tm.mca.3"))
+        tt.addMachineType(LIGHT_PURPLE + BOLD + OTHLocalization.text("ote.tm.mca.0"))
+            .addInfo(RAINBOW + OTHLocalization.text("ote.tm.mca.1"))
+            .addInfo(RAINBOW + ITALIC + OTHLocalization.text("ote.tm.mca.2"))
+            .addInfo(AQUA + OTHLocalization.text("ote.tm.mca.3"))
             .addInfo(OTHLocalization.text("ote.tm.mca.4"))
             .addInfo(OTHLocalization.text("ote.tm.mca.5"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§d123Technology - CircuitAssemblerLine")
+            .addInfo(LIGHT_PURPLE + "123Technology - CircuitAssemblerLine")
             .addController(OTHLocalization.text("ote.tn.mca"))
             .beginStructureBlock(29, 9, 13, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

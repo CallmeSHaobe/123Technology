@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 
@@ -13,7 +14,6 @@ import java.util.Random;
 import java.util.Set;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -199,8 +199,7 @@ public class OTEFishtorio extends OTHMultiMachineBase<OTEFishtorio> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.ft.0") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.ft.0") };
     }
 
     @Override
@@ -233,20 +232,20 @@ public class OTEFishtorio extends OTHMultiMachineBase<OTEFishtorio> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(EnumChatFormatting.DARK_GREEN + OTHLocalization.text("ote.tm.ft.0"))
-            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.ft.1"))
-            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.ft.2"))
-            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.ft.3"))
-            .addInfo(EnumChatFormatting.WHITE + OTHLocalization.text("ote.tm.ft.4"))
-            .addInfo(EnumChatFormatting.WHITE + OTHLocalization.text("ote.tm.ft.9"))
-            .addInfo(EnumChatFormatting.WHITE + OTHLocalization.text("ote.tm.ft.7"))
-            .addInfo(OTHLocalization.text("ote.tm.ft.8"))
-            .addInfo(OTHLocalization.text("ote.tm.ft.10"))
+        tt.addMachineType(DARK_GREEN + BOLD + OTHLocalization.text("ote.tm.ft.0"))
+            .addInfo(ITALIC + AQUA + OTHLocalization.text("ote.tm.ft.1"))
+            .addInfo(ITALIC + AQUA + OTHLocalization.text("ote.tm.ft.2"))
+            .addInfo(ITALIC + OTHLocalization.text("ote.tm.ft.3"))
+            .addInfo(WHITE + OTHLocalization.text("ote.tm.ft.4"))
+            .addInfo(WHITE + OTHLocalization.text("ote.tm.ft.9"))
+            .addInfo(WHITE + OTHLocalization.text("ote.tm.ft.7"))
+            .addInfo(RED + OTHLocalization.text("ote.tm.ft.8"))
+            .addInfo(RED + OTHLocalization.text("ote.tm.ft.10"))
             .addInfo(OTHLocalization.text("ote.tm.ft.6"))
             .addSupportMultiAmp()
             .addSupportLaser()
             .addSeparator()
-            .addInfo("§a123Technology - Fishtorio")
+            .addInfo(GREEN + "123Technology - Fishtorio")
             .addController(OTHLocalization.text("ote.tn.ft"))
             .beginStructureBlock(7, 4, 5, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

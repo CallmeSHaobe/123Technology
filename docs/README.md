@@ -6,10 +6,11 @@
 | --- | --- |
 | 核查 Mixin 注入与精简方案 | [Mixin 必要性核查](mixin-audit.md) |
 | 新建或修改机器 | [Vibe 开发约定](vibe.md) · [OTE 模板](../src/main/java/com/newmaa/othtech/common/machine/_OTEMachinePattern.java) · [DeepSeiko](machines/deepseiko.md) · [黑日系列](machines/blacksun.md) |
-| 超理学机器、配方与材料 | [超理学总览](hyperology.md) · [机械方块](hyperology.md#机械方块) · [大型超理学反应器](hyperology.md#大型超理学反应器) · [锑场设置](hyperology.md#锑场设置与运行) · [双环设计稿](hyperology.md#早期双环设计稿) · [旧版动画预览](machines/antimony-field.html) |
+| 超理学机器、配方与材料 | [超理学总览](hyperology.md) · [机械方块](hyperology.md#机械方块) · [大型超理学反应器](hyperology.md#大型超理学反应器) · [锑场设置](hyperology.md#锑场设置与运行) · [特大锑场发生器](hyperology.md#特大锑场发生器) · [上帝机搭建与操作](hyperology.md#超理学上帝机) · [中枢与八座副塔设计总览](machines/hyperology-god-machine.md) · [双环设计稿](hyperology.md#早期双环设计稿) · [旧版动画预览](machines/antimony-field.html) |
 | 注册 GT 材料、调整零件耗时与功率、限制手工合成 | [GT Materials 注册与自动加工配方](gt-materials.md) |
 | 调整配方与可选依赖 | [TST 互斥注册、结构方块与双环境验收](tst-compatibility.md) · [历史配方溯源表](archive/gt-recipe-audit.md) |
-| 改名称、提示或任务 | [本地化](localization.md) · [英文专名与梗](english-translation.md) · [任务书](quest-i18n.md) |
+| 改名称、提示或任务 | [OTE 机器 Tooltip 风格](ote-tooltip-style.md) · [本地化](localization.md) · [英文专名与梗](english-translation.md) · [任务书](quest-i18n.md) |
+| 预览 GuideNH 双语指南和展柜结构 | [GuideNH 本地预览](guidenh/README.md) |
 | 改地形、建筑或通道 | [三维度布局与验收路线](ross123b/ross123b-three-worlds.md) · [传送与旧档安全](ross123b-central-dogma.md) |
 | 改角色、对话或模型 | [绫波丽玩法、配置与隐私](ayanami/ayanami-animation.md) · [当前模型与渲染检查](ayanami/ayanami-winefox.md) |
 | 制作贴图或音乐 | [像素画](assets/pixel-art.md) · [Angelica 连接纹理](assets/angelica-ctm.md) · [GT 材料渲染](assets/gt-material-render-effects.md) · [音乐工具与格式](music/redstone-music.md) · [JSON Schema](music/oth-music.schema.json) |

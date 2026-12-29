@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.format;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.GregTechAPI.sBlockCasings8;
@@ -10,6 +11,7 @@ import static tectech.thing.casing.TTCasingsContainer.sBlockCasingsBA0;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 import net.minecraft.entity.player.EntityPlayer;
 import net.minecraft.item.ItemStack;
@@ -178,9 +180,20 @@ public class OTEMicrocosmCabinet extends OTHMultiMachineBase<OTEMicrocosmCabinet
         return cycles[index].remaining();
     }
 
-    MicrocosmCycle reviewColumn(int index) {
+    private MicrocosmCycle boundReviewCycle(int index) {
         var bus = displayBus(index);
         return bus != null && connected(index, bus) && cycles[index].bound(bus) ? cycles[index] : null;
+    }
+
+    public String reviewEvidence(int index) {
+        var cycle = boundReviewCycle(index);
+        return cycle == null ? "" : cycle.evidence();
+    }
+
+    public String reviewColumn(int index, UUID actor, long batch, String operation, long amount, boolean confirm) {
+        var cycle = boundReviewCycle(index);
+        return cycle == null ? "denied"
+            : cycle.review(getBaseMetaTileEntity(), actor, batch, operation, amount, confirm);
     }
 
     public String controlKey(int index) {
@@ -680,15 +693,15 @@ public class OTEMicrocosmCabinet extends OTHMultiMachineBase<OTEMicrocosmCabinet
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         return new MultiblockTooltipBuilder().addMachineType(text("ote.tm.mcc.0"))
-            .addInfo(text("ote.tm.mcc.1"))
-            .addInfo(text("ote.tm.mcc.2"))
+            .addInfo(rgb(0x66CCFF) + text("ote.tm.mcc.1") + RESET)
+            .addInfo(rgb(0x66CCFF) + text("ote.tm.mcc.2") + RESET)
             .addInfo(text("ote.tm.mcc.3"))
             .addInfo(text("ote.tm.mcc.4"))
             .addInfo(text("ote.tm.mcc.5"))
             .addInfo(text("ote.tm.mcc.6"))
             .addInfo(text("ote.tm.mcc.7"))
-            .addInfo(text("ote.tm.mcc.8"))
-            .addInfo(text("ote.tm.mcc.9"))
+            .addInfo(BOLD + text("ote.tm.mcc.8") + RESET)
+            .addInfo(BOLD + text("ote.tm.mcc.9") + RESET)
             .addInfo(text("ote.tm.mcc.10"))
             .addController(text("ote.tn.mcc"))
             .beginStructureBlock(WIDTH, HEIGHT, DEPTH, false)

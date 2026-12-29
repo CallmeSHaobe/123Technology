@@ -1,5 +1,8 @@
 package com.newmaa.othtech.common.machine.gui;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.format;
+
 import java.util.Locale;
 import java.util.function.DoubleConsumer;
 import java.util.function.DoubleSupplier;
@@ -128,9 +131,7 @@ public class OTEAbstractSanctumGui extends MTEMultiBlockBaseGui<OTEAbstractSanct
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager syncManager, ModularPanel parent) {
         IntSyncValue currentParallel = syncManager.findSyncHandler("abstractCurrentParallel", IntSyncValue.class);
         return super.createTerminalTextWidget(syncManager, parent).child(
-            IKey.dynamic(
-                () -> StatCollector
-                    .translateToLocalFormatted("ote.abstract_sanctum.gui.parallel", currentParallel.getValue()))
+            IKey.dynamic(() -> GOLD + format("ote.abstract_sanctum.gui.parallel", currentParallel.getValue(), WHITE))
                 .asWidget()
                 .fullWidth()
                 .marginBottom(2)

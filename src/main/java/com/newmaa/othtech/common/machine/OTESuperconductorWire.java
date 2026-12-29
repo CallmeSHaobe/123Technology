@@ -2,6 +2,7 @@ package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static goodgenerator.loader.Loaders.componentAssemblylineCasing;
 import static gregtech.api.enums.HatchElement.Energy;
@@ -24,7 +25,6 @@ import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -459,9 +459,9 @@ public class OTESuperconductorWire extends OTHMultiMachineBase<OTESuperconductor
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + text("otht.con") + ":", text("ote.cm.swc.0"),
-            text("ote.cm.swc.1"), text("ote.cm.swc.2"), text("ote.cm.swc.3"), text("ote.cm.swc.4"),
-            text("ote.cm.swc.5"), text("ote.cm.swc.6"), text("ote.cm.swc.7") };
+        return new String[] { AQUA + text("otht.con") + ":", text("ote.cm.swc.0"), text("ote.cm.swc.1"),
+            text("ote.cm.swc.2"), text("ote.cm.swc.3"), text("ote.cm.swc.4"), text("ote.cm.swc.5"),
+            text("ote.cm.swc.6"), text("ote.cm.swc.7") };
     }
 
     // ===================== Tooltip =====================
@@ -474,16 +474,16 @@ public class OTESuperconductorWire extends OTHMultiMachineBase<OTESuperconductor
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(text("ote.tm.swc.0"))
-            .addInfo(text("ote.tm.swc.1"))
-            .addInfo(text("ote.tm.swc.7"))
+        tt.addMachineType(BOLD + text("ote.tm.swc.0"))
+            .addInfo(AQUA + ITALIC + BOLD + text("ote.tm.swc.1"))
+            .addInfo(AQUA + ITALIC + BOLD + text("ote.tm.swc.7"))
             .addInfo(text("ote.tm.swc.6"))
             .addInfo(text("ote.tm.swc.2"))
             .addInfo(text("ote.tm.swc.3"))
             .addInfo(text("ote.tm.swc.4"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - §bSpinning Jenny - Superconductor Edition")
+            .addInfo(GREEN + "123Technology - " + AQUA + "Spinning Jenny - Superconductor Edition")
             .addController(getLocalName())
             .beginStructureBlock(31, 15, 28, false)
             .addStructureInfo(text("ote.cm.swc.0"))

@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -9,7 +10,6 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -174,7 +174,7 @@ public class _OTEMachinePattern extends OTHMultiMachineBase<_OTEMachinePattern> 
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + text("otht.con") + ":", text("ote.cm.pattern.0") };
+        return new String[] { AQUA + text("otht.con") + ":", text("ote.cm.pattern.0") };
     }
 
     @Override
@@ -212,13 +212,13 @@ public class _OTEMachinePattern extends OTHMultiMachineBase<_OTEMachinePattern> 
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt
             // 新机器替换 pattern 短代号，并同步 en_US / zh_CN。
-            .addMachineType(text("ote.tm.pattern.0"))
+            .addMachineType(YELLOW + BOLD + text("ote.tm.pattern.0"))
             .addInfo(text("ote.tm.pattern.1"))
             .addPollutionAmount(POLLUTION_PER_SECOND)
             // 支持多安/激光仓用 addTecTechHatchInfo()；只支持多安用 addSupportMultiAmp()；只支持激光用 addSupportLaser()
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - §4MachinePattern")
+            .addInfo(GREEN + "123Technology - " + DARK_RED + "MachinePattern")
             .addController(text("ote.tn.pattern"))
             .beginStructureBlock(3, 3, 3, false)
             .addInputBus(text("oth.hint.any_input_bus"), 1)

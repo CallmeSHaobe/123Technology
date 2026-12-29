@@ -4,6 +4,7 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static com.newmaa.othtech.common.blocks.hyperology.BlockCasingsHypero.*;
 import static com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings.hyperologyCasings;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -16,7 +17,6 @@ import java.util.Set;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.google.common.io.ByteArrayDataInput;
@@ -633,8 +633,8 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + text("otht.con") + ":", text("ote.cm.lhr.0"),
-            text("ote.cm.lhr.1"), text("ote.cm.lhr.2"), text("ote.tn.wafr") + ": " + text("ote.cm.lhr.3") };
+        return new String[] { AQUA + text("otht.con") + ":", text("ote.cm.lhr.0"), text("ote.cm.lhr.1"),
+            text("ote.cm.lhr.2"), text("ote.tn.wafr") + ": " + text("ote.cm.lhr.3") };
     }
 
     @Override
@@ -686,11 +686,21 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
             .addInfo(text("ote.tm.lhr.4"))
             .addInfo(text("ote.tm.lhr.5"))
             .addInfo(text("ote.tm.lhr.6"))
-            .addInfo(text("ote.tm.lhr.7"))
+            .addInfo(YELLOW + text("ote.tm.lhr.7"))
             .addInfo(text("ote.tm.lhr.2"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§l123Technology - §ka§c§o§lHyperology Plan§7§ka")
+            .addInfo(
+                BOLD + "123Technology - "
+                    + OBFUSCATED
+                    + "a"
+                    + RED
+                    + ITALIC
+                    + BOLD
+                    + "Hyperology Plan"
+                    + GRAY
+                    + OBFUSCATED
+                    + "a")
             .addController(text("ote.tn.lhr"))
             .beginStructureBlock(9, 9, 9, false)
             .addInputBus(text("oth.hint.any_input_bus"), 1)
