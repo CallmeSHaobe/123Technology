@@ -4,10 +4,6 @@ public final class DeepSeikoMath {
 
     /** 算力倍率上限 */
     public static final float COMPUTE_MULT_CAP = 10000f;
-    /** 机器自带速度倍率 */
-    public static final float BASE_SPEED = 10f;
-    /** 终极升级完成后的额外倍率 */
-    public static final float SPEED_UNLOCK_MULT = 2f;
     /** 三环每级加成 */
     public static final float RING_TIME_BONUS_PER_LEVEL = 0.05f;
     public static final float RING_SPACE_DISCOUNT_PER_LEVEL = 0.05f;
@@ -59,14 +55,6 @@ public final class DeepSeikoMath {
         return Math.max(0.1f, 1f - RING_STAB_WEAR_DISCOUNT_PER_LEVEL * (clampLevel(stabLevel) - 1));
     }
 
-    /**
-     * 总加速倍率。
-     *
-     * @param computeMult 算力倍率（{@link #computeMultiplier}）
-     * @param timeLevel   时间膨胀等级 1~9
-     * @param ultimate    终极升级是否已完成
-     * @return 总倍率（最小 1）
-     */
     // ===================== BEC 点数模型 =====================
 
     /** 终极前：基础推进（点/tick，未计三环与算力卡） */
@@ -100,13 +88,9 @@ public final class DeepSeikoMath {
         return base * ringSpeedFactor(timeLevel) * ringStabSpeedFactor(stabLevel) * Math.max(1f, cardMult);
     }
 
-    public static float totalSpeed(float computeMult, int timeLevel, boolean ultimate) {
-        float speed = computeMult * ringSpeedFactor(timeLevel) * (ultimate ? SPEED_UNLOCK_MULT : 1f) * BASE_SPEED;
-        return Math.max(1f, speed);
-    }
-
+    /** GT 接收耗时倍率。装配线未完成升级时速度可以低于 1 倍。 */
     public static float durationModifier(float totalSpeed) {
-        return 1f / Math.max(1f, totalSpeed);
+        return totalSpeed > 0f ? 1f / totalSpeed : 1f;
     }
 
     /** 并行基数：三环平均 1 级时的并行上限 */
