@@ -691,6 +691,8 @@ oth.hint.any_energy_hatch=Any Energy Hatch
 oth.hint.any_muffler_hatch=Any Muffler Hatch
 oth.hint.any_dynamo_hatch=Any Dynamo Hatch
 oth.hint.front_bottom=Front bottom
+oth.hint.bottom_center=Bottom front center
+oth.hint.dual_input=A fluid-capable Crafting Input Buffer can serve as both ingredient bus and input hatch.
 oth.hint.heat_proof_casing=Heat Proof Machine Casing
 oth.hint.heating_coils=Heating Coils (including advanced coils)
 oth.hint.two_middle_layers=The two middle layers
@@ -2943,11 +2945,8 @@ tile.divineAntimonyCrownCasing.name=Divine Antimony Crown Machine Casing
 #SmallHyperologyReactor
 ote.hyperology.name=Small Hyperology Reactor %s
 ote.hyperology.type=Miniature Hyperology Reactor
-ote.hyperology.principle=Sulfur, boron and high-speed electrons generate an antimony field.
-ote.hyperology.fuel=Each ignition uses up to %s of each dust.
-ote.hyperology.formula=Field duration (s) = level × sulfur × 0.8 × boron × 2
+ote.hyperology.formula=Field duration (s) = 1.6 × level × sulfur dust count × boron dust count
 ote.hyperology.max=Maximum field: %s Bs
-ote.hyperology.voltage=Max input: %,d EU/t (%s)
 ote.hyperology.joke.1=Can antimony really react with itself?
 ote.hyperology.joke.2=Magic bonds solve everything.
 ote.hyperology.joke.3=Perfectly sound under the principles of Hyperology.
@@ -2958,99 +2957,102 @@ ote.hyperology.minimum=Minimum: %s (%s)
 ote.hyperology.required=Required field: %s Bs
 ote.hyperology.power=Power: %,d EU/t
 ote.hyperology.duration=Duration: %s s
-ote.hyperology.ignition=Minimum fuel shown per ignition.
+ote.hyperology.ignition=Min. fuel: 1 Sulfur + 1 Boron
 ote.hyperology.field=Current field: %s Bs
 ote.hyperology.status.IDLE=Idle
 ote.hyperology.status.RUNNING=Channeling
-ote.hyperology.remaining=Field time left: %s s
+ote.hyperology.remaining=Field remaining: %s s
 ote.hyperology.external.on=S+B: On
 ote.hyperology.external.off=S+B: Off
 ote.hyperology.external.title=Automatic sulfur and boron input
-ote.hyperology.external.help=When off, add both dusts by hand. Other inputs are unaffected.
-ote.hyperology.slot.sulfur=Locked to Sulfur Dust
-ote.hyperology.slot.boron=Locked to Boron Dust
+ote.hyperology.slot.sulfur=Sulfur Dust only
+ote.hyperology.slot.boron=Boron Dust only
 otht.recipe.hyperology=Hyperology Reactions
 
 #LHR
 ote.tn.lhr=Large Hyperology Reactor
 ote.tm.lhr.0=A First Creation of the Great Antimony - Large Hyperology Reactor
 ote.tm.lhr.1=§o§zOne Thousand Bs! Antimony Field Rotation.
-ote.tm.lhr.2=Facing the controller, supply sulfur on the left and boron on the right. Both sides accept any Input Bus, including standard, ME and Debug buses. Ignition requires at least 2 dusts per side.
 ote.tm.lhr.3=§7An introductory §qHyperology§7 machine. Even a three-year-old on Antimonia (IQ around 180) could build this toy. Still a bit advanced for Earthlings.
-ote.tm.lhr.4=§7Runs more Hyperology reactions faster and more efficiently. Supports stronger antimony fields.
 ote.tm.lhr.5=§7Field duration in seconds = highest Energy Hatch tier × log10(sulfur)^1.1 × log10(boron)^1.5
-ote.tm.lhr.6=§7Click Sb to set 1-1000 Bs. Idle power is strength² EU/t. Recipes use perfect overclocks.
-ote.tm.lhr.7=A wireless antimony field replaces the local field, saving fuel and upkeep. Recipes still use power.
-ote.cm.lhr.0=Controller at bottom front center. Replace other Plutonium-Antimony Alloy Machine Casings with hatches and a separate ingredient bus.
-ote.cm.lhr.1=Any Input Bus immediately left of the controller. Only Sulfur Dust is consumed.
-ote.cm.lhr.2=Any Input Bus immediately right of the controller. Only Boron Dust is consumed.
-ote.cm.lhr.3=Optional. Replace a standard Plutonium-Antimony Alloy Machine Casing. Local ignition resumes if the wireless antimony field is lost.
+ote.cm.lhr.0=1 - Energy Hatches, Input/Output Buses and Hatches replace Plutonium-Antimony Alloy Machine Casings.
+ote.cm.lhr.1=Sulfur Dust only, immediately left of the controller
+ote.cm.lhr.2=Boron Dust only, immediately right of the controller
+ote.cm.lhr.3=Optional, manually replace a Plutonium-Antimony Alloy Machine Casing
+ote.cm.lhr.quip=Antimonian children under three must be accompanied by a parent during construction.
+ote.cm.lhr.power=Pu-Sb casings, at least one IV or higher. Multi-amp and laser accepted.
+ote.cm.lhr.feed=Recipe ingredients, in place of a Pu-Sb casing
 ote.gui.lhr.wireless=Wireless field: %s Bs
-ote.gui.lhr.standby=Local ignition and refueling paused
+ote.gui.lhr.standby=Local ignition paused
 ote.gui.lhr.title=Antimony Field
 ote.gui.lhr.strength=Strength (1-1000 Bs)
 ote.gui.lhr.sulfur=Sulfur per ignition
 ote.gui.lhr.boron=Boron per ignition
 ote.gui.lhr.power=Idle power: %s EU/t
-ote.gui.lhr.estimate=Full charge: %s s
+ote.gui.lhr.estimate=Max. burn time: %s s
 ote.gui.lhr.remaining=Field remaining: %s s
 otht.recipe.large_hyperology=Large Hyperology Reactor
-GT5U.gui.text.recipe_result.lhr_field=Antimony field too weak. Increase the strength at the active source.
+GT5U.gui.text.recipe_result.lhr_field=Insufficient antimony field strength
 
 #XLAFG
 ote.tn.xlafg=Extra Large Antimony Field Generator
 ote.tm.xlafg.0=An Intermediate Creation of the Great Antimony - Extra Large Antimony Field Generator
 ote.tm.xlafg.1=Winner of Antimonia's highest honor, the "Swellfur Boride" (Sb) Prize.
 ote.tm.xlafg.2=You've made it to advanced Hyperology. Your IQ must be 200+5i by now.
-ote.tm.xlafg.3=Generates high-intensity antimony fields and niobium fields (also known as anti-antimony fields).
-ote.tm.xlafg.4=Field strength ranges from -114514 to 114514 Bs. -1 Bs = 1 Bn, the unit of niobium field strength.
-ote.tm.xlafg.5=Special hatches transmit both fields wirelessly to other Hyperology machines.
-ote.tm.xlafg.6=Click the rainbow %1$sSb %2$sbutton to set field strength (Bs). Maintenance costs |strength|^1.2 * 51 + 51000 EU/t.
-ote.tm.xlafg.7=Ignition requires |strength| * 5.1 L of fluid, split between 95% Molten Boron and 5% Sulfur Plasma.
-ote.tm.xlafg.8=Ignition consumes boron and sulfur based on field strength and costs |strength| * 510000 EU up front.
-ote.tm.xlafg.9=Ignition also consumes |strength| * 0.051 L of Excited Antimony.
-ote.tm.xlafg.10=Stores 64 billion EU for ignition. Once ignited, the field lasts indefinitely on electricity alone.
-ote.tm.xlafg.11=Power loss instantly collapses the field. You'll need to ignite it again.
-ote.tm.xlafg.12=Set to 0 to stop. Changing strength requires ignition again. Each fluid rounds up to whole litres.
+ote.tm.xlafg.4=Field range -114514 to 114514 Bs, 1 Bn = -1 Bs
+ote.tm.xlafg.formula=Upkeep = ceil(51 × |field strength|^1.2 + 51000) EU/t
 ote.cm.xlafg.0=What the hell is going on? Can someone tell me plz.
-ote.cm.xlafg.1=Optional. Manually replace any Gadolinium-Beryllium Machine Casing.
-ote.cm.xlafg.2=Replace Gadolinium-Beryllium Machine Casings with at least one Energy Hatch and one Input Hatch. Multi-amp and laser power supported.
+ote.cm.xlafg.1=Optional, manually replace a Gadolinium-Beryllium Machine Casing
+ote.cm.xlafg.2=1 - Energy and Input Hatches replace Gd-Be casings. TecTech Energy Hatches supported.
+ote.cm.xlafg.quip=The remaining 5i of your IQ may now be put to good use.
+ote.cm.xlafg.power=Gd-Be casings. Multi-amp and laser accepted.
 ote.gui.xlafg.title=Antimony Field Generator
 ote.gui.xlafg.target=Target (Bs)
 ote.gui.xlafg.antimony=Antimony field: %s Bs
 ote.gui.xlafg.niobium=Niobium field: %s Bn
-ote.gui.xlafg.stored=Stored: %s EU
+ote.gui.xlafg.stored=Ignition buffer: %s EU
 ote.gui.xlafg.ignite=Ignition: %s EU
 ote.gui.xlafg.power=Upkeep: %s EU/t
 ote.gui.xlafg.boron=Molten Boron: %s L
 ote.gui.xlafg.sulfur=Sulfur Plasma: %s L
 ote.gui.xlafg.excited=Excited Antimony: %s L
-ote.gui.xlafg.warning=Changes require reignition. 0 stops.
+ote.gui.xlafg.warning=Strength changes require reignition. 0 = off
 ote.gui.xlafg.apply=Apply Strength
-GT5U.gui.text.recipe_result.xlafg_off=Click Sb to set a nonzero field strength.
-GT5U.gui.text.recipe_result.xlafg_charging=Charging for ignition. Click Sb for progress.
-GT5U.gui.text.recipe_result.xlafg_fuel=Missing ignition fluids. Click Sb for amounts.
+GT5U.gui.text.recipe_result.xlafg_off=No field strength set
+GT5U.gui.text.recipe_result.xlafg_charging=Buffering ignition energy
+GT5U.gui.text.recipe_result.xlafg_fuel=Insufficient ignition fluids
 
 #HGM
 ote.tn.hgm=Hyperology God Machine
-ote.tm.hgm.0=The Last Creation of the Great Sb - Hyperology God Machine
+ote.tm.hgm.0=The Final Creation of the Great Antimony - Hyperology God Machine
 ote.tm.hgm.1=God took seven days to create the world. You just need enough EU.
-ote.tm.hgm.2=Click Sb to start the core. Scans every 2 seconds. Click the ring for island and charge status.
-ote.tm.hgm.3=Inputs are consumed after full prepayment. Work resumes when the field and link return.
-ote.tm.hgm.4=Use Divine Antimony Crown Machine Casings for the gold trim on the core, islands and towers.
-ote.tm.hgm.upper=Parallel limit UIV %s / UMV %s / UXV %s
-ote.tm.hgm.single=Processes one batch at a time.
-ote.cm.hgm.0=Place the core on the front terrace. Leave 19 blocks below and 100 above. Fit standard, multi-amp or laser energy hatches above the controller. Use a wireless receiver until internal ignition.
-ote.cm.hgm.1=One tower per island, one of each type. Replace a raised Neutronium Stabilization Casing inside a gold frame. Face the controller away from the island center. Only the four front Gd-Be rows accept hatches.
+ote.tm.hgm.motto=Gott ist tot.
+ote.tm.hgm.intro.1=With an IQ of 200+5i and diligent study of Hyperology, you have at last glimpsed Antimonian industry.
+ote.tm.hgm.intro.2=Esteemed Earthlings, it is our privilege to present the crowning achievement of Hyperology.
+ote.tm.hgm.intro.3=The more observant Laodengs will have noticed that this, too, is a 9-in-1.
+ote.tm.hgm.intro.4=The controller count alone has increased by no fewer than eight.
+ote.tm.hgm.formula=Energy per batch (EU) = power per recipe (EU/t) × base duration (ticks) × parallels
+ote.tm.hgm.parallel=Parallel limit: %1$s, ×4 per recipe tier, up to %2$s
+ote.cm.hgm.0=1 - Energy Hatches and Wireless Antimony Field Wok Receivers replace the four Gd-Be rows above the controller.
+ote.cm.hgm.1=Replace the raised Neutronium Stabilization Casing in any gold frame. Face the module outwards.
+ote.cm.hgm.quip=Lighting the God Machine itself, however, still calls for 374 blocks of Glowstone.
+ote.cm.hgm.temple=Inverted Temple and Eight Floating Islands
+ote.cm.hgm.center=Front center of the lower temple, 19 blocks below and 100 above
+ote.cm.hgm.power=Four Gd-Be rows above the controller. Multi-amp and laser accepted.
+ote.cm.hgm.manual=Optional, fit manually in the four front Gd-Be rows
+ote.cm.hgm.towers=Hyperology Modules
+ote.cm.hgm.limit=All 8 islands required. One module per island and per type. Keep unused stabilizer casings.
+ote.cm.hgm.dock=Raised socket in any island's gold frame, facing outwards
+ote.cm.hgm.rows=Four front rows of Gd-Be casings
+ote.cm.hgm.mixed=1-68 total in the four front Gd-Be rows, any mix
+ote.cm.hgm.hint=1 - %1$s: fit in the four front Gd-Be rows.
 ote.gui.hgm.ignition.on=Sb ignition: §aOn
 ote.gui.hgm.ignition.off=Sb ignition: §cOff
-ote.gui.hgm.ignition.core=The core switch runs the complex. The core alone can receive fields from the eight towers.
-ote.gui.hgm.ignition.emitter=Switch off the emitter to let the core use the eight towers again.
-ote.gui.hgm.ignition.both=Both Sb switches must be on to ignite the internal fields.
-ote.gui.hgm.ignition.restart=Either switch extinguishes both fields when turned off. Reignition costs energy and fuel.
+ote.gui.hgm.ignition.core=External fields: core Sb only. Internal fields: both Sb switches.
+ote.gui.hgm.ignition.emitter=Internal fields also require the core Sb switch.
+ote.gui.hgm.ignition.restart=Either switch turns off both internal fields.
 ote.gui.hgm.effects.on=Temple effects: §aOn
 ote.gui.hgm.effects.off=Temple effects: §cOff
-ote.gui.hgm.effects.hint=Show active antimony and niobium fields and the outer halos. Production is unaffected.
 ote.gui.hgm.linked=Linked
 ote.gui.hgm.idle=Offline
 ote.gui.hgm.absent=Empty
@@ -3067,84 +3069,98 @@ ote.gui.hgm.side.0=Front
 ote.gui.hgm.side.1=Right
 ote.gui.hgm.side.2=Back
 ote.gui.hgm.side.3=Left
-ote.gui.hgm.charge=Module precharge
+ote.gui.hgm.charge=Energy buffer
 ote.gui.hgm.set=Set
 ote.gui.hgm.fuels=B %s L / S plasma %s L / Sb* %s L
 ote.gui.hgm.offline=Core offline
 ote.gui.hgm.online=Linked to core
-ote.gui.hgm.paid=Prepaid %s / %s EU
-ote.gui.hgm.run=Batch ×%s, progress %s / %s ticks
-ote.gui.hgm.cycle=Left-click for next, right-click for previous.
+ote.gui.hgm.paid=Energy buffer: %s / %s EU
+ote.gui.hgm.run=Parallels: %s   Progress: %s / %s ticks
+ote.gui.hgm.cycle=Left: next, right: previous
 ote.gui.hgm.parallel=Parallel limit
-ote.gui.hgm.buffer=Core buffer %s / %s L of unobservable log0
-ote.gui.hgm.mode.0=Polymerize into output hatch
-ote.gui.hgm.mode.1=Observe from input hatch
+ote.gui.hgm.buffer=log0 buffer: %s / %s L
+ote.gui.hgm.mode.0=Polymerization - Output Hatch
+ote.gui.hgm.mode.1=Observation - Input Hatch
 ote.gui.hgm.mode.2=Auto - Core buffer
-ote.gui.hgm.cancel=Cancel precharge and refund EU
+ote.gui.hgm.cancel=Release buffered EU
 otht.nei.hgm.field=Minimum field %s Bs / %s Bn
 otht.nei.hgm.bs=Required Sb field: %s Bs
 otht.nei.hgm.bn=Required Nb field: %s Bn
+otht.nei.hgm.rp=RP cost: %s
 
 #HASP
 ote.tn.hasp=Atomic Disassembly Module
-ote.tm.hasp.0=Atomic Disassembly - UHV
-ote.tm.hasp.1=Split one elemental dust or 1000 L of a pure fluid into protons, neutrons and electrons at 5100 Bs or more.
-ote.tm.hasp.2=The core holds up to 5.1 × 10^16 of each particle. Beamline Backflow can export them as beams.
-ote.tm.hasp.3=Parallel limit %s
-ote.cm.hasp.0=1 - Disassembly. Fit an input bus, a fluid input hatch or both.
+ote.tm.hasp.0=The Great Antimony's Ultimate Macerator - Atomic Disassembly Module
+ote.tm.hasp.intro.1=For generations, even the finest Industrial Macerators have stood helpless before a pile of dust.
+ote.tm.hasp.intro.2=Today we report a solution to a problem that has vexed countless Earthlings.
+ote.tm.hasp.formula=Yield per unit (protons, neutrons, electrons) = (Z, A - Z, Z) × 10^6
+ote.cm.hasp.0=Input Bus or Input Hatch
+ote.cm.hasp.quip=This machine accepts no responsibility for restoring pulverized articles to their original condition.
+ote.cm.hasp.error=Input Bus or Input Hatch required
 otht.recipe.hasp=Atomic Disassembly Module
 
 #HACO
 ote.tn.haco=Atomic Construction Module
-ote.tm.haco.0=Atomic Construction - UHV
-ote.tm.haco.1=Click the target to select an element or convert a million proton-electron pairs to neutrons or back.
-ote.tm.haco.2=Stronger fields unlock more elements. The splitter replenishes spent particles.
-ote.tm.haco.3=Parallel limit UHV %s / UEV %s
-ote.cm.haco.0=2 - Construction. Fit an output bus, a fluid output hatch or both.
-ote.gui.haco.jump=Hold Shift and click to jump 10 entries forward or back.
+ote.tm.haco.0=The Great Antimony's Molecular Transformer - Atomic Construction Module
+ote.tm.haco.intro.1=This great invention fulfils the ancient dream of turning stone into gold.
+ote.tm.haco.intro.2=On Antimonia, of course, turning tin into antimony is of considerably greater practical importance.
+ote.cm.haco.0=Output Bus or Output Hatch
+ote.cm.haco.quip=This machine assumes all responsibility disclaimed by its predecessor.
+ote.cm.haco.error=Output Bus or Output Hatch required
+ote.gui.haco.jump=Shift + click: skip 10 entries
 otht.recipe.haco=Atomic Construction Module
 
 #HFHR
 ote.tn.hfhr=Final Hyperology Reaction Module
-ote.tm.hfhr.0=Final Hyperology Reactions - UIV
-ote.tm.hfhr.1=Runs Large Hyperology Reactor recipes. New reactions start at 510000 Bs.
-ote.tm.hfhr.2=Only the superconducting base comes out here. Jenny still spins the wire.
-ote.cm.hfhr.0=3 - Final reactions. Fit item and fluid inputs and outputs.
+ote.tm.hfhr.0=The Pinnacle of Hyperology - Final Hyperology Reaction Module
+ote.tm.hfhr.intro.1=Hyperology now yields Infinity, Hypogen, every superconducting base and even Space-Time itself.
+ote.tm.hfhr.intro.2=Of particular merit is the preservation of the time-honoured tradition of producing eggs.
+ote.cm.hfhr.0=Input and Output Buses, Input and Output Hatches
+ote.cm.hfhr.quip=In the production of eggs alone, the hen retains a considerable cost advantage.
 otht.recipe.hfhr=Final Hyperology Reaction Module
 
 #HSCF
 ote.tn.hscf=Supercritical Antimony Field Emitter
-ote.tm.hscf.0=Supercritical Field Generation - UIV
-ote.tm.hscf.1=Enable both Sb switches to ignite each pole independently. Each strength S ≤ 51000000 costs S × 510000 EU to ignite.
-ote.tm.hscf.2=Upkeep = ceil(S^1.2 × 5.1 + 51000) EU/t. Each transmitter exports up to 114514 Bs or Bn.
-ote.cm.hscf.0=4 - Field emission. Fit fluid input hatches. Optional wireless transmitters switch polarity with a screwdriver.
+ote.tm.hscf.0=Another Triumph of the Great Antimony - Supercritical Antimony Field Emitter
+ote.tm.hscf.motto=Fifty-One Million Bs! Antimony Field Rotation.
+ote.tm.hscf.intro.1=Having won the "Swellfur Boride" Prize, Antimonia's scholars declined to rest on their laurels.
+ote.tm.hscf.intro.2=We can now channel in both directions at once. A red-letter day in the annals of Hyperology.
+ote.tm.hscf.formula=Upkeep per pole = ceil(5.1 × field strength^1.2 + 51000) EU/t
+ote.cm.hscf.0=Input Hatches and optional Wireless Antimony Field Transmitters
+ote.cm.hscf.quip=Electricity consumed in reverse operation shall likewise be paid for in the forward direction.
 
 #HPOL
 ote.tn.hpol=log0 Polymerization Module
 item.logPrecursor.name=log0 Polymerization Precursor
-ote.tm.hpol.0=log0 Polymerization - UXV
-ote.tm.hpol.1=Requires 51,000,000 Bn. Produces 9,216 L of unobservable log0 in 10 s at 16 A UXV.
-ote.tm.hpol.2=Auto mode sends the batch to the core. A full buffer waits for the observation module.
-ote.tm.hpol.3=Each batch needs 64 Electric Gold ingots, 73,728 L of Nullity and 1,000 L of degenerate quark-gluon plasma.
-ote.cm.hpol.0=5 - Polymerization. Fit an input bus and fluid input and output hatches.
+ote.tm.hpol.0=The Laodengs' Final Fantasy - log0 Polymerization Module
+ote.tm.hpol.intro.1=A most intricate series of Hyperological reactions has brought log0 into mass production.
+ote.tm.hpol.intro.2=Regrettably, no one has yet laid eyes on a single specimen.
+ote.cm.hpol.0=Input Bus, Input and Output Hatches
+ote.cm.hpol.quip=This year's log0 output will be published upon observation.
 otht.recipe.hpol=log0 Polymerization Module
 
 #HLOG
 ote.tn.hlog=Forced log0 Observation Module
-ote.tm.hlog.0=Forced log0 Observation - UXV
-ote.tm.hlog.1=Requires 51,000,000 Bs. Observes 9,216 L of unobservable log0 in 5 s at 64 A UXV.
-ote.tm.hlog.2=Takes 2,304 L of Space-Time and 1,152 L of Eternity from input hatches to yield 9,216 L of observable log0.
-ote.tm.hlog.3=Set both towers to Auto to run continuously through the core buffer.
-ote.cm.hlog.0=6 - Forced observation. Fit fluid input and output hatches.
+ote.tm.hlog.0=Yet Another Creation of the Laodengs - Forced log0 Observation Module
+ote.tm.hlog.motto=Esse est percipi.
+ote.tm.hlog.intro.1=The Laodengs spared no expense to give the fruits of the preceding operation their due recognition.
+ote.tm.hlog.intro.2=At long last, we may behold log0 in all its glory.
+ote.tm.hlog.rp=Cost per batch: %s RP
+ote.cm.hlog.0=Input and Output Hatches
+ote.cm.hlog.quip=Inspection confirms the existence of log0.
+ote.gui.hlog.rp=Team RP: %s   Cost per batch: %s
 otht.recipe.hlog=Forced log0 Observation Module
 
 #HBBM
 ote.tn.hbbm=Hyperological Beamline Backflow Module
-ote.tm.hbbm.0=Beamline Backflow - UHV
-ote.tm.hbbm.1=Antimony said, Let there be light. Then he stuffed electrons into an accelerator.
-ote.tm.hbbm.2=Click to cycle through off, protons, neutrons and electrons. Each port sends up to one packet per second at one stored particle per particle sent.
-ote.tm.hbbm.3=Hover over the particle for status and required field. Neutrons cap at 15 MeV. Occupied outputs wait.
-ote.cm.hbbm.0=7 - Beamline backflow. Fit 1-8 regular beamline output hatches in top-down structure scan order.
+ote.tm.hbbm.0=A By-product of Hyperology - Hyperological Beamline Backflow Module
+ote.tm.hbbm.intro.1=Atomic disassembly has made protons, neutrons and electrons remarkably cheap by-products.
+ote.tm.hbbm.intro.2=The profitable employment of these surplus particles thus became a matter worthy of study.
+ote.cm.hbbm.0=Regular Beam Output Hatches (1-8)
+ote.cm.hbbm.quip=The matter of surplus particles has been referred to the downstream department.
+ote.cm.hbbm.output=Regular Beam Output Hatch
+ote.cm.hbbm.order=1-8 in the four front Gd-Be rows. Fit manually, numbered top to bottom.
+ote.cm.hbbm.error=Requires 1-8 regular Beam Output Hatches
 ote.gui.hbbm.rate=Rate/s
 ote.gui.hbbm.focus=Focus
 ote.gui.hbbm.reserve=Reserve (billions of particles)
@@ -3153,39 +3169,69 @@ ote.gui.hbbm.state.1=No output hatch
 ote.gui.hbbm.state.2=Disabled
 ote.gui.hbbm.state.3=Particle limits exceeded
 ote.gui.hbbm.state.4=Insufficient antimony field
-ote.gui.hbbm.state.5=Waiting for the packet to leave
+ote.gui.hbbm.state.5=Output hatch busy
 ote.gui.hbbm.state.6=Insufficient unreserved particles
-ote.gui.hbbm.state.7=Charging
+ote.gui.hbbm.state.7=Buffering energy
 ote.gui.hbbm.state.8=Emitting
 
 #HPCM
 ote.tn.hpcm=Hyperological Particle Collider Module
-ote.tm.hpcm.0=Particle Collider - UMV
-ote.tm.hpcm.1=Select a product in the panel. Each collision consumes two whole proton packets at focus 100.
-ote.tm.hpcm.2=Degenerate quark-gluon plasma uses a fluid output hatch. Particles use regular beamline outputs in panel order.
-ote.tm.hpcm.3=Starting spends the beams and prepaid EU once. Selection changes apply to the next batch.
-ote.cm.hpcm.0=8 - Particle collider. Fit 2 regular beamline inputs and a fluid output or 1-2 regular beamline outputs. Paired products need two outputs.
-ote.gui.hpcm.input=Each p+ >= %s GeV, >= %s, focus 100
+ote.tm.hpcm.0=The Great Antimony's High-Energy Physics Lab - Hyperological Particle Collider Module
+ote.tm.hpcm.intro.1=In ages past, Earthlings built a colossal particle collider at great expense in pursuit of the God particle.
+ote.tm.hpcm.intro.2=Today, that same technology has rendered invaluable service to the log0 industry.
+ote.cm.hpcm.0=Regular beam inputs ×2 plus a fluid output or 1-2 regular beam outputs
+ote.cm.hpcm.quip=Institute of High Energy Physics, Antimonian Ministry of Forestry.
+ote.cm.hpcm.input=Regular Beam Input Hatch
+ote.cm.hpcm.pair=Exactly 2, fit manually in the four front Gd-Be rows
+ote.cm.hpcm.output=0-2, fit manually in the four front Gd-Be rows
+ote.cm.hpcm.products=At least one fluid or beam output. Dual beams require two beam outputs.
+ote.cm.hpcm.error=Requires 2 regular beam inputs and a fluid output or 1-2 regular beam outputs.
+ote.gui.hpcm.input=Per beam: ≥ %s GeV, ≥ %s p+, focus 100
 ote.gui.hpcm.plasma=Quark-gluon plasma
-ote.gui.hpcm.pulse=Uses both packets. No excess refund.
+ote.gui.hpcm.experiment=Randomness Experiment (%s) +%s RP
+ote.gui.hpcm.auto=log0 cycle (%s/%s)
+ote.gui.hpcm.next=Current: %s
 ote.gui.hpcm.state.0=Idle
 ote.gui.hpcm.state.1=Insufficient field
-ote.gui.hpcm.state.2=Check output type, count and space
-ote.gui.hpcm.state.3=Charging
-ote.gui.hpcm.state.4=Waiting for two matching proton beams
+ote.gui.hpcm.state.2=Invalid or full output hatch
+ote.gui.hpcm.state.3=Buffering energy
+ote.gui.hpcm.state.4=Waiting for two proton beams
 ote.gui.hpcm.state.5=Colliding
+ote.gui.hpcm.state.6=No GT team for collider owner
+otht.recipe.hpcm=Randomness Experiment
+otht.nei.hpcm.fields=Both fields: %s
+otht.nei.hpcm.trials=Focus 100, %s trials
 
 #WirelessAntimonyField
 ote.tn.waft=Wireless Antimony Field Transmitter
-ote.tm.waft.0=Follows the eight-tower field. On the supercritical module, use a screwdriver to select a pole.
-ote.tm.waft.positive=Supercritical transmitter set to antimony (Bs).
-ote.tm.waft.negative=Supercritical transmitter set to niobium (Bn).
+ote.tm.waft.0=Sends antimony or niobium fields across dimensions. Same team and colour.
+ote.tm.waft.positive=Antimony output (Bs)
+ote.tm.waft.negative=Niobium output (Bn)
 ote.tn.wafr=Wireless Antimony Field Wok Receiver
-ote.tm.wafr.0=Input hatch for Hyperology machines. Wok-Fi is ready. Waiting for a signal.
-ote.tm.waf.1=Match GT team and hatch paint to link across dimensions. Unpainted hatches share the default channel.
-ote.tm.waf.2=Only the strongest field of each type on the channel is received. Fields do not stack.
-ote.tm.waf.3=Right-click with an empty hand to check field strengths.
+ote.tm.wafr.0=Receives the strongest field of each type for your team and colour.
 ote.tm.waf.reading=Antimony field: %s Bs, niobium field: %s Bn.
+
+#RPH
+ote.tn.rph=Probability Interference Hatch
+ote.tm.rph.0=An industrial application of the law of conservation of probability.
+ote.tm.rph.1=God does play dice. He never specified the material.
+ote.tm.rph.formula=|ΔRP| = 51250 × |ΔP| × Parallels × N
+ote.tm.rph.weight=Purification N = 1, 2, 4, 8, 16. Eye of Harmony N = 128.
+ote.cm.rph.0=One per Eye of Harmony or Grade 1, 2, 3, 5 or 6 Purification Unit.
+ote.cm.rph.1=Optional: 1 Probability Interference Hatch in a general hatch position
+ote.gui.rph.mode.0=Off
+ote.gui.rph.mode.1=Bank RP
+ote.gui.rph.mode.2=Spend RP
+ote.gui.rph.target=Target
+ote.gui.rph.balance=Current RP: %s (%s RP)
+ote.gui.rph.chance=Last roll: %s → %s
+ote.gui.rph.parallel=Actual parallels: %s
+ote.gui.rph.team=Only this hatch's GT team can change settings.
+ote.waila.rph.chance=Current recipe chance: %s
+ote.waila.rph.estimate=Current recipe chance (estimated): %s
+ote.command.rph.usage=/rpgive <amount> [online player]
+ote.command.rph.amount=Enter a positive multiple of %s RP, up to %s RP per grant.
+ote.command.rph.given=Granted %s's team %s RP. Current balance: %s RP.
 
 ### Quest Lines ###
 # BetterQuesting: betterquesting.quest.<base64url-uuid>.name|desc  (%% = %, %n = newline)

@@ -1,6 +1,7 @@
 * text eol=lf
 
 *.[jJ][aA][rR]          binary
+*.[dD][oO][cC][xX]      binary
 
 *.[pP][nN][gG]          binary
 *.[jJ][pP][gG]          binary

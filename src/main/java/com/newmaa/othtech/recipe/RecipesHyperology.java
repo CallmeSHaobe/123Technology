@@ -30,6 +30,7 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.machine.single.HyperologyTier;
 import com.newmaa.othtech.common.materials.BWMaterials;
 import com.newmaa.othtech.common.materials.OTHMaterials;
+import com.newmaa.othtech.common.recipemap.Recipemaps;
 
 import bartworks.system.material.WerkstoffLoader;
 import gregtech.api.enums.CondensateType;
@@ -116,9 +117,25 @@ public final class RecipesHyperology implements IRecipePool {
     private static void registerStarControllers() {
         researchLines();
         condensateAssembly();
+        isaForgeControllers();
     }
 
     private static void researchLines() {
+        research(
+            ProbabilityInterferenceHatch,
+            AntimonyFieldReceiverHatch,
+            TierEU.RECIPE_UHV,
+            1024,
+            240,
+            4,
+            8,
+            new ItemStack[] { ItemList.Casing_MAX.get(1), AntimonyFieldTransmitterHatch.get(1),
+                AntimonyFieldReceiverHatch.get(1), RodinCoilUHV.get(4), HyperologyParticlePipe.get(8),
+                AntimonyFieldCollimator.get(4), IndustrialFieldConcentrator.get(2), ItemList.Field_Generator_UHV.get(2),
+                ItemList.Sensor_UHV.get(4), ItemList.Emitter_UHV.get(4), ItemList.UHV_Coil.get(4),
+                ItemList.QuantumStar.get(2), BWMaterials.AntimonyDiamond.get(gem, 16), ItemList.Tool_DataOrb.get(2) },
+            BWMaterials.NiobiumTitaniumMagnesiumAlloy.getMolten(9_216),
+            Materials.SuperCoolant.getFluid(32_000));
         // GT's neutronium UHV casing is Casing_MAX. Four positions per island share one control channel.
         research(
             HyperologyGodMachine,
@@ -276,12 +293,13 @@ public final class RecipesHyperology implements IRecipePool {
             CondensateType.Hypogen.getEntangled(73_728),
             CondensateType.Infinity.getEntangled(147_456),
             CondensateType.DimensionallyShiftedSuperfluid.getEntangled(256_000));
+    }
 
+    private static void isaForgeControllers() {
+        // Entangled condensates cannot leave the BEC network. Feed their source fluids to the forge directly.
         // Four banks of pumps and presses. The precursor comes from tower 3, before log0 is available.
-        bec(
+        forgeLogController(
             LogPolymerization,
-            TierEU.RECIPE_UXV,
-            14400,
             new ItemStack[] { ItemList.Casing_UXV.get(1), RodinCoilUXV.get(64), CriticalRestraint.get(64),
                 HyperologyExcitationCasing.get(64), LogPrecursor.get(64), BWMaterials.ElectricGold.get(ingot, 64),
                 ItemList.Electric_Pump_UXV.get(64), ItemList.Electric_Piston_UXV.get(64),
@@ -290,21 +308,14 @@ public final class RecipesHyperology implements IRecipePool {
                 LagrangeStabilizer.get(16), ItemList.Field_Generator_UXV.get(16),
                 GTOreDictUnificator.get(wrapCircuit, Materials.MAX, 8),
                 GTOreDictUnificator.get(wrapCircuit, Materials.UXV, 24) },
-            new NaniteTier[] { NaniteTier.Universium, NaniteTier.Universium, NaniteTier.BlackDwarf,
-                NaniteTier.WhiteDwarf, NaniteTier.SixPhasedCopper, NaniteTier.Transcendent, NaniteTier.BlackDwarf,
-                NaniteTier.BlackDwarf, NaniteTier.Universium, NaniteTier.WhiteDwarf, NaniteTier.BlackDwarf,
-                NaniteTier.Universium, NaniteTier.WhiteDwarf, NaniteTier.Universium, NaniteTier.Universium,
-                NaniteTier.WhiteDwarf },
-            CondensateType.QuarkGluonPlasma.getEntangled(128_000),
-            CondensateType.MHDCSM.getEntangled(294_912),
-            CondensateType.Universium.getEntangled(147_456),
-            CondensateType.BoundlessCosmicSolder.getEntangled(256_000));
+            Materials.QuarkGluonPlasma.getFluid(128_000),
+            Materials.MHDCSM.getMolten(294_912),
+            Materials.Universium.getMolten(147_456),
+            Materials.BoundlessCosmicSolder.getFluid(256_000));
 
         // Black Sun optics focus the signal onto the sensor arrays.
-        bec(
+        forgeLogController(
             LogObservation,
-            TierEU.RECIPE_UXV,
-            14400,
             new ItemStack[] { ItemList.Casing_UXV.get(1), ObservationCasing.get(64), RodinCoilUXV.get(64),
                 AntimonyFieldCollimator.get(64), ItemList.Gravitational_Lens.get(16), ItemList.Sensor_UXV.get(64),
                 ItemList.Emitter_UXV.get(32), ItemList.MetaMaterial_SensorArray4.get(32),
@@ -312,15 +323,22 @@ public final class RecipesHyperology implements IRecipePool {
                 ItemList.EnergisedTesseract.get(32), SolarCrystalLightGuide.get(64), GravitationalLensMatrix.get(32),
                 ItemList.Field_Generator_UXV.get(16), GTOreDictUnificator.get(wrapCircuit, Materials.MAX, 12),
                 GTOreDictUnificator.get(wrapCircuit, Materials.UXV, 16) },
-            new NaniteTier[] { NaniteTier.Universium, NaniteTier.BlackDwarf, NaniteTier.Universium,
-                NaniteTier.WhiteDwarf, NaniteTier.Universium, NaniteTier.Universium, NaniteTier.BlackDwarf,
-                NaniteTier.Universium, NaniteTier.BlackDwarf, NaniteTier.BlackDwarf, NaniteTier.WhiteDwarf,
-                NaniteTier.WhiteDwarf, NaniteTier.BlackDwarf, NaniteTier.Universium, NaniteTier.Universium,
-                NaniteTier.WhiteDwarf },
-            CondensateType.SpaceTime.getEntangled(294_912),
-            CondensateType.Time.getEntangled(147_456),
-            CondensateType.Space.getEntangled(147_456),
-            CondensateType.Eternity.getEntangled(73_728));
+            Materials.SpaceTime.getMolten(294_912),
+            Materials.Time.getMolten(147_456),
+            Materials.Space.getMolten(147_456),
+            Materials.Eternity.getMolten(73_728));
+    }
+
+    private static void forgeLogController(OTHItemList target, ItemStack[] inputs, FluidStack... fluids) {
+        validate(target, inputs, fluids);
+        if (GTValues.RA.stdBuilder()
+            .itemInputsUnsafe(inputs)
+            .fluidInputs(fluids)
+            .itemOutputs(target.get(1))
+            .duration(4 * GTRecipeBuilder.HOURS)
+            .eut(TierEU.RECIPE_UXV)
+            .addTo(Recipemaps.MegaIsaForge)
+            .isEmpty()) throw new IllegalStateException("Rejected Mega ISA Forge recipe for " + target);
     }
 
     private static void bec(OTHItemList target, long eut, int seconds, ItemStack[] inputs, NaniteTier[] tiers,

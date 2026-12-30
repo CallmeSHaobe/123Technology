@@ -21,7 +21,9 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
 import com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings;
 import com.newmaa.othtech.common.machine.OTEHyperologyPart;
+import com.newmaa.othtech.common.machine.hatch.OTEProbabilityInterferenceHatch;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyLedger;
+import com.newmaa.othtech.common.machine.machineclass.hyperology.RPPort;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.StarPart;
 import com.newmaa.othtech.common.materials.BWMaterials;
 import com.newmaa.othtech.common.materials.OTHMaterials;
@@ -53,10 +55,13 @@ import gregtech.api.util.GTOreDictUnificator;
 import gregtech.api.util.GTRecipe;
 import gregtech.api.util.GTRecipeConstants;
 import gregtech.api.util.GTUtility;
+import gregtech.common.tileentities.machines.multi.purification.MTEPurificationUnitBase;
+import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.core.material.Particle;
 import gtnhlanth.common.beamline.BeamInformation;
 import tectech.recipe.TecTechRecipeMaps;
 import tectech.recipe.TecTechRecipeMaps.TTResearchStationALRecipe;
+import tectech.thing.metaTileEntity.multi.MTEEyeOfHarmony;
 
 /** Opt-in test mod. Inspect real, post-load registries without creating blocks in a save. */
 @Mod(
@@ -78,6 +83,7 @@ public final class HyperologyRegistryCheck {
         checkController(StarPart.POLYMERIZE, 23634);
         checkController(StarPart.BEAM, 23635);
         checkController(StarPart.COLLIDE, 23636);
+        checkRP();
         OTHItemList[] assembled = { RodinCoilIV, RodinCoilLuV, RodinCoilZPM, PlutoniumAntimonyCasing,
             PlutoniumAntimonyPipeCasing, HyperologyExcitationCasing, IndustrialFieldConcentrator,
             HyperologyElectronGenerator, AntimonyFieldCollimator, GadoliniumBerylliumCasing, RodinCoilUHV, RodinCoilUIV,
@@ -109,8 +115,57 @@ public final class HyperologyRegistryCheck {
         checkProcesses(StarPart.POLYMERIZE, 1);
         checkProcesses(StarPart.OBSERVE, 1);
         OTHTechnology.LOG.info(
-            "Hyperology star checks passed, TST={}, 9 controllers (6 research, 3 BEC), 17 Hyperology casings, 3 GT casings and glowstone",
+            "Hyperology star checks passed, TST={}, 9 controllers, RP hatch and 6 hosts, 17 Hyperology casings, 3 GT casings and glowstone",
             Loader.isModLoaded("TwistSpaceTechnology"));
+    }
+
+    private static void checkRP() {
+        require(
+            GregTechAPI.METATILEENTITIES[23637] instanceof OTEProbabilityInterferenceHatch
+                && ProbabilityInterferenceHatch.get(1)
+                    .getItemDamage() == 23637,
+            "RP hatch id");
+        int hosts = 0;
+        for (Object machine : GregTechAPI.METATILEENTITIES) {
+            boolean allowed = machine instanceof MTEEyeOfHarmony;
+            boolean canFail = false;
+            if (machine instanceof MTEPurificationUnitBase<?>) {
+                int tier = ((MTEPurificationUnitBase<?>) machine).getWaterTier();
+                allowed = tier == 1 || tier == 2 || tier == 3 || tier == 5 || tier == 6;
+                canFail = tier == 5 || tier == 6;
+            }
+            if (allowed != (machine instanceof RPPort.Host))
+                throw new AssertionError("RP host mismatch " + machine.getClass());
+            require(canFail == (machine instanceof RPPort.CycleFailure), "RP cycle failure guard");
+            if (allowed) {
+                require(((RPPort.Host) machine).oth$rpPort() != null, "RP port not initialized");
+                require(((RPPort.Host) machine).oth$currentChance() == -1, "idle RP host reports a roll");
+                hosts++;
+            }
+        }
+        require(hosts == 6, "RP hosts " + hosts);
+        checkResearch(
+            ProbabilityInterferenceHatch,
+            AntimonyFieldReceiverHatch,
+            TierEU.RECIPE_UHV,
+            1024,
+            4,
+            240,
+            4,
+            8,
+            AntimonyFieldTransmitterHatch.get(1),
+            AntimonyFieldReceiverHatch.get(1),
+            RodinCoilUHV.get(4),
+            HyperologyParticlePipe.get(8),
+            AntimonyFieldCollimator.get(4),
+            IndustrialFieldConcentrator.get(2),
+            ItemList.Field_Generator_UHV.get(2),
+            ItemList.Sensor_UHV.get(4),
+            ItemList.Emitter_UHV.get(4),
+            ItemList.UHV_Coil.get(4),
+            ItemList.QuantumStar.get(2),
+            BWMaterials.AntimonyDiamond.get(OrePrefixes.gem, 16),
+            ItemList.Tool_DataOrb.get(2));
     }
 
     private static void checkControllerRecipes() {
@@ -199,11 +254,10 @@ public final class HyperologyRegistryCheck {
             ItemList.Field_Generator_UMV.get(32),
             circuitWrap(Materials.UXV, 8),
             circuitWrap(Materials.UMV, 16));
-        checkBEC(
+        checkIsaForge(
             LogPolymerization,
-            TierEU.RECIPE_UXV,
-            8,
-            14400,
+            new FluidStack[] { Materials.QuarkGluonPlasma.getFluid(128_000), Materials.MHDCSM.getMolten(294_912),
+                Materials.Universium.getMolten(147_456), Materials.BoundlessCosmicSolder.getFluid(256_000) },
             LogPrecursor.get(64),
             ItemList.Electric_Pump_UXV.get(64),
             ItemList.Electric_Piston_UXV.get(64),
@@ -211,11 +265,10 @@ public final class HyperologyRegistryCheck {
             ItemList.Field_Generator_UXV.get(16),
             circuitWrap(Materials.MAX, 8),
             circuitWrap(Materials.UXV, 24));
-        checkBEC(
+        checkIsaForge(
             LogObservation,
-            TierEU.RECIPE_UXV,
-            8,
-            14400,
+            new FluidStack[] { Materials.SpaceTime.getMolten(294_912), Materials.Time.getMolten(147_456),
+                Materials.Space.getMolten(147_456), Materials.Eternity.getMolten(73_728) },
             ItemList.Gravitational_Lens.get(16),
             ItemList.MetaMaterial_SensorArray4.get(32),
             ItemList.Sensor_UXV.get(64),
@@ -300,7 +353,13 @@ public final class HyperologyRegistryCheck {
         }
     }
 
-    private static void checkRoute(OTHItemList target, boolean bec) {
+    private enum Route {
+        RESEARCH,
+        BEC,
+        ISA_FORGE
+    }
+
+    private static void checkRoute(OTHItemList target, Route route) {
         ItemStack output = target.get(1);
         require(
             RecipeMaps.assemblerRecipes.getAllRecipes()
@@ -310,18 +369,32 @@ public final class HyperologyRegistryCheck {
         require(
             GTRecipe.RecipeAssemblyLine.sAssemblylineRecipes.stream()
                 .filter(r -> GTUtility.areStacksEqual(output, r.mOutput))
-                .count() == (bec ? 0 : 1)
+                .count() == (route == Route.RESEARCH ? 1 : 0)
                 && TecTechRecipeMaps.condensateAssemblingRecipes.getAllRecipes()
                     .stream()
                     .filter(r -> contains(r.mOutputs, output))
-                    .count() == (bec ? 1 : 0),
+                    .count() == (route == Route.BEC ? 1 : 0)
+                && Recipemaps.MegaIsaForge.getAllRecipes()
+                    .stream()
+                    .filter(r -> contains(r.mOutputs, output))
+                    .count() == (route == Route.ISA_FORGE ? 1 : 0),
             target + " assembly route");
-        checkOutput(bec ? Recipemaps.DeepSeikoBEC : Recipemaps.DeepSeikoAL, output);
+        if (route == Route.ISA_FORGE) {
+            for (RecipeMap<?> map : new RecipeMap<?>[] { Recipemaps.DeepSeikoAL, Recipemaps.DeepSeikoBEC }) {
+                require(
+                    map.getAllRecipes()
+                        .stream()
+                        .noneMatch(r -> contains(r.mOutputs, output)),
+                    target + " unexpected import in " + map.unlocalizedName);
+            }
+        } else {
+            checkOutput(route == Route.BEC ? Recipemaps.DeepSeikoBEC : Recipemaps.DeepSeikoAL, output);
+        }
     }
 
     private static void checkResearch(OTHItemList target, OTHItemList sample, long eut, int rate, int amps, int seconds,
         int nextCircuits, int sameCircuits, ItemStack... required) {
-        checkRoute(target, false);
+        checkRoute(target, Route.RESEARCH);
         ItemStack input = sample.get(1);
         ItemStack output = target.get(1);
         TTResearchStationALRecipe[] matches = TecTechRecipeMaps.researchableALRecipeList.stream()
@@ -361,6 +434,14 @@ public final class HyperologyRegistryCheck {
                 && Arrays.stream(line.mFluidInputs)
                     .allMatch(f -> f != null && f.amount > 0),
             target + " assembly inputs");
+        if (target == ProbabilityInterferenceHatch) {
+            FluidStack[] expected = { BWMaterials.ExcitedAntimony.getFluidOrGas(64_000),
+                MaterialsAlloy.INDALLOY_140.getFluidStack(36_864),
+                BWMaterials.NiobiumTitaniumMagnesiumAlloy.getMolten(9_216), Materials.SuperCoolant.getFluid(32_000) };
+            for (int i = 0; i < expected.length; ++i) {
+                require(expected[i].isFluidStackIdentical(line.mFluidInputs[i]), "RP hatch fluid " + i);
+            }
+        }
         require(
             TecTechRecipeMaps.researchStationFakeRecipes.getAllRecipes()
                 .stream()
@@ -377,8 +458,29 @@ public final class HyperologyRegistryCheck {
             target + " should not consume a generator");
     }
 
+    private static void checkIsaForge(OTHItemList target, FluidStack[] fluids, ItemStack... required) {
+        checkRoute(target, Route.ISA_FORGE);
+        GTRecipe recipe = checkOutput(Recipemaps.MegaIsaForge, target.get(1));
+        checkUniqueInputs(Recipemaps.MegaIsaForge, recipe);
+        require(
+            recipe.mEUt == TierEU.RECIPE_UXV && recipe.mDuration == 14_400 * 20
+                && recipe.mInputs.length == 16
+                && GTUtility.areStacksEqual(recipe.mInputs[0], ItemList.Casing_UXV.get(1))
+                && recipe.mOutputs.length == 1
+                && recipe.mOutputs[0].stackSize == 1
+                && recipe.mFluidInputs.length == 4
+                && recipe.getMetadata(GTRecipeConstants.NANITE_TIERS) == null
+                && recipe.getMetadata(GTRecipeConstants.CONDENSATE_INPUT) == null,
+            target + " Mega ISA Forge recipe");
+        checkControllerParts(target, recipe.mInputs, required);
+        for (int i = 0; i < fluids.length; i++) {
+            require(recipe.mFluidInputs[i].isFluidStackIdentical(fluids[i]), target + " source fluid " + i);
+        }
+        require(recipe.maxParallelCalculatedByInputs(1, fluids, stockedItems(recipe)) == 1, target + " forge batch");
+    }
+
     private static void checkBEC(OTHItemList target, long eut, int maxTier, int seconds, ItemStack... required) {
-        checkRoute(target, true);
+        checkRoute(target, Route.BEC);
         GTRecipe recipe = checkOutput(TecTechRecipeMaps.condensateAssemblingRecipes, target.get(1));
         checkUniqueInputs(TecTechRecipeMaps.condensateAssemblingRecipes, recipe);
         NaniteTier[] steps = recipe.getMetadata(GTRecipeConstants.NANITE_TIERS);
@@ -394,12 +496,9 @@ public final class HyperologyRegistryCheck {
                 && fluids.length == 4,
             target + " BEC inputs");
         checkControllerParts(target, recipe.mInputs, required);
-        boolean collider = target == ParticleCollider;
-        require(
-            GTUtility.areStacksEqual(recipe.mInputs[0], (collider ? ItemList.Casing_UMV : ItemList.Casing_UXV).get(1)),
-            target + " casing tier");
+        require(GTUtility.areStacksEqual(recipe.mInputs[0], ItemList.Casing_UMV.get(1)), target + " casing tier");
         for (FluidStack fluid : fluids) {
-            if (collider) require(
+            require(
                 !fluid.isFluidEqual(CondensateType.QuarkGluonPlasma.getEntangled(1000)),
                 "collider cannot require its own plasma");
             require(
@@ -527,7 +626,35 @@ public final class HyperologyRegistryCheck {
     }
 
     private static void checkCollisions() {
-        require(HyperologyCollision.ALL.length == 15, "collision recipe count");
+        require(HyperologyCollision.ALL.length == 17, "collision recipe count");
+        require(
+            HyperologyCollision.LOG_EXPERIMENTS == 8
+                && HyperologyCollision.RANDOMNESS_UXV.rp * 8 == RecipesHyperologyStar.processes(StarPart.OBSERVE)
+                    .get(0).rp,
+            "eight UXV experiments fund one observation");
+        require(
+            RecipesHyperologyStar.map(StarPart.COLLIDE)
+                .getAllRecipes()
+                .size() == 2,
+            "experiment NEI count");
+        for (Process p : RecipesHyperologyStar.processes(StarPart.COLLIDE)) {
+            HyperologyCollision mode = p.experiment;
+            boolean high = mode == HyperologyCollision.RANDOMNESS_UXV;
+            require(
+                mode.rp == (high ? 52_480_000L : 3_280_000L) && mode.rp == mode.trials * 25_625L
+                    && mode.bs == (high ? 51_000_000 : 5_100_000)
+                    && mode.bn == mode.bs
+                    && mode.rate == (high ? 510_000 : 51_000)
+                    && mode.gev == (high ? 5100 : 510)
+                    && mode.eu == (high ? 40_265_318_400L : 10_066_329_600L)
+                    && p.recipe.mFakeRecipe
+                    && p.euPerTick * p.recipe.mDuration == mode.eu
+                    && p.bs == mode.bs
+                    && p.bn == mode.bn
+                    && RecipesHyperologyStar.describe(p.recipe)
+                        .size() == 2,
+                "experiment price and NEI " + mode);
+        }
         for (HyperologyCollision mode : HyperologyCollision.ALL) {
             float energy = mode.gev * 1000000f;
             int proton = gtnhlanth.common.beamline.Particle.PROTON.getId();
@@ -540,7 +667,7 @@ public final class HyperologyRegistryCheck {
                     && !mode.accepts(new BeamInformation(energy, mode.rate, electron, 100)),
                 mode.name());
             require(
-                mode.eu > 0 && mode.amount > 0
+                mode.eu > 0 && (mode.amount > 0) != (mode.rp > 0)
                     && (mode.second == null) == (mode.secondAmount == 0)
                     && HyperologyCollision.saved(mode.name()) == mode,
                 "collision data " + mode);
@@ -788,9 +915,10 @@ public final class HyperologyRegistryCheck {
         for (Process p : processes) {
             GTRecipe r = p.recipe;
             if (!part.logModule()) require(p.amps == 1 && p.euPerTick == r.mEUt, p.key + " single amp");
+            require(p.rp == (part == StarPart.OBSERVE ? 419_840_000 : 0), p.key + " RP cost");
             require(
                 r.mFakeRecipe && RecipesHyperologyStar.describe(r)
-                    .size() == (p.bs > 0 ? 1 : 0) + (p.bn > 0 ? 1 : 0),
+                    .size() == (p.bs > 0 ? 1 : 0) + (p.bn > 0 ? 1 : 0) + (p.rp > 0 ? 1 : 0),
                 p.key + " unsafe map or missing field requirement");
             ItemStack[] items = stockedItems(r);
             // The constructor selects by GUI. Other modules take the first affordable match.

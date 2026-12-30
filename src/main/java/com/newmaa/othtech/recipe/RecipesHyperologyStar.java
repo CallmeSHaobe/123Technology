@@ -25,9 +25,11 @@ import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyLedger;
+import com.newmaa.othtech.common.machine.machineclass.hyperology.ProbabilityInterference;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.StarPart;
 import com.newmaa.othtech.common.materials.BWMaterials;
 import com.newmaa.othtech.common.materials.OTHMaterials;
+import com.newmaa.othtech.recipe.hyperology.HyperologyCollision;
 import com.newmaa.othtech.recipe.hyperology.HyperologyElement;
 
 import gregtech.api.casing.Casings;
@@ -56,9 +58,13 @@ public final class RecipesHyperologyStar {
         public final int bs, bn, tier, amps;
         // The GT index holds one amp's voltage. Only the star bills the full multi-amp rate.
         public final long euPerTick;
-        public final long pairs, neutrons;
+        public final long pairs, neutrons, rp;
+        public final HyperologyCollision experiment;
 
-        private Process(String key, GTRecipe recipe, int tier, int bs, int bn, long pairs, long neutrons, int amps) {
+        private Process(StarPart part, String key, GTRecipe recipe, int tier, int bs, int bn, long pairs, long neutrons,
+            int amps) {
+            rp = part == StarPart.OBSERVE ? ProbabilityInterference.OBSERVATION : 0;
+            experiment = part == StarPart.COLLIDE ? HyperologyCollision.valueOf(key) : null;
             this.recipe = recipe;
             this.amps = amps;
             this.euPerTick = Math.multiplyExact((long) recipe.mEUt, amps);
@@ -83,6 +89,7 @@ public final class RecipesHyperologyStar {
             case REACT -> FINAL_HYPEROLOGY;
             case POLYMERIZE -> LOG_POLYMERIZATION;
             case OBSERVE -> LOG_OBSERVATION;
+            case COLLIDE -> RANDOMNESS_EXPERIMENT;
             default -> null;
         };
     }
@@ -95,8 +102,14 @@ public final class RecipesHyperologyStar {
         List<String> lines = new ArrayList<>();
         Process p = details(recipe);
         if (p != null) {
+            if (p.experiment != null) {
+                lines.add(format("otht.nei.hpcm.fields", formatNumber(p.bs)));
+                lines.add(format("otht.nei.hpcm.trials", formatNumber(p.experiment.trials)));
+                return lines;
+            }
             if (p.bs > 0) lines.add(format("otht.nei.hgm.bs", formatNumber(p.bs)));
             if (p.bn > 0) lines.add(format("otht.nei.hgm.bn", formatNumber(p.bn)));
+            if (p.rp > 0) lines.add(format("otht.nei.hgm.rp", formatNumber(p.rp)));
         }
         return lines;
     }
@@ -161,6 +174,7 @@ public final class RecipesHyperologyStar {
         publish(
             part,
             new Process(
+                part,
                 key,
                 recipe,
                 tier,
@@ -278,10 +292,30 @@ public final class RecipesHyperologyStar {
         add(StarPart.BUILD, "n→p+e", 9, 20, 5100, 0, 1, -1, items(), items(), fluids(), fluids());
         finale();
         observation();
+        // Beam packets and team RP have no item form. The NEI panel draws both from the live collision table.
+        for (HyperologyCollision mode : HyperologyCollision.ALL) {
+            if (mode.rp > 0) add(
+                StarPart.COLLIDE,
+                mode.name(),
+                mode.tier,
+                HyperologyCollision.TICKS,
+                mode.bs,
+                mode.bn,
+                0,
+                0,
+                items(),
+                items(),
+                fluids(),
+                fluids(),
+                Math.toIntExact(GTValues.VP[mode.tier]),
+                mode.amps);
+        }
         int i = 0;
         for (GTRecipe legacy : LARGE_HYPEROLOGY_REACTOR.getAllRecipes()) {
             if (!legacy.mEnabled || legacy.mFakeRecipe) continue;
-            publish(StarPart.REACT, new Process("legacy" + i++, legacy.copy(), 11, legacy.mSpecialValue, 0, 0, 0, 1));
+            publish(
+                StarPart.REACT,
+                new Process(StarPart.REACT, "legacy" + i++, legacy.copy(), 11, legacy.mSpecialValue, 0, 0, 0, 1));
         }
     }
 

@@ -28,6 +28,11 @@ public abstract class OTEStarSatellite<T extends OTEStarSatellite<T>> extends OT
         super(prototype);
     }
 
+    @Override
+    public final boolean isFieldUnstable() {
+        return hub != null && hub.isFieldUnstable();
+    }
+
     final boolean connect(OTEHyperologyGodMachine core) {
         if (hub != null && hub != core && hub.online()) return false;
         hub = core;

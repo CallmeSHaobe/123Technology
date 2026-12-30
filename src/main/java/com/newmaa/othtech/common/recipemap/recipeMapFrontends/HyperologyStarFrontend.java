@@ -25,6 +25,7 @@ import com.gtnewhorizons.modularui.common.widget.SlotWidget;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.StarPart;
 import com.newmaa.othtech.recipe.RecipesHyperologyStar;
 import com.newmaa.othtech.recipe.RecipesHyperologyStar.Process;
+import com.newmaa.othtech.recipe.hyperology.HyperologyCollision;
 
 import codechicken.nei.PositionedStack;
 import gregtech.api.gui.modularui.GTUITextures;
@@ -81,6 +82,7 @@ public final class HyperologyStarFrontend extends RecipeMapFrontend {
 
     @Override
     public void prepareRecipe(CachedDefaultRecipe cached) {
+        if (part == StarPart.COLLIDE) return;
         GTRecipe r = cached.mRecipe;
         Process p = RecipesHyperologyStar.details(r);
         StarRecipeLayout layout = layout(part, cached, p);
@@ -111,6 +113,8 @@ public final class HyperologyStarFrontend extends RecipeMapFrontend {
     public void drawDescription(RecipeDisplayInfo info) {
         Process p = RecipesHyperologyStar.details(info.recipe);
         int ticks = info.calculator.getDuration();
+        // Keep the six description rows within the NEI page when observation also lists RP.
+        boolean compact = p != null && p.amps > 1 && (p.rp > 0 || p.experiment != null);
         if (p != null && p.amps > 1) {
             // GT's default calculator only sees the int voltage in this NEI-only recipe.
             ticks = p.recipe.mDuration;
@@ -122,13 +126,14 @@ public final class HyperologyStarFrontend extends RecipeMapFrontend {
                     formatNumber(p.recipe.mEUt),
                     GTUtility.getTierNameWithParentheses(p.recipe.mEUt)),
                 9);
-            info.drawText(format("GT5U.nei.display.amperage", formatNumber(p.amps)), 9);
+            info.drawText(format("GT5U.nei.display.amperage", formatNumber(p.amps)), compact ? 0 : 9);
         } else {
             drawEnergyInfo(info);
         }
-        info.drawText(
-            ticks >= 20 ? format("GT5U.nei.display.duration.seconds", formatNumber(ticks / 20.0))
-                : format("GT5U.nei.display.duration.ticks", formatNumber(ticks)));
+        String duration = ticks >= 20 ? format("GT5U.nei.display.duration.seconds", formatNumber(ticks / 20.0))
+            : format("GT5U.nei.display.duration.ticks", formatNumber(ticks));
+        if (compact) info.drawText(duration, 83, 9);
+        else info.drawText(duration);
         drawSpecialInfo(info);
     }
 
@@ -151,6 +156,10 @@ public final class HyperologyStarFrontend extends RecipeMapFrontend {
 
         void draw(CachedDefaultRecipe cached, Pos2d origin) {
             Process p = RecipesHyperologyStar.details(cached.mRecipe);
+            if (part == StarPart.COLLIDE) {
+                if (p != null) drawExperiment(p.experiment);
+                return;
+            }
             StarRecipeLayout l = layout(part, cached, p);
             backgrounds.computeIfAbsent(l, key -> UITexture.fullImage("123technology", key.texture))
                 .draw(0, 0, SIZE.width, SIZE.height, 0);
@@ -175,6 +184,25 @@ public final class HyperologyStarFrontend extends RecipeMapFrontend {
                 balance(neutron, left, right, y + step, p.neutrons);
                 balance(electron, left, right, y + 2 * step, p.pairs);
             }
+            GL11.glColor4f(1, 1, 1, 1);
+        }
+
+        private void drawExperiment(HyperologyCollision mode) {
+            Gui.drawRect(0, 0, SIZE.width, SIZE.height, 0xFF000000);
+            Gui.drawRect(22, 31, 148, 33, 0xFF61D8E9);
+            GL11.glColor4f(1, 1, 1, 1);
+            particle(proton, 16, 32);
+            particle(proton, 154, 32);
+            GL11.glEnable(GL11.GL_BLEND);
+            face.drawSubArea(69, 16, 32, 32, 0, 0, 1, 1f / 16);
+            glow.drawSubArea(69, 16, 32, 32, 0, 0, 1, 1f / 16);
+            String energy = formatNumber(mode.gev) + " GeV";
+            String count = "x" + formatNumber(mode.rate);
+            label(46, 17, 44, energy, 0xB6F3FF, .5f);
+            label(124, 17, 44, energy, 0xB6F3FF, .5f);
+            label(46, 39, 44, count, 0xFFFFFF, .5f);
+            label(124, 39, 44, count, 0xFFFFFF, .5f);
+            label(85, 60, 156, "+" + formatNumber(mode.rp) + " RP", 0x77FFC1, .5f);
             GL11.glColor4f(1, 1, 1, 1);
         }
 

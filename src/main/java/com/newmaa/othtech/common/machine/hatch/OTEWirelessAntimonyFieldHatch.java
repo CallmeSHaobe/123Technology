@@ -1,5 +1,6 @@
 package com.newmaa.othtech.common.machine.hatch;
 
+import static com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyTooltip.signature;
 import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 
@@ -27,13 +28,16 @@ abstract class OTEWirelessAntimonyFieldHatch extends MTEHatch {
 
     private static final Map<MinecraftServer, WirelessAntimonyField> NETWORKS = new WeakHashMap<>();
     private final String tooltipKey;
+    private final String signatureName;
     private final ITexture front;
     private final ITexture activeFront;
     private int structureCasing;
 
-    OTEWirelessAntimonyFieldHatch(int id, String name, String regionalName, String tooltipKey, String folder) {
+    OTEWirelessAntimonyFieldHatch(int id, String name, String regionalName, String tooltipKey, String signatureName,
+        String folder) {
         super(id, name, regionalName, VoltageIndex.ZPM, 0, new String[0]);
         this.tooltipKey = tooltipKey;
+        this.signatureName = signatureName;
         front = OTHSingleMachineBase.othFrontOverlay(folder, false);
         activeFront = OTHSingleMachineBase.othFrontOverlay(folder, true);
     }
@@ -41,6 +45,7 @@ abstract class OTEWirelessAntimonyFieldHatch extends MTEHatch {
     OTEWirelessAntimonyFieldHatch(OTEWirelessAntimonyFieldHatch prototype) {
         super(prototype.mName, prototype.mTier, 0, prototype.mDescriptionArray, prototype.mTextures);
         tooltipKey = prototype.tooltipKey;
+        signatureName = prototype.signatureName;
         front = prototype.front;
         activeFront = prototype.activeFront;
     }
@@ -109,8 +114,7 @@ abstract class OTEWirelessAntimonyFieldHatch extends MTEHatch {
 
     @Override
     public String[] getDescription() {
-        return new String[] { YELLOW + text(tooltipKey), text("ote.tm.waf.1"), text("ote.tm.waf.2"),
-            text("ote.tm.waf.3"), GREEN + "123Technology - " + AQUA + "Hyperology" };
+        return new String[] { YELLOW + text(tooltipKey), signature(signatureName) };
     }
 
     // ===================== Textures =====================

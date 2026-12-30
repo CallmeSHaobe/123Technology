@@ -54,6 +54,12 @@ public final class HyperologyLedger {
     }
 
     private static final int[] FIELDS = { 5100, 51000, 510000, 5100000, MAX_FIELD };
+    public static final int STABLE_FIELD_LIMIT = field(12);
+
+    public static boolean isUnstable(int bs, int bn) {
+        return Math.max(bs, bn) > STABLE_FIELD_LIMIT;
+    }
+
     // Even all fully paid accounts must be refundable into a single long.
     public static final long ACCOUNT_LIMIT = Long.MAX_VALUE / CHANNELS;
     private final long[] prepaid = new long[CHANNELS];

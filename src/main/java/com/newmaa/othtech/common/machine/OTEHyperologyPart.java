@@ -39,6 +39,8 @@ import com.newmaa.othtech.common.machine.hatch.OTEAntimonyFieldTransmitterHatch;
 import com.newmaa.othtech.common.machine.machineclass.OTHCreativeBuild;
 import com.newmaa.othtech.common.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyLedger;
+import com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyTooltip;
+import com.newmaa.othtech.common.machine.machineclass.hyperology.ProbabilityInterference;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.StarPart;
 import com.newmaa.othtech.utils.ShapeLoader;
 
@@ -370,9 +372,9 @@ public abstract class OTEHyperologyPart<T extends OTEHyperologyPart<T>> extends 
             errors.add(StructureErrors.missingHatch(Energy));
         if (part == StarPart.SPLIT && InputBus.count(this) == 0
             && InputHatch.count(this) == 0
-            && mDualInputHatches.isEmpty()) errors.add(StructureErrors.of("ote.cm.hasp.0"));
+            && mDualInputHatches.isEmpty()) errors.add(StructureErrors.of("ote.cm.hasp.error"));
         if (part == StarPart.BUILD && OutputBus.count(this) == 0 && OutputHatch.count(this) == 0)
-            errors.add(StructureErrors.of("ote.cm.haco.0"));
+            errors.add(StructureErrors.of("ote.cm.haco.error"));
         if (part == StarPart.REACT || part == StarPart.POLYMERIZE)
             if (InputBus.count(this) == 0 && mDualInputHatches.isEmpty())
                 errors.add(StructureErrors.missingHatch(InputBus));
@@ -382,10 +384,10 @@ public abstract class OTEHyperologyPart<T extends OTEHyperologyPart<T>> extends 
         if ((part == StarPart.REACT || part.logModule()) && OutputHatch.count(this) == 0)
             errors.add(StructureErrors.missingHatch(OutputHatch));
         if (part == StarPart.BEAM && (beamOutputs.isEmpty() || beamOutputs.size() > 8))
-            errors.add(StructureErrors.of("ote.cm.hbbm.0"));
+            errors.add(StructureErrors.of("ote.cm.hbbm.error"));
         if (part == StarPart.COLLIDE && (beamInputs.size() != 2 || beamOutputs.size() > 2
             || (beamOutputs.isEmpty() && OutputHatch.count(this) == 0)))
-            errors.add(StructureErrors.of("ote.cm.hpcm.0"));
+            errors.add(StructureErrors.of("ote.cm.hpcm.error"));
         if (errors.isEmpty()) repairMachine();
     }
 
@@ -446,12 +448,16 @@ public abstract class OTEHyperologyPart<T extends OTEHyperologyPart<T>> extends 
     // ===================== Tooltip =====================
     @Override
     public String[] getStructureDescription(ItemStack stack) {
-        return new String[] { text("otht.con"), text("ote.cm." + part.key + ".0"), text("ote.cm.hgm.1") };
+        String title = AQUA + text("otht.con") + ":";
+        String key = "ote.cm." + part.key + ".";
+        if (part == StarPart.CORE) return new String[] { title, WHITE + text(key + "0"), WHITE + text(key + "1"),
+            LIGHT_PURPLE + text("ote.cm.mnio.1"), GOLD + text(key + "quip") };
+        return new String[] { title, WHITE + format("ote.cm.hgm.hint", text(key + "0")), GOLD + text(key + "quip") };
     }
 
     private String machineTypeColor() {
         return switch (part) {
-            case CORE -> DARK_PURPLE + BOLD;
+            case CORE -> DARK_PURPLE;
             case SPLIT, BUILD, BEAM -> AQUA;
             case REACT, EMIT, COLLIDE -> GOLD;
             case POLYMERIZE, OBSERVE -> LIGHT_PURPLE;
@@ -461,37 +467,34 @@ public abstract class OTEHyperologyPart<T extends OTEHyperologyPart<T>> extends 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         String key = "ote.tm." + part.key + ".";
-        var tooltip = new MultiblockTooltipBuilder().addMachineType(machineTypeColor() + text(key + "0"))
-            .addInfo((part == StarPart.CORE ? ITALIC : "") + text(key + "1"))
-            .addInfo(text(key + "2"));
-        if (part.logModule() || part == StarPart.BEAM || part == StarPart.COLLIDE) tooltip.addInfo(text(key + "3"));
-        if (part == StarPart.CORE) tooltip.addInfo(text(key + "4"));
-        if (part.logModule()) tooltip.addInfo(text("ote.tm.hgm.single"));
-        if (part == StarPart.SPLIT || part == StarPart.BUILD || part == StarPart.REACT) {
+        var tooltip = new MultiblockTooltipBuilder().addMachineType(machineTypeColor() + BOLD + text(key + "0"));
+        if (part == StarPart.CORE || part == StarPart.OBSERVE) tooltip.addInfo(GRAY + ITALIC + text(key + "motto"));
+        if (part == StarPart.CORE) tooltip.addInfo(GOLD + ITALIC + text(key + "1"));
+        if (part == StarPart.EMIT) tooltip.addInfo(RAINBOW + ITALIC + text(key + "motto"));
+        tooltip.addInfo(text(key + "intro.1"))
+            .addInfo(text(key + "intro.2"));
+        if (part == StarPart.OBSERVE) tooltip.addInfo(
+            AQUA + format(
+                key + "rp",
+                NumberFormat.getIntegerInstance()
+                    .format(ProbabilityInterference.OBSERVATION)));
+        if (part == StarPart.CORE) tooltip.addInfo(LIGHT_PURPLE + text(key + "intro.3"))
+            .addInfo(LIGHT_PURPLE + BOLD + text(key + "intro.4"));
+        if (part == StarPart.CORE || part == StarPart.SPLIT || part == StarPart.EMIT) {
+            tooltip.addInfo(AQUA + text(key + "formula"));
+        } else if (part == StarPart.BUILD || part == StarPart.REACT) {
             var numbers = NumberFormat.getIntegerInstance();
-            boolean atomic = part != StarPart.REACT;
-            if (part == StarPart.SPLIT)
-                tooltip.addInfo(format(key + "3", numbers.format(HyperologyLedger.parallel(9, true))));
-            if (part == StarPart.BUILD) tooltip.addInfo(
-                format(
-                    key + "3",
-                    numbers.format(HyperologyLedger.parallel(9, true)),
-                    numbers.format(HyperologyLedger.parallel(10, true))));
-            if (part != StarPart.SPLIT) tooltip.addInfo(
-                format(
-                    "ote.tm.hgm.upper",
-                    numbers.format(HyperologyLedger.parallel(11, atomic)),
-                    numbers.format(HyperologyLedger.parallel(12, atomic)),
+            boolean atomic = part == StarPart.BUILD;
+            tooltip.addInfo(
+                GOLD + format(
+                    "ote.tm.hgm.parallel",
+                    numbers.format(HyperologyLedger.parallel(atomic ? 9 : 11, atomic)),
                     numbers.format(HyperologyLedger.parallel(13, atomic))));
         }
-        return tooltip.addInfo(YELLOW + text("ote.tm.hgm.3"))
-            .addSeparator()
-            .addInfo(GREEN + "123Technology - " + AQUA + "Hyperology God Machine")
-            .addController(text("ote.tn." + part.key))
-            .beginStructureBlock(part.width, part.height, part.depth, false)
-            .addStructureInfo(text("ote.cm." + part.key + ".0"))
-            .addStructureInfo(text("ote.cm.hgm.1"))
-            .toolTipFinisher();
+        tooltip.addSeparator()
+            .addInfo(HyperologyTooltip.signature(part));
+        HyperologyTooltip.addStarStructure(tooltip, part);
+        return tooltip.toolTipFinisher();
     }
 
     // ===================== GUI =====================
@@ -499,6 +502,8 @@ public abstract class OTEHyperologyPart<T extends OTEHyperologyPart<T>> extends 
     protected MTEMultiBlockBaseGui<?> getGui() {
         return new HyperologyStarGui(this);
     }
+
+    public abstract boolean isFieldUnstable();
 
     public long metric(int index) {
         return 0;

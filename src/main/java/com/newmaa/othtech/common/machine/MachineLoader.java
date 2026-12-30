@@ -14,6 +14,7 @@ import com.newmaa.othtech.common.machine.hatch.OTEHatchRack;
 import com.newmaa.othtech.common.machine.hatch.OTEManaHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEMicrocosmCellBus;
 import com.newmaa.othtech.common.machine.hatch.OTEMicrocosmInputHatch;
+import com.newmaa.othtech.common.machine.hatch.OTEProbabilityInterferenceHatch;
 import com.newmaa.othtech.common.machine.hatch.OTERocketSchematicHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEWTFHatch;
 import com.newmaa.othtech.common.machine.machineclass.microcosm.MicrocosmBreakGuard;
@@ -421,6 +422,12 @@ public class MachineLoader {
                 IDs + 103,
                 "AntimonyFieldReceiverHatch",
                 translateToLocal("ote.tn.wafr")));
+        OTHItemList.ProbabilityInterferenceHatch.set(
+            new OTEProbabilityInterferenceHatch(23637, "ProbabilityInterferenceHatch", translateToLocal("ote.tn.rph")));
+        addHyperologyAuthor(
+            OTHItemList.AntimonyFieldTransmitterHatch,
+            OTHItemList.AntimonyFieldReceiverHatch,
+            OTHItemList.ProbabilityInterferenceHatch);
 
         net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new MicrocosmBreakGuard());
         OTHItemList.MicrocosmCabinet
@@ -446,6 +453,16 @@ public class MachineLoader {
             .set(new OTEBeamlineBackflow(23635, "BeamlineBackflow", translateToLocal("ote.tn.hbbm")));
         OTHItemList.ParticleCollider
             .set(new OTEParticleCollider(23636, "ParticleCollider", translateToLocal("ote.tn.hpcm")));
+        addHyperologyAuthor(
+            OTHItemList.HyperologyGodMachine,
+            OTHItemList.AtomicSplitter,
+            OTHItemList.AtomicConstructor,
+            OTHItemList.FinalHyperologyReactor,
+            OTHItemList.SupercriticalFieldEmitter,
+            OTHItemList.LogPolymerization,
+            OTHItemList.LogObservation,
+            OTHItemList.BeamlineBackflow,
+            OTHItemList.ParticleCollider);
 
         OTHItemList.NuclearBlastGenerator
             .set(new OTENuclearBlastGenerator(23700, "OTENuclearBlastGenerator", translateToLocal("ote.tn.nbg")));
@@ -479,6 +496,12 @@ public class MachineLoader {
             AuthorAnimation.getTooltipSupplierNormal(AQUA + "Lokisidus"));
         addExternalMachineCredits();
 
+    }
+
+    private static void addHyperologyAuthor(OTHItemList... machines) {
+        for (OTHItemList machine : machines) {
+            AnimatedTooltipHandler.addItemTooltip(machine.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+        }
     }
 
     private static void addExternalMachineCredits() {

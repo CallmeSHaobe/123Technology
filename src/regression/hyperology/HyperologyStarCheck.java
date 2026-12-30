@@ -1,8 +1,14 @@
 package com.newmaa.othtech.common.machine.machineclass.hyperology;
 
+import static com.newmaa.othtech.common.machine.machineclass.hyperology.ProbabilityInterference.*;
+
+import java.math.BigInteger;
 import java.util.Arrays;
 import java.util.BitSet;
+import java.util.UUID;
 
+import net.minecraft.command.CommandException;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
@@ -10,6 +16,7 @@ import com.gtnewhorizons.modularui.api.math.Pos2d;
 import com.newmaa.othtech.client.FieldAnimation;
 import com.newmaa.othtech.common.machine.machineclass.WirelessAntimonyField;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.StarRecipeLayout;
+import com.newmaa.othtech.common.world.RPData;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 public final class HyperologyStarCheck {
@@ -25,11 +32,137 @@ public final class HyperologyStarCheck {
         logTransfer();
         logPower();
         accounts();
+        probability();
         particles();
         poles();
         templeField();
         beamlines();
-        System.out.println("PASS: star docks, NEI panels, stages, power, particle conservation and field recovery");
+        System.out.println("PASS: star docks, NEI panels, stages, power, RP, particle conservation and field recovery");
+    }
+
+    private static void probability() {
+        require(
+            RPGiveCommand.parseEighths("419840000") == OBSERVATION * EIGHTHS
+                && RPGiveCommand.parseEighths("5.125") == 41
+                && RPGiveCommand.parseEighths("1152921504606846975.875") == Long.MAX_VALUE,
+            "RP grant units");
+        for (String invalid : new String[] { "0", "-1", "0.124", "0.126", "1e5", "1152921504606846976" }) {
+            try {
+                RPGiveCommand.parseEighths(invalid);
+                throw new AssertionError("invalid RP grant " + invalid);
+            } catch (CommandException expected) {
+                require("ote.command.rph.amount".equals(expected.getMessage()), "RP grant error");
+            }
+        }
+        UUID team = UUID.randomUUID(), other = UUID.randomUUID();
+        RPData data = new RPData("rp-test");
+        Result saved = data.interfere(team, 7000, 128, waterWeight(1), STORE, 2000);
+        long cost = OBSERVATION * EIGHTHS;
+        require(
+            saved.delta == 3_280_000L * EIGHTHS && OBSERVATION == 419_840_000
+                && data.balance(team)
+                    .signum() == 0,
+            "pending income is not spendable");
+        require(!data.payIfAccepted(team, cost, () -> { throw new AssertionError("unfunded input"); }), "no RP");
+        data.credit(team, saved.delta);
+        require(
+            data.interfere(team, 5000, 1, EYE_WEIGHT, SPEND, CERTAIN).delta == -saved.delta && data.balance(team)
+                .signum() == 0,
+            "clarifier funds one Eye roll");
+        data.credit(team, cost);
+        require(!data.payIfAccepted(team, cost, () -> data.debit(team, cost)), "nested debit");
+        require(
+            data.balance(team)
+                .longValueExact() == cost
+                && data.balance(other)
+                    .signum() == 0,
+            "ME rollback");
+        try {
+            data.payIfAccepted(team, cost, () -> { throw new IllegalStateException("input aborted"); });
+            throw new AssertionError("transaction swallowed failure");
+        } catch (IllegalStateException expected) {
+            require(
+                data.balance(team)
+                    .longValueExact() == cost,
+                "failed input refunds RP");
+        }
+        require(data.payIfAccepted(team, cost, () -> true) && !data.debit(team, 1), "one observation");
+        data.credit(team, cost);
+        require(
+            data.interfere(team, 5000, 1, EYE_WEIGHT, SPEND, CERTAIN).delta == -3_280_000L * EIGHTHS,
+            "single roll");
+        require(
+            data.interfere(team, 7500, 64, EYE_WEIGHT, SPEND, CERTAIN).delta == -104_960_000L * EIGHTHS,
+            "Eye parallels");
+        Result full = data.interfere(other, CERTAIN, 64, EYE_WEIGHT, STORE, 0);
+        require(
+            full.after == 0 && full.delta == cost
+                && data.balance(other)
+                    .signum() == 0,
+            "bank 100% on completion");
+        data.credit(other, full.delta);
+        Result buy = data.interfere(other, 0, 64, EYE_WEIGHT, SPEND, CERTAIN);
+        require(
+            buy.after == CERTAIN && buy.delta == -cost
+                && data.balance(other)
+                    .signum() == 0,
+            "buy 0% to 100%");
+        require(data.interfere(other, 0, 64, EYE_WEIGHT, SPEND, CERTAIN).after == 0, "no RP at 0%");
+        require(
+            data.interfere(team, CERTAIN, 1, 1, SPEND, CERTAIN).delta == 0
+                && data.interfere(team, 0, 1, 1, STORE, 0).delta == 0
+                && data.interfere(team, CERTAIN, 1, 1, OFF, 0).after == CERTAIN,
+            "endpoint direction and off");
+        require(
+            data.interfere(team, 777, 1, 1, OFF, 0).after == 777
+                && data.interfere(team, 777, 1, 1, SPEND, 0).after == 777
+                && data.interfere(team, 777, 1, 1, STORE, 888).after == 777,
+            "direction");
+        data.credit(other, 41 * 3 + 40);
+        require(
+            data.interfere(other, 0, 3, 1, SPEND, CERTAIN).after == 1
+                && data.interfere(other, 1000, 1, 1, SPEND, CERTAIN).after == 1000,
+            "whole batch, partial balance");
+        require(
+            data.balance(other)
+                .intValueExact() == 40 && ProbabilityInterference.particles(BigInteger.valueOf(41))
+                    .equals("5.125"),
+            "fractional RP");
+        int weight = 1;
+        for (int tier : new int[] { 1, 2, 3, 5, 6 }) {
+            require(waterWeight(tier) == weight, "water weight " + tier);
+            Result sale = data.interfere(other, 7000, 128, weight, STORE, 0);
+            require(sale.delta == 4_592_000L * EIGHTHS * weight && sale.parallels == 128, "water deposit");
+            data.credit(other, sale.delta);
+            Result purchase = data.interfere(other, 0, 128, weight, SPEND, CERTAIN);
+            require(
+                purchase.after == 7000 && purchase.delta == -sale.delta
+                    && data.balance(other)
+                        .intValueExact() == 40,
+                "weighted round trip and unspent fraction");
+            weight *= 2;
+        }
+        Result huge = data.interfere(team, 9999, Integer.MAX_VALUE, EYE_WEIGHT, STORE, 0);
+        require(huge.delta == 9999L * 41 * Integer.MAX_VALUE * 128, "parallel overflow");
+        data.credit(team, Long.MAX_VALUE);
+        NBTTagCompound tag = new NBTTagCompound();
+        data.writeToNBT(tag);
+        RPData restored = new RPData("rp-test");
+        restored.readFromNBT(tag);
+        require(
+            restored.balance(team)
+                .equals(data.balance(team))
+                && restored.balance(other)
+                    .intValueExact() == 40,
+            "world ledger reload");
+        require(
+            restored.interfere(team, 1, Integer.MAX_VALUE, EYE_WEIGHT, SPEND, CERTAIN).delta == -huge.delta,
+            "large balance");
+        for (int target : new int[] { 0, 1, 2000, 3333, 9999, CERTAIN }) {
+            int wins = 0;
+            for (int roll = 0; roll < CERTAIN; roll++) if (roll / 100.0f <= waterThreshold(target)) wins++;
+            require(wins == target, "exact water roll: " + target);
+        }
     }
 
     private static void templeField() {
@@ -43,6 +176,10 @@ public final class HyperologyStarCheck {
             previous = radius;
         }
         require(FieldAnimation.templeAmplitude(threshold) == 0, "stable through UMV");
+        require(!HyperologyLedger.isUnstable(0, 0) && !HyperologyLedger.isUnstable(threshold, threshold), "halo");
+        require(
+            HyperologyLedger.isUnstable(threshold + 1, 0) && HyperologyLedger.isUnstable(0, threshold + 1),
+            "either live pole can ignite the GUI badge");
         double onset = FieldAnimation.templeAmplitude(threshold + 1);
         double peak = FieldAnimation.templeAmplitude(max);
         require(onset > 0 && peak > onset, "increasing instability");

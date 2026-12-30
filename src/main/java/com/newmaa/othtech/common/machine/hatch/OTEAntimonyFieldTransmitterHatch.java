@@ -50,7 +50,7 @@ public final class OTEAntimonyFieldTransmitterHatch extends OTEWirelessAntimonyF
     }
 
     public OTEAntimonyFieldTransmitterHatch(int id, String name, String regionalName) {
-        super(id, name, regionalName, "ote.tm.waft.0", "hyperology/transmitter");
+        super(id, name, regionalName, "ote.tm.waft.0", "WirelessAntimonyFieldTransmitter", "hyperology/transmitter");
     }
 
     private OTEAntimonyFieldTransmitterHatch(OTEAntimonyFieldTransmitterHatch prototype) {

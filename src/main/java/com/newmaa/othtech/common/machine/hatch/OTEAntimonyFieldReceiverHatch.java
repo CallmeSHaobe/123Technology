@@ -14,7 +14,7 @@ import gregtech.api.metatileentity.MetaTileEntity;
 public final class OTEAntimonyFieldReceiverHatch extends OTEWirelessAntimonyFieldHatch {
 
     public OTEAntimonyFieldReceiverHatch(int id, String name, String regionalName) {
-        super(id, name, regionalName, "ote.tm.wafr.0", "hyperology/receiver");
+        super(id, name, regionalName, "ote.tm.wafr.0", "WirelessAntimonyFieldWokReceiver", "hyperology/receiver");
     }
 
     private OTEAntimonyFieldReceiverHatch(OTEAntimonyFieldReceiverHatch prototype) {

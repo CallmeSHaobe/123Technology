@@ -4,6 +4,7 @@ import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.format;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 
+import java.math.BigDecimal;
 import java.text.NumberFormat;
 
 import com.cleanroommc.modularui.api.IPanelHandler;
@@ -11,17 +12,24 @@ import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.api.widget.Interactable;
+import com.cleanroommc.modularui.drawable.Rectangle;
 import com.cleanroommc.modularui.drawable.UITexture;
+import com.cleanroommc.modularui.factory.PosGuiData;
 import com.cleanroommc.modularui.screen.ModularPanel;
+import com.cleanroommc.modularui.screen.UISettings;
 import com.cleanroommc.modularui.utils.Alignment;
 import com.cleanroommc.modularui.value.IntValue;
 import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.LongSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
+import com.cleanroommc.modularui.value.sync.StringSyncValue;
+import com.cleanroommc.modularui.widget.ParentWidget;
+import com.cleanroommc.modularui.widget.Widget;
 import com.cleanroommc.modularui.widgets.ButtonWidget;
 import com.cleanroommc.modularui.widgets.ItemDisplayWidget;
 import com.cleanroommc.modularui.widgets.ListWidget;
+import com.cleanroommc.modularui.widgets.TextWidget;
 import com.cleanroommc.modularui.widgets.layout.Flow;
 import com.cleanroommc.modularui.widgets.textfield.TextFieldWidget;
 import com.newmaa.othtech.common.OTHItemList;
@@ -30,15 +38,30 @@ import com.newmaa.othtech.common.machine.OTEHyperologyPart;
 import com.newmaa.othtech.common.machine.OTESupercriticalFieldEmitter;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.BeamSettings;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyLedger;
+import com.newmaa.othtech.common.machine.machineclass.hyperology.ProbabilityInterference;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.StarPart;
+import com.newmaa.othtech.common.world.RPData;
 import com.newmaa.othtech.recipe.RecipesHyperologyStar;
 import com.newmaa.othtech.recipe.hyperology.HyperologyCollision;
 
 import gregtech.api.modularui2.GTGuiTextures;
+import gregtech.common.gui.modularui.multiblock.base.MTEMultiBlockBaseGui;
 import gtPlusPlus.core.material.Particle;
 
-public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPart<?>> {
+public final class HyperologyStarGui extends MTEMultiBlockBaseGui<OTEHyperologyPart<?>> {
 
+    private static final String THEME = "123technology:hyperology_star";
+    private static final UITexture TERMINAL = UITexture.fullImage("123technology", "gui/hyperology/terminal");
+    private static final UITexture MAKER = UITexture.builder()
+        .location("123technology", "gui/hyperology/optical")
+        .nonOpaque()
+        .build();
+    private static final UITexture DISPLAY = UITexture.builder()
+        .location("123technology", "gui/hyperology/display")
+        .imageSize(8, 8)
+        .adaptable(3)
+        .build();
+    private static final String LINKED = rgb(0x135731), IDLE = rgb(0x713C0E), ABSENT = rgb(0x405953);
     private static final String PANEL = "hyperologyStar", KEY = "ote.gui.hgm.";
     private static final String IGNITION = "starIgnition", EFFECTS = "starEffects";
     private static final int CHARGE = 8 + StarPart.STATUS_WORDS;
@@ -48,14 +71,21 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
     private final StarPart part;
     private final IntSyncValue[] options;
     private final LongSyncValue[] readings;
+    private final StringSyncValue rpBalance;
+    private final BooleanSyncValue unstable;
     private final IntValue[] draft = { new IntValue(0), new IntValue(1) };
 
     public HyperologyStarGui(OTEHyperologyPart<?> machine) {
         super(machine);
         part = machine.part;
+        unstable = new BooleanSyncValue(machine::isFieldUnstable);
         options = new IntSyncValue[part == StarPart.BEAM ? BeamSettings.RESERVES + 3 : 3];
         readings = new LongSyncValue[part == StarPart.CORE ? CHARGE + 2 * HyperologyLedger.MODULE_ACCOUNTS
-            : part == StarPart.BEAM ? 15 : 7];
+            : part == StarPart.BEAM ? 15 : part == StarPart.COLLIDE ? 8 : 7];
+        rpBalance = part == StarPart.OBSERVE
+            ? new StringSyncValue(
+                () -> ProbabilityInterference.particles(RPData.balanceOf(machine.getBaseMetaTileEntity())))
+            : null;
         for (int i = 0; i < readings.length; i++) {
             int index = i;
             readings[i] = new LongSyncValue(() -> machine.metric(index));
@@ -69,6 +99,8 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
     @Override
     protected void registerSyncValues(PanelSyncManager sync) {
         super.registerSyncValues(sync);
+        sync.syncValue("starUnstable", unstable);
+        if (rpBalance != null) sync.syncValue("starRP", rpBalance);
         if (multiblock instanceof OTEHyperologyGodMachine core) {
             OTHWirelessModeButton.register(
                 sync,
@@ -125,16 +157,77 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
     }
 
     private String connection(StarPart type) {
-        if (type == StarPart.CORE) return read(6) == 0 ? RED + text(KEY + "idle") : GREEN + text(KEY + "linked");
-        if ((read(0) & (1 << (type.ordinal() - 1))) != 0) return GREEN + text(KEY + "linked");
+        if (type == StarPart.CORE) return read(6) == 0 ? DARK_RED + text(KEY + "idle") : LINKED + text(KEY + "linked");
+        if ((read(0) & (1 << (type.ordinal() - 1))) != 0) return LINKED + text(KEY + "linked");
         for (int i = 0; i < StarPart.SOCKETS; i++)
-            if ((status(i) & StarPart.TYPE_MASK) == type.ordinal()) return YELLOW + text(KEY + "idle");
-        return GRAY + text(KEY + "absent");
+            if ((status(i) & StarPart.TYPE_MASK) == type.ordinal()) return IDLE + text(KEY + "idle");
+        return ABSENT + text(KEY + "absent");
+    }
+
+    @Override
+    protected ModularPanel getBasePanel(PosGuiData data, PanelSyncManager sync, UISettings settings) {
+        return super.getBasePanel(data, sync, settings).themeOverride(THEME);
+    }
+
+    @Override
+    protected Widget<?> makeLogoWidget(PanelSyncManager sync, ModularPanel panel) {
+        return new HyperologyStarIcon(unstable::getBoolValue).asWidget()
+            .size(HyperologyStarIcon.SIZE);
+    }
+
+    @Override
+    protected ParentWidget<?> createTerminalParentWidget(ModularPanel panel, PanelSyncManager sync) {
+        // Keep the maker's mark out of the scrolling GT status list and clear of the two warning icons.
+        return new ParentWidget<>().size(getTerminalWidgetWidth(), getTerminalWidgetHeight())
+            .background(TERMINAL)
+            .child(
+                MAKER.asWidget()
+                    .size(61, 18)
+                    .right(7)
+                    .top(4))
+            .child(
+                IKey.dynamic(
+                    () -> text(KEY + "short." + part.key)
+                        + (part == StarPart.CORE ? "   " + Long.bitCount(read(0)) + " / " + StarPart.MODULES : ""))
+                    .asWidget()
+                    .pos(8, 4)
+                    .size(108, 18))
+            .child(
+                createTerminalTextWidget(sync, panel).pos(7, 26)
+                    .size(151, getTerminalWidgetHeight() - 31))
+            .child(createTerminalRightCornerColumn(panel, sync).bottom(4));
+    }
+
+    @Override
+    protected IWidget createStructureErrorWidget(PanelSyncManager sync) {
+        // GT centers pale, wrapped diagnostics beside a fixed-size highlight button.
+        IWidget errors = super.createStructureErrorWidget(sync);
+        if (errors instanceof Widget<?>row) {
+            row.fullWidth()
+                .padding(1, 5)
+                .background(new Rectangle().color(0xFF30514F))
+                .setEnabledIf(w -> {
+                    if (!w.hasChildren() || baseMetaTileEntity.isActive() || baseMetaTileEntity.isAllowedToWork())
+                        return false;
+                    // The synced column may be empty when GT filters unknown errors.
+                    return w.getChildren()
+                        .get(0)
+                        .hasChildren();
+                });
+        }
+        return errors;
     }
 
     @Override
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager sync, ModularPanel parent) {
-        var list = super.createTerminalTextWidget(sync, parent);
+        var list = super.createTerminalTextWidget(sync, parent).showScrollShadows(false);
+        // Plain startup/running text uses the theme. GT also embeds bright colors in its status strings.
+        for (IWidget child : list.getChildren()) {
+            if (child instanceof TextWidget<?>line) {
+                if (line.getColor() != null) line.color(null);
+                else line.shadow(true);
+            }
+        }
         for (StarPart type : PARTS) {
             if ((part == StarPart.CORE) == (type == StarPart.CORE)) continue;
             list.child(
@@ -148,7 +241,7 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
                             .marginRight(3)
                             .item(controller(type).get(1)))
                     .child(
-                        IKey.dynamic(() -> AQUA + text(KEY + "short." + type.key))
+                        IKey.lang(KEY + "short." + type.key)
                             .alignment(Alignment.CenterLeft)
                             .asWidget()
                             .width(74)
@@ -172,7 +265,7 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
             if (value < StarPart.OFFLINE) return GREEN + value;
             if (selected == 0) selected = value & StarPart.TYPE_MASK;
         }
-        return selected == 0 ? GRAY + "-" : RED + selected;
+        return selected == 0 ? WHITE + "-" : RED + selected;
     }
 
     private String socketLine(int dock, int side) {
@@ -208,8 +301,7 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
                     () -> true,
                     GTGuiTextures.OVERLAY_BUTTON_LMA_ANIMATION_OFF,
                     GTGuiTextures.OVERLAY_BUTTON_LMA_ANIMATION_ON,
-                    (t, enabled) -> t.addLine(IKey.lang(KEY + (enabled ? "effects.on" : "effects.off")))
-                        .addLine(IKey.lang(KEY + "effects.hint")))
+                    (t, enabled) -> t.addLine(IKey.lang(KEY + (enabled ? "effects.on" : "effects.off"))))
                 .size(18));
         return row;
     }
@@ -233,17 +325,22 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
             .tooltipBuilder(
                 t -> t.addLine(IKey.lang(KEY + (state.getBoolValue() ? "ignition.on" : "ignition.off")))
                     .addLine(IKey.lang(KEY + (part == StarPart.CORE ? "ignition.core" : "ignition.emitter")))
-                    .addLine(IKey.lang(KEY + "ignition.both"))
                     .addLine(IKey.lang(KEY + "ignition.restart")));
     }
 
     private ModularPanel panel(ModularPanel parent, Runnable close) {
         int width = part == StarPart.BEAM ? 266 : 300;
+        int height = switch (part) {
+            case CORE -> 204;
+            case BEAM -> 222;
+            case COLLIDE -> 134;
+            default -> 188;
+        };
         ModularPanel panel = new ModularPanel(PANEL).relative(parent)
             .horizontalCenter()
             .top(0)
-            .size(width, part == StarPart.CORE ? 204 : part == StarPart.BEAM ? 222 : 188)
-            .background(GTGuiTextures.BACKGROUND_POPUP_STANDARD)
+            .size(width, height)
+            .themeOverride(THEME)
             .child(
                 IKey.lang("ote.tn." + part.key)
                     .asWidget()
@@ -270,7 +367,18 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
         return read(goal) == 0 ? "-" : (int) (100.0 * read(paid) / read(goal)) + "%";
     }
 
+    private static Widget<?> display(int y, int height) {
+        // MUI draws sibling backgrounds before any foreground, including text field and button frames.
+        return new Widget<>().background(DISPLAY)
+            .left(6)
+            .right(6)
+            .top(y)
+            .height(height);
+    }
+
     private void dashboard(ModularPanel panel) {
+        panel.child(display(20, 114))
+            .child(display(146, 50));
         panel.child(
             UITexture.fullImage("123technology", "gui/hyperology/star")
                 .asWidget()
@@ -284,6 +392,8 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
             panel.child(
                 IKey.dynamic(() -> island(k))
                     .asWidget()
+                    .textAlign(Alignment.Center)
+                    .shadow(true)
                     .size(14, 14)
                     .pos(x - 4, y - 3)
                     .tooltipBuilder(t -> {
@@ -381,6 +491,7 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
     }
 
     private void beamPanel(ModularPanel panel) {
+        panel.child(display(198, 18));
         String[] kinds = { "-", "p+", "n", "e-" };
         panel.child(
             IKey.lang("ote.gui.hbbm.rate")
@@ -439,10 +550,18 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
     }
 
     private HyperologyCollision selected() {
-        return HyperologyCollision.ALL[options[0].getIntValue()];
+        int index = options[0].getIntValue();
+        if (index == HyperologyCollision.ALL.length)
+            return read(7) == HyperologyCollision.LOG_EXPERIMENTS ? HyperologyCollision.PLASMA
+                : HyperologyCollision.RANDOMNESS_UXV;
+        return HyperologyCollision.ALL[index];
     }
 
     private String product(HyperologyCollision recipe) {
+        if (recipe.rp > 0) return format(
+            "ote.gui.hpcm.experiment",
+            recipe == HyperologyCollision.RANDOMNESS_UXV ? "UXV" : "UMV",
+            grouped(recipe.rp));
         if (recipe == HyperologyCollision.PLASMA)
             return text("ote.gui.hpcm.plasma") + " " + grouped(recipe.amount) + " L";
         String first = text("particle." + recipe.first.getName()) + " x" + grouped(recipe.amount);
@@ -450,15 +569,40 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
             : first + " + " + text("particle." + recipe.second.getName()) + " x" + grouped(recipe.secondAmount);
     }
 
+    private String colliderEnergy() {
+        String energy = read(1) > 0 ? format(KEY + "paid", reading(0), reading(1)) : grouped(selected().eu) + " EU";
+        return energy + "   " + grouped(HyperologyCollision.TICKS) + " t";
+    }
+
+    private String colliderStatus() {
+        if (read(6) == 0) return DARK_RED + text(KEY + "offline");
+        String state = text("ote.gui.hpcm.state." + read(2));
+        return read(4) < 0 ? state : state + "  " + reading(3) + " / " + grouped(HyperologyCollision.TICKS) + " t";
+    }
+
+    private String colliderProduct() {
+        int batch = (int) read(4);
+        int choice = options[0].getIntValue();
+        // A running batch keeps its product even if the player changes the selection.
+        if (choice != HyperologyCollision.ALL.length && (batch < 0 || batch == choice)) return "";
+        return format("ote.gui.hpcm.next", product(batch < 0 ? selected() : HyperologyCollision.ALL[batch]));
+    }
+
     private void colliderPanel(ModularPanel panel) {
+        panel.child(display(45, 83));
         panel.child(
             new ButtonWidget<>().size(280, 18)
                 .pos(10, 25)
-                .overlay(IKey.dynamic(() -> product(selected())))
+                .overlay(
+                    IKey.dynamic(
+                        () -> options[0].getIntValue() == HyperologyCollision.ALL.length ? format(
+                            "ote.gui.hpcm.auto",
+                            Math.max(0, read(7)) + 1,
+                            HyperologyCollision.LOG_EXPERIMENTS + 1) : product(selected())))
                 .tooltipBuilder(t -> t.addLine(IKey.lang(KEY + "cycle")))
                 .onMousePressed(b -> {
                     options[0].setIntValue(
-                        Math.floorMod(options[0].getIntValue() + (b == 1 ? -1 : 1), HyperologyCollision.ALL.length),
+                        Math.floorMod(options[0].getIntValue() + (b == 1 ? -1 : 1), HyperologyCollision.ALL.length + 1),
                         false,
                         true);
                     return true;
@@ -468,42 +612,30 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
                 .asWidget()
                 .pos(10, 49))
             .child(
-                IKey.dynamic(
-                    () -> format("otht.nei.hgm.field", grouped(HyperologyCollision.BS), grouped(selected().bn)))
+                IKey.dynamic(() -> format("otht.nei.hgm.field", grouped(selected().bs), grouped(selected().bn)))
                     .asWidget()
                     .pos(10, 65))
             .child(
-                IKey.dynamic(() -> grouped(selected().eu) + " EU / " + grouped(HyperologyCollision.TICKS) + " t")
-                    .asWidget()
-                    .pos(10, 81))
-            .child(
-                IKey.dynamic(() -> format(KEY + "paid", reading(0), reading(1)))
+                IKey.dynamic(this::colliderEnergy)
                     .asWidget()
                     .scale(.9f)
+                    .pos(10, 81))
+            .child(
+                IKey.dynamic(this::colliderStatus)
+                    .asWidget()
                     .pos(10, 97))
             .child(
-                IKey.dynamic(
-                    () -> read(6) == 0 ? DARK_RED + text(KEY + "offline") : text("ote.gui.hpcm.state." + read(2)))
+                IKey.dynamic(this::colliderProduct)
                     .asWidget()
-                    .pos(10, 113))
-            .child(
-                IKey.dynamic(() -> read(4) < 0 ? "" : product(HyperologyCollision.ALL[(int) read(4)]))
-                    .asWidget()
-                    .pos(10, 129))
-            .child(
-                IKey.dynamic(() -> read(4) < 0 ? "" : reading(3) + " / " + grouped(HyperologyCollision.TICKS) + " t")
-                    .asWidget()
-                    .pos(10, 145))
-            .child(
-                IKey.lang("ote.gui.hpcm.pulse")
-                    .asWidget()
-                    .pos(10, 162));
+                    .scale(.9f)
+                    .pos(10, 113));
     }
 
     private void fields(ModularPanel panel) {
         for (int i = 0; i < 2; i++) {
             int k = i, y = 25 + i * 70;
             String unit = k == 0 ? "Bs" : "Bn";
+            panel.child(display(y - 3, 65));
             panel.child(
                 IKey.dynamic(() -> reading(k) + " " + unit)
                     .asWidget()
@@ -546,18 +678,22 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
     }
 
     private void processor(ModularPanel panel) {
+        panel.child(display(21, 49));
+        if (part.logModule()) panel.child(display(104, rpBalance == null ? 20 : 39));
         panel
             .child(
                 IKey.dynamic(() -> read(6) == 0 ? DARK_RED + text(KEY + "offline") : DARK_GREEN + text(KEY + "online"))
                     .asWidget()
                     .pos(10, 26))
             .child(
-                IKey.dynamic(() -> format(KEY + "paid", reading(0), reading(1)))
+                IKey.dynamic(() -> read(1) > 0 ? format(KEY + "paid", reading(0), reading(1)) : "")
                     .asWidget()
                     .scale(.9f)
                     .pos(10, 41))
             .child(
-                IKey.dynamic(() -> format(KEY + "run", reading(2), reading(3), reading(4)))
+                IKey.dynamic(
+                    () -> read(4) > 0 ? format(KEY + "run", reading(2), reading(3), reading(4))
+                        : read(2) > 0 ? format("ote.gui.rph.parallel", reading(2)) : "")
                     .asWidget()
                     .pos(10, 56));
         if (part == StarPart.BUILD || part.logModule()) {
@@ -580,6 +716,17 @@ public final class HyperologyStarGui extends OTHMultiMachineGui<OTEHyperologyPar
                             true);
                         return true;
                     }));
+        }
+        if (rpBalance != null) {
+            NumberFormat amount = NumberFormat.getNumberInstance();
+            panel.child(IKey.dynamic(() -> {
+                BigDecimal balance = new BigDecimal(rpBalance.getStringValue());
+                boolean shortfall = balance.compareTo(BigDecimal.valueOf(ProbabilityInterference.OBSERVATION)) < 0;
+                return (shortfall && read(4) == 0 ? DARK_RED : DARK_GREEN)
+                    + format("ote.gui.hlog.rp", amount.format(balance), grouped(ProbabilityInterference.OBSERVATION));
+            })
+                .asWidget()
+                .pos(10, 128));
         }
         if (part.logModule()) panel.child(
             IKey.dynamic(() -> format(KEY + "buffer", reading(5), grouped(HyperologyLedger.LOG_BATCH)))

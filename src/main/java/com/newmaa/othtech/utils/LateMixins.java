@@ -47,6 +47,10 @@ public class LateMixins implements ILateMixinLoader {
         mixins.add("SolarCoverStorageMixin");
         mixins.add("SolarGeneratorMixin");
         mixins.add("BlackSunEyeMixin");
+        mixins.add("RPStructureMixin");
+        mixins.add("RPEyeMixin");
+        mixins.add("RPWaterMixin");
+        mixins.add("RPWaterFailureMixin");
         mixins.add("SolarEyeStorageMixin");
         mixins.add("SolarVoidMinerMixin");
         mixins.add("SolarFermiumMixin");

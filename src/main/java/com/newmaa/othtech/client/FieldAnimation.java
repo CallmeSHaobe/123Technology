@@ -6,7 +6,7 @@ import com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyLedge
 public final class FieldAnimation {
 
     private static final int UHV = HyperologyLedger.field(9);
-    private static final int UMV = HyperologyLedger.field(12);
+    private static final int UMV = HyperologyLedger.STABLE_FIELD_LIMIT;
     private static final int MAX = HyperologyLedger.MAX_FIELD;
     private static final double LOG_RANGE = Math.log1p((double) MAX / UHV);
 

@@ -53,6 +53,9 @@ public class Recipemaps {
     public static final RecipeMap<RecipeMapBackend> LOG_OBSERVATION = starMap(
         StarPart.OBSERVE,
         OTHItemList.LogObservation);
+    public static final RecipeMap<RecipeMapBackend> RANDOMNESS_EXPERIMENT = starMap(
+        StarPart.COLLIDE,
+        OTHItemList.ParticleCollider);
 
     private static RecipeMap<RecipeMapBackend> starMap(StarPart part, OTHItemList controller) {
         return RecipeMapBuilder.of("otht.recipe." + part.key)

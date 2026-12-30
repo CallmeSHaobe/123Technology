@@ -224,6 +224,11 @@ public final class OTEHyperologyGodMachine extends OTEHyperologyPart<OTEHyperolo
     }
 
     // ===================== GUI and Field Rendering =====================
+    @Override
+    public boolean isFieldUnstable() {
+        return HyperologyLedger.isUnstable(bs, bn);
+    }
+
     public boolean isIgnitionEnabled() {
         return ignitionEnabled;
     }

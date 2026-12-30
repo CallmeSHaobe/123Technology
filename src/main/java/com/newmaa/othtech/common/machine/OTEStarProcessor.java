@@ -2,6 +2,7 @@ package com.newmaa.othtech.common.machine;
 
 import static com.newmaa.othtech.recipe.RecipesHyperologyStar.BUFFER;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -11,9 +12,11 @@ import net.minecraft.nbt.NBTTagList;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyLedger;
+import com.newmaa.othtech.common.machine.machineclass.hyperology.ProbabilityInterference;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.StarBatch;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.StarPart;
 import com.newmaa.othtech.common.machine.machineclass.voidnexus.PsionicOutputQueue;
+import com.newmaa.othtech.common.world.RPData;
 import com.newmaa.othtech.recipe.RecipesHyperologyStar;
 import com.newmaa.othtech.recipe.RecipesHyperologyStar.Process;
 
@@ -111,6 +114,23 @@ public abstract class OTEStarProcessor<T extends OTEStarProcessor<T>> extends OT
     }
 
     // ===================== Processing Logic =====================
+    private long rpCost(Process process, int batches) {
+        return Math.multiplyExact(process.rp * ProbabilityInterference.EIGHTHS, batches);
+    }
+
+    private boolean canAfford(Process process, int batches) {
+        return process.rp == 0 || RPData.balanceOf(getBaseMetaTileEntity())
+            .compareTo(BigInteger.valueOf(rpCost(process, batches))) >= 0;
+    }
+
+    private boolean startOrder() {
+        if (order.rp == 0) return transact(this::consume);
+        var tile = getBaseMetaTileEntity();
+        long cost = rpCost(order, count);
+        return RPData.get(tile.getWorld())
+            .payIfAccepted(RPData.team(tile), cost, () -> transact(this::consume));
+    }
+
     void process(OTEHyperologyGodMachine core, long tick, long power) {
         // Before the split, the observation controller owned the internal batch.
         if (legacyBuffer && core.ledger.storeLog()) {
@@ -138,10 +158,16 @@ public abstract class OTEStarProcessor<T extends OTEStarProcessor<T>> extends OT
                 return;
             }
         }
+        // A different machine can spend the balance during precharge. Release the EU immediately.
+        if (!canAfford(order, count)) {
+            cancel();
+            retryAt = tick + 20;
+            return;
+        }
         var recipe = order.recipe;
         core.ledger.request(account, HyperologyLedger.cost(order.euPerTick, recipe.mDuration, count));
         if (!core.ledger.ready(account) || core.bs < order.bs || core.bn < order.bn) return;
-        if (!transact(this::consume)) {
+        if (!startOrder()) {
             cancel();
             retryAt = tick + 20;
             return;
@@ -183,6 +209,7 @@ public abstract class OTEStarProcessor<T extends OTEStarProcessor<T>> extends OT
         for (int i = 0; i < processes.size(); i++) {
             Process p = processes.get(i);
             if (part == StarPart.BUILD && i != selection) continue;
+            if (!canAfford(p, 1)) continue;
             int available = available(p, items, inputs(p, fluids));
             if (available == 0) continue;
             order = p;

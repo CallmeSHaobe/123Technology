@@ -24,6 +24,7 @@ public enum OTHItemList {
     ExtraLargeAntimonyFieldGenerator,
     AntimonyFieldTransmitterHatch,
     AntimonyFieldReceiverHatch,
+    ProbabilityInterferenceHatch,
     RodinCoilIV,
     RodinCoilLuV,
     RodinCoilZPM,

@@ -2,15 +2,21 @@ package com.newmaa.othtech.common.machine;
 
 import static com.newmaa.othtech.recipe.hyperology.HyperologyCollision.*;
 
+import java.util.UUID;
+
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
 
+import com.newmaa.othtech.common.machine.machineclass.hyperology.ProbabilityInterference;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.StarPart;
+import com.newmaa.othtech.common.world.RPData;
+import com.newmaa.othtech.recipe.RecipesHyperologyStar;
 import com.newmaa.othtech.recipe.hyperology.HyperologyCollision;
 
 import gregtech.api.enums.Materials;
 import gregtech.api.interfaces.metatileentity.IMetaTileEntity;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
+import gregtech.api.recipe.RecipeMap;
 import gregtech.api.util.VoidProtectionHelper;
 import gtnhlanth.common.beamline.BeamInformation;
 import gtnhlanth.common.beamline.BeamLinePacket;
@@ -21,6 +27,10 @@ public final class OTEParticleCollider extends OTEStarSatellite<OTEParticleColli
 
     private HyperologyCollision selected = PLASMA, batch;
     private int elapsed, remainingFluid, status;
+    private UUID batchTeam;
+    // -1 is manual. A blocked plasma delivery holds the last step until all fluid has left.
+    private int cycleStep = -1;
+    private boolean cycleBatch;
 
     // ===================== Constructors =====================
     public OTEParticleCollider(int id, String name, String local) {
@@ -36,6 +46,11 @@ public final class OTEParticleCollider extends OTEStarSatellite<OTEParticleColli
         return new OTEParticleCollider(this);
     }
 
+    @Override
+    public RecipeMap<?> getRecipeMap() {
+        return RecipesHyperologyStar.map(part);
+    }
+
     // ===================== NBT =====================
     @Override
     public void saveNBTData(NBTTagCompound tag) {
@@ -44,6 +59,15 @@ public final class OTEParticleCollider extends OTEStarSatellite<OTEParticleColli
         tag.setString("collisionBatch", batch == null ? "" : batch.name());
         tag.setInteger("collisionTicks", elapsed);
         tag.setInteger("collisionFluid", remainingFluid);
+        tag.setInteger("collisionCycle", cycleStep + 1);
+        tag.setBoolean("collisionCycleBatch", cycleBatch);
+        if (batchTeam != null) {
+            tag.setLong("collisionTeamM", batchTeam.getMostSignificantBits());
+            tag.setLong("collisionTeamL", batchTeam.getLeastSignificantBits());
+        } else {
+            tag.removeTag("collisionTeamM");
+            tag.removeTag("collisionTeamL");
+        }
     }
 
     @Override
@@ -52,20 +76,35 @@ public final class OTEParticleCollider extends OTEStarSatellite<OTEParticleColli
         selected = saved(tag.getString("collisionRecipe"));
         if (selected == null) selected = PLASMA;
         batch = saved(tag.getString("collisionBatch"));
+        batchTeam = null;
+        if (batch != null && batch.rp > 0) {
+            if (tag.hasKey("collisionTeamM") && tag.hasKey("collisionTeamL"))
+                batchTeam = new UUID(tag.getLong("collisionTeamM"), tag.getLong("collisionTeamL"));
+            else batch = null;
+        }
+        int step = tag.getInteger("collisionCycle");
+        cycleStep = step > 0 && step <= LOG_EXPERIMENTS + 1 ? step - 1 : -1;
+        cycleBatch = cycleStep >= 0 && batch == nextRecipe() && tag.getBoolean("collisionCycleBatch");
         elapsed = batch == null ? 0 : Math.min(TICKS, Math.max(0, tag.getInteger("collisionTicks")));
         remainingFluid = batch == PLASMA ? Math.min(PLASMA.amount, Math.max(0, tag.getInteger("collisionFluid"))) : 0;
     }
 
     // ===================== GUI =====================
+    private HyperologyCollision nextRecipe() {
+        return cycleStep < 0 ? selected : cycleStep < LOG_EXPERIMENTS ? RANDOMNESS_UXV : PLASMA;
+    }
+
     @Override
     public int option(int i) {
-        return i == 0 ? selected.ordinal() : 0;
+        return i == 0 ? (cycleStep >= 0 ? ALL.length : selected.ordinal()) : 0;
     }
 
     @Override
     public void configure(int i, int value) {
-        if (i != 0 || value < 0 || value >= ALL.length || selected == ALL[value]) return;
-        selected = ALL[value];
+        if (i != 0 || value < 0 || value > ALL.length || value == option(0)) return;
+        cycleStep = value == ALL.length ? 0 : -1;
+        if (cycleStep < 0) selected = ALL[value];
+        cycleBatch = false;
         if (hub != null) {
             hub.ledger.request(part.channel(), 0);
             hub.markDirty();
@@ -83,16 +122,18 @@ public final class OTEParticleCollider extends OTEStarSatellite<OTEParticleColli
             case 4 -> batch == null ? -1 : batch.ordinal();
             case 5 -> remainingFluid;
             case 6 -> hub == null ? 0 : 1;
+            case 7 -> cycleStep;
             default -> 0;
         };
     }
 
     // ===================== Processing Logic =====================
     private boolean fields(HyperologyCollision mode) {
-        return hub.bs >= BS && hub.bn >= mode.bn;
+        return hub.bs >= mode.bs && hub.bn >= mode.bn;
     }
 
     private boolean outputsFree(HyperologyCollision mode) {
+        if (mode.rp > 0) return true;
         if (mode == PLASMA) return !mOutputHatches.isEmpty() && new VoidProtectionHelper().setMachine(this)
             .setFluidOutputs(new FluidStack[] { Materials.QuarkGluonPlasma.getFluid(mode.amount) })
             .setMaxParallel(1)
@@ -113,6 +154,11 @@ public final class OTEParticleCollider extends OTEStarSatellite<OTEParticleColli
     }
 
     private boolean deliver() {
+        if (batch.rp > 0) {
+            RPData.get(getBaseMetaTileEntity().getWorld())
+                .credit(batchTeam, batch.rp * ProbabilityInterference.EIGHTHS);
+            return true;
+        }
         if (batch == PLASMA) {
             if (remainingFluid > 0) {
                 var fluid = Materials.QuarkGluonPlasma.getFluid(remainingFluid);
@@ -148,10 +194,14 @@ public final class OTEParticleCollider extends OTEStarSatellite<OTEParticleColli
                 status = 2;
                 return;
             }
+            if (cycleBatch) cycleStep = (cycleStep + 1) % (LOG_EXPERIMENTS + 1);
+            cycleBatch = false;
             batch = null;
+            batchTeam = null;
             elapsed = mMaxProgresstime = mProgresstime = 0;
         }
-        if (!fields(selected)) {
+        HyperologyCollision next = nextRecipe();
+        if (!fields(next)) {
             status = 1;
             return;
         }
@@ -160,24 +210,23 @@ public final class OTEParticleCollider extends OTEStarSatellite<OTEParticleColli
             return;
         }
         for (var input : beamInputs) {
-            if (!input.isValid() || input.dataPacket == null || !selected.accepts(input.dataPacket.getContent())) {
+            if (!input.isValid() || input.dataPacket == null || !next.accepts(input.dataPacket.getContent())) {
                 status = 4;
                 return;
             }
         }
-        if (ledger.target(account) == 0) {
-            if (!outputsFree(selected)) {
-                status = 2;
-                return;
-            }
-            ledger.request(account, selected.eu);
-        }
-        if (!ledger.ready(account)) {
-            status = 3;
+        UUID team = next.rp > 0 ? RPData.team(getBaseMetaTileEntity()) : null;
+        if (next.rp > 0 && team == null) {
+            status = 6;
             return;
         }
-        if (!outputsFree(selected)) {
+        if (!outputsFree(next)) {
             status = 2;
+            return;
+        }
+        ledger.request(account, next.eu);
+        if (!ledger.ready(account)) {
+            status = 3;
             return;
         }
         // Native beam inputs are pulses. Consume both whole packets only on the server's commit tick.
@@ -186,7 +235,9 @@ public final class OTEParticleCollider extends OTEStarSatellite<OTEParticleColli
             input.markDirty();
         }
         ledger.commit(account);
-        batch = selected;
+        batch = next;
+        batchTeam = team;
+        cycleBatch = cycleStep >= 0;
         remainingFluid = batch == PLASMA ? batch.amount : 0;
         mMaxProgresstime = TICKS;
         mEfficiency = 10000;

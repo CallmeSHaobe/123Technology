@@ -687,6 +687,8 @@ oth.hint.any_energy_hatch=任意能源仓
 oth.hint.any_muffler_hatch=任意消声仓
 oth.hint.any_dynamo_hatch=任意动力仓
 oth.hint.front_bottom=正面底部
+oth.hint.bottom_center=底层正面中央
+oth.hint.dual_input=支持流体的合成输入仓可兼作原料输入总线与输入仓.
 oth.hint.heat_proof_casing=耐热机械方块
 oth.hint.heating_coils=加热盘管(包括高级盘管)
 oth.hint.two_middle_layers=中间两层
@@ -2937,11 +2939,8 @@ tile.divineAntimonyCrownCasing.name=上帝锑冠机械方块
 #SmallHyperologyReactor
 ote.hyperology.name=小型超理学反应器 %s
 ote.hyperology.type=微型超理学反应装置
-ote.hyperology.principle=利用硫, 硼与高速电子流产生锑场.
-ote.hyperology.fuel=每次发功最多消耗硫粉和硼粉各 %s 个.
-ote.hyperology.formula=锑场持续秒数 = 等级 × 硫粉数 × 0.8 × 硼粉数 × 2
+ote.hyperology.formula=锑场持续时间 (s) = 1.6 × 等级 × 硫粉数 × 硼粉数
 ote.hyperology.max=最高锑场强度: %s Bs
-ote.hyperology.voltage=最大输入电压: %,d EU/t (%s)
 ote.hyperology.joke.1=锑和锑真的能发生反应吗?
 ote.hyperology.joke.2=魔键解决了一切问题.
 ote.hyperology.joke.3=根据超理学基本原理, 这是合理的.
@@ -2949,102 +2948,105 @@ ote.hyperology.joke.4=严格遵守文字守恒定律.
 ote.hyperology.joke.5=炼金术的尽头是英语课.
 ote.hyperology.joke.6=你已经达到了赵明毅的水平.
 ote.hyperology.minimum=最低等级: %s (%s)
-ote.hyperology.required=所需锑场强度: %s Bs
+ote.hyperology.required=所需锑场: %s Bs
 ote.hyperology.power=额定功率: %,d EU/t
 ote.hyperology.duration=反应时间: %s s
-ote.hyperology.ignition=发功至少需要硫粉和硼粉各 1 个.
-ote.hyperology.field=当前锑场强度: %s Bs
-ote.hyperology.status.IDLE=待机中
+ote.hyperology.ignition=点火下限: 硫粉 ×1 + 硼粉 ×1
+ote.hyperology.field=当前锑场: %s Bs
+ote.hyperology.status.IDLE=待机
 ote.hyperology.status.RUNNING=发功中
-ote.hyperology.remaining=剩余锑场时间: %s s
+ote.hyperology.remaining=锑场剩余: %s s
 ote.hyperology.external.on=S+B: 开
 ote.hyperology.external.off=S+B: 关
-ote.hyperology.external.title=硫粉和硼粉自动输入
-ote.hyperology.external.help=关闭后只允许手动补粉, 不影响其他原料.
-ote.hyperology.slot.sulfur=锁定: 仅限硫粉
-ote.hyperology.slot.boron=锁定: 仅限硼粉
+ote.hyperology.external.title=硫粉与硼粉自动输入
+ote.hyperology.slot.sulfur=仅限硫粉
+ote.hyperology.slot.boron=仅限硼粉
 otht.recipe.hyperology=超理学反应
 
 #LHR
 ote.tn.lhr=大型超理学反应器
 ote.tm.lhr.0=§6大锑的初级造物 - 大型超理学反应器
 ote.tm.lhr.1=§o§h壹 千 Bs 锑 场 转 动.
-ote.tm.lhr.2=主机左侧输入总线输入硫, 右侧为硼.
 ote.tm.lhr.3=§f这是§q超理学§f的入门机器, 连一个锑星三岁小孩(智力约为180.)都会制造的大玩具, 然而对于碲球人来说还是太超纲了.
-ote.tm.lhr.4=§f可以用来进行多快好省的超理学反应. 同时支持更高的锑场强度.
 ote.tm.lhr.5=§f锑场持续秒数 = 最高能源仓等级 × log10(硫粉量)^1.1 × log10(硼粉量)^1.5
-ote.tm.lhr.6=§f点击 Sb 设置 1-1000 Bs. 空载耗电为强度² EU/t, 加工时无损超频.
-ote.tm.lhr.7=收到无线锑场时关闭本地锑场, 不耗燃料和维持电力. 加工照常耗电.
-ote.cm.lhr.0=主机位于底层正面中央. 其余钚锑合金机械方块可换仓, 另需原料输入总线.
-ote.cm.lhr.1=紧邻主机左侧, 任意输入总线, 仅取硫粉.
-ote.cm.lhr.2=紧邻主机右侧, 任意输入总线, 仅取硼粉.
-ote.cm.lhr.3=可选, 手动替换普通钚锑合金机械方块. 无线锑场消失后恢复本地点火.
+ote.cm.lhr.0=1 - 能源仓, 输入输出总线, 输入输出仓: 替换钚锑合金机械方块
+ote.cm.lhr.1=紧邻主机左侧, 仅取硫粉
+ote.cm.lhr.2=紧邻主机右侧, 仅取硼粉
+ote.cm.lhr.3=可选, 手动替换钚锑合金机械方块
+ote.cm.lhr.quip=未满三周岁的锑星儿童, 须在家长陪同下搭建.
+ote.cm.lhr.power=钚锑合金机械方块, 至少 1 个 IV 或以上, 支持多安和激光
+ote.cm.lhr.feed=原料专用, 替换钚锑合金机械方块
 ote.gui.lhr.wireless=无线锑场: %s Bs
-ote.gui.lhr.standby=本地点火和续燃已暂停
+ote.gui.lhr.standby=本地点火暂停
 ote.gui.lhr.title=锑场设置
 ote.gui.lhr.strength=强度 (1-1000 Bs)
 ote.gui.lhr.sulfur=每次硫粉上限
 ote.gui.lhr.boron=每次硼粉上限
 ote.gui.lhr.power=空载维持功率: %s EU/t
-ote.gui.lhr.estimate=满额点火时长: %s 秒
-ote.gui.lhr.remaining=锑场剩余时间: %s 秒
+ote.gui.lhr.estimate=满额持续时间: %s 秒
+ote.gui.lhr.remaining=锑场剩余: %s 秒
 otht.recipe.large_hyperology=大型超理学反应器
-GT5U.gui.text.recipe_result.lhr_field=锑场强度不足, 请提高当前供场机器的强度.
+GT5U.gui.text.recipe_result.lhr_field=锑场强度不足
 
 #XLAFG
 ote.tn.xlafg=特大锑场发生器
 ote.tm.xlafg.0=大锑的中级造物 - 特大锑场发生器
 ote.tm.xlafg.1=已获得锑星最高奖-"膨化流"奖.
 ote.tm.xlafg.2=所以这是超理学的进阶机器了, 恐怕你已经达到了200+5i的IQ.
-ote.tm.xlafg.3=用于高强度生产锑场和铌场(或者说反锑场).
-ote.tm.xlafg.4=发功强度: [-114514, 114514]Bs, 其中-1Bs = 1Bn(铌场的强度单位).
-ote.tm.xlafg.5=支持通过特殊仓室为其他超理学机器无线提供锑场和铌场.
-ote.tm.xlafg.6=点击炫彩的 %1$sSb %2$s设置锑场强度(Bs). 维持耗电为强度之绝对值^1.2 * 51 + 51000 EU/t.
-ote.tm.xlafg.7=只支持输入熔融硼和硫等离子体创建锑场. 消耗量为强度之绝对值 * 5.1L的流体. 其中熔融硼占95%, 硫等离子体占5%.
-ote.tm.xlafg.8=点火根据设置的强度消耗掉硼和硫, 一次消耗强度之绝对值 * 510000的EU.
-ote.tm.xlafg.9=点火时额外消耗强度之绝对值 * 0.051L的激发态锑.
-ote.tm.xlafg.10=内置640亿EU的储能空间用于点火. 点火成功后仅需持续供电即可无限维持锑场.
-ote.tm.xlafg.11=断电将导致锑场瞬间坍缩, 需要重新点火.
-ote.tm.xlafg.12=设为 0 停止发功, 改变强度需重新点火. 每种流体分别向上取整至整升.
+ote.tm.xlafg.4=场强范围 -114514 至 114514 Bs, 1 Bn = -1 Bs
+ote.tm.xlafg.formula=维持功率 = ceil(51 × |场强|^1.2 + 51000) EU/t
 ote.cm.xlafg.0=What hell is going on? Can some one tell me plz.
-ote.cm.xlafg.1=可选, 手动替换任意钆铍机械方块.
-ote.cm.xlafg.2=在钆铍机械方块处至少安装一个能源仓和一个流体输入仓. 支持多安和激光供电.
+ote.cm.xlafg.1=可选, 手动替换钆铍机械方块
+ote.cm.xlafg.2=1 - 能源仓, 输入仓: 替换钆铍机械方块, 支持TecTech能源仓
+ote.cm.xlafg.quip=阁下智力中剩余的5i, 此时便可派上用场了.
+ote.cm.xlafg.power=钆铍机械方块, 支持多安和激光
 ote.gui.xlafg.title=特大锑场发功设置
 ote.gui.xlafg.target=目标强度 (Bs)
 ote.gui.xlafg.antimony=当前锑场: %s Bs
 ote.gui.xlafg.niobium=当前铌场: %s Bn
-ote.gui.xlafg.stored=点火储能: %s EU
+ote.gui.xlafg.stored=点火缓存: %s EU
 ote.gui.xlafg.ignite=点火耗电: %s EU
 ote.gui.xlafg.power=维持功率: %s EU/t
 ote.gui.xlafg.boron=熔融硼: %s L
 ote.gui.xlafg.sulfur=硫等离子体: %s L
 ote.gui.xlafg.excited=激发态锑: %s L
-ote.gui.xlafg.warning=改强度需重新点火, 设为 0 停机.
+ote.gui.xlafg.warning=改场强需重新点火, 0 关闭
 ote.gui.xlafg.apply=确认发功
-GT5U.gui.text.recipe_result.xlafg_off=点击 Sb 设置非零场强.
-GT5U.gui.text.recipe_result.xlafg_charging=正在为点火充电, 点击 Sb 查看进度.
-GT5U.gui.text.recipe_result.xlafg_fuel=点火流体不足, 点击 Sb 查看用量.
+GT5U.gui.text.recipe_result.xlafg_off=未设置场强
+GT5U.gui.text.recipe_result.xlafg_charging=正在缓存点火电量
+GT5U.gui.text.recipe_result.xlafg_fuel=点火流体不足
 
 #HGM
 ote.tn.hgm=超理学上帝机
 ote.tm.hgm.0=大锑的最终造物 - 超理学上帝机
 ote.tm.hgm.1=上帝用了七天创造世界, 而你只需要提供足够的电.
-ote.tm.hgm.2=点击 Sb 启动中枢. 每 2 秒巡检一次, 点击圆环查看岛位和预充进度.
-ote.tm.hgm.3=整批预充后扣料. 断场或失联暂停, 恢复后继续.
-ote.tm.hgm.4=使用上帝锑冠机械方块搭建整座上帝机的金色包边.
-ote.tm.hgm.upper=并行上限 UIV %s / UMV %s / UXV %s
-ote.tm.hgm.single=固定单并行.
-ote.cm.hgm.0=中枢位于下殿正面, 下方留 19 格, 上方留 100 格. 主控上方可接能源仓, 支持多安和激光. 内部点火前用铁锅端子接收八塔供场.
-ote.cm.hgm.1=每岛限一台, 同种限一台. 用副机替换任一金框上凸起的中子素稳定机壳, 正面朝岛外. 仅正面四排钆铍机壳可换仓.
+ote.tm.hgm.motto=Gott ist tot.
+ote.tm.hgm.intro.1=凭借着高达 200+5i 的智力及对超理学孜孜不倦的研究, 你终于得以窥见锑星工业文明的一角.
+ote.tm.hgm.intro.2=在此, 我们十分荣幸地向诸位碲球人介绍这台超理学的集大成之作.
+ote.tm.hgm.intro.3=细心的老登或许已经发现了, 这依旧是一台九合一.
+ote.tm.hgm.intro.4=较之以往, 仅主机的数量便增加了八个之多.
+ote.tm.hgm.formula=单批耗电 (EU) = 单份功率 (EU/t) × 基础耗时 (tick) × 并行数
+ote.tm.hgm.parallel=并行上限: %1$s 起, 配方每升一档 × 4, 最高 %2$s
+ote.cm.hgm.0=1 - 能源仓, 无线锑场铁锅端子: 替换主机上方四排钆铍机械方块
+ote.cm.hgm.1=副机替换浮岛任一金框中央凸起的中子素稳定机壳, 正面朝外.
+ote.cm.hgm.quip=惟上帝机之照明, 尚需萤石374块.
+ote.cm.hgm.temple=倒悬神殿及八座浮岛
+ote.cm.hgm.center=下殿正面中央, 下留 19 格, 上留 100 格
+ote.cm.hgm.power=主机上方四排钆铍机械方块, 支持多安和激光
+ote.cm.hgm.manual=可选, 手动替换正面四排钆铍机械方块
+ote.cm.hgm.towers=超理学副机
+ote.cm.hgm.limit=八岛齐备, 每岛限一台, 同类限一台. 空位保留中子素稳定机壳.
+ote.cm.hgm.dock=浮岛金框中央凸起处, 正面朝岛外
+ote.cm.hgm.rows=正面四排钆铍机械方块
+ote.cm.hgm.mixed=合计 1-68 个, 正面四排钆铍机械方块, 可混装
+ote.cm.hgm.hint=1 - %1$s: 替换正面四排钆铍机械方块
 ote.gui.hgm.ignition.on=Sb 点火: §a已开启
 ote.gui.hgm.ignition.off=Sb 点火: §c已关闭
-ote.gui.hgm.ignition.core=中枢开关控制整机. 只开中枢可接收八塔供场.
-ote.gui.hgm.ignition.emitter=关闭发功模块后, 中枢可重新接收八塔供场.
-ote.gui.hgm.ignition.both=中枢与发功模块的 Sb 同时开启才可点燃内部双场.
-ote.gui.hgm.ignition.restart=关闭任一开关会熄灭内部场. 再次点火需重新耗电耗料.
-ote.gui.hgm.effects.on=神殿特效: §a已开启
-ote.gui.hgm.effects.off=神殿特效: §c已关闭
-ote.gui.hgm.effects.hint=按实际场强显示锑场, 铌场和外环光圈. 不影响生产.
+ote.gui.hgm.ignition.core=外场仅开中枢 Sb, 内场需两个 Sb 同时开启.
+ote.gui.hgm.ignition.emitter=内场需同时开启中枢 Sb.
+ote.gui.hgm.ignition.restart=关闭任一 Sb 即熄灭双场.
+ote.gui.hgm.effects.on=神殿特效: §a开
+ote.gui.hgm.effects.off=神殿特效: §c关
 ote.gui.hgm.linked=已连接
 ote.gui.hgm.idle=未接入
 ote.gui.hgm.absent=空位
@@ -3061,84 +3063,98 @@ ote.gui.hgm.side.0=前
 ote.gui.hgm.side.1=右
 ote.gui.hgm.side.2=后
 ote.gui.hgm.side.3=左
-ote.gui.hgm.charge=各模块预充
+ote.gui.hgm.charge=能量缓存
 ote.gui.hgm.set=设置
-ote.gui.hgm.fuels=硼 %s L / 硫等 %s L / 激发态锑 %s L
+ote.gui.hgm.fuels=硼 %s L / 硫等离子体 %s L / 激发态锑 %s L
 ote.gui.hgm.offline=中枢离线
 ote.gui.hgm.online=中枢已连接
-ote.gui.hgm.paid=已预充 %s / %s EU
-ote.gui.hgm.run=本批 %s 并行, 进度 %s / %s tick
-ote.gui.hgm.cycle=左键选择下一项, 右键返回上一项.
+ote.gui.hgm.paid=能量缓存: %s / %s EU
+ote.gui.hgm.run=并行: %s   进度: %s / %s tick
+ote.gui.hgm.cycle=左键下一项, 右键上一项
 ote.gui.hgm.parallel=并行上限
-ote.gui.hgm.buffer=中枢不可观测态棍木 %s / %s L
-ote.gui.hgm.mode.0=聚合 - 输出到流体仓
-ote.gui.hgm.mode.1=观测 - 从流体仓取料
-ote.gui.hgm.mode.2=自动 - 中枢缓冲
-ote.gui.hgm.cancel=取消预充并退回电量
+ote.gui.hgm.buffer=棍木缓存: %s / %s L
+ote.gui.hgm.mode.0=聚合 - 流体输出仓
+ote.gui.hgm.mode.1=观测 - 流体输入仓
+ote.gui.hgm.mode.2=自动 - 中枢缓存
+ote.gui.hgm.cancel=释放能量缓存
 otht.nei.hgm.field=最低场强 %s Bs / %s Bn
 otht.nei.hgm.bs=锑场需求: %s Bs
 otht.nei.hgm.bn=铌场需求: %s Bn
+otht.nei.hgm.rp=RP 消耗: %s
 
 #HASP
 ote.tn.hasp=原子拆分模块
-ote.tm.hasp.0=原子拆分 - UHV
-ote.tm.hasp.1=每份单质粉或 1000 L 单质流体拆成质子, 中子和电子. 至少需要 5100 Bs.
-ote.tm.hasp.2=每种粒子最多存放 5.1 × 10^16 份. 束流倒灌模块可将库存转为束流.
-ote.tm.hasp.3=并行上限 %s
-ote.cm.hasp.0=1 号 - 原子拆分. 接输入总线或流体输入仓, 可混装.
+ote.tm.hasp.0=大锑的终极粉碎机 - 原子拆分模块
+ote.tm.hasp.intro.1=长久以来, 即便是性能最为优异的工业粉碎机, 对于已经粉碎了的粉末也只能望洋兴叹.
+ote.tm.hasp.intro.2=这一困扰了无数碲球人的技术难题, 终于在今天得到了解决.
+ote.tm.hasp.formula=每份产出 (质子, 中子, 电子) = (Z, A - Z, Z) × 10^6
+ote.cm.hasp.0=输入总线或输入仓
+ote.cm.hasp.quip=凡经本机粉碎之物, 概不负责恢复原状.
+ote.cm.hasp.error=缺少输入总线或输入仓
 otht.recipe.hasp=原子拆分模块
 
 #HACO
 ote.tn.haco=原子构造模块
-ote.tm.haco.0=原子构造 - UHV
-ote.tm.haco.1=点击目标选择元素或调整粒子. 每次调整转换 100 万对质子和电子或 100 万个中子.
-ote.tm.haco.2=提高场强可构造更多元素. 粒子用完后等待拆分模块补充.
-ote.tm.haco.3=并行上限 UHV %s / UEV %s
-ote.cm.haco.0=2 号 - 原子构造. 接输出总线或流体输出仓, 可混装.
-ote.gui.haco.jump=按住 Shift 点击可前后跳转 10 项.
+ote.tm.haco.0=大锑的分子重组仪 - 原子构造模块
+ote.tm.haco.intro.1=这项伟大的技术使得点石成金这一古老的愿望得以实现.
+ote.tm.haco.intro.2=当然, 对于锑星人而言, 点锡成锑显然具有更为重要的现实意义.
+ote.cm.haco.0=输出总线或输出仓
+ote.cm.haco.quip=前机概不负责之事, 悉由本机负责.
+ote.cm.haco.error=缺少输出总线或输出仓
+ote.gui.haco.jump=Shift + 点击: 跳转 10 项
 otht.recipe.haco=原子构造模块
 
 #HFHR
 ote.tn.hfhr=最终超理学反应模块
-ote.tm.hfhr.0=最终超理学反应 - UIV
-ote.tm.hfhr.1=兼容大型超理学反应器配方. 独立路线从 510000 Bs 起步.
-ote.tm.hfhr.2=只生产超导基材, 纺线请找珍妮.
-ote.cm.hfhr.0=3 号 - 最终反应. 接输入输出总线和流体输入输出仓.
+ote.tm.hfhr.0=超理学之集大成者 - 最终超理学反应模块
+ote.tm.hfhr.intro.1=从无尽, 海珀珍到各类超导基材, 乃至于时空本身, 皆可通过超理学的手段加以制造.
+ote.tm.hfhr.intro.2=尤为难能可贵的是, 其依旧保留了生产鸡蛋的优良传统.
+ote.cm.hfhr.0=输入输出总线, 输入输出仓
+ote.cm.hfhr.quip=单就鸡蛋一项而言, 母鸡仍具有相当的价格优势.
 otht.recipe.hfhr=最终超理学反应模块
 
 #HSCF
 ote.tn.hscf=超临界锑场发功模块
-ote.tm.hscf.0=超临界锑场发功 - UIV
-ote.tm.hscf.1=两端 Sb 同时开启后, 锑场和铌场分别点火. 单极场强 S ≤ 51000000, 点火消耗 S × 510000 EU.
-ote.tm.hscf.2=维持耗电 = ceil(S^1.2 × 5.1 + 51000) EU/t. 单个发功器最多外发 114514 Bs 或 Bn.
-ote.cm.hscf.0=4 号 - 超临界发功. 接流体输入仓. 可装无线发功器, 螺丝刀切换极性.
+ote.tm.hscf.0=大锑的又一伟大造物 - 超临界锑场发功模块
+ote.tm.hscf.motto=伍 仟 壹 佰 万 Bs 锑 场 转 动.
+ote.tm.hscf.intro.1=继荣获锑星最高奖 "膨化流" 奖后, 锑星的超理学家们并未就此止步.
+ote.tm.hscf.intro.2=如今, 我们已能在正向发功的同时反向发功. 这无疑是超理学发展史上浓墨重彩的一笔.
+ote.tm.hscf.formula=单极维持功率 = ceil(5.1 × 场强^1.2 + 51000) EU/t
+ote.cm.hscf.0=输入仓, 可选无线锑场发功器
+ote.cm.hscf.quip=反向发功所耗电费, 亦须正向缴纳.
 
 #HPOL
 ote.tn.hpol=棍木聚合模块
 item.logPrecursor.name=棍木聚合前驱体
-ote.tm.hpol.0=棍木聚合 - UXV
-ote.tm.hpol.1=需要 51,000,000 Bn. 每批聚合 9,216 L 不可观测态棍木, 16 A UXV, 10 秒.
-ote.tm.hpol.2=自动模式送入中枢缓冲. 缓冲已满时等待观测模块取料.
-ote.tm.hpol.3=每批需 64 锭电黄金, 73,728 L 空无和 1,000 L 简并夸克胶子等离子体.
-ote.cm.hpol.0=5 号 - 棍木聚合. 接输入总线和流体输入输出仓.
+ote.tm.hpol.0=老登们的最终幻想 - 棍木聚合模块
+ote.tm.hpol.intro.1=经过一系列极其复杂且难以解释的超理学反应, 我们终于实现了棍木的工业化生产.
+ote.tm.hpol.intro.2=遗憾的是, 迄今为止尚无一人亲眼目睹过本机所生产的棍木.
+ote.cm.hpol.0=输入总线, 输入输出仓
+ote.cm.hpol.quip=本年度棍木产量, 俟观测后另行公布.
 otht.recipe.hpol=棍木聚合模块
 
 #HLOG
 ote.tn.hlog=棍木强制观测模块
-ote.tm.hlog.0=棍木强制观测 - UXV
-ote.tm.hlog.1=需要 51,000,000 Bs. 每批观测 9,216 L 不可观测态棍木, 64 A UXV, 5 秒.
-ote.tm.hlog.2=每批从输入仓取 2,304 L 时空和 1,152 L 永恒, 产出 9,216 L 可观测态棍木.
-ote.tm.hlog.3=两塔都切到自动模式, 即可通过中枢缓冲连续生产.
-ote.cm.hlog.0=6 号 - 强制观测. 接流体输入仓和输出仓.
+ote.tm.hlog.0=老登们的又一造物 - 棍木强制观测模块
+ote.tm.hlog.motto=Esse est percipi.
+ote.tm.hlog.intro.1=为了充分肯定上一道工序所取得的丰硕成果, 老登们不惜斥巨资建造了这台机器.
+ote.tm.hlog.intro.2=至此, 我们终于可以一睹棍木的真容了.
+ote.tm.hlog.rp=单批消耗: %s RP
+ote.cm.hlog.0=输入仓, 输出仓
+ote.cm.hlog.quip=经查, 确有其木.
+ote.gui.hlog.rp=队伍 RP: %s   单批消耗: %s
 otht.recipe.hlog=棍木强制观测模块
 
 #HBBM
 ote.tn.hbbm=超理学束流倒灌模块
-ote.tm.hbbm.0=束流倒灌 - UHV
-ote.tm.hbbm.1=大锑说, 要有光. 然后他把电子塞进了加速器.
-ote.tm.hbbm.2=点击粒子切换关, 质子, 中子或电子. 每路每秒最多发一包, 按粒子数等量扣库存.
-ote.tm.hbbm.3=悬停粒子查看状态和最低场强. 中子上限 15 MeV. 输出仓有包时等待.
-ote.cm.hbbm.0=7 号 - 束流倒灌. 接 1-8 个普通束流输出仓, 从上到下按结构扫描顺序编号.
+ote.tm.hbbm.0=超理学的衍生造物 - 超理学束流倒灌模块
+ote.tm.hbbm.intro.1=原子拆分技术的普及, 使得质子, 中子及电子一度成为了极为廉价的工业副产品.
+ote.tm.hbbm.intro.2=如何将这些过剩的粒子加以利用, 便成了一个值得研究的课题.
+ote.cm.hbbm.0=普通束流输出仓 (1-8 个)
+ote.cm.hbbm.quip=关于粒子过剩一事, 现已移交下游单位处理.
+ote.cm.hbbm.output=普通束流输出仓
+ote.cm.hbbm.order=1-8 个, 正面四排钆铍机械方块, 手装, 自上而下编号
+ote.cm.hbbm.error=需要 1-8 个普通束流输出仓
 ote.gui.hbbm.rate=通量/秒
 ote.gui.hbbm.focus=聚焦度
 ote.gui.hbbm.reserve=保留库存 (十亿粒子)
@@ -3147,39 +3163,69 @@ ote.gui.hbbm.state.1=未安装输出仓
 ote.gui.hbbm.state.2=已关闭
 ote.gui.hbbm.state.3=超出粒子参数上限
 ote.gui.hbbm.state.4=锑场不足
-ote.gui.hbbm.state.5=等待输出仓送出束流
+ote.gui.hbbm.state.5=输出仓忙
 ote.gui.hbbm.state.6=可用粒子不足
-ote.gui.hbbm.state.7=正在预充
+ote.gui.hbbm.state.7=正在缓存电量
 ote.gui.hbbm.state.8=供束中
 
 #HPCM
 ote.tn.hpcm=超理学粒子对撞模块
-ote.tm.hpcm.0=粒子对撞 - UMV
-ote.tm.hpcm.1=两路高能质子束相向对撞. 在面板选择产物, 每批消耗两整包, 每路聚焦度须为 100.
-ote.tm.hpcm.2=简并夸克胶子等离子体走流体输出仓. 粒子按面板顺序送往普通束流输出仓.
-ote.tm.hpcm.3=开工时只扣束流和预充电量. 切换选项只影响下一批.
-ote.cm.hpcm.0=8 号 - 粒子对撞. 接 2 个普通束流输入仓, 另接流体输出仓或 1-2 个普通束流输出仓. 双产物需要两路.
-ote.gui.hpcm.input=每路 p+ >= %s GeV, >= %s/包, 聚焦 100
+ote.tm.hpcm.0=大锑的高能物理实验室 - 超理学粒子对撞模块
+ote.tm.hpcm.intro.1=在遥远的过去, 碲球人曾耗费巨资建造了一台庞大的粒子对撞机, 以期探寻上帝粒子的踪迹.
+ote.tm.hpcm.intro.2=而如今, 同样的技术却为棍木加工业的发展作出了不可磨灭的贡献.
+ote.cm.hpcm.0=普通束流输入仓 ×2, 另接输出仓或 1-2 个普通束流输出仓
+ote.cm.hpcm.quip=锑星林业部直属高能物理研究所.
+ote.cm.hpcm.input=普通束流输入仓
+ote.cm.hpcm.pair=2 个, 手动替换正面四排钆铍机械方块
+ote.cm.hpcm.output=0-2 个, 手动替换正面四排钆铍机械方块
+ote.cm.hpcm.products=流体或束流输出仓至少 1 个, 双产物需 2 个束流输出仓.
+ote.cm.hpcm.error=需要 2 个普通束流输入仓, 另需流体输出仓或 1-2 个普通束流输出仓.
+ote.gui.hpcm.input=每路 ≥ %s GeV, 质子 ≥ %s, 聚焦度 100
 ote.gui.hpcm.plasma=简并夸克胶子等离子体
-ote.gui.hpcm.pulse=每批消耗两整包, 多余通量不返还.
-ote.gui.hpcm.state.0=等待启动
+ote.gui.hpcm.experiment=随机性实验 (%s) +%s RP
+ote.gui.hpcm.auto=棍木循环 (%s/%s)
+ote.gui.hpcm.next=当前: %s
+ote.gui.hpcm.state.0=待机
 ote.gui.hpcm.state.1=场强不足
-ote.gui.hpcm.state.2=检查输出仓类型, 数量与剩余空间
-ote.gui.hpcm.state.3=正在预充
-ote.gui.hpcm.state.4=等待两路合格质子束
+ote.gui.hpcm.state.2=输出仓不符或已满
+ote.gui.hpcm.state.3=正在缓存电量
+ote.gui.hpcm.state.4=等待两路质子束
 ote.gui.hpcm.state.5=对撞中
+ote.gui.hpcm.state.6=塔主无 GT 队伍
+otht.recipe.hpcm=随机性实验
+otht.nei.hpcm.fields=锑场, 铌场各 %s
+otht.nei.hpcm.trials=聚焦度 100, 二态观测 ×%s
 
 #WirelessAntimonyField
 ote.tn.waft=无线锑场发功器
-ote.tm.waft.0=八塔自动跟随场极性. 在超临界发功模块上用螺丝刀选择极性.
-ote.tm.waft.positive=超临界模块外发锑场 (Bs).
-ote.tm.waft.negative=超临界模块外发铌场 (Bn).
+ote.tm.waft.0=同队同色, 跨维度发送锑场或铌场.
+ote.tm.waft.positive=输出锑场 (Bs)
+ote.tm.waft.negative=输出铌场 (Bn)
 ote.tn.wafr=无线锑场铁锅端子
-ote.tm.wafr.0=超理学机器的接收仓. 锅架好了, 就等对面发功.
-ote.tm.waf.1=同一 GT 队伍的同色仓室跨维度通信, 未喷漆的仓室共用默认频道.
-ote.tm.waf.2=锑场和铌场分别取同频道最强值, 不叠加.
-ote.tm.waf.3=空手右键查看当前场强.
+ote.tm.wafr.0=接收同队同色的锑场与铌场, 各取最大值.
 ote.tm.waf.reading=锑场: %s Bs, 铌场: %s Bn.
+
+#RPH
+ote.tn.rph=概率干涉仓
+ote.tm.rph.0=概率守恒定律的工业化应用.
+ote.tm.rph.1=上帝确实掷骰子, 但并未规定骰子的质地.
+ote.tm.rph.formula=|ΔRP| = 51250 × |ΔP| × 并行数 × N
+ote.tm.rph.weight=净水 N = 1, 2, 4, 8, 16. 鸿蒙之眼 N = 128.
+ote.cm.rph.0=鸿蒙之眼及 1, 2, 3, 5, 6 级净水单元, 每台限一仓.
+ote.cm.rph.1=可选: 概率干涉仓 ×1, 替换通用仓位的机壳
+ote.gui.rph.mode.0=关闭
+ote.gui.rph.mode.1=RP 积攒
+ote.gui.rph.mode.2=RP 爆发
+ote.gui.rph.target=目标
+ote.gui.rph.balance=当前RP粒子: %s (%s RP)
+ote.gui.rph.chance=上次判定: %s → %s
+ote.gui.rph.parallel=实际并行: %s
+ote.gui.rph.team=仅限本仓所属 GT 队伍设置.
+ote.waila.rph.chance=当前配方概率: %s
+ote.waila.rph.estimate=当前配方概率 (预估): %s
+ote.command.rph.usage=/rpgive <RP数量> [在线玩家]
+ote.command.rph.amount=请输入 %s RP 的正整数倍, 单次最多 %s RP.
+ote.command.rph.given=已向 %s 所属队伍发放 %s RP, 当前余额为 %s RP.
 
 ### Quest Lines ###
 # BetterQuesting 任务正文在 quest/DefaultQuests 中维护. 这里只放语言覆盖项.

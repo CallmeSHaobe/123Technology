@@ -3,8 +3,9 @@ package com.newmaa.othtech.common.machine;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.newmaa.othtech.common.blocks.hyperology.BlockCasingsHypero.*;
 import static com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings.hyperologyCasings;
+import static com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyTooltip.casing;
+import static com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyTooltip.signature;
 import static com.newmaa.othtech.utils.OTHChatFormatting.*;
-import static com.newmaa.othtech.utils.OTHLocalization.format;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -472,8 +473,8 @@ public class OTEExtraLargeAntimonyFieldGenerator extends OTHMultiMachineBase<OTE
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { AQUA + text("otht.con") + ":", text("ote.cm.xlafg.0"), text("ote.cm.xlafg.2"),
-            text("ote.tn.waft") + ": " + text("ote.cm.xlafg.1") };
+        return new String[] { AQUA + text("otht.con") + ":", WHITE + text("ote.cm.xlafg.2"),
+            LIGHT_PURPLE + text("ote.cm.xlafg.quip"), GOLD + text("ote.cm.xlafg.0") };
     }
 
     // GT 的仓室 placeBlock 即使拒绝放置也会强制整机复检。普通创造搭建直接复用链尾机壳。
@@ -567,26 +568,34 @@ public class OTEExtraLargeAntimonyFieldGenerator extends OTHMultiMachineBase<OTE
         tt.addMachineType(DARK_PURPLE + BOLD + text("ote.tm.xlafg.0"))
             .addInfo(AQUA + STRIKETHROUGH + text("ote.tm.xlafg.1"))
             .addInfo(RED + text("ote.tm.xlafg.2"))
-            .addInfo(RED + text("ote.tm.xlafg.3"))
             .addInfo(RED + text("ote.tm.xlafg.4"))
-            .addInfo(RED + text("ote.tm.xlafg.5"))
-            .addInfo(YELLOW + format("ote.tm.xlafg.6", RAINBOW, YELLOW))
-            .addInfo(YELLOW + text("ote.tm.xlafg.8"))
-            .addInfo(YELLOW + text("ote.tm.xlafg.7"))
-            .addInfo(YELLOW + text("ote.tm.xlafg.9"))
-            .addInfo(YELLOW + text("ote.tm.xlafg.10"))
-            .addInfo(RED + text("ote.tm.xlafg.11"))
-            .addInfo(YELLOW + text("ote.tm.xlafg.12"))
-            .addTecTechHatchInfo()
+            .addInfo(YELLOW + text("ote.tm.xlafg.formula"))
             .addSeparator()
-            .addInfo(GREEN + "123Technology - " + AQUA + "ExtraLargeAntimonyFieldGenerator")
-            .addController(text("ote.tn.xlafg"))
+            .addInfo(signature("ExtraLargeAntimonyFieldGenerator"))
+            .addStructureInfo(AQUA + text("ote.tn.xlafg"))
             .beginStructureBlock(81, 73, 81, false)
-            .addEnergyHatch(text("oth.hint.any_energy_hatch"), 1)
-            .addInputHatch(text("oth.hint.any_input_hatch"), 1)
+            .addController(RED + text("oth.hint.bottom_center"))
+            .addCasing("256", casing(RODIN_IV), false)
+            .addCasing("128", casing(RODIN_LUV), false)
+            .addCasing("512", casing(RODIN_ZPM), false)
+            .addCasing("8812", casing(PLUTONIUM_ANTIMONY), false)
+            .addCasing("24107", casing(PLUTONIUM_ANTIMONY_PIPE), false)
+            .addCasing("2624", casing(EXCITATION), false)
+            .addCasing("32", casing(CONCENTRATOR), false)
+            .addCasing("312", casing(ELECTRON_GENERATOR), false)
+            .addCasing("1416", casing(COLLIMATOR), false)
+            .addCasing("2000", Casings.IntegralFrameworkZPM.getLocalizedName(), false)
+            .addCasing("512", Casings.ComputerCasing.getLocalizedName(), false)
+            .addCasing("32", new ItemStack(Loaders.componentAssemblylineCasing, 1, 6).getDisplayName(), false)
+            .addCasing("1232", new ItemStack(sBlockCasingsBA0, 1, 9).getDisplayName(), false)
+            .addCasing("64", Casings.TriniumCoilBlock.getLocalizedName(), false)
+            .addCasing("32", Casings.VanadiumRedoxPowerCellZPM.getLocalizedName(), false)
+            .addCasing("6026", new ItemStack(ItemRegistry.bw_glasses[0], 1, 5).getDisplayName(), false)
+            .addCasing("512", Casings.FusionMachineCasingMKII.getLocalizedName(), false)
+            .addCasing("0-16994", casing(GADOLINIUM_BERYLLIUM), false)
+            .addEnergyHatch("1-16995", text("ote.cm.xlafg.power"), 1)
+            .addInputHatch("1-16995", casing(GADOLINIUM_BERYLLIUM), 1)
             .addOtherStructurePart(text("ote.tn.waft"), text("ote.cm.xlafg.1"), 1)
-            .addStructureInfo(text("ote.cm.xlafg.2"))
-            .addStructureInfo(text("ote.cm.xlafg.0"))
             .toolTipFinisher();
         return tt;
     }

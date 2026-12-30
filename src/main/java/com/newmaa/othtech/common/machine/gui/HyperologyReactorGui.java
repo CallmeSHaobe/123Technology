@@ -117,9 +117,7 @@ public final class HyperologyReactorGui extends MTEBasicMachineBaseGui<OTESmallH
             .size(54, 17)
             .overlay(
                 IKey.lang(() -> enabled.getBoolValue() ? "ote.hyperology.external.on" : "ote.hyperology.external.off"))
-            .tooltip(
-                t -> t.addLine(IKey.lang("ote.hyperology.external.title"))
-                    .addLine(IKey.lang("ote.hyperology.external.help")))
+            .tooltip(t -> t.addLine(IKey.lang("ote.hyperology.external.title")))
             .onMousePressed(button -> {
                 if (button != 0) return false;
                 enabled.setBoolValue(!enabled.getBoolValue());
