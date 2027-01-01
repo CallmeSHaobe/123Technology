@@ -76,6 +76,8 @@ dependencies {
     }
     runtimeOnlyNonPublishable(gtnhDev("CropsNH"))
     runtimeOnlyNonPublishable(gtnhDev("BetterBuildersWands"))
+    // GuideNH can register its config before GTNHExtLib loads GTNHLib's fastutil dependency.
+    runtimeOnlyNonPublishable("it.unimi.dsi:fastutil:8.5.18")
     runtimeOnlyNonPublishable(gtnhDev("GuideNH"))
     runtimeOnlyNonPublishable(gtnhDev("AspectRecipeIndex"))
     compileOnly(gtnhDev("AspectRecipeIndex"))
