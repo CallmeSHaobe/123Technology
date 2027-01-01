@@ -292,6 +292,45 @@ val creativeBuildCursorCheck = tasks.register<JavaExec>("creativeBuildCursorChec
     classpath = files(compileCreativeBuildCursorCheck, tasks.named("processResources")) + blackSunNbtClasspath
     mainClass.set("com.newmaa.othtech.common.machine.machineclass.CreativeBuildCursorCheck")
 }
+val compileBureauCheck = tasks.register<JavaCompile>("compileBureauCheck") {
+    source(fileTree("src/regression/bureau") { include("**/*.java") })
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("bureauCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+val bureauCheck = tasks.register<JavaExec>("bureauCheck") {
+    group = "verification"
+    description = "Verify the environmental bureau's structure, pollution accounting, evidence and inspection rewards."
+    classpath = files(compileBureauCheck) + blackSunNbtClasspath + files("src/main/resources")
+    mainClass.set("com.newmaa.othtech.common.machine.bureau.BureauCheck")
+}
+val compileIceShopCheck = tasks.register<JavaCompile>("compileIceShopCheck") {
+    source(fileTree("src/regression/icecream") { include("**/*.java") })
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("iceShopCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+val iceShopCheck = tasks.register<JavaExec>("iceShopCheck") {
+    group = "verification"
+    description = "Verify ice cream orders, faults, upgrades, inspections and controller transfers."
+    classpath = files(compileIceShopCheck) + blackSunNbtClasspath + files("src/main/resources")
+    mainClass.set("com.newmaa.othtech.common.machine.icecream.IceShopCheck")
+}
+val compileMintCheck = tasks.register<JavaCompile>("compileMintCheck") {
+    source(fileTree("src/regression/mint") { include("**/*.java") })
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("mintCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+val mintCheck = tasks.register<JavaExec>("mintCheck") {
+    group = "verification"
+    description = "Verify mint recipes, bank construction and GT gold transactions under bureau inspection."
+    classpath = files(compileMintCheck) + blackSunNbtClasspath + files("src/main/resources")
+    mainClass.set("com.newmaa.othtech.common.machine.mint.MintCheck")
+}
 val compileNuclearBlastCheck = tasks.register<JavaCompile>("compileNuclearBlastCheck") {
     source("src/regression/nuclear/NuclearBlastCheck.java")
     classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
@@ -441,7 +480,8 @@ tasks.named("check") {
     dependsOn(musicCodecCheck, musicApiCheck)
     dependsOn(blackSunCheck, microcosmCheck)
     dependsOn(antimonyFieldGeneratorCheck, wirelessAntimonyFieldCheck, creativeBuildCursorCheck, hyperologyStarCheck)
-    dependsOn(nuclearBlastCheck, warpGeneratorCheck, endOfReincarnationCheck)
+    dependsOn(nuclearBlastCheck, warpGeneratorCheck, endOfReincarnationCheck, bureauCheck)
+    dependsOn(iceShopCheck, mintCheck)
     dependsOn(solarBlockCheck)
     dependsOn(compileSolarRegistryCheck, compileHyperologyRegistryCheck)
     dependsOn(northTransitCheck, dogmaTransitCheck, rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,

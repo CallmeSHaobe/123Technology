@@ -25,6 +25,7 @@ import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.fluids.AntimoniaFluids;
 import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
+import com.newmaa.othtech.common.blocks.fluids.LiquidSmog;
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings;
 import com.newmaa.othtech.common.blocks.misc.BlockMiscCasings;
@@ -44,8 +45,10 @@ import com.newmaa.othtech.common.dimensions.gtoregen.VisualProspectingOreVeinBri
 import com.newmaa.othtech.common.dimensions.ross123b.Ross123bUndergroundFluids;
 import com.newmaa.othtech.common.item.ItemLoader;
 import com.newmaa.othtech.common.machine.MachineLoader;
+import com.newmaa.othtech.common.machine.icecream.IceServiceCover;
 import com.newmaa.othtech.common.machine.machineclass.OTHCreativeBuild;
 import com.newmaa.othtech.common.machine.machineclass.OTHMobHandlerLoader;
+import com.newmaa.othtech.common.machine.mint.MintDieMigration;
 import com.newmaa.othtech.common.materials.MaterialsLoader;
 import com.newmaa.othtech.common.materials.OTHMaterials;
 import com.newmaa.othtech.common.music.registry.MusicLibrary;
@@ -169,6 +172,7 @@ public class OTHTechnology {
         BlockMiscCasings.initialize();
         NailongCasings.initialize();
         SolarMachineBlockLoader.initialize();
+        IceServiceCover.register();
         // Preserve the old numeric ID even for chunks and inventories first read after a later restart.
         LegacyMetaBlocks.register(
             "microcosmControl",
@@ -177,6 +181,7 @@ public class OTHTechnology {
             "microcosm/control/0");
         com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent.init();
         BlackSunFluids.initialize();
+        LiquidSmog.initialize();
         com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.preInit(event);
         com.newmaa.othtech.common.dimensions.corona.CoronaLoader.preInit();
     }
@@ -210,6 +215,7 @@ public class OTHTechnology {
     public void remapLegacyRegistrations(FMLMissingMappingsEvent event) {
         String legacyPrefix = LEGACY_MODID + ":";
         for (FMLMissingMappingsEvent.MissingMapping mapping : event.getAll()) {
+            if (MintDieMigration.missing(mapping)) continue;
             // The crown and its ItemBlock keep damage 0. LegacyMetaBlocks handles the control block at damage 1.
             if ((MODID + ":divineAntimonyCrownCasing").equals(mapping.name)
                 || (LEGACY_MODID + ":divineAntimonyCrownCasing").equals(mapping.name)) {

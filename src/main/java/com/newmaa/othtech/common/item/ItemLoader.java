@@ -12,6 +12,7 @@ import com.newmaa.othtech.common.item.itemArmor.ItemHelmTallHatLaodeng;
 import com.newmaa.othtech.common.item.itemArmor.ItemPoweredElytra;
 import com.newmaa.othtech.common.item.itemFoods.IngotHotDog;
 import com.newmaa.othtech.common.item.itemFoods.ItemBrain;
+import com.newmaa.othtech.common.item.itemFoods.ItemIceDessert;
 import com.newmaa.othtech.common.item.itemFoods.ItemLeekBox;
 import com.newmaa.othtech.common.item.itemFoods.ItemSpoiledRice;
 import com.newmaa.othtech.common.item.itemFoods.ItemTST;
@@ -21,6 +22,7 @@ import com.newmaa.othtech.common.item.itemFoods.ItemZhangww;
 import com.newmaa.othtech.common.item.itemMisc.ItemComputeCenter;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoToken;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoTokenSilver;
+import com.newmaa.othtech.common.item.itemMisc.ItemIceCreamCertificate;
 import com.newmaa.othtech.common.item.itemMisc.ItemMicrocosmDebugCell;
 import com.newmaa.othtech.common.item.itemMisc.ItemNuclearBlastBattery;
 import com.newmaa.othtech.common.item.itemMisc.ItemPortableMusicPlayer;
@@ -38,6 +40,7 @@ import com.newmaa.othtech.common.item.itemWeapons.ItemLonginus;
 import com.newmaa.othtech.common.item.itemWeapons.ItemNukeThrowable;
 import com.newmaa.othtech.common.item.itemWeapons.ItemPositronCannon;
 import com.newmaa.othtech.common.item.itemWeapons.ShikanokoNoko;
+import com.newmaa.othtech.common.machine.mint.MintItems;
 
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -157,6 +160,9 @@ public class ItemLoader {
         OTHItemList.TrueEndOfReincarnation
             .set(registryAndCallback(itemTrueEndOfReincarnation, "TrueEndOfReincarnation"));
         ItemNuclearBlastBattery.init();
+        OTHItemList.IceCreamCertificate.set(registryAndCallback(new ItemIceCreamCertificate(), "othIceCertificate"));
+        OTHItemList.IceDessert.set(registryAndCallback(new ItemIceDessert(), ItemIceDessert.NAME));
+        MintItems.register();
 
         OTHItemList.SuicideDronePig.set(registryAndCallback(suicideDronePig, "suicideDronePig"));
         OTHItemList.SuicideDroneAngelica.set(registryAndCallback(suicideDroneAngelica, "suicideDroneAngelica"));

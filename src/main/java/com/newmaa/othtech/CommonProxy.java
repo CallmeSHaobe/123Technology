@@ -47,6 +47,7 @@ public class CommonProxy {
     public void init(FMLInitializationEvent event) {
         new EntityLoader();
         AyanamiDialogueNetwork.register();
+        com.newmaa.othtech.common.machine.icecream.IceShopFront.register();
         com.newmaa.othtech.network.music.PortablePlayerNetwork.register();
         com.newmaa.othtech.network.music.BroadcastNetwork.register();
         cpw.mods.fml.common.FMLCommonHandler.instance()

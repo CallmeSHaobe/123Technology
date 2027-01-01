@@ -478,6 +478,14 @@ public class MachineLoader {
             OTHItemList.WarpGenerator.get(1),
             AuthorAnimation.getTooltipSupplierNormal(EXTENDED_Z + BOLD + AQUA + "NMC终焉的神秘使 - 0g123451"));
 
+        OTHItemList.EnvironmentalBureau
+            .set(new OTEEnvironmentalBureau(23702, "OTEEnvironmentalBureau", translateToLocal("ote.tn.eb")));
+
+        OTHItemList.IceCreamMachine
+            .set(new OTEIceCreamMachine(23703, "OTEIceCreamMachine", translateToLocal("ote.tn.icm")));
+        OTHItemList.CounterfeitMint
+            .set(new OTECounterfeitMint(23704, "OTECounterfeitMint", translateToLocal("ote.tn.mint")));
+
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.GiantInputHatch.get(1),
             AnimatedTooltipHandler.translatedAnimatedText(

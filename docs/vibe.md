@@ -4,6 +4,8 @@
 
 以 [`_OTEMachinePattern.java`](../src/main/java/com/newmaa/othtech/common/machine/_OTEMachinePattern.java) 为标准骨架。**复制并改名，不注册模板本身，也不把正式机器继承自它。** 将 `OTHMultiMachineBase<T>` 的类型参数、两种构造器、结构定义和方法引用中的模板类统一换成目标类。注册示例看 [`MachineLoader.java`](../src/main/java/com/newmaa/othtech/common/machine/MachineLoader.java)；新增机器选未占用的固定 ID，已有机器不要为了整理命名而改 ID 或内部注册名。
 
+从 23700 开始，机器主机的 GT MetaTileEntity ID 单独顺延。分配新号时核对 GT 注册表，跳过已占用和已预留的机器 ID。核爆电池等独立物品的 Meta 值不占用主机编号。可选依赖缺失时也要保留对应主机的固定编号。
+
 按模板的 `// ===================== 功能块 =====================` 样式组织代码。注释解释单位、限制、为什么如此设计；不要逐句复述实现。新增一整组 GUI、网络或升级逻辑时可以新增同样样式的标题，不把无关方法塞进 `Standard Overrides`。
 
 | 分块 | 放什么 |

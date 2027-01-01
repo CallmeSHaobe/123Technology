@@ -60,6 +60,8 @@ public class LateMixins implements ILateMixinLoader {
         mixins.add("SolarOreBlockMixin");
         mixins.add("SolarEyeStoneMixin");
         mixins.add("BlackSunProductionMixin");
+        mixins.add("BureauMufflerMixin");
+        mixins.add("BureauDirectPollutionMixin");
         mixins.add("SolarIntegratedOreMixin");
         mixins.add("SolarMoteLockMixin");
         if (FMLCommonHandler.instance()

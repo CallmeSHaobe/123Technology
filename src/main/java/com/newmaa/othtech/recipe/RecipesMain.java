@@ -28,10 +28,12 @@ import com.dreammaster.item.NHItemList;
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.ItemAndBlockHandler;
 import com.newmaa.othtech.common.OTHItemList;
+import com.newmaa.othtech.common.blocks.fluids.LiquidSmog;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasingMeta;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
 import com.newmaa.othtech.common.item.ItemLoader;
 import com.newmaa.othtech.common.item.itemMisc.NuclearBlastBatteryTier;
+import com.newmaa.othtech.common.machine.bureau.BureauRecipes;
 import com.newmaa.othtech.common.materials.BWLiquids;
 import com.newmaa.othtech.common.materials.BWMaterials;
 import com.newmaa.othtech.common.materials.OTHMaterials;
@@ -124,6 +126,42 @@ public class RecipesMain implements IRecipePool {
             (int) RECIPE_UIV);
     }
 
+    private static void addEnvironmentalBureauRecipe() {
+        ItemStack printer = RecipeStacks.exact(1, ItemList.Machine_LV_Printer);
+        ItemStack sensor = RecipeStacks.exact(1, ItemList.Sensor_MV);
+        ItemStack pump = RecipeStacks.exact(1, ItemList.Electric_Pump_MV);
+        ItemStack controller = RecipeStacks.exact(1, OTHItemList.EnvironmentalBureau);
+        if (hasNullItem(printer, sensor, pump, controller)) {
+            OTHTechnology.LOG.warn(
+                "Skipping Environmental Bureau: printer={}, sensor={}, pump={}, controller={}",
+                printer,
+                sensor,
+                pump,
+                controller);
+            return;
+        }
+        GTModHandler.addCraftingRecipe(
+            controller,
+            new Object[] { "PBP", "SME", "PIP", 'P', new ItemStack(Items.paper), 'B', new ItemStack(Items.book), 'S',
+                sensor, 'M', printer, 'E', pump, 'I', new ItemStack(Items.dye, 1, 0) });
+    }
+
+    private static void addLiquidSmogCentrifugeRecipe() {
+        ItemStack ash = Materials.Ash.getDust(1);
+        FluidStack liquidAir = Materials.LiquidAir.getFluid(1000);
+        if (!GTUtility.isStackValid(ash) || !GTUtility.isStackValid(liquidAir)) {
+            OTHTechnology.LOG.warn("Skipping liquid smog centrifuging: ash={}, liquid air={}", ash, liquidAir);
+            return;
+        }
+        GTValues.RA.stdBuilder()
+            .fluidInputs(new FluidStack(LiquidSmog.INSTANCE, 1000))
+            .itemOutputs(ash)
+            .fluidOutputs(liquidAir)
+            .duration(10 * SECONDS)
+            .eut(RECIPE_MV)
+            .addTo(centrifugeRecipes, centrifugeNonCellRecipes);
+    }
+
     private static void addNuclearBlastGeneratorRecipe(Mods mod, String blockName, int meta) {
         if (!mod.isModLoaded()) return;
         ItemStack shielding = getModItem(mod.ID, blockName, 4, meta);
@@ -193,6 +231,9 @@ public class RecipesMain implements IRecipePool {
     public void loadRecipes() {
         addSpinningJennyRecipe();
         addEntanglementModuleRecipes();
+        addEnvironmentalBureauRecipe();
+        addLiquidSmogCentrifugeRecipe();
+        BureauRecipes.register();
         addNuclearBlastGeneratorRecipe(Thaumcraft, "blockCosmeticOpaque", 2);
         addNuclearBlastGeneratorRecipe(EnderIO, "blockReinforcedObsidian", 0);
         NuclearBlastBatteryTier.registerRecipes();

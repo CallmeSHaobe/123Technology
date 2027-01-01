@@ -9,6 +9,7 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoCasingMeta;
 import com.newmaa.othtech.common.item.itemMisc.ItemTrueEndOfReincarnation;
+import com.newmaa.othtech.common.machine.icecream.IceMaterials;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.StarPart;
 import com.newmaa.othtech.common.recipemap.formatter.MISASpecialValueFormatter;
 import com.newmaa.othtech.common.recipemap.formatter.VoidNexusHeatFormatter;
@@ -320,6 +321,19 @@ public class Recipemaps {
         .neiHandlerInfo(
             builder -> builder.setDisplayStack(OTHItemList.VoidNexusMatrix.get(1))
                 .setMaxRecipesPerPage(1))
+        .build();
+    /** Preview only. The shop accepts coins and materials through the same bus. */
+    public static final RecipeMap<RecipeMapBackend> ICE_CREAM_UPGRADES = RecipeMapBuilder
+        .of(NEIRecipeMaps.ICE_CREAM_UPGRADES)
+        .maxIO(5, 0, 0, 0)
+        .minInputs(1, 0)
+        .dontUseProgressBar()
+        .frontend(IceMaterials.UpgradeFrontend::new)
+        .neiSpecialInfoFormatter(info -> IceMaterials.describe(info.recipe.mSpecialValue))
+        .neiRecipeComparator(Comparator.comparingInt(recipe -> recipe.mSpecialValue))
+        .neiHandlerInfo(
+            builder -> builder.setDisplayStack(OTHItemList.IceCreamMachine.get(1))
+                .setMultipleWidgetsAllowed(false))
         .build();
     public static final RecipeMap<RecipeMapBackend> PSIONIC_MANIFESTATION = RecipeMapBuilder
         .of("otht.recipe.psionic_manifestation")
