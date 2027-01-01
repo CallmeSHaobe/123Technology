@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
+import com.newmaa.othtech.common.item.itemArmor.ItemAmethystJetpack;
 import com.newmaa.othtech.common.item.itemArmor.ItemHelmTallHatLaodeng;
 import com.newmaa.othtech.common.item.itemArmor.ItemPoweredElytra;
 import com.newmaa.othtech.common.item.itemFoods.IngotHotDog;
@@ -21,6 +22,7 @@ import com.newmaa.othtech.common.item.itemFoods.ItemZhangww;
 import com.newmaa.othtech.common.item.itemMisc.ItemComputeCenter;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoToken;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoTokenSilver;
+import com.newmaa.othtech.common.item.itemMisc.ItemHealingAmulet;
 import com.newmaa.othtech.common.item.itemMisc.ItemMicrocosmDebugCell;
 import com.newmaa.othtech.common.item.itemMisc.ItemNuclearBlastBattery;
 import com.newmaa.othtech.common.item.itemMisc.ItemPortableMusicPlayer;
@@ -127,6 +129,11 @@ public class ItemLoader {
         OTHItemList.PortableMusicPlayer
             .set(registryAndCallback(new ItemPortableMusicPlayer(), "itemPortableMusicPlayer"));
         OTHItemList.Longinus.set(registryAndCallback(new ItemLonginus(), ItemLonginus.REGISTRY_NAME));
+        if (Loader.isModLoaded("Baubles|Expanded") && Loader.isModLoaded("AppleCore")) {
+            HealingAmuletRegistration.register();
+        }
+        OTHItemList.AmethystJetpack
+            .set(registryAndCallback(new ItemAmethystJetpack(), ItemAmethystJetpack.REGISTRY_NAME));
         if (Loader.isModLoaded("etfuturum")) {
             OTHItemList.PoweredElytra
                 .set(registryAndCallback(new ItemPoweredElytra(), ItemPoweredElytra.REGISTRY_NAME));
@@ -166,6 +173,15 @@ public class ItemLoader {
         OTHItemList.DogYellowSpawnEgg.set(registryAndCallback(dogSpawnEgg, "dogSpawnEgg"));
         OTHItemList.DogRedSpawnEgg.set(new ItemStack(dogSpawnEgg, 1, ItemDogSpawnEgg.META_RED));
         OTHItemList.DogBlueSpawnEgg.set(new ItemStack(dogSpawnEgg, 1, ItemDogSpawnEgg.META_BLUE));
+    }
+
+    // Keep the JVM from resolving IBaubleExpanded when verifying ItemLoader without Baubles.
+    private static final class HealingAmuletRegistration {
+
+        static void register() {
+            OTHItemList.HealingAmulet
+                .set(registryAndCallback(new ItemHealingAmulet(), ItemHealingAmulet.REGISTRY_NAME));
+        }
     }
 
     private static ItemStack registryAndCallback(Item item, String name) {

@@ -18,13 +18,18 @@ import static tectech.thing.CustomItemList.eM_Power;
 
 import net.minecraft.init.Blocks;
 import net.minecraft.init.Items;
+import net.minecraft.inventory.InventoryCrafting;
+import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.util.StatCollector;
 import net.minecraftforge.fluids.Fluid;
 import net.minecraftforge.fluids.FluidRegistry;
 import net.minecraftforge.fluids.FluidStack;
+import net.minecraftforge.oredict.OreDictionary;
+import net.minecraftforge.oredict.ShapedOreRecipe;
 
 import com.dreammaster.item.NHItemList;
+import com.gtnewhorizon.cropsnh.items.produce.ItemBerry;
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.ItemAndBlockHandler;
 import com.newmaa.othtech.common.OTHItemList;
@@ -41,6 +46,7 @@ import com.newmaa.othtech.utils.RecipeFluids;
 import com.newmaa.othtech.utils.RecipeStacks;
 
 import bartworks.system.material.WerkstoffLoader;
+import cpw.mods.fml.common.registry.GameRegistry;
 import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
@@ -71,6 +77,7 @@ import gtPlusPlus.core.material.MaterialsElements.STANDALONE;
 import gtPlusPlus.xmod.gregtech.api.enums.GregtechItemList;
 import gtPlusPlus.xmod.gregtech.common.items.MetaGeneratedItemIDs;
 import gtnhlanth.common.register.WerkstoffMaterialPool;
+import ic2.api.item.ElectricItem;
 import ic2.core.IC2;
 import ic2.core.init.InternalName;
 import tectech.recipe.TTRecipeAdder;
@@ -170,6 +177,73 @@ public class RecipesMain implements IRecipePool {
             .addTo(assemblerRecipes);
     }
 
+    private static void addAmethystJetpackRecipe() {
+        Item jetpack = GameRegistry.findItem(IC2.MODID, "itemArmorJetpackElectric");
+        if (jetpack == null) return;
+        // IC2 rejects setItemDamage on electric armor. Set the wildcard in the stack constructor.
+        ItemStack input = new ItemStack(jetpack, 1, OreDictionary.WILDCARD_VALUE);
+        ItemStack output = OTHItemList.AmethystJetpack.get(1);
+        output.setItemDamage(output.getMaxDamage());
+        GameRegistry.addRecipe(
+            new ShapedOreRecipe(
+                output,
+                "GJT",
+                "gDt",
+                "C S",
+                'G',
+                "ingotGold",
+                'J',
+                input,
+                'T',
+                "ingotThaumium",
+                'g',
+                "plateGold",
+                'D',
+                Items.diamond_chestplate,
+                't',
+                "plateThaumium",
+                'C',
+                "itemCasingGold",
+                'S',
+                "itemCasingThaumium") {
+
+                @Override
+                public ItemStack getCraftingResult(InventoryCrafting grid) {
+                    ItemStack result = super.getCraftingResult(grid);
+                    ItemStack source = grid.getStackInRowAndColumn(1, 0);
+                    if (source == null || source.getItem() != jetpack) return result;
+                    // IC2 can attach an empty tag even when reading charge. Keep crafting previews read-only.
+                    double eu = ElectricItem.manager.getCharge(source.copy());
+                    if (eu > 0) ElectricItem.manager.charge(result, eu, Integer.MAX_VALUE, true, false);
+                    return result;
+                }
+            }.setMirrored(false));
+    }
+
+    private static void addHealingAmuletRecipe() {
+        if (!OTHItemList.HealingAmulet.hasBeenSet()) return;
+        Item axe = GameRegistry.findItem("ExtraUtilities", "defoliageAxe");
+        Item bacon = GameRegistry.findItem(PamsHarvestCraft.ID, "epicbaconItem");
+        Item berry = GameRegistry.findItem("cropsnh", "berry");
+        Item gluttonyShard = GameRegistry.findItem(ForbiddenMagic.ID, "GluttonyShard");
+        if (axe == null || bacon == null || berry == null || gluttonyShard == null) return;
+        ItemStack healingAxe = new ItemStack(axe, 1, OreDictionary.WILDCARD_VALUE);
+        ItemStack tomato = new ItemStack(berry, 1, ItemBerry.META_MAX_TOMATO);
+        GameRegistry.addShapedRecipe(
+            OTHItemList.HealingAmulet.get(1),
+            "ABA",
+            "TTT",
+            "TST",
+            'A',
+            healingAxe,
+            'B',
+            bacon,
+            'T',
+            tomato,
+            'S',
+            gluttonyShard);
+    }
+
     private static void addSpinningJennyRecipe() {
         GTValues.RA.stdBuilder()
             .itemInputs(
@@ -191,6 +265,8 @@ public class RecipesMain implements IRecipePool {
 
     @Override
     public void loadRecipes() {
+        addAmethystJetpackRecipe();
+        addHealingAmuletRecipe();
         addSpinningJennyRecipe();
         addEntanglementModuleRecipes();
         addNuclearBlastGeneratorRecipe(Thaumcraft, "blockCosmeticOpaque", 2);
