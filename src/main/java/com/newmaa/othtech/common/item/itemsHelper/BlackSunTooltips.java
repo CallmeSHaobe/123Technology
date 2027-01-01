@@ -1,5 +1,8 @@
 package com.newmaa.othtech.common.item.itemsHelper;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.RESET;
+import static com.newmaa.othtech.utils.OTHLocalization.styledLine;
+
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
@@ -30,8 +33,8 @@ public final class BlackSunTooltips {
     public static void append(List<String> lines, String component) {
         String prefix = "oth.blacksun.component." + component + ".";
         for (int row = 0; StatCollector.canTranslate(prefix + row); row++) {
-            String line = StatCollector.translateToLocal(prefix + row);
-            if (!"§r".equals(line)) lines.add(line);
+            String line = styledLine(prefix + row);
+            if (!RESET.equals(line)) lines.add(line);
         }
     }
 

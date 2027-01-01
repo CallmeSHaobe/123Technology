@@ -1,5 +1,9 @@
 package com.newmaa.othtech.common.dimensions.solar;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.format;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
+
 import net.minecraft.block.Block;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.WorldClient;
@@ -73,12 +77,12 @@ public final class SolarCoreClientHandler {
         if (block == CoronaLoader.GATE && meta == CoronaLoader.CREATIVE_GATE) {
             event.toolTip.add(StatCollector.translateToLocal("oth.corona.creative_only"));
         } else if (block == CoronaLoader.GATE && meta == 0) {
-            event.toolTip.add(StatCollector.translateToLocal(key + "gate"));
-            event.toolTip.add(StatCollector.translateToLocal(key + "return"));
+            event.toolTip.add(GOLD + text(key + "gate"));
+            event.toolTip.add(RED + text(key + "return"));
         } else if (block == SolarCoreLoader.FIELD_GENERATOR) {
-            event.toolTip.add(StatCollector.translateToLocal(key + "field"));
+            event.toolTip.add(AQUA + format(key + "field", RED));
         } else if (block == SolarCoreLoader.ROCK && meta == SolarCoreLoader.MOTHER_ROCK_META) {
-            event.toolTip.add(StatCollector.translateToLocal(key + "mother"));
+            event.toolTip.add(GOLD + text(key + "mother"));
         } else if (block == com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader.window) {
             BlackSunTooltips.append(event.toolTip, "window");
         } else if (SolarOres.isSolaron(block, meta)) {
@@ -86,7 +90,7 @@ public final class SolarCoreClientHandler {
         } else if (SolarOres.isCrystal(block, meta)) {
             BlackSunTooltips.append(event.toolTip, "crystalRaw");
         } else if (SolarOres.isFermium(block, meta)) {
-            event.toolTip.add(StatCollector.translateToLocal(key + "ore"));
+            event.toolTip.add(GRAY + text(key + "ore"));
         } else if (block == SolarCoreLoader.ROCK && (meta == 0 || meta == SolarCoreLoader.HOT_ROCK_META)) {
             BlackSunTooltips.append(event.toolTip, "stellarRock");
         } else if (block == SolarCoreLoader.LARGE_CLUSTER) {

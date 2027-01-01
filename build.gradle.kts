@@ -106,6 +106,8 @@ val compileRegression = tasks.named<JavaCompile>(regressionSources.compileJavaTa
     source("src/main/java/com/newmaa/othtech/common/render/eva/AyanamiRecovery.java")
     source("src/main/java/com/newmaa/othtech/common/entity/ayanamiclass/AyanamiBounds.java")
     source("src/main/java/com/newmaa/othtech/common/machine/machineclass/DeepSeikoMath.java")
+    source("src/main/java/com/newmaa/othtech/common/machine/machineclass/AntimonyFieldGenerator.java")
+    source("src/main/java/com/newmaa/othtech/common/machine/machineclass/WirelessAntimonyField.java")
     source("src/main/java/com/newmaa/othtech/common/recipemap/AssemblyItemAllocation.java")
     source("src/main/java/com/newmaa/othtech/utils/ShapeLoader.java")
     source("src/main/java/com/newmaa/othtech/common/machine/single/SpeakingStonePreset.java")
@@ -210,6 +212,20 @@ val deepSeikoDurationCheck = tasks.register<JavaExec>("deepSeikoDurationCheck") 
     classpath = regressionSources.runtimeClasspath
     mainClass.set("com.newmaa.othtech.common.machine.machineclass.DeepSeikoDurationCheck")
 }
+val antimonyFieldGeneratorCheck = tasks.register<JavaExec>("antimonyFieldGeneratorCheck") {
+    group = "verification"
+    description = "Check antimony field costs, ignition, polarity and stored energy."
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.machine.machineclass.AntimonyFieldGeneratorCheck")
+}
+val wirelessAntimonyFieldCheck = tasks.register<JavaExec>("wirelessAntimonyFieldCheck") {
+    group = "verification"
+    description = "Check wireless field channels, polarity, signal strength and expiry."
+    dependsOn(compileRegression)
+    classpath = regressionSources.runtimeClasspath
+    mainClass.set("com.newmaa.othtech.common.machine.machineclass.WirelessAntimonyFieldCheck")
+}
 val assemblyItemAllocationCheck = tasks.register<JavaExec>("assemblyItemAllocationCheck") {
     group = "verification"
     description = "Verify quantities and shared inventory for DeepSeiko assembly alternatives."
@@ -233,6 +249,50 @@ val warpGeneratorCheck = tasks.register<JavaExec>("warpGeneratorCheck") {
 }
 // Only this forked JVM shadows the GT parent. Keep the fixture outside all mod source sets.
 val blackSunNbtClasspath = sourceSets.main.get().let { it.output.classesDirs + it.compileClasspath }
+// Run the star geometry check with StructureLib and the same blueprints shipped in the jar.
+val compileHyperologyStarCheck = tasks.register<JavaCompile>("compileHyperologyStarCheck") {
+    source("src/regression/hyperology/HyperologyStarCheck.java")
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("hyperologyStarCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+val hyperologyStarCheck = tasks.register<JavaExec>("hyperologyStarCheck") {
+    group = "verification"
+    description = "Verify island layouts, tower materials, prepayment, particles, log0 transfer and field recovery."
+    classpath = files(compileHyperologyStarCheck, tasks.named("processResources")) + blackSunNbtClasspath
+    mainClass.set("com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyStarCheck")
+}
+val compileHyperologyRegistryCheck = tasks.register<JavaCompile>("compileHyperologyRegistryCheck") {
+    source("src/regression/hyperology/HyperologyRegistryCheck.java")
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("hyperologyRegistryCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+if (providers.gradleProperty("checkHyperologyRegistry").orNull.toBoolean()) {
+    tasks.withType<JavaExec>().configureEach {
+        if (name.matches(Regex("run(Client|Server)(17|21|25)?"))) {
+            classpath(files(compileHyperologyRegistryCheck.flatMap { it.destinationDirectory }))
+            // Angelica's client render mixins cannot initialize on the dedicated test server.
+            if (name.startsWith("runServer")) classpath = classpath.filter { !it.name.startsWith("Angelica-") }
+        }
+    }
+}
+// The cursor check uses real StructureLib elements and the packaged generator blueprint.
+val compileCreativeBuildCursorCheck = tasks.register<JavaCompile>("compileCreativeBuildCursorCheck") {
+    source("src/regression/creative/CreativeBuildCursorCheck.java")
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("creativeBuildCursorCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+val creativeBuildCursorCheck = tasks.register<JavaExec>("creativeBuildCursorCheck") {
+    group = "verification"
+    description = "Verify creative placement order and retries in four orientations for the generator, core and towers."
+    classpath = files(compileCreativeBuildCursorCheck, tasks.named("processResources")) + blackSunNbtClasspath
+    mainClass.set("com.newmaa.othtech.common.machine.machineclass.CreativeBuildCursorCheck")
+}
 val compileNuclearBlastCheck = tasks.register<JavaCompile>("compileNuclearBlastCheck") {
     source("src/regression/nuclear/NuclearBlastCheck.java")
     classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
@@ -258,6 +318,19 @@ val endOfReincarnationCheck = tasks.register<JavaExec>("endOfReincarnationCheck"
     description = "Check the final matrix contract and the free manifestation batch without starting Forge."
     classpath = files(compileEndOfReincarnationCheck) + blackSunNbtClasspath
     mainClass.set("EndOfReincarnationCheck")
+}
+val compileMicrocosmCheck = tasks.register<JavaCompile>("compileMicrocosmCheck") {
+    source(fileTree("src/regression/microcosm") { include("**/*.java") })
+    classpath = blackSunNbtClasspath.filter { !it.name.contains("jabel") }
+    destinationDirectory.set(layout.buildDirectory.dir("microcosmCheck/classes"))
+    options.annotationProcessorPath = files()
+    options.release.set(8)
+}
+val microcosmCheck = tasks.register<JavaExec>("microcosmCheck") {
+    group = "verification"
+    description = "Check eight-column fluid accounting, interrupted transfers and the Microcosm animation clock."
+    classpath = files(compileMicrocosmCheck) + blackSunNbtClasspath
+    mainClass.set("com.newmaa.othtech.common.machine.machineclass.microcosm.MicrocosmCheck")
 }
 val compileBlackSunNbtCheck = tasks.register<JavaCompile>("compileBlackSunNbtCheck") {
     source(fileTree("src/regression/blacksun/nbt") { include("**/*.java") })
@@ -367,10 +440,11 @@ listOf("musicRender", "musicSampleInfo", "musicSynthCheck").forEach { command ->
 tasks.named("check") {
     dependsOn("musicSynthCheck")
     dependsOn(musicCodecCheck, musicApiCheck)
-    dependsOn(blackSunCheck)
+    dependsOn(blackSunCheck, microcosmCheck)
+    dependsOn(antimonyFieldGeneratorCheck, wirelessAntimonyFieldCheck, creativeBuildCursorCheck, hyperologyStarCheck)
     dependsOn(nuclearBlastCheck, warpGeneratorCheck, endOfReincarnationCheck)
     dependsOn(solarBlockCheck)
-    dependsOn(compileSolarRegistryCheck)
+    dependsOn(compileSolarRegistryCheck, compileHyperologyRegistryCheck)
     dependsOn(northTransitCheck, dogmaTransitCheck, rossTerrainCheck, antimoniaFarLandsCheck, flightDynamicsCheck, shapeLoaderCheck, radioDecoderCheck, ayanamiRigCheck, ayanamiDialogueCheck,
         ayanamiKeyVaultCheck, deepSeikoDurationCheck, assemblyItemAllocationCheck, angelicaStartupCheck)
 }

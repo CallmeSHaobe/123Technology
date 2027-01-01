@@ -4,6 +4,8 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static com.newmaa.othtech.common.machine.machineclass.NuclearBlastCalculator.EV;
 import static com.newmaa.othtech.common.machine.machineclass.NuclearBlastCalculator.UHV;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.format;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 
 import java.util.ArrayList;
@@ -12,7 +14,6 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -106,9 +107,13 @@ public class OTENuclearBlastGenerator extends OTHMultiMachineBase<OTENuclearBlas
     public CheckRecipeResult checkProcessing() {
         // GT requests the next cycle immediately after outputAfterRecipe, even if this blast broke the shell.
         if (!mMachine) return CheckRecipeResultRegistry.NO_RECIPE;
-        if (!canCharge(getControllerSlot())) return SimpleCheckRecipeResult.ofFailure("nbg.no_target");
+        ItemStack target = getControllerSlot();
+        if (!canCharge(target)) return SimpleCheckRecipeResult.ofFailure("nbg.no_target");
         TileEntityNuclearReactorElectric reactor = findReactor(getBaseMetaTileEntity());
-        if (reactor == null || !NuclearBlastFuel.hasFuel(reactor)) return CheckRecipeResultRegistry.NO_FUEL_FOUND;
+        if (reactor == null) return CheckRecipeResultRegistry.NO_FUEL_FOUND;
+        NuclearBlastFuel batch = NuclearBlastFuel.scan(reactor);
+        if (batch.isEmpty()) return CheckRecipeResultRegistry.NO_FUEL_FOUND;
+        if (batch.requiredEU() > 0 && !isBattery(target)) return SimpleCheckRecipeResult.ofFailure("nbg.no_battery");
 
         // GT persists both progress counters. Do not reserve rods or snapshot the charging slot at startup.
         lEUt = 0;
@@ -124,8 +129,24 @@ public class OTENuclearBlastGenerator extends OTHMultiMachineBase<OTENuclearBlas
         TileEntityNuclearReactorElectric reactor = findReactor(base);
         if (reactor == null) return;
 
-        NuclearBlastFuel batch = NuclearBlastFuel.consume(reactor);
+        NuclearBlastFuel batch = NuclearBlastFuel.scan(reactor);
         if (batch.isEmpty()) return;
+        // Pay before crediting ordinary rods, even in a mixed batch. Re-read the slot after the fuse.
+        if (batch.requiredEU() > 0 && !payForGlowstone(batch.requiredEU())) {
+            NuclearBlastFuel.destroyFuel(reactor);
+            reactor.markDirty();
+            base.markDirty();
+            base.getWorld()
+                .playSoundEffect(
+                    base.getXCoord() + 0.5D,
+                    base.getYCoord() + 0.5D,
+                    base.getZCoord() + 0.5D,
+                    "123technology:machines.abstract_sanctum",
+                    1.0F,
+                    1.0F);
+            return;
+        }
+        batch.deplete(reactor);
         reactor.markDirty();
         chargeControllerItem(batch.recoveredEU(casingTier));
         base.markDirty();
@@ -145,6 +166,23 @@ public class OTENuclearBlastGenerator extends OTHMultiMachineBase<OTENuclearBlas
                 ExplosionIC2.Type.Nuclear).doExplosion();
             checkStructure(true, base);
         }
+    }
+
+    private static boolean isBattery(ItemStack stack) {
+        return stack != null && stack.stackSize == 1
+            && stack.getItem() instanceof IElectricItem item
+            && item.canProvideEnergy(stack);
+    }
+
+    private boolean payForGlowstone(long requiredEU) {
+        ItemStack stack = getControllerSlot();
+        // Swapping in a tool during the fuse cannot pay for the rods or destroy the tool.
+        if (!isBattery(stack) || !canCharge(stack)) return false;
+        if (ElectricItem.manager.discharge(stack, requiredEU, Integer.MAX_VALUE, true, true, false) >= requiredEU) {
+            return true;
+        }
+        setInventorySlotContents(getControllerSlotIndex(), null);
+        return false;
     }
 
     private boolean canCharge(ItemStack stack) {
@@ -187,9 +225,14 @@ public class OTENuclearBlastGenerator extends OTHMultiMachineBase<OTENuclearBlas
     // ===================== Structure =====================
 
     private static final String STRUCTURE_PIECE_MAIN = "main";
+    private static final String STRUCTURE_PIECE_REACTOR = "reactor";
     private static final int H_OFFSET = 2;
     private static final int V_OFFSET = 3;
     private static final int D_OFFSET = 0;
+    // The single-block placement pass starts at (2, 2, 2) in the main shape.
+    private static final int REACTOR_H_OFFSET = H_OFFSET - 2;
+    private static final int REACTOR_V_OFFSET = V_OFFSET - 2;
+    private static final int REACTOR_D_OFFSET = D_OFFSET - 2;
     private static IStructureDefinition<OTENuclearBlastGenerator> STRUCTURE_DEFINITION;
 
     @Override
@@ -204,9 +247,9 @@ public class OTENuclearBlastGenerator extends OTHMultiMachineBase<OTENuclearBlas
     }
 
     private TileEntityNuclearReactorElectric findReactor(IGregTechTileEntity base) {
-        // Shape coordinates are [depth][row from top][column], with the core at (2, 2, 2).
         int[] offset = new int[3];
-        getExtendedFacing().getWorldOffset(new int[] { 2 - H_OFFSET, 2 - V_OFFSET, 2 - D_OFFSET }, offset);
+        getExtendedFacing()
+            .getWorldOffset(new int[] { -REACTOR_H_OFFSET, -REACTOR_V_OFFSET, -REACTOR_D_OFFSET }, offset);
         TileEntity tile = base.getWorld()
             .getTileEntity(base.getXCoord() + offset[0], base.getYCoord() + offset[1], base.getZCoord() + offset[2]);
         return tile instanceof TileEntityNuclearReactorElectric reactor && !reactor.isInvalid()
@@ -222,23 +265,38 @@ public class OTENuclearBlastGenerator extends OTHMultiMachineBase<OTENuclearBlas
     @Override
     public int survivalConstruct(ItemStack stackSize, int elementBudget, ISurvivalBuildEnvironment env) {
         if (mMachine) return -1;
+        if (elementBudget <= 0) return 0;
         int realBudget = elementBudget >= 200 ? elementBudget : Math.min(200, elementBudget * 5);
-        return survivalBuildPiece(
+        // NEI also uses survival placement. IC2 rejects the first chamber in scan order until its core exists.
+        int reactorBuilt = survivalBuildPiece(
+            STRUCTURE_PIECE_REACTOR,
+            stackSize,
+            REACTOR_H_OFFSET,
+            REACTOR_V_OFFSET,
+            REACTOR_D_OFFSET,
+            realBudget,
+            env,
+            false);
+        if (reactorBuilt == 0) return 0;
+        // A completed piece returns -1. The main pass skips the installed reactor.
+        int mainBuilt = survivalBuildPiece(
             STRUCTURE_PIECE_MAIN,
             stackSize,
             H_OFFSET,
             V_OFFSET,
             D_OFFSET,
-            realBudget,
+            realBudget - Math.max(0, reactorBuilt),
             env,
-            false,
-            true);
+            false);
+        int built = reactorBuilt > 0 ? reactorBuilt + Math.max(0, mainBuilt) : mainBuilt;
+        if (built > 0) checkStructure(true, getBaseMetaTileEntity());
+        return built;
     }
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + text("otht.con") + ":", text("ote.cm.nbg.0"),
-            text("ote.cm.nbg.1"), text("ote.cm.nbg.2") };
+        return new String[] { AQUA + text("otht.con") + ":", text("ote.cm.nbg.0"), text("ote.cm.nbg.1"),
+            text("ote.cm.nbg.2") };
     }
 
     @Override
@@ -247,6 +305,7 @@ public class OTENuclearBlastGenerator extends OTHMultiMachineBase<OTENuclearBlas
             List<Pair<Block, Integer>> casings = new ArrayList<>();
             for (int tier = EV; tier <= UHV; tier++) casings.add(Pair.of(GregTechAPI.sBlockCasings1, tier));
             STRUCTURE_DEFINITION = StructureDefinition.<OTENuclearBlastGenerator>builder()
+                .addShape(STRUCTURE_PIECE_REACTOR, new String[][] { { "C" } })
                 .addShape(
                     STRUCTURE_PIECE_MAIN,
                     ShapeLoader.loadCompressed(
@@ -285,12 +344,14 @@ public class OTENuclearBlastGenerator extends OTHMultiMachineBase<OTENuclearBlas
         return new MultiblockTooltipBuilder().addMachineType(text("ote.tm.nbg.0"))
             .addInfo(text("ote.tm.nbg.1"))
             .addInfo(text("ote.tm.nbg.2"))
-            .addInfo(text("ote.tm.nbg.3"))
+            .addInfo(RED + text("ote.tm.nbg.3"))
             .addInfo(text("ote.tm.nbg.4"))
-            .addInfo(text("ote.tm.nbg.5"))
+            .addInfo(GRAY + text("ote.tm.nbg.5"))
+            .addInfo(YELLOW + format("ote.tm.nbg.6", NuclearBlastFuel.GLOWSTONE_ROD_EU))
+            .addInfo(RED + text("ote.tm.nbg.7"))
             .addPollutionAmount(POLLUTION_PER_SECOND)
             .addSeparator()
-            .addInfo("§a123Technology - §4Nuclear Blast Generator")
+            .addInfo(GREEN + "123Technology - " + DARK_RED + "Nuclear Blast Generator")
             .beginStructureBlock(5, 5, 5, false)
             .addController(text("ote.tn.nbg"))
             .addStructureInfo(text("ote.cm.nbg.0"))

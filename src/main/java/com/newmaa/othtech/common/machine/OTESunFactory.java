@@ -3,6 +3,7 @@ package com.newmaa.othtech.common.machine;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static com.newmaa.othtech.Config.is_Enqing_Song_Play;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.Utils.metaItemEqual;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.enums.HatchElement.*;
@@ -326,8 +327,7 @@ public class OTESunFactory extends OTHMultiMachineBase<OTESunFactory> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.sf.0") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.sf.0") };
     }
 
     @Override
@@ -397,20 +397,20 @@ public class OTESunFactory extends OTHMultiMachineBase<OTESunFactory> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.sf.0"))
-            .addInfo(OTHLocalization.text("ote.tm.sf.1"))
-            .addInfo(OTHLocalization.text("ote.tm.sf.2"))
-            .addInfo(OTHLocalization.text("ote.tm.sf.3"))
-            .addInfo(OTHLocalization.text("ote.tm.sf.4"))
-            .addInfo(OTHLocalization.text("ote.tm.sf.5"))
-            .addInfo(OTHLocalization.text("ote.tm.sf.attention"))
+        tt.addMachineType(RED + BOLD + OTHLocalization.text("ote.tm.sf.0"))
+            .addInfo(YELLOW + BOLD + OTHLocalization.text("ote.tm.sf.1"))
+            .addInfo(DARK_PURPLE + OTHLocalization.text("ote.tm.sf.2"))
+            .addInfo(DARK_PURPLE + OTHLocalization.text("ote.tm.sf.3"))
+            .addInfo(DARK_PURPLE + OTHLocalization.text("ote.tm.sf.4"))
+            .addInfo(GREEN + OTHLocalization.text("ote.tm.sf.5"))
+            .addInfo(RED + BOLD + OTHLocalization.text("ote.tm.sf.attention"))
             .addInfo(OTHLocalization.text("ote.tm.sf.6"))
             .addSeparator()
-            .addInfo(OTHLocalization.text("ote.tm.sf.7"))
-            .addInfo(OTHLocalization.text("ote.tm.sf.8"))
-            .addInfo(OTHLocalization.text("ote.tm.sf.9"))
-            .addInfo(OTHLocalization.text("ote.tm.sf.10"))
-            .addInfo(OTHLocalization.text("ote.tm.sf.11"))
+            .addInfo(AQUA + OTHLocalization.text("ote.tm.sf.7"))
+            .addInfo(AQUA + OTHLocalization.text("ote.tm.sf.8"))
+            .addInfo(AQUA + OTHLocalization.text("ote.tm.sf.9"))
+            .addInfo(AQUA + OTHLocalization.text("ote.tm.sf.10"))
+            .addInfo(AQUA + OTHLocalization.text("ote.tm.sf.11"))
             .addSeparator()
             .addInfo(OTHLocalization.text("ote.tm.sf.12"))
             .addInfo(OTHLocalization.text("ote.tm.sf.13"))
@@ -419,7 +419,7 @@ public class OTESunFactory extends OTHMultiMachineBase<OTESunFactory> {
             .addInfo(OTHLocalization.text("ote.tm.sf.16"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - §c§zBeautiful World!")
+            .addInfo(GREEN + "123Technology - " + RED + EXTENDED_Z + "Beautiful World!")
             .addController(OTHLocalization.text("ote.tn.sf"))
             .beginStructureBlock(63, 32, 63, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

@@ -1,0 +1,55 @@
+{
+  "parent": "gregtech:standard",
+  "textColor": "#0E2B2A",
+  "panel": {
+    "background": {
+      "type": "texture",
+      "location": "123technology:gui/hyperology/ivory",
+      "imageWidth": 48,
+      "imageHeight": 48,
+      "border": 21
+    }
+  },
+  "backgroundTitle": { "color": "#FFEAA9" },
+  "itemSlot": { "color": "#FFEEC3" },
+  "button": {
+    "background": {
+      "type": "texture",
+      "location": "gregtech:gui/button/standard",
+      "imageWidth": 18,
+      "imageHeight": 18,
+      "border": 1,
+      "colorOverride": "#FFF0C8"
+    },
+    "textColor": "#171810"
+  },
+  "toggleButton": {
+    "background": {
+      "type": "texture",
+      "location": "gregtech:gui/button/standard",
+      "imageWidth": 18,
+      "imageHeight": 18,
+      "border": 1,
+      "colorOverride": "#FFF0C8"
+    },
+    "selectedBackground": {
+      "type": "texture",
+      "location": "gregtech:gui/button/standard_pressed",
+      "imageWidth": 18,
+      "imageHeight": 18,
+      "border": 1,
+      "colorOverride": "#B7D9CD"
+    }
+  },
+  "textField": {
+    "background": {
+      "type": "texture",
+      "location": "123technology:gui/hyperology/display",
+      "imageWidth": 8,
+      "imageHeight": 8,
+      "border": 3
+    },
+    "textColor": "#0E2B2A",
+    "markedColor": "#548D95"
+  }
+}

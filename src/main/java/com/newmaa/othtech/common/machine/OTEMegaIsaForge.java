@@ -2,6 +2,8 @@ package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.format;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.GregTechAPI.sBlockCasingsDyson;
 import static gregtech.api.enums.HatchElement.*;
@@ -17,7 +19,6 @@ import java.util.List;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -356,7 +357,7 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + text("otht.con") + ":", text("ote.cm.mifo.0") };
+        return new String[] { AQUA + text("otht.con") + ":", text("ote.cm.mifo.0") };
     }
 
     private String[][] shapeWithBBFacades() {
@@ -468,19 +469,19 @@ public class OTEMegaIsaForge extends OTHMultiMachineBase<OTEMegaIsaForge> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(text("ote.tm.mifo.0"))
-            .addInfo(text("ote.tm.mifo.1"))
-            .addInfo(text("ote.tm.mifo.2"))
-            .addInfo(text("ote.tm.mifo.3"))
+        tt.addMachineType(AQUA + BOLD + text("ote.tm.mifo.0"))
+            .addInfo(RED + BOLD + format("ote.tm.mifo.1", DARK_RED, RED, YELLOW))
+            .addInfo(LIGHT_PURPLE + text("ote.tm.mifo.2"))
+            .addInfo(GRAY + text("ote.tm.mifo.3"))
             .addInfo(text("ote.tm.mifo.4"))
-            .addInfo(text("ote.tm.mifo.5"))
+            .addInfo(RAINBOW + text("ote.tm.mifo.5"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo(EnumChatFormatting.AQUA + text("ote.tm.mifo.6"))
-            .addInfo(EnumChatFormatting.AQUA + text("ote.tm.mifo.7"))
-            .addInfo(EnumChatFormatting.AQUA + text("ote.tm.mifo.8"))
+            .addInfo(AQUA + text("ote.tm.mifo.6"))
+            .addInfo(AQUA + text("ote.tm.mifo.7"))
+            .addInfo(AQUA + text("ote.tm.mifo.8"))
             .addSeparator()
-            .addInfo("§a123Technology - Make ISA great again!")
+            .addInfo(GREEN + "123Technology - Make ISA great again!")
             .addController(text("ote.tn.mifo"))
             .beginStructureBlock(64, 50, 64, false)
             .addInputBus(text("oth.hint.any_input_bus"), 1)

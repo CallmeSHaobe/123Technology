@@ -1,9 +1,11 @@
 package com.newmaa.othtech.common.machine.gui;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
+
 import java.util.function.Supplier;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
 
 import com.cleanroommc.modularui.api.drawable.IDrawable;
 import com.cleanroommc.modularui.api.drawable.IKey;
@@ -27,7 +29,7 @@ final class OTHIsaBBLinkRow {
         sync.syncValue(INCOMPLETE, new BooleanSyncValue(() -> status.get() == BBModuleStatus.INCOMPLETE));
     }
 
-    static Flow create(PanelSyncManager sync, ItemStack counterpart, String textKey) {
+    static Flow create(PanelSyncManager sync, ItemStack counterpart, String textKey, String style) {
         BooleanSyncValue connected = sync.findSyncHandler(CONNECTED, BooleanSyncValue.class);
         BooleanSyncValue incomplete = sync.findSyncHandler(INCOMPLETE, BooleanSyncValue.class);
         return Flow.row()
@@ -40,14 +42,14 @@ final class OTHIsaBBLinkRow {
                     .marginRight(4)
                     .item(counterpart))
             .child(
-                IKey.lang(textKey)
+                IKey.dynamic(() -> style + text(textKey))
                     .alignment(Alignment.CenterLeft)
                     .asWidget()
                     .width(90)
                     .height(14))
             .child(IKey.dynamic(() -> {
-                if (connected.getBoolValue()) return EnumChatFormatting.GREEN + "true";
-                return (incomplete.getBoolValue() ? EnumChatFormatting.YELLOW : EnumChatFormatting.RED) + "false";
+                if (connected.getBoolValue()) return GREEN + "true";
+                return (incomplete.getBoolValue() ? YELLOW : RED) + "false";
             })
                 .alignment(Alignment.CenterLeft)
                 .asWidget()
@@ -56,7 +58,7 @@ final class OTHIsaBBLinkRow {
                 .tooltipBuilder(
                     t -> t.addLine(
                         IKey.dynamic(
-                            () -> net.minecraft.util.StatCollector.translateToLocal(
+                            () -> text(
                                 connected.getBoolValue() ? "ote.gui.isa.bb.connected"
                                     : incomplete.getBoolValue() ? "ote.gui.isa.bb.incomplete"
                                         : "ote.gui.isa.bb.unlinked")))));

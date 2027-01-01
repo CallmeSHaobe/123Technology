@@ -35,7 +35,8 @@ public class RecipeLoader {
             new RecipesWoodenFusionReactor(), new RecipesMISA(), new RecipesNaquadah(), new RecipesEIO(),
             new RecipesEXH(), new RecipesNewWetware(), new RecipesAntimonia(), new RecipesNASA(), new RecipesOTHOre(),
             new RecipesAbstractSanctum(), new RecipesDeepSeiko(), new RecipesVoidNexus(), new RecipesBBPF(),
-            new RecipesBlackSun(), new BlackSunPreview(), new RecipesHyperology(), new RecipesDE() };
+            new RecipesBlackSun(), new BlackSunPreview(), new RecipesHyperology(), new RecipesDE(),
+            new RecipesSuperconductorWire(), new RecipesMicrocosmCabinet() };
         if (!ModsEnum.TwistSpaceTechnology.isModLoaded()) {
             new RecipesAxonium().loadRecipes();
             new RecipesMana().loadRecipes();

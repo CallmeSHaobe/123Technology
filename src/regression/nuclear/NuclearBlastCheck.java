@@ -9,6 +9,10 @@ import static com.newmaa.othtech.common.machine.machineclass.NuclearBlastCalcula
 import static com.newmaa.othtech.common.machine.machineclass.NuclearBlastCalculator.recoveryPercent;
 import static com.newmaa.othtech.common.machine.machineclass.NuclearBlastCalculator.remainingEU;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
 import net.minecraft.item.ItemStack;
 
 public final class NuclearBlastCheck {
@@ -60,19 +64,23 @@ public final class NuclearBlastCheck {
             }
             ItemStack stack = tier.stack(battery);
             long capacity = capacityEU(voltageTier);
+            checkTooltip(battery, stack, 0, capacity);
             equal(voltageTier, battery.getTier(stack));
             equal(capacity, (long) battery.getMaxCharge(stack));
             equal(0, (long) battery.charge(stack, capacity, voltageTier - 1, true, false));
             equal(2048L << (2 * i), (long) battery.charge(stack, capacity, voltageTier, false, true));
             if (stack.hasTagCompound()) throw new AssertionError("Simulated charge wrote NBT");
             equal(capacity, (long) battery.charge(stack, 2 * capacity, voltageTier, true, false));
+            checkTooltip(battery, stack, capacity, capacity);
             battery.chargeFromBlast(stack, capacity);
             battery.chargeFromBlast(stack, capacity);
             equal(0, (long) battery.charge(stack, capacity, voltageTier, true, false));
             equal(capacity, (long) battery.discharge(stack, capacity, voltageTier, true, true, false));
             equal(2 * capacity, (long) battery.getCharge(stack.copy()));
+            checkTooltip(battery, stack, 2 * capacity, capacity);
             equal(meta, stack.getItemDamage());
             battery.chargeFromBlast(stack, Long.MAX_VALUE);
+            checkTooltip(battery, stack, Long.MAX_VALUE, capacity);
             equal(
                 Long.MAX_VALUE,
                 stack.getTagCompound()
@@ -80,6 +88,15 @@ public final class NuclearBlastCheck {
         }
         for (int invalid : new int[] { Integer.MIN_VALUE, -1, 0, 23701, 23708, Integer.MAX_VALUE }) {
             if (NuclearBlastBatteryTier.fromMeta(invalid) != null) throw new AssertionError("Invalid meta " + invalid);
+        }
+    }
+
+    private static void checkTooltip(ItemNuclearBlastBattery battery, ItemStack stack, long charge, long capacity) {
+        List<String> lines = new ArrayList<>();
+        battery.addInformation(stack, null, lines, false);
+        String expected = String.format(Locale.ROOT, "%,d / %,d EU", charge, capacity);
+        if (lines.size() != 1 || !expected.equals(lines.get(0)) || battery.getToolTip(stack) != null) {
+            throw new AssertionError("Expected one charge line " + expected + ", got " + lines);
         }
     }
 

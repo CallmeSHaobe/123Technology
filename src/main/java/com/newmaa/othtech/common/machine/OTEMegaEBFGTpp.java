@@ -2,6 +2,7 @@ package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -11,7 +12,6 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -262,8 +262,7 @@ public class OTEMegaEBFGTpp extends OTHMultiMachineBase<OTEMegaEBFGTpp> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.eec.0") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.eec.0") };
     }
 
     @Override
@@ -316,19 +315,19 @@ public class OTEMegaEBFGTpp extends OTHMultiMachineBase<OTEMegaEBFGTpp> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.mebf.0"))
-            .addInfo(OTHLocalization.text("ote.tm.mebf.1"))
-            .addInfo(OTHLocalization.text("ote.tm.mebf.2"))
-            .addInfo(OTHLocalization.text("ote.tm.mebf.3"))
-            .addInfo(OTHLocalization.text("ote.tm.mebf.4"))
-            .addInfo(OTHLocalization.text("ote.tm.mebf.5"))
+        tt.addMachineType(BOLD + OTHLocalization.text("ote.tm.mebf.0"))
+            .addInfo(BOLD + OTHLocalization.text("ote.tm.mebf.1"))
+            .addInfo(AQUA + OTHLocalization.text("ote.tm.mebf.2"))
+            .addInfo(AQUA + OTHLocalization.text("ote.tm.mebf.3"))
+            .addInfo(GOLD + OTHLocalization.text("ote.tm.mebf.4"))
+            .addInfo(BOLD + OTHLocalization.text("ote.tm.mebf.5"))
             .addInfo(OTHLocalization.text("ote.tm.mebf.6"))
             .addInfo(OTHLocalization.text("ote.tm.mebf.7"))
-            .addInfo(OTHLocalization.text("oth.tm.pollution"))
+            .addInfo(RED + OTHLocalization.text("oth.tm.pollution"))
             .addPollutionAmount(128000)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - EBF")
+            .addInfo(GREEN + "123Technology - EBF")
             .addController(OTHLocalization.text("ote.tn.mebf"))
             .beginStructureBlock(15, 20, 15, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

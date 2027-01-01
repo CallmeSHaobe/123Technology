@@ -30,5 +30,10 @@ public abstract class MixinCropLoader {
         } catch (Throwable t) {
             OTHTechnology.LOG.error("CropsNH bee grass registration failed", t);
         }
+        try {
+            CropsNHLoader.registerChives();
+        } catch (Throwable t) {
+            OTHTechnology.LOG.error("CropsNH chives registration failed", t);
+        }
     }
 }

@@ -4,6 +4,8 @@
 
 ## 范围和证据
 
+以下数量仅描述原审计快照。后续接入的概率干涉见[超理学概率干涉](#超理学概率干涉)。
+
 - [主配置](../src/main/resources/mixins.123technology.json) 声明 11 个通用类和 7 个客户端类。[延迟加载器](../src/main/java/com/newmaa/othtech/utils/LateMixins.java) 最多再选 27 个。[延迟配置](../src/main/resources/mixins.123technology.late.json) 的空数组由加载器动态补充，须保留。45 个[源文件](../src/main/java/com/newmaa/othtech/mixin/)均有唯一注册入口。具体启用数量随物理端和模组列表变化。
 - 对本地编译输出读取 @Mixin 及方法注解，按目标类展开，用 ASM 对照开发环境字节码。样本包括 Forge 1.7.10、GT5U 5.09.54.265、Galacticraft 3.4.35、CropsNH 2.0.140、BlockRenderer6343 1.4.25、Et Futurum 2.7.3，另补入可选 TST 0.8.0。48 个类与目标的组合中，64 项方法选择器均命中，14 项指定调用目标的检查均找到调用。MCP/SRG 备选名按同一组计数。
 - 这只能排除明显的目标缺失。未启动完整客户端或专服，未验证混淆环境、其他变换器执行顺序、每个处理器签名、Shadow、Invoker 或所有分支的实际触发。以下是保留当前玩法和存档语义的建议。
@@ -34,6 +36,17 @@
 | CircuitComponentOTHMixin | 在 GT 快照 values() 前扩展 NAC 枚举。对上游字段和构造器敏感，升级 GT 时优先回归元数据冲突和组件查找。 |
 | CircuitComponentFakeItemOTHMixin | 补充上述组件的客户端图标，枚举扩展本身不提供对应图标。 |
 | NACBoardProcessorOTHMixin | 槽液准入、配方校验、杂质处理缺一会改变加工规则。可评估把 HashSet.contains 的 Redirect 改为可组合包装，保留原判断。 |
+
+## 超理学概率干涉
+
+GT5U 5.09.54.265 的四个定向注入共用[仓位接口](../src/main/java/com/newmaa/othtech/common/machine/machineclass/hyperology/RPPort.java)。升级 GT 时需同时检查结构字符、抽签调用及完工回调。保留 GT 全局概率算法和共享配方。
+
+| Mixin | 注入点与复查项 |
+| --- | --- |
+| RPStructureMixin | 仅扩展鸿蒙之眼 H 和一、二、三、五、六级净水单元的 H、A、B、B、H。保留原始机壳与仓室。检查搭建提示、重复仓拒绝和重检后移除。只有干涉仓向 Waila 提供概率，主机保留原生提示。检查鸿蒙开工锁定、净水实时预估、反复查看不动账、停机或拆仓后不再显示。 |
+| RPEyeMixin | 在 `processRecipe` 传给原生并行抽签的参数上干涉。成功并行和支出在开工时锁定，收入随批次存档，正常完工才入账。检查单并行保底、失败时空返还、停机、星阵与 BlackSunEyeMixin 的成功产物认证。 |
+| RPWaterMixin | 只有带仓且经过扣料的周期才允许在 `endCycle` 的最终抽签时存取。调试、硬性失败和未接入的单元沿用原判。GT 抽签用小于等于，干涉时下移一个万分点以精确覆盖目标数量的签。 |
+| RPWaterFailureMixin | 五级读取 `ruinedCycle`，六级读取 `removedTooEarly`。工艺报废时预估和结算都跳过干涉。有效配方允许从 0% 提升或从 100% 降低，按实际并行计费。 |
 
 ## 太阳核心与黑日
 

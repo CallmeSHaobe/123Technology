@@ -4,6 +4,9 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static com.newmaa.othtech.common.blocks.hyperology.BlockCasingsHypero.*;
 import static com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings.hyperologyCasings;
+import static com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyTooltip.casing;
+import static com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyTooltip.signature;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -16,7 +19,6 @@ import java.util.Set;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.google.common.io.ByteArrayDataInput;
@@ -26,10 +28,12 @@ import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.common.machine.gui.LargeHyperologyReactorGui;
+import com.newmaa.othtech.common.machine.hatch.OTEAntimonyFieldReceiverHatch;
 import com.newmaa.othtech.common.machine.machineclass.AntimonyField;
 import com.newmaa.othtech.common.machine.machineclass.OTHMultiMachineBase;
 import com.newmaa.othtech.common.machine.machineclass.OTHProcessingLogic;
 import com.newmaa.othtech.common.machine.machineclass.OTHSingleMachineBase;
+import com.newmaa.othtech.common.machine.machineclass.WirelessAntimonyField.Reading;
 import com.newmaa.othtech.common.recipemap.Recipemaps;
 import com.newmaa.othtech.utils.ShapeLoader;
 
@@ -121,6 +125,58 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
         return Recipemaps.LARGE_HYPEROLOGY_REACTOR;
     }
 
+    // ===================== Wireless Field =====================
+
+    private final List<OTEAntimonyFieldReceiverHatch> receivers = new ArrayList<>();
+
+    private boolean addReceiver(IGregTechTileEntity tile, int texture) {
+        if (!(tile.getMetaTileEntity() instanceof OTEAntimonyFieldReceiverHatch hatch)) return false;
+        hatch.setStructureCasing(texture);
+        hatch.updateCraftingIcon(getMachineCraftingIcon(), getBaseMetaTileEntity());
+        return receivers.add(hatch);
+    }
+
+    private void clearReceivers() {
+        for (var hatch : receivers) hatch.setStructureCasing(0);
+        clearCraftingIcons(receivers);
+        receivers.clear();
+    }
+
+    @Override
+    protected void onStructureCheckFinished(IGregTechTileEntity tile) {
+        super.onStructureCheckFinished(tile);
+        if (!mMachine) clearReceivers();
+    }
+
+    private int wirelessBs;
+
+    public int getWirelessBs() {
+        return wirelessBs;
+    }
+
+    private int effectiveStrength() {
+        return wirelessBs > 0 ? wirelessBs : strength;
+    }
+
+    public Reading getWirelessField() {
+        if (!mMachine) return Reading.NONE;
+        Reading strongest = Reading.NONE;
+        for (var hatch : receivers) strongest = strongest.strongestWith(hatch.reading());
+        return strongest;
+    }
+
+    @Override
+    protected void runMachine(IGregTechTileEntity base, long tick) {
+        // 在 GT 决定续跑还是开工之前切场。仅撤销本地余场和空载周期，保留在制配方。
+        int received = getWirelessField().antimonyBs;
+        if (received != wirelessBs) {
+            wirelessBs = received;
+            if (mMaxProgresstime == 0 || maintaining) scheduleRecipeCheckImmediate();
+        }
+        if (wirelessBs > 0) clearField();
+        super.runMachine(base, tick);
+    }
+
     // ===================== Dedicated Fuel Buses =====================
 
     private MTEHatchInputBus sulfurBus;
@@ -129,6 +185,7 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
     @Override
     public void clearHatches() {
         super.clearHatches();
+        clearReceivers();
         sulfurBus = null;
         boronBus = null;
     }
@@ -249,7 +306,7 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
             @Override
             protected CheckRecipeResult validateRecipe(GTRecipe recipe) {
                 // GT calls this before consuming any reagents, including for locked recipes.
-                if (strength < recipe.mSpecialValue) {
+                if (effectiveStrength() < recipe.mSpecialValue) {
                     requiredStrength = recipe.mSpecialValue;
                     return SimpleCheckRecipeResult.ofFailure("lhr_field");
                 }
@@ -313,6 +370,11 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
 
     @Override
     public CheckRecipeResult checkProcessing() {
+        if (wirelessBs > 0) {
+            requiredStrength = 0;
+            lEUt = 0;
+            return super.checkProcessing();
+        }
         return fieldTicks > 0 ? startCycle() : ignite(false);
     }
 
@@ -382,10 +444,16 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
     public boolean onRunningTick(ItemStack stack) {
         if (!getBaseMetaTileEntity().isAllowedToWork()) return false;
         // A mid-batch reduction must not bypass the threshold or re-consume the recipe inputs.
-        if (!maintaining && strength < requiredStrength) {
+        if (!maintaining && effectiveStrength() < requiredStrength) {
             clearField();
             checkRecipeResult = SimpleCheckRecipeResult.ofFailure("lhr_field");
             return false;
+        }
+        if (wirelessBs > 0) {
+            // 无线场只免去点火和维持，实际配方仍按 GT 的超频功率扣电。
+            if (!super.onRunningTick(stack)) return false;
+            checkRecipeResult = CheckRecipeResultRegistry.SUCCESSFUL;
+            return true;
         }
         if (maintaining) {
             int power = AntimonyField.idleEUt(strength);
@@ -440,6 +508,7 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
     @Override
     public void stopMachine(ShutDownReason reason) {
         super.stopMachine(reason);
+        wirelessBs = 0;
         requiredStrength = 0;
         clearField();
     }
@@ -462,7 +531,10 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
         if (base.isServerSide() && !base.isAllowedToWork()) clearField();
         super.onPostTick(base, tick);
         if (!base.isServerSide()) return;
-        if (mMaxProgresstime > 0 && fieldTicks <= 0 && !poweredThisTick) base.setActive(false);
+        if (!mMachine) wirelessBs = 0;
+        if (mMaxProgresstime > 0 && fieldTicks <= 0
+            && !poweredThisTick
+            && (wirelessBs == 0 || wirelessBs < requiredStrength || !base.isAllowedToWork())) base.setActive(false);
         int visible = visibleStrength();
         if (visible != lastSentStrength || (visible > 0 && tick % 20 == 0)) {
             lastSentStrength = visible;
@@ -494,7 +566,7 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
         if (clientStrength <= 0) return;
         var base = getBaseMetaTileEntity();
         var front = base.getFrontFacing();
-        com.newmaa.othtech.client.AntimonyFieldRenderer.render(
+        com.newmaa.othtech.client.AntimonyFieldRenderer.renderReactor(
             x + 0.5 - front.offsetX * 4,
             y + 4.5,
             z + 0.5 - front.offsetZ * 4,
@@ -563,8 +635,10 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + text("otht.con") + ":", text("ote.cm.lhr.0"),
-            text("ote.cm.lhr.1"), text("ote.cm.lhr.2") };
+        String bus = text("oth.hint.input_bus") + ": ";
+        return new String[] { AQUA + text("otht.con") + ":", WHITE + text("ote.cm.lhr.0"),
+            WHITE + "2 - " + bus + text("ote.cm.lhr.1"), WHITE + "3 - " + bus + text("ote.cm.lhr.2"),
+            GOLD + text("ote.cm.lhr.quip") };
     }
 
     @Override
@@ -586,7 +660,16 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
                         .atLeast(Energy.or(ExoticEnergy), InputBus, OutputBus, InputHatch, OutputHatch)
                         .casingIndex(hyperologyCasings.getTextureIndex(PLUTONIUM_ANTIMONY))
                         .hint(1)
-                        .buildAndChain(ofBlock(hyperologyCasings, PLUTONIUM_ANTIMONY)))
+                        .buildAndChain(
+                            buildHatchAdder(OTELargeHyperologyReactor.class)
+                                .hatchClass(OTEAntimonyFieldReceiverHatch.class)
+                                .adder(OTELargeHyperologyReactor::addReceiver)
+                                .description(() -> "ote.tn.wafr")
+                                .casingIndex(hyperologyCasings.getTextureIndex(PLUTONIUM_ANTIMONY))
+                                .hint(1)
+                                .shouldReject(machine -> true)
+                                .build(),
+                            ofBlock(hyperologyCasings, PLUTONIUM_ANTIMONY)))
                 .addElement('D', ofBlock(hyperologyCasings, PLUTONIUM_ANTIMONY_PIPE))
                 .addElement('E', ofBlock(hyperologyCasings, EXCITATION))
                 .addElement('F', ofBlock(hyperologyCasings, CONCENTRATOR))
@@ -604,23 +687,28 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
         tt.addMachineType(text("ote.tm.lhr.0"))
             .addInfo(text("ote.tm.lhr.1"))
             .addInfo(text("ote.tm.lhr.3"))
-            .addInfo(text("ote.tm.lhr.4"))
             .addInfo(text("ote.tm.lhr.5"))
-            .addInfo(text("ote.tm.lhr.6"))
-            .addInfo(text("ote.tm.lhr.2"))
-            .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§l123Technology - §ka§c§o§lHyperology Plan§7§ka")
-            .addController(text("ote.tn.lhr"))
+            .addInfo(signature("LargeHyperologyReactor"))
+            .addStructureInfo(AQUA + text("ote.tn.lhr"))
             .beginStructureBlock(9, 9, 9, false)
-            .addInputBus(text("oth.hint.any_input_bus"), 1)
-            .addInputBus(text("ote.cm.lhr.1"), 2)
-            .addInputBus(text("ote.cm.lhr.2"), 3)
-            .addOutputBus(text("oth.hint.any_output_bus"), 1)
-            .addInputHatch(text("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(text("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(text("oth.hint.any_energy_hatch"), 1)
-            .addStructureInfo(text("ote.cm.lhr.0"))
+            .addController(RED + text("oth.hint.bottom_center"))
+            .addCasing("88", Casings.ReinforcedGlass.getLocalizedName(), false)
+            .addCasing("20", casing(RODIN_IV), false)
+            .addCasing("120", casing(PLUTONIUM_ANTIMONY_PIPE), false)
+            .addCasing("8", casing(EXCITATION), false)
+            .addCasing("2", casing(CONCENTRATOR), false)
+            .addCasing("8", casing(COLLIMATOR), false)
+            .addCasing("0-51", casing(PLUTONIUM_ANTIMONY), false)
+            .addEnergyHatch("1-52", text("ote.cm.lhr.power"), 1)
+            .addInputBus("1", text("ote.cm.lhr.1"), 2)
+            .addInputBus("1", text("ote.cm.lhr.2"), 3)
+            .addInputBus("1-52", text("ote.cm.lhr.feed"), 1)
+            .addInputHatch("1-52", casing(PLUTONIUM_ANTIMONY), 1)
+            .addOutputBus("0-51", casing(PLUTONIUM_ANTIMONY), 1)
+            .addOutputHatch("0-51", casing(PLUTONIUM_ANTIMONY), 1)
+            .addOtherStructurePart(text("ote.tn.wafr"), text("ote.cm.lhr.3"), 1)
+            .addStructureInfo(GRAY + text("oth.hint.dual_input"))
             .toolTipFinisher();
         return tt;
     }

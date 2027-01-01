@@ -3,6 +3,7 @@ package com.newmaa.othtech.common.machine;
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.format;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.GregTechAPI.sBlockCasings1;
@@ -24,7 +25,6 @@ import net.minecraft.inventory.IInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.ChatComponentTranslation;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -530,17 +530,17 @@ public class OTEWirelessCharger extends OTHTTMultiMachineBaseEM implements ISurv
     @Override
     public String[] getStructureDescription(ItemStack stack) {
         boolean t2 = requestedTier(stack) == ChargerTier.T2;
-        return new String[] { EnumChatFormatting.AQUA + text("otht.con") + ":",
-            text(t2 ? "ote.cm.wlc.3" : "ote.cm.wlc.2"), text(t2 ? "ote.cm.wlc.4" : "ote.cm.wlc.0") };
+        return new String[] { AQUA + text("otht.con") + ":", AQUA + format(t2 ? "ote.cm.wlc.3" : "ote.cm.wlc.2", GRAY),
+            text(t2 ? "ote.cm.wlc.4" : "ote.cm.wlc.0") };
     }
 
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(text("ote.tm.wlc.0"))
-            .addInfo(text("ote.tm.wlc.1"))
-            .addInfo(text("ote.tm.wlc.2"))
-            .addInfo(text("ote.tm.wlc.3"))
+        tt.addMachineType(YELLOW + text("ote.tm.wlc.0"))
+            .addInfo(ITALIC + text("ote.tm.wlc.1"))
+            .addInfo(ITALIC + AQUA + format("ote.tm.wlc.2", DARK_RED, AQUA))
+            .addInfo(GRAY + format("ote.tm.wlc.3", GREEN, GRAY))
             .addInfo(text("ote.tm.wlc.4"))
             .addInfo(text("ote.tm.wlc.5"))
             .addInfo(text("ote.tm.wlc.6"))
@@ -548,10 +548,10 @@ public class OTEWirelessCharger extends OTHTTMultiMachineBaseEM implements ISurv
             .addInfo(text("ote.tm.wlc.8"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - §4Wireless Charger")
-            .addStructureInfo(text("ote.cm.wlc.2"))
+            .addInfo(GREEN + "123Technology - " + DARK_RED + "Wireless Charger")
+            .addStructureInfo(AQUA + format("ote.cm.wlc.2", GRAY))
             .beginStructureBlock(13, 10, 9, false)
-            .addController(text("ote.tn.wlc") + ": " + text("ote.cm.wlc.1"))
+            .addController(RED + text("ote.tn.wlc") + ": " + text("ote.cm.wlc.1"))
             .addCasing("37", Casings.EVMachineCasing.getLocalizedName(), false)
             .addCasing(
                 "8",
@@ -575,9 +575,9 @@ public class OTEWirelessCharger extends OTHTTMultiMachineBaseEM implements ISurv
                 false)
             .addEnergyHatch("1-47", text("ote.cm.wlc.0"), 1)
             .addStructureInfoSeparator()
-            .addStructureInfo(text("ote.cm.wlc.3"))
+            .addStructureInfo(AQUA + format("ote.cm.wlc.3", GRAY))
             .beginStructureBlock(25, 19, 21, false)
-            .addController(text("ote.tn.wlc") + ": " + text("ote.cm.wlc.1"))
+            .addController(RED + text("ote.tn.wlc") + ": " + text("ote.cm.wlc.1"))
             .addCasing(
                 "374-385",
                 CustomItemList.eM_Power.get(1)

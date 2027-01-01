@@ -2,6 +2,7 @@ package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.GregTechAPI.sBlockCasings8;
 import static gregtech.api.enums.HatchElement.*;
@@ -253,7 +254,7 @@ public class OTEMegaIsaFactory extends OTHMultiMachineBase<OTEMegaIsaFactory> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":",
             OTHLocalization.text("ote.cm.misa.0") + ":", OTHLocalization.text("ote.cm.misa.1") };
     }
 
@@ -314,19 +315,19 @@ public class OTEMegaIsaFactory extends OTHMultiMachineBase<OTEMegaIsaFactory> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.misa.0"))
-            .addInfo(OTHLocalization.text("ote.tm.misa.1"))
-            .addInfo(OTHLocalization.text("ote.tm.misa.2"))
-            .addInfo(OTHLocalization.text("ote.tm.misa.3"))
+        tt.addMachineType(DARK_GREEN + BOLD + OTHLocalization.text("ote.tm.misa.0"))
+            .addInfo(ITALIC + OTHLocalization.text("ote.tm.misa.1"))
+            .addInfo(ITALIC + OTHLocalization.text("ote.tm.misa.2"))
+            .addInfo(LIGHT_PURPLE + OTHLocalization.text("ote.tm.misa.3"))
             .addInfo(OTHLocalization.text("ote.tm.misa.4"))
             .addInfo(OTHLocalization.text("ote.tm.misa.5"))
             .addInfo(OTHLocalization.text("ote.tm.misa.6"))
             .addInfo(OTHLocalization.text("ote.tm.misa.7"))
-            .addInfo(OTHLocalization.text("ote.tm.misa.8"))
+            .addInfo(GREEN + OTHLocalization.format("ote.tm.misa.8", DARK_RED, GREEN))
             .addPollutionAmount(12321)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - One Last ISA")
+            .addInfo(GREEN + "123Technology - One Last ISA")
             .addController(OTHLocalization.text("ote.tn.misa"))
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
             .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)

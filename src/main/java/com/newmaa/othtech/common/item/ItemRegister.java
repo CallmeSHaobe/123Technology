@@ -2,6 +2,10 @@ package com.newmaa.othtech.common.item;
 
 import static com.newmaa.othtech.common.item.itemsHelper.BasicItems.MetaItem;
 import static com.newmaa.othtech.common.item.itemsHelper.ItemAdder.initItem;
+import static com.newmaa.othtech.common.item.itemsHelper.ItemAdder.initLocalizedItem;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.format;
+import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static com.newmaa.othtech.utils.TextHandler.texter;
 
 import net.minecraft.item.Item;
@@ -26,42 +30,44 @@ public class ItemRegister {
     }
 
     public static void registryItemContainers() {
-        OTHItemList.dustIrOsSmM.set(initItem("dustIrOsSmM", 0, new String[] { texter("IrOsSm", "tt.123") }));
+        OTHItemList.dustIrOsSmM.set(initLocalizedItem("dustIrOsSmM", 0, () -> GRAY + text("tt.123")));
         OTHItemList.dustLookNEIM.set(initItem("dustLookNEIM", 1, new String[] { texter("nei", "tt.nei") }));
         OTHItemList.dustSnAsM.set(initItem("dustSnAsM", 2, new String[] { texter("snas", "tt.snas") }));
         OTHItemList.ingotDogM.set(initItem("ingotDogM", 3, new String[] { texter("dog", "tt.dog") }));
         OTHItemList.ingotSnAsM.set(initItem("ingotSnAsM", 5, new String[] { texter("snas", "tt.snas") }));
-        OTHItemList.boardCasimirM
-            .set(initItem("boardCasimirM", 6, new String[] { texter("boardCasimir", "tt.boardCasimir") }));
-        OTHItemList.boardTransM.set(initItem("boardTransM", 7, new String[] { texter("boardTrans", "tt.boardTrans") }));
-        OTHItemList.capTransM.set(initItem("capTransM", 8, new String[] { texter("capTrans", "tt.capTrans") }));
-        OTHItemList.dioTransM.set(initItem("dioTransM", 9, new String[] { texter("dioTrans", "tt.dioTrans") }));
-        OTHItemList.energyHatchSpacetimeM.set(
-            initItem(
-                "energyHatchSpacetimeM",
-                10,
-                new String[] { texter("energyHatchSpacetime", "tt.energyHatchSpacetime") }));
-        OTHItemList.finCasimirM
-            .set(initItem("finCasimirM", 11, new String[] { texter("finCasimir", "tt.finCasimir") }));
-        OTHItemList.induTransM.set(initItem("induTransM", 12, new String[] { texter("induTrans", "tt.induTrans") }));
-        OTHItemList.beeISAM.set(initItem("beeISAM", 13, new String[] { texter("beeISA", "tt.beeISA") }));
-        OTHItemList.beeMagM.set(initItem("beeMagM", 14, new String[] { texter("beeMag", "tt.beeMag") }));
-        OTHItemList.itemEnqingM
-            .set(initItem("itemEnqingM", 15, new String[] { texter("itemEnqing", "tt.itemEnqing") }));
-        OTHItemList.leCasimirM.set(initItem("leCasimirM", 16, new String[] { texter("leCasimir", "tt.leCasimir") }));
-        OTHItemList.resTransM.set(initItem("resTransM", 17, new String[] { texter("resTrans", "tt.resTrans") }));
+        OTHItemList.boardCasimirM.set(initLocalizedItem("boardCasimirM", 6, () -> GREEN + text("tt.boardCasimir")));
+        OTHItemList.boardTransM.set(initLocalizedItem("boardTransM", 7, () -> GREEN + text("tt.boardTrans")));
+        OTHItemList.capTransM.set(initLocalizedItem("capTransM", 8, () -> GREEN + text("tt.capTrans")));
+        OTHItemList.dioTransM.set(initLocalizedItem("dioTransM", 9, () -> GREEN + text("tt.dioTrans")));
+        OTHItemList.energyHatchSpacetimeM
+            .set(initLocalizedItem("energyHatchSpacetimeM", 10, () -> GREEN + text("tt.energyHatchSpacetime")));
+        OTHItemList.finCasimirM.set(initLocalizedItem("finCasimirM", 11, () -> GREEN + text("tt.finCasimir")));
+        OTHItemList.induTransM.set(initLocalizedItem("induTransM", 12, () -> GREEN + text("tt.induTrans")));
+        OTHItemList.beeISAM.set(initLocalizedItem("beeISAM", 13, () -> GRAY + format("tt.beeISA", GREEN)));
+        OTHItemList.beeMagM.set(initLocalizedItem("beeMagM", 14, () -> GOLD + text("tt.beeMag")));
+        OTHItemList.itemEnqingM.set(
+            initLocalizedItem(
+                "itemEnqingM",
+                15,
+                () -> YELLOW + BOLD + format("tt.itemEnqing", DARK_RED + BOLD, YELLOW + BOLD)));
+        OTHItemList.leCasimirM.set(initLocalizedItem("leCasimirM", 16, () -> GREEN + text("tt.leCasimir")));
+        OTHItemList.resTransM.set(initLocalizedItem("resTransM", 17, () -> GREEN + text("tt.resTrans")));
         OTHItemList.glassSingularityM
-            .set(initItem("glassSingularityM", 18, new String[] { texter("glassSingularity", "tt.glassSingularity") }));
-        OTHItemList.machineSingularityM.set(
-            initItem(
-                "machineSingularityM",
-                19,
-                new String[] { texter("machineSingularity", "tt.machineSingularity") }));
-        OTHItemList.socCosmicM.set(initItem("socCosmicM", 20, new String[] { texter("socCosmic", "tt.socCosmic") }));
-        OTHItemList.socInfM.set(initItem("socInfM", 21, new String[] { texter("socInf", "tt.socInf") }));
-        OTHItemList.socNorM.set(initItem("socNorM", 22, new String[] { texter("socNor", "tt.socNor") }));
-        OTHItemList.transTransM
-            .set(initItem("transTransM", 23, new String[] { texter("transTrans", "tt.transTrans") }));
+            .set(initLocalizedItem("glassSingularityM", 18, () -> DARK_PURPLE + BOLD + text("tt.glassSingularity")));
+        OTHItemList.machineSingularityM
+            .set(initLocalizedItem("machineSingularityM", 19, () -> GREEN + BOLD + text("tt.machineSingularity")));
+        OTHItemList.socCosmicM.set(
+            initLocalizedItem(
+                "socCosmicM",
+                20,
+                () -> DARK_RED + ITALIC + format("tt.socCosmic", AQUA + BOLD + ITALIC, DARK_RED + ITALIC)));
+        OTHItemList.socInfM.set(
+            initLocalizedItem(
+                "socInfM",
+                21,
+                () -> GRAY + OBFUSCATED + format("tt.socInf", BLUE + BOLD, GRAY + OBFUSCATED)));
+        OTHItemList.socNorM.set(initLocalizedItem("socNorM", 22, () -> RED + BOLD + text("tt.socNor")));
+        OTHItemList.transTransM.set(initLocalizedItem("transTransM", 23, () -> GREEN + text("tt.transTrans")));
         OTHItemList.slicedBrains
             .set(initItem("slicedBrains", 25, new String[] { texter("slicedBrains", "tt.slicedBrains") }));
         OTHItemList.encapsulatedBranins

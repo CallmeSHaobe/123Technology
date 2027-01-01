@@ -2,8 +2,8 @@ package com.newmaa.othtech.common.machine;
 
 import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
 import static com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunMath.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
-import static net.minecraft.util.StatCollector.canTranslate;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -28,6 +28,7 @@ import com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunFrame.Upg
 import com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunStructure;
 import com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunStructure.Layout;
 import com.newmaa.othtech.common.world.BlackSunProgress;
+import com.newmaa.othtech.utils.OTHMachineTooltip;
 
 import bartworks.common.loaders.ItemRegistry;
 import goodgenerator.loader.Loaders;
@@ -359,20 +360,18 @@ public final class OTEStellarSiphon extends OTHBlackSunMachineBase<OTEStellarSip
     }
 
     private static List<String> structureHints() {
-        List<String> hints = new ArrayList<>();
-        String key = "ote.cm.sdmsa.";
-        for (int i = 0; canTranslate(key + i); i++) hints.add(text(key + i));
-        hints.add(text("oth.hint.blacksun.tier_lock"));
-        hints.add(text("oth.hint.blacksun.ports"));
+        List<String> hints = OTHMachineTooltip.structureHints("ote.cm.sdmsa.");
+        hints.add(RED + text("oth.hint.blacksun.tier_lock"));
+        hints.add(GRAY + text("oth.hint.blacksun.ports"));
         return hints;
     }
 
     @Override
     public String[] getStructureDescription(ItemStack trigger) {
         List<String> lines = new ArrayList<>();
-        lines.add("§b" + text("otht.con") + ": " + text("ote.tn.sdmsa"));
+        lines.add(AQUA + text("otht.con") + ": " + text("ote.tn.sdmsa"));
         lines.addAll(structureHints());
-        lines.add(text("ote.cm.sdmsa.build"));
+        lines.add(GRAY + text("ote.cm.sdmsa.build"));
         return lines.toArray(new String[0]);
     }
 
@@ -382,22 +381,17 @@ public final class OTEStellarSiphon extends OTHBlackSunMachineBase<OTEStellarSip
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(text("ote.tm.sdmsa.0"));
-        String key = "ote.tm.sdmsa.";
-        for (int i = 1; canTranslate(key + i); i++) {
-            String line = text(key + i);
-            if ("---".equals(line)) tt.addSeparator();
-            else tt.addInfo(line);
-        }
+        OTHMachineTooltip.addInfoLines(tt, "ote.tm.sdmsa.");
         tt.addSeparator()
-            .addInfo(text("oth.hint.blacksun.wireless"))
+            .addInfo(GRAY + text("oth.hint.blacksun.wireless"))
             .addSeparator()
-            .addInfo("§a123Technology - §7§lProject Black Sun")
+            .addInfo(GREEN + "123Technology - " + GRAY + BOLD + "Project Black Sun")
             .beginVariableStructureBlock(21, 53, 41, 41, 21, 21, false)
             .addController(text("ote.tn.sdmsa"));
         for (String hint : structureHints()) tt.addStructureInfo(hint);
         tt.addInputHatch(text("ote.cm.sdmsa.input"), 1)
             .addOutputHatch(text("oth.hint.blacksun.output"), 1)
-            .addStructureInfo(text("oth.hint.blacksun.debug"))
+            .addStructureInfo(DARK_GRAY + text("oth.hint.blacksun.debug"))
             .toolTipFinisher();
         return tt;
     }

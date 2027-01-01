@@ -3,6 +3,7 @@ package com.newmaa.othtech.common.machine;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -11,7 +12,6 @@ import static gregtech.api.util.GTStructureUtility.ofCoil;
 import java.util.List;
 
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -280,8 +280,7 @@ public class OTELargeQuHub extends OTHTTMultiMachineBaseEM
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.quhub.0") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.quhub.0") };
     }
 
     @Override
@@ -310,12 +309,12 @@ public class OTELargeQuHub extends OTHTTMultiMachineBaseEM
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.quhub.0"))
-            .addInfo(OTHLocalization.text("ote.tm.quhub.1"))
-            .addInfo(OTHLocalization.text("ote.tm.quhub.2"))
+        tt.addMachineType(BOLD + OTHLocalization.text("ote.tm.quhub.0"))
+            .addInfo(AQUA + OTHLocalization.text("ote.tm.quhub.1"))
+            .addInfo(RED + OTHLocalization.text("ote.tm.quhub.2"))
             .addSupportMultiAmp()
             .addSeparator()
-            .addInfo("§a123Technology - §4LargeQuHub")
+            .addInfo(GREEN + "123Technology - " + DARK_RED + "LargeQuHub")
             .addController(OTHLocalization.text("ote.tn.quhub"))
             .beginStructureBlock(3, 3, 3, false)
             .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 1)

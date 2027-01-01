@@ -1,5 +1,7 @@
 package com.newmaa.othtech.common.machine.gui;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+
 import com.cleanroommc.modularui.api.drawable.IKey;
 import com.cleanroommc.modularui.api.widget.IWidget;
 import com.cleanroommc.modularui.screen.ModularPanel;
@@ -38,7 +40,8 @@ public class OTEBBPlasmaForgeGui extends MTEMultiBlockBaseGui<OTEBBPlasmaForge> 
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager sync, ModularPanel parent) {
         ListWidget<IWidget, ?> terminal = super.createTerminalTextWidget(sync, parent);
         if (multiblock instanceof OTEBBPlasmaForgeModule) {
-            terminal.child(OTHIsaBBLinkRow.create(sync, OTHItemList.MegaIsaForge.get(1), "ote.gui.isa.bb.host"));
+            terminal.child(
+                OTHIsaBBLinkRow.create(sync, OTHItemList.MegaIsaForge.get(1), "ote.gui.isa.bb.host", DARK_RED + BOLD));
         }
         return terminal;
     }

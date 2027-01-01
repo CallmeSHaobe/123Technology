@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Textures.BlockIcons.*;
@@ -309,7 +310,7 @@ public class OTEMegaQFT extends OTHMultiMachineBase<OTEMegaQFT> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":",
             OTHLocalization.text("ote.cm.mqft.0")   };
     }
 
@@ -438,19 +439,19 @@ public class OTEMegaQFT extends OTHMultiMachineBase<OTEMegaQFT> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.mqft.0"))
-            .addInfo(OTHLocalization.text("ote.tm.mqft.1"))
-            .addInfo(OTHLocalization.text("ote.tm.mqft.2"))
-            .addInfo(OTHLocalization.text("ote.tm.mqft.3"))
-            .addInfo(OTHLocalization.text("ote.tm.mqft.4"))
+        tt.addMachineType(YELLOW + BOLD + OTHLocalization.format("ote.tm.mqft.0", AQUA))
+            .addInfo(AQUA + BOLD + OTHLocalization.text("ote.tm.mqft.1"))
+            .addInfo(LIGHT_PURPLE + OTHLocalization.text("ote.tm.mqft.2"))
+            .addInfo(LIGHT_PURPLE + OTHLocalization.text("ote.tm.mqft.3"))
+            .addInfo(LIGHT_PURPLE + OTHLocalization.text("ote.tm.mqft.4"))
             .addInfo(OTHLocalization.text("ote.tm.mqft.5"))
-            .addInfo(OTHLocalization.text("ote.tm.mqft.6"))
-            .addInfo(OTHLocalization.text("ote.tm.mqft.7"))
-            .addInfo(OTHLocalization.text("ote.tm.mqft.8"))
-            .addInfo(OTHLocalization.text("ote.tm.mqft.9"))
+            .addInfo(BLUE + OTHLocalization.text("ote.tm.mqft.6"))
+            .addInfo(BLUE + OTHLocalization.text("ote.tm.mqft.7"))
+            .addInfo(BLUE + OTHLocalization.text("ote.tm.mqft.8"))
+            .addInfo(BLUE + OTHLocalization.text("ote.tm.mqft.9"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§b123Technology - Make QFT great again!")
+            .addInfo(AQUA + "123Technology - Make QFT great again!")
             .addController(OTHLocalization.text("ote.tn.mqft"))
             .beginStructureBlock(35, 46, 35, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

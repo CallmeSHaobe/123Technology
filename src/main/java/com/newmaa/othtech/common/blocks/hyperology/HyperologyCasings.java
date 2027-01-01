@@ -5,10 +5,12 @@ import net.minecraft.item.ItemStack;
 import com.newmaa.othtech.common.OTHItemList;
 
 import cpw.mods.fml.common.registry.GameRegistry;
+import gregtech.api.GregTechAPI;
 
 public final class HyperologyCasings {
 
     public static BlockCasingsHypero hyperologyCasings;
+    public static BlockDivineAntimonyCrownCasing divineAntimonyCrownCasing;
 
     private HyperologyCasings() {}
 
@@ -24,6 +26,18 @@ public final class HyperologyCasings {
         register(OTHItemList.IndustrialFieldConcentrator, BlockCasingsHypero.CONCENTRATOR);
         register(OTHItemList.HyperologyElectronGenerator, BlockCasingsHypero.ELECTRON_GENERATOR);
         register(OTHItemList.AntimonyFieldCollimator, BlockCasingsHypero.COLLIMATOR);
+        register(OTHItemList.GadoliniumBerylliumCasing, BlockCasingsHypero.GADOLINIUM_BERYLLIUM);
+        register(OTHItemList.RodinCoilUHV, BlockCasingsHypero.RODIN_UHV);
+        register(OTHItemList.RodinCoilUIV, BlockCasingsHypero.RODIN_UIV);
+        register(OTHItemList.RodinCoilUXV, BlockCasingsHypero.RODIN_UXV);
+        register(OTHItemList.HyperologyParticlePipe, BlockCasingsHypero.PARTICLE_PIPE);
+        register(OTHItemList.CriticalRestraint, BlockCasingsHypero.CRITICAL_RESTRAINT);
+        register(OTHItemList.ObservationCasing, BlockCasingsHypero.OBSERVATION);
+
+        divineAntimonyCrownCasing = new BlockDivineAntimonyCrownCasing();
+        GameRegistry.registerBlock(divineAntimonyCrownCasing, BlockDivineAntimonyCrownCasing.NAME);
+        GregTechAPI.registerMachineBlock(divineAntimonyCrownCasing, 1);
+        OTHItemList.DivineAntimonyCrownCasing.set(new ItemStack(divineAntimonyCrownCasing));
     }
 
     private static void register(OTHItemList item, int meta) {

@@ -1,17 +1,23 @@
 package com.newmaa.othtech.common.machine;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.format;
 import static net.minecraft.util.StatCollector.translateToLocal;
-
-import net.minecraft.util.EnumChatFormatting;
 
 import com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler;
 import com.newmaa.othtech.common.OTHItemList;
+import com.newmaa.othtech.common.machine.hatch.OTEAntimonyFieldReceiverHatch;
+import com.newmaa.othtech.common.machine.hatch.OTEAntimonyFieldTransmitterHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEEssentiaStockingInputBusME;
 import com.newmaa.othtech.common.machine.hatch.OTEGiantInputHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEHatchRack;
 import com.newmaa.othtech.common.machine.hatch.OTEManaHatch;
+import com.newmaa.othtech.common.machine.hatch.OTEMicrocosmCellBus;
+import com.newmaa.othtech.common.machine.hatch.OTEMicrocosmInputHatch;
+import com.newmaa.othtech.common.machine.hatch.OTEProbabilityInterferenceHatch;
 import com.newmaa.othtech.common.machine.hatch.OTERocketSchematicHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEWTFHatch;
+import com.newmaa.othtech.common.machine.machineclass.microcosm.MicrocosmBreakGuard;
 import com.newmaa.othtech.common.machine.single.HyperologyTier;
 import com.newmaa.othtech.common.machine.single.OTERedstoneMusicPlayer;
 import com.newmaa.othtech.common.machine.single.OTESmallHyperologyReactor;
@@ -136,7 +142,8 @@ public class MachineLoader {
         OTHItemList.ImbaBlastFurnace.set(new OTEIMBABlastFurnace(IDs + 23, "IMBABlastFurnace"));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.ImbaBlastFurnace.get(1),
-            AuthorAnimation.getTooltipSupplierNormal("§4§l§m勃艮第大公,疯狂的富婆§4§l---§c§lSafariXiu☆"));
+            AuthorAnimation.getTooltipSupplierNormal(
+                DARK_RED + BOLD + STRIKETHROUGH + "勃艮第大公,疯狂的富婆" + DARK_RED + BOLD + "---" + RED + BOLD + "SafariXiu☆"));
 
         OTHItemList.MISA.set(new OTEMegaIsaFactory(IDs + 24, "MISA", translateToLocal("ote.tn.misa")));
         AnimatedTooltipHandler.addItemTooltip(OTHItemList.MISA.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
@@ -258,7 +265,8 @@ public class MachineLoader {
         OTHItemList.OTEBBPlasmaForge
             .set(new OTEBBPlasmaForge(IDs + 59, "OTEBBPlasmaForge", translateToLocal("ote.tn.bbpf")));
 
-        OTHItemList.OTEComputer.set(new OTEComputer(IDs + 60, "OTEComputer", translateToLocal("ote.computer.name")));
+        OTHItemList.OTEComputer.set(
+            new OTEComputer(IDs + 60, "OTEComputer", BOLD + EXTENDED_U + format("ote.computer.name", RED) + RESET));
         AnimatedTooltipHandler
             .addItemTooltip(OTHItemList.OTEComputer.get(1), AuthorAnimation.getTooltipSupplier("czqwq"));
 
@@ -287,7 +295,7 @@ public class MachineLoader {
             .set(new OTEAbstractSanctum(IDs + 65, "AbstractSanctum", translateToLocal("ote.tn.abstract_sanctum")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.AbstractSanctum.get(1),
-            AuthorAnimation.getTooltipSupplierNormal("§z§l§bNMC终焉的神秘使 - 0g123451"));
+            AuthorAnimation.getTooltipSupplierNormal(EXTENDED_Z + BOLD + AQUA + "NMC终焉的神秘使 - 0g123451"));
 
         if (!ModsEnum.TwistSpaceTechnology.isModLoaded()) {
             OTHItemList.ManaHatch.set(new OTEManaHatch(IDs + 84, "OTHManaHatch", translateToLocal("ote.tn.mnh")));
@@ -310,13 +318,13 @@ public class MachineLoader {
             .set(new OTEVoidNexusMatrix(IDs + 71, "VoidNexusMatrix", translateToLocal("ote.tn.vnm")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.VoidNexusMatrix.get(1),
-            AuthorAnimation.getTooltipSupplierNormal("§z§l§bNMC终焉的神秘使 - 0g123451"));
+            AuthorAnimation.getTooltipSupplierNormal(EXTENDED_Z + BOLD + AQUA + "NMC终焉的神秘使 - 0g123451"));
 
         OTHItemList.PsionicManifestationModule.set(
             new OTEPsionicManifestationModule(IDs + 72, "PsionicManifestationModule", translateToLocal("ote.tn.pmm")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.PsionicManifestationModule.get(1),
-            AuthorAnimation.getTooltipSupplierNormal("§z§l§bNMC终焉的神秘使 - 0g123451"));
+            AuthorAnimation.getTooltipSupplierNormal(EXTENDED_Z + BOLD + AQUA + "NMC终焉的神秘使 - 0g123451"));
 
         OTHItemList.VoidNexusEssentiaBus.set(
             new OTEEssentiaStockingInputBusME(IDs + 73, "VoidNexusEssentiaBusME", translateToLocal("ote.tn.esib")));
@@ -337,16 +345,14 @@ public class MachineLoader {
         AnimatedTooltipHandler
             .addItemTooltip(OTHItemList.SpeakingStone.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
-        OTHItemList.DeepSeiko.set(new OTEDeepSeiko(IDs + 9, "DeepSeiko", translateToLocal("ote.tn.ds")));
+        OTHItemList.DeepSeiko.set(new OTEDeepSeiko(IDs + 9, "DeepSeiko", AQUA + BOLD + translateToLocal("ote.tn.ds")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.DeepSeiko.get(1),
-            AuthorAnimation.getTooltipSupplierNormal("§bLokisidus §d&& §9§zDeepSeek 41F"));
+            AuthorAnimation.getTooltipSupplierNormal(
+                AQUA + "Lokisidus " + LIGHT_PURPLE + "&& " + BLUE + EXTENDED_Z + "DeepSeek 41F"));
 
         OTHItemList.BBPlasmaForgeModule.set(
-            new OTEBBPlasmaForgeModule(
-                IDs + 79,
-                "OTEBBPlasmaForgeModule",
-                EnumChatFormatting.BOLD + translateToLocal("ote.tn.bbpm")));
+            new OTEBBPlasmaForgeModule(IDs + 79, "OTEBBPlasmaForgeModule", BOLD + translateToLocal("ote.tn.bbpm")));
         AnimatedTooltipHandler
             .addItemTooltip(OTHItemList.BBPlasmaForgeModule.get(1), AuthorAnimation.getTooltipSupplier("czqwq"));
         AnimatedTooltipHandler
@@ -356,68 +362,152 @@ public class MachineLoader {
             .set(new OTEStellarSiphon(IDs + 80, "OTEStellarSiphon", translateToLocal("ote.tn.sdmsa")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.StellarSiphon.get(1),
-            AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));
+            AuthorAnimation.getTooltipSupplierNormal(RAINBOW + BOLD + AQUA + "往来群星 - 0g123451"));
 
         OTHItemList.AntimatterBreeder
             .set(new OTEAntimatterBreeder(IDs + 81, "OTEAntimatterBreeder", translateToLocal("ote.tn.saba")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.AntimatterBreeder.get(1),
-            AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));
+            AuthorAnimation.getTooltipSupplierNormal(RAINBOW + BOLD + AQUA + "往来群星 - 0g123451"));
 
         OTHItemList.LagrangeAnnihilator
             .set(new OTELagrangeAnnihilator(IDs + 82, "OTELagrangeAnnihilator", translateToLocal("ote.tn.sclac")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.LagrangeAnnihilator.get(1),
-            AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));
+            AuthorAnimation.getTooltipSupplierNormal(RAINBOW + BOLD + AQUA + "往来群星 - 0g123451"));
 
         OTHItemList.VacuumPolarizer
             .set(new OTEVacuumPolarizer(IDs + 83, "OTEVacuumPolarizer", translateToLocal("ote.tn.vpr")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.VacuumPolarizer.get(1),
-            AuthorAnimation.getTooltipSupplierNormal("§q§l§b往来群星 - 0g123451"));
+            AuthorAnimation.getTooltipSupplierNormal(RAINBOW + BOLD + AQUA + "往来群星 - 0g123451"));
 
         OTHItemList.WirelessCharger
-            .set(new OTEWirelessCharger(IDs + 91, "OTEWirelessCharger", translateToLocal("ote.tn.wlc")));
+            .set(new OTEWirelessCharger(IDs + 91, "OTEWirelessCharger", RED + translateToLocal("ote.tn.wlc")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.WirelessCharger.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
 
         for (HyperologyTier tier : HyperologyTier.values()) {
             tier.item.set(new OTESmallHyperologyReactor(tier));
+            AnimatedTooltipHandler.addItemTooltip(tier.item.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
         }
+
         OTHItemList.GiantInputHatch.set(new OTEGiantInputHatch(IDs + 100));
         OTHItemList.LargeHyperologyReactor
             .set(new OTELargeHyperologyReactor(IDs + 99, "LargeHyperologyReactor", translateToLocal("ote.tn.lhr")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.LargeHyperologyReactor.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+
+        OTHItemList.SuperconductorWire
+            .set(new OTESuperconductorWire(IDs + 101, "OTESuperconductorWire", translateToLocal("ote.tn.swc")));
+        AnimatedTooltipHandler
+            .addItemTooltip(OTHItemList.SuperconductorWire.get(1), AuthorAnimation.getTooltipSupplier("Lokisidus"));
+
+        OTHItemList.ExtraLargeAntimonyFieldGenerator.set(
+            new OTEExtraLargeAntimonyFieldGenerator(
+                IDs + 104,
+                "ExtraLargeAntimonyFieldGenerator",
+                translateToLocal("ote.tn.xlafg")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.ExtraLargeAntimonyFieldGenerator.get(1),
+            AuthorAnimation.getTooltipSupplier("NewMaa"));
+
+        OTHItemList.AntimonyFieldTransmitterHatch.set(
+            new OTEAntimonyFieldTransmitterHatch(
+                IDs + 102,
+                "AntimonyFieldTransmitterHatch",
+                translateToLocal("ote.tn.waft")));
+        OTHItemList.AntimonyFieldReceiverHatch.set(
+            new OTEAntimonyFieldReceiverHatch(
+                IDs + 103,
+                "AntimonyFieldReceiverHatch",
+                translateToLocal("ote.tn.wafr")));
+        OTHItemList.ProbabilityInterferenceHatch.set(
+            new OTEProbabilityInterferenceHatch(23637, "ProbabilityInterferenceHatch", translateToLocal("ote.tn.rph")));
+        addHyperologyAuthor(
+            OTHItemList.AntimonyFieldTransmitterHatch,
+            OTHItemList.AntimonyFieldReceiverHatch,
+            OTHItemList.ProbabilityInterferenceHatch);
+
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.register(new MicrocosmBreakGuard());
+        OTHItemList.MicrocosmCabinet
+            .set(new OTEMicrocosmCabinet(IDs + 105, "OTEMicrocosmCabinet", translateToLocal("ote.tn.mcc")));
+        OTHItemList.MicrocosmCellBus
+            .set(new OTEMicrocosmCellBus(IDs + 106, "OTEMicrocosmCellBus", translateToLocal("ote.tn.mcc.bus")));
+        OTHItemList.MicrocosmInputHatch
+            .set(new OTEMicrocosmInputHatch(IDs + 107, "OTEMicrocosmInputHatch", translateToLocal("ote.tn.mcc.input")));
+
+        OTHItemList.HyperologyGodMachine
+            .set(new OTEHyperologyGodMachine(23631, "HyperologyGodMachine", translateToLocal("ote.tn.hgm")));
+        OTHItemList.AtomicSplitter.set(new OTEAtomicSplitter(23632, "AtomicSplitter", translateToLocal("ote.tn.hasp")));
+        OTHItemList.AtomicConstructor
+            .set(new OTEAtomicConstructor(23633, "AtomicConstructor", translateToLocal("ote.tn.haco")));
+        OTHItemList.FinalHyperologyReactor
+            .set(new OTEFinalHyperologyReactor(23628, "FinalHyperologyReactor", translateToLocal("ote.tn.hfhr")));
+        OTHItemList.SupercriticalFieldEmitter
+            .set(new OTESupercriticalFieldEmitter(23629, "SupercriticalFieldEmitter", translateToLocal("ote.tn.hscf")));
+        OTHItemList.LogPolymerization
+            .set(new OTELogPolymerization(23634, "LogPolymerization", translateToLocal("ote.tn.hpol")));
+        OTHItemList.LogObservation.set(new OTELogObservation(23630, "LogObservation", translateToLocal("ote.tn.hlog")));
+        OTHItemList.BeamlineBackflow
+            .set(new OTEBeamlineBackflow(23635, "BeamlineBackflow", translateToLocal("ote.tn.hbbm")));
+        OTHItemList.ParticleCollider
+            .set(new OTEParticleCollider(23636, "ParticleCollider", translateToLocal("ote.tn.hpcm")));
+        addHyperologyAuthor(
+            OTHItemList.HyperologyGodMachine,
+            OTHItemList.AtomicSplitter,
+            OTHItemList.AtomicConstructor,
+            OTHItemList.FinalHyperologyReactor,
+            OTHItemList.SupercriticalFieldEmitter,
+            OTHItemList.LogPolymerization,
+            OTHItemList.LogObservation,
+            OTHItemList.BeamlineBackflow,
+            OTHItemList.ParticleCollider);
+
         OTHItemList.NuclearBlastGenerator
             .set(new OTENuclearBlastGenerator(23700, "OTENuclearBlastGenerator", translateToLocal("ote.tn.nbg")));
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.NuclearBlastGenerator.get(1),
+            AuthorAnimation.getTooltipSupplierNormal(EXTENDED_Z + BOLD + AQUA + "NMC终焉的神秘使 - 0g123451"));
+
         if (Mods.Thaumcraft.isModLoaded()) {
             OTHItemList.WarpGenerator
                 .set(new OTEWarpGenerator(23701, "OTEWarpGenerator", translateToLocal("ote.tn.wg")));
         }
-        addExternalMachineCredits();
+        AnimatedTooltipHandler.addItemTooltip(
+            OTHItemList.WarpGenerator.get(1),
+            AuthorAnimation.getTooltipSupplierNormal(EXTENDED_Z + BOLD + AQUA + "NMC终焉的神秘使 - 0g123451"));
+
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.GiantInputHatch.get(1),
             AnimatedTooltipHandler.translatedAnimatedText(
                 "ote.tm.giant_input_hatch.1",
                 1,
                 100,
-                "§c",
-                "§6",
-                "§e",
-                "§a",
-                "§b",
-                "§9",
-                "§d"));
+                RED,
+                GOLD,
+                YELLOW,
+                GREEN,
+                AQUA,
+                BLUE,
+                LIGHT_PURPLE));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.GiantInputHatch.get(1),
-            AnimatedTooltipHandler.translatedText("ote.tm.giant_input_hatch.2"));
-        AnimatedTooltipHandler.addItemTooltip(
-            OTHItemList.GiantInputHatch.get(1),
-            AnimatedTooltipHandler.translatedText("ote.tm.giant_input_hatch.3"));
+            AuthorAnimation.getTooltipSupplierNormal(AQUA + "Lokisidus"));
         addExternalMachineCredits();
 
+    }
+
+    private static void addHyperologyAuthor(OTHItemList... machines) {
+        for (OTHItemList machine : machines) {
+            AnimatedTooltipHandler.addItemTooltip(machine.get(1), AuthorAnimation.getTooltipSupplier("NewMaa"));
+        }
     }
 
     private static void addExternalMachineCredits() {
         // These registrations reuse upstream classes, so brand only our own item stacks.
         addMachineCredits(
+            OTHItemList.GiantInputHatch,
             OTHItemList.inf_WirelessHatch,
             OTHItemList.LargeSteamHatch,
             OTHItemList.legendary_WirelessHatch,
@@ -454,7 +544,7 @@ public class MachineLoader {
 
     private static void addMachineCredits(OTHItemList... items) {
         for (OTHItemList item : items) {
-            AnimatedTooltipHandler.addItemTooltip(item.get(1), () -> EnumChatFormatting.YELLOW + "123Technology");
+            AnimatedTooltipHandler.addItemTooltip(item.get(1), () -> YELLOW + "123Technology");
         }
     }
 
@@ -465,7 +555,7 @@ public class MachineLoader {
             .set(new OTETileEntityModulePumpT4.ModulePumpT4(IDs + 56, "ModulePumpT4", translateToLocal("ote.tn.pump")));
         AnimatedTooltipHandler.addItemTooltip(
             OTHItemList.SpaceElevatorModulePumpT4.get(1),
-            AuthorAnimation.getTooltipSupplierNormal("§l憋憋大师--HuimaoX"));
+            AuthorAnimation.getTooltipSupplierNormal(BOLD + "憋憋大师--HuimaoX"));
 
         OTHItemList.OrbitalEntanglementLaunchModule.set(
             new OTEOrbitalEntanglementLaunchModule(

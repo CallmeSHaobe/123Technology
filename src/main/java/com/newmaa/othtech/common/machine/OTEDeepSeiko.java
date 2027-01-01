@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoCasingMeta.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.enums.HatchElement.*;
 
 import java.util.ArrayList;
@@ -13,7 +14,6 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -83,8 +83,6 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
 
     private int stabTier = 0;
 
-    private float mSpeedMult = 1.0F;
-
     private boolean mBecUnlocked = false;
 
     private int mNaniteTier = 0;
@@ -128,6 +126,8 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     public static final int HOLO_FRONT_DISTANCE = 6;
 
     public static final int HOLO_DROP = 4;
+
+    private boolean mRiceHoloEnabled = true;
 
     private boolean mHoloPlaced = false;
 
@@ -209,6 +209,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         aNBT.setBoolean("dsBecUnlocked", this.mBecUnlocked);
         aNBT.setInteger("dsNaniteTier", this.mNaniteTier);
         aNBT.setBoolean("dsSpeedUnlocked", this.mSpeedUnlocked);
+        aNBT.setBoolean("dsRiceHoloEnabled", mRiceHoloEnabled);
         aNBT.setTag("dsUpgradeStage", this.mUpgradeStage.serializeNBT());
     }
 
@@ -227,6 +228,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         this.mBecUnlocked = aNBT.getBoolean("dsBecUnlocked");
         this.mNaniteTier = aNBT.getInteger("dsNaniteTier");
         this.mSpeedUnlocked = aNBT.getBoolean("dsSpeedUnlocked");
+        mRiceHoloEnabled = !aNBT.hasKey("dsRiceHoloEnabled") || aNBT.getBoolean("dsRiceHoloEnabled");
         if (aNBT.hasKey("dsUpgradeStage")) {
             this.mUpgradeStage.deserializeNBT(aNBT.getCompoundTag("dsUpgradeStage"));
             if (this.mUpgradeStage.getSlots() != UPGRADE_STAGE_SLOTS) {
@@ -275,16 +277,24 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         }
     }
 
+    // GT 会把控制器槽直接交给配方扣料。保留装配线选路电路，算力卡只能由输入仓供料。
+    @Override
+    protected boolean canUseControllerSlotForRecipe() {
+        return machineMode == 0 && getComputeCardCoefficientSafe() <= 0.0F;
+    }
+
+    @Override
     protected ProcessingLogic createProcessingLogic() {
         return (new OTHProcessingLogic() {
 
             @NotNull
             public CheckRecipeResult process() {
                 if (OTEDeepSeiko.this.machineMode == 1) {
-
+                    // 两个模式复用同一个 ProcessingLogic，BEC 点数计时不继承装配线耗时倍率。
+                    this.setSpeedBonus(1.0D);
                     this.setOverclock(1.0D, 1.0D);
                 } else {
-
+                    this.setSpeedBonus(DeepSeikoMath.durationModifier(OTEDeepSeiko.this.getSpeedMultiplier()));
                     this.setOverclock(4.0D, 4.0D);
                 }
                 this.setEuModifier(
@@ -329,15 +339,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                     this.becRecipe = recipe;
                     OTEDeepSeiko.this.mBecBaseRate = Math.max(1.0F, OTEDeepSeiko.this.getBecPointsPerTick());
                     OTEDeepSeiko.this.mBecRateAccum = 0.0D;
-                    OTEDeepSeiko.this.mSpeedMult = 1.0F;
-                    return CheckRecipeResultRegistry.SUCCESSFUL;
                 }
-
-                float alSpeed = DeepSeikoMath
-                    .alSpeed(OTEDeepSeiko.this.getTimeLevel(), OTEDeepSeiko.this.getStabLevel())
-                    * OTEDeepSeiko.this.getThroughputFactor();
-                OTEDeepSeiko.this.mSpeedMult = alSpeed;
-                this.setSpeedBonus((double) DeepSeikoMath.durationModifier(alSpeed));
                 return CheckRecipeResultRegistry.SUCCESSFUL;
             }
         }).setMaxParallelSupplier(this::getTrueParallel);
@@ -369,7 +371,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             this.mBecBaseRate = Math.max(1.0F, getBecPointsPerTick());
         }
         if (this.machineMode == 1 && this.mMaxProgresstime > 0 && this.mBecBaseRate > 0.0F && this.mProgresstime > 0) {
-            float ratio = getBecCurrentRate() / this.mBecBaseRate;
+            float ratio = getBecPointsPerTick() / this.mBecBaseRate;
             ratio = Math.max(0.02F, Math.min(20.0F, ratio));
             this.mBecRateAccum += (ratio - 1.0D);
             int extra = (int) Math.floor(this.mBecRateAccum);
@@ -423,10 +425,10 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     }
 
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            "§7" + OTHLocalization.text("ote.ds.struct.0"), "§7" + OTHLocalization.text("ote.ds.struct.1"),
-            "§7" + OTHLocalization.text("ote.ds.struct.2"), "§7" + OTHLocalization.text("ote.ds.struct.3"),
-            "§7" + OTHLocalization.text("ote.ds.struct.4") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":",
+            GRAY + OTHLocalization.text("ote.ds.struct.0"), GRAY + OTHLocalization.text("ote.ds.struct.1"),
+            GRAY + OTHLocalization.text("ote.ds.struct.2"), GRAY + OTHLocalization.text("ote.ds.struct.3"),
+            GRAY + OTHLocalization.text("ote.ds.struct.4") };
     }
 
     public IStructureDefinition<OTEDeepSeiko> getStructureDefinition() {
@@ -471,20 +473,20 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(EnumChatFormatting.BLUE + TOOLTIP.text("type"))
-            .addInfo(TOOLTIP.text("0"))
-            .addInfo(TOOLTIP.text("0b"))
-            .addInfo(TOOLTIP.text("1"))
-            .addInfo(TOOLTIP.text("2"))
-            .addInfo(TOOLTIP.text("3"))
-            .addInfo(TOOLTIP.text("4"))
-            .addInfo(TOOLTIP.text("5"))
-            .addInfo(TOOLTIP.text("5b"))
-            .addInfo(TOOLTIP.text("perf"))
-            .addInfo(TOOLTIP.text("perf2"))
-            .addInfo(TOOLTIP.text("6"))
+        tt.addMachineType(BLUE + TOOLTIP.text("type"))
+            .addInfo(AQUA + TOOLTIP.text("0"))
+            .addInfo(GRAY + TOOLTIP.text("0b"))
+            .addInfo(AQUA + TOOLTIP.text("1"))
+            .addInfo(AQUA + TOOLTIP.text("2"))
+            .addInfo(LIGHT_PURPLE + TOOLTIP.text("3"))
+            .addInfo(LIGHT_PURPLE + TOOLTIP.text("4"))
+            .addInfo(LIGHT_PURPLE + TOOLTIP.text("5"))
+            .addInfo(LIGHT_PURPLE + TOOLTIP.text("5b"))
+            .addInfo(GRAY + TOOLTIP.text("perf"))
+            .addInfo(GRAY + TOOLTIP.text("perf2"))
+            .addInfo(cycleColors(TOOLTIP.text("6"), RED, GOLD, YELLOW, GREEN, AQUA, LIGHT_PURPLE))
             .addSeparator()
-            .addInfo(EnumChatFormatting.RED + "123Technology - The TERMINATOR of BEC && AL. ")
+            .addInfo(RED + "123Technology - The TERMINATOR of BEC && AL. ")
             .beginStructureBlock(33, 23, 60, false)
             .addController(TOOLTIP.text("hint.controller"))
             .addInputBus(TOOLTIP.text("hint.bays"), 1)
@@ -494,9 +496,9 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             .addEnergyHatch(TOOLTIP.text("hint.bays"), 1)
             .addStructureInfo("")
             .addStructureInfo(TOOLTIP.text("hint.rings.2"))
-            .addStructureInfo(TOOLTIP.text("hint.rings.4"))
-            .addStructureInfo(TOOLTIP.text("hint.rings.5"))
-            .addStructureInfo(TOOLTIP.text("hint.rings.6"))
+            .addStructureInfo(GRAY + TOOLTIP.format("hint.rings.4", GREEN, GRAY))
+            .addStructureInfo(GRAY + TOOLTIP.format("hint.rings.5", AQUA, GRAY))
+            .addStructureInfo(AQUA + TOOLTIP.format("hint.rings.6", GRAY, GREEN, AQUA))
             .toolTipFinisher();
         return tt;
     }
@@ -514,21 +516,24 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
             long leftTicks = (long) Math.max(0, this.mMaxProgresstime - this.mProgresstime);
             long etaSec = leftTicks / 20L;
             info.add(
-                EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.ds.info.points")
+                LIGHT_PURPLE + OTHLocalization.text("ote.ds.info.points")
                     + ": "
                     + GTUtility.formatShortenedLong(donePoints)
                     + " / "
                     + GTUtility.formatShortenedLong(totalPoints)
-                    + "  §7("
+                    + "  "
+                    + GRAY
+                    + "("
                     + String.format("%.1f", 100.0F * this.mProgresstime / Math.max(1, this.mMaxProgresstime))
                     + "%)");
             info.add(
-                EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.ds.info.rate")
+                LIGHT_PURPLE + OTHLocalization.text("ote.ds.info.rate")
                     + ": "
                     + GTUtility.formatShortenedLong(rate)
                     + " "
                     + OTHLocalization.text("ote.ds.info.perTick")
-                    + "   §7"
+                    + "   "
+                    + GRAY
                     + OTHLocalization.text("ote.ds.info.eta")
                     + " "
                     + etaSec
@@ -537,22 +542,20 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         }
         info.add(
             OTHLocalization.text("ote.ds.gui.probe.boost") + ": "
-                + EnumChatFormatting.GOLD
+                + GOLD
                 + "×"
-                + String.format("%.1f", this.mSpeedMult)
-                + (this.isSpeedUnlocked()
-                    ? " " + EnumChatFormatting.DARK_GREEN + OTHLocalization.text("ote.ds.gui.probe.ultimate")
-                    : ""));
+                + String.format("%.2f", getSpeedMultiplier())
+                + (this.isSpeedUnlocked() ? " " + DARK_GREEN + OTHLocalization.text("ote.ds.gui.probe.ultimate") : ""));
         info.add(
             OTHLocalization.text("ote.ds.gui.probe.rings") + ": "
-                + EnumChatFormatting.AQUA
+                + AQUA
                 + this.getTimeLevel()
                 + " / "
                 + this.getSpaceLevel()
                 + " / "
                 + this.getStabLevel());
         if (this.isTokenInserted()) {
-            info.add(EnumChatFormatting.GOLD + OTHLocalization.text("ote.ds.gui.token"));
+            info.add(GOLD + OTHLocalization.text("ote.ds.gui.token"));
         }
 
         return (String[]) info.toArray(new String[0]);
@@ -573,6 +576,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         aNBT.setBoolean("dsBecUnlocked", this.mBecUnlocked);
         aNBT.setInteger("dsNaniteTier", this.mNaniteTier);
         aNBT.setBoolean("dsSpeedUnlocked", this.mSpeedUnlocked);
+        aNBT.setBoolean("dsRiceHoloEnabled", mRiceHoloEnabled);
         aNBT.setTag("dsUpgradeStage", this.mUpgradeStage.serializeNBT());
     }
 
@@ -660,7 +664,7 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     }
 
     public float getBecCurrentRate() {
-        if (this.machineMode == 0) return 0.0F;
+        if (this.machineMode == 0 || !isBecUnlocked() || getComputeCardCoefficientSafe() <= 0.0F) return 0.0F;
         return getBecPointsPerTick();
     }
 
@@ -882,31 +886,15 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     }
 
     public int fillUpgradeStage(EntityPlayer player) {
-        if (player != null && player.inventory != null) {
-            resolveRequirements();
-            int moved = 0;
-            if (!this.isBecUnlocked()) {
-                moved += this.pullIntoStage(player, sReqBec, 4);
-            }
-
-            if (!this.isTokenInserted() && this.mNaniteTier < 10) {
-                moved += this.pullIntoStageTier(player, this.mNaniteTier + 1, 64);
-            }
-
-            if (!this.isSpeedUnlocked()) {
-                moved += this.pullIntoStage(player, sReqUltCasing, 88);
-                moved += this.pullIntoStage(player, sReqUltMagmatter, 1234);
-                moved += this.pullIntoStage(player, sReqUltStargate, 1);
-            }
-
-            if (moved > 0) {
-                this.markDirty();
-            }
-
-            return moved;
-        } else {
-            return 0;
-        }
+        if (player == null || player.inventory == null || isTokenInserted()) return 0;
+        resolveRequirements();
+        // 每次只补当前一步的缺口。蜂群 T10 和终极升级都用磁物质纳米蜂，不能提前混取。
+        if (!isBecUnlocked()) return pullIntoStage(player, sReqBec, 4);
+        if (mNaniteTier < NANITE_TIER_MAX) return pullIntoStageTier(player, mNaniteTier + 1, NANITE_PER_TIER);
+        if (isSpeedUnlocked() || getNaniteTier() < NANITE_TIER_MAX) return 0;
+        int moved = pullIntoStage(player, sReqUltCasing, ULT_CASING_COUNT);
+        moved += pullIntoStage(player, sReqUltMagmatter, ULT_MAGMATTER_COUNT);
+        return moved + pullIntoStage(player, sReqUltStargate, ULT_STARGATE_COUNT);
     }
 
     private int pullIntoStage(EntityPlayer player, ItemStack want, int target) {
@@ -1135,7 +1123,23 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
         return new ItemStack[] { sReqBec, sReqNanite, sReqUltCasing, sReqUltMagmatter, sReqUltStargate };
     }
 
+    // ===================== Rice Hologram =====================
+
+    public boolean isRiceHoloEnabled() {
+        return mRiceHoloEnabled;
+    }
+
+    public void toggleRiceHolo() {
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null || !base.isServerSide()) return;
+        mRiceHoloEnabled = !mRiceHoloEnabled;
+        base.markDirty();
+        if (mRiceHoloEnabled) tickRiceHolo();
+        else clearRiceHolo();
+    }
+
     private void tickRiceHolo() {
+        if (!mRiceHoloEnabled) return;
         IGregTechTileEntity base = this.getBaseMetaTileEntity();
         if (base != null) {
             World world = base.getWorld();
@@ -1157,6 +1161,9 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
                         int meta = this.mMaxProgresstime > 0 ? 2 : 1;
                         Block current = world.getBlock(holoX, holoY, holoZ);
                         if (current == DeepSeikoBlocks.dsHolo) {
+                            if (!(world.getTileEntity(holoX, holoY, holoZ) instanceof TEDeepSeikoHolo holo)) return;
+                            if (!holo.hasOwner()) holo.setOwner(base.getXCoord(), base.getYCoord(), base.getZCoord());
+                            if (!holo.isOwnedBy(base)) return;
                             if (world.getBlockMetadata(holoX, holoY, holoZ) != meta) {
                                 world.setBlockMetadataWithNotify(holoX, holoY, holoZ, meta, 3);
                             }
@@ -1223,18 +1230,17 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     }
 
     private void clearRiceHolo() {
-        if (this.mHoloPlaced) {
-            this.mHoloPlaced = false;
-            IGregTechTileEntity base = this.getBaseMetaTileEntity();
-            if (base != null) {
-                World world = base.getWorld();
-                if (world != null && !world.isRemote) {
-                    if (world.getBlock(this.mHoloX, this.mHoloY, this.mHoloZ) == DeepSeikoBlocks.dsHolo) {
-                        world.setBlockToAir(this.mHoloX, this.mHoloY, this.mHoloZ);
-                    }
-
-                }
-            }
+        if (!mHoloPlaced) return;
+        mHoloPlaced = false;
+        IGregTechTileEntity base = getBaseMetaTileEntity();
+        if (base == null) return;
+        World world = base.getWorld();
+        // 跨区块时由投影载入后自检，避免强载区块或清掉另一台机器的投影。
+        if (world == null || world.isRemote || !world.blockExists(mHoloX, mHoloY, mHoloZ)) return;
+        if (world.getBlock(mHoloX, mHoloY, mHoloZ) == DeepSeikoBlocks.dsHolo
+            && world.getTileEntity(mHoloX, mHoloY, mHoloZ) instanceof TEDeepSeikoHolo holo
+            && holo.isOwnedBy(base)) {
+            world.setBlockToAir(mHoloX, mHoloY, mHoloZ);
         }
     }
 
@@ -1304,19 +1310,16 @@ public class OTEDeepSeiko extends OTHMultiMachineBase<OTEDeepSeiko> implements I
     }
 
     public float getSpeedMultiplier() {
-
         if (this.machineMode == 0) {
-            return DeepSeikoMath.alSpeed(getTimeLevel(), getStabLevel());
+            return DeepSeikoMath.alSpeed(getTimeLevel(), getStabLevel()) * getThroughputFactor();
         }
-        if (this.isTokenInserted() && this.mSpeedMult <= 1.0F) {
-            return DeepSeikoMath.totalSpeed(10000.0F, getTimeLevel(), true);
-        }
-        return this.mSpeedMult;
+        // 固定用未终极的基础推进作分母，终极升级和换卡都反映在同一个倍率里。
+        return getBecCurrentRate() / DeepSeikoMath.BEC_POINTS_PER_TICK;
     }
 
     public float getComputeFactor() {
 
-        return this.getComputeCardMultiplier();
+        return machineMode == 0 ? 1.0F : getComputeCardMultiplier();
     }
 
     public long getEnergyUsage() {

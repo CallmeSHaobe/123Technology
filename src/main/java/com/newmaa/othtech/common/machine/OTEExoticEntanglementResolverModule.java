@@ -1,5 +1,6 @@
 package com.newmaa.othtech.common.machine;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.enums.GTValues.emptyFluidStackArray;
 
 import java.util.Arrays;
@@ -396,9 +397,10 @@ public final class OTEExoticEntanglementResolverModule extends TileEntityModuleB
 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
-        return new MultiblockTooltipBuilder().addMachineType(OTHLocalization.text("ote.entanglement.machine_type"))
+        return new MultiblockTooltipBuilder()
+            .addMachineType(LIGHT_PURPLE + OTHLocalization.format("ote.entanglement.machine_type", RED, EXTENDED_H))
             .addInfo(OTHLocalization.text("ote.tm.so.0"))
-            .addInfo(OTHLocalization.text("ote.tm.so.7"))
+            .addInfo(LIGHT_PURPLE + BOLD + OTHLocalization.text("ote.tm.so.7"))
             .addInfo(OTHLocalization.text("ote.tm.so.3"))
             .addInfo(OTHLocalization.text("ote.tm.so.5"))
             .addInfo(OTHLocalization.text("ote.tm.so.8"))
@@ -406,7 +408,7 @@ public final class OTEExoticEntanglementResolverModule extends TileEntityModuleB
             .addInfo(OTHLocalization.text("ote.tm.so.2"))
             .addInfo(OTHLocalization.text("gt.blockmachines.multimachine.project.ig.motorT4"))
             .addSeparator()
-            .addInfo(EnumChatFormatting.LIGHT_PURPLE + "§o§l123Technology - ProjectExotic : Resolver")
+            .addInfo(EnumChatFormatting.LIGHT_PURPLE + ITALIC + BOLD + "123Technology - ProjectExotic : Resolver")
             .beginStructureBlock(1, 5, 2, false)
             .addController(OTHLocalization.text("ote.entanglement.structure"))
             .addCasingInfoRange(OTHLocalization.text("ote.tm.pump.9"), 0, 9, false)

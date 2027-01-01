@@ -2,8 +2,8 @@ package com.newmaa.othtech.common.machine;
 
 import static com.newmaa.othtech.common.blocks.fluids.BlackSunFluids.*;
 import static com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunMath.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
-import static net.minecraft.util.StatCollector.canTranslate;
 
 import java.math.BigInteger;
 import java.util.ArrayList;
@@ -24,6 +24,7 @@ import com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunFrame.Upg
 import com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunStructure;
 import com.newmaa.othtech.common.machine.machineclass.blacksun.BlackSunStructure.Layout;
 import com.newmaa.othtech.common.world.BlackSunProgress;
+import com.newmaa.othtech.utils.OTHMachineTooltip;
 
 import goodgenerator.loader.Loaders;
 import gregtech.api.GregTechAPI;
@@ -245,20 +246,18 @@ public final class OTEVacuumPolarizer extends OTHBlackSunMachineBase<OTEVacuumPo
     }
 
     private static List<String> structureHints() {
-        List<String> hints = new ArrayList<>();
-        String key = "ote.cm.vpr.";
-        for (int i = 0; canTranslate(key + i); i++) hints.add(text(key + i));
-        hints.add(text("oth.hint.blacksun.tier_lock"));
-        hints.add(text("oth.hint.blacksun.ports"));
+        List<String> hints = OTHMachineTooltip.structureHints("ote.cm.vpr.");
+        hints.add(RED + text("oth.hint.blacksun.tier_lock"));
+        hints.add(GRAY + text("oth.hint.blacksun.ports"));
         return hints;
     }
 
     @Override
     public String[] getStructureDescription(ItemStack trigger) {
         List<String> lines = new ArrayList<>();
-        lines.add("§b" + text("otht.con") + ": " + text("ote.tn.vpr"));
+        lines.add(AQUA + text("otht.con") + ": " + text("ote.tn.vpr"));
         lines.addAll(structureHints());
-        lines.add(text("oth.hint.blacksun.build"));
+        lines.add(GRAY + text("oth.hint.blacksun.build"));
         return lines.toArray(new String[0]);
     }
 
@@ -268,22 +267,17 @@ public final class OTEVacuumPolarizer extends OTHBlackSunMachineBase<OTEVacuumPo
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(text("ote.tm.vpr.0"));
-        String key = "ote.tm.vpr.";
-        for (int i = 1; canTranslate(key + i); i++) {
-            String line = text(key + i);
-            if ("---".equals(line)) tt.addSeparator();
-            else tt.addInfo(line);
-        }
+        OTHMachineTooltip.addInfoLines(tt, "ote.tm.vpr.");
         tt.addSeparator()
-            .addInfo(text("oth.hint.blacksun.wireless"))
+            .addInfo(GRAY + text("oth.hint.blacksun.wireless"))
             .addSeparator()
-            .addInfo("§a123Technology - §7§lProject Black Sun")
+            .addInfo(GREEN + "123Technology - " + GRAY + BOLD + "Project Black Sun")
             .beginStructureBlock(65, 41, 23, false)
             .addController(text("ote.tn.vpr"));
         for (String hint : structureHints()) tt.addStructureInfo(hint);
         tt.addInputHatch(text("oth.hint.blacksun.input"), 1)
             .addOutputHatch(text("oth.hint.blacksun.output"), 1)
-            .addStructureInfo(text("oth.hint.blacksun.debug"))
+            .addStructureInfo(DARK_GRAY + text("oth.hint.blacksun.debug"))
             .toolTipFinisher();
         return tt;
     }

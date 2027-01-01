@@ -2,6 +2,7 @@ package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Textures.BlockIcons.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -16,7 +17,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.ForgeDirection;
 
@@ -82,7 +82,7 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
     // ===================== Constructors =====================
 
     public OTEIMBABlastFurnace(int aID, String aName) {
-        super(aID, aName, EnumChatFormatting.LIGHT_PURPLE + translateToLocal("ote.tn.imba"));
+        super(aID, aName, LIGHT_PURPLE + translateToLocal("ote.tn.imba"));
     }
 
     public OTEIMBABlastFurnace(String aName) {
@@ -145,8 +145,8 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            EnumChatFormatting.GOLD + OTHLocalization.text("ote.cm.imba.0") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":",
+            GOLD + OTHLocalization.text("ote.cm.imba.0") };
     }
 
     @Override
@@ -159,17 +159,17 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.imba.0"))
-            .addInfo(OTHLocalization.text("ote.tm.imba.1"))
-            .addInfo(OTHLocalization.text("ote.tm.imba.2"))
-            .addInfo(OTHLocalization.text("ote.tm.imba.3"))
-            .addInfo(OTHLocalization.text("ote.tm.imba.4"))
-            .addInfo(OTHLocalization.text("ote.tm.imba.5"))
-            .addInfo(OTHLocalization.text("ote.tm.imba.6"))
-            .addInfo(OTHLocalization.text("ote.tm.imba.7"))
-            .addInfo(OTHLocalization.text("ote.tm.imba.8"))
-            .addInfo(OTHLocalization.text("ote.tm.imba.9"))
-            .addInfo(OTHLocalization.text("ote.tm.imba.10"))
+        tt.addMachineType(BOLD + OTHLocalization.text("ote.tm.imba.0"))
+            .addInfo(GOLD + BOLD + OTHLocalization.text("ote.tm.imba.1"))
+            .addInfo(GOLD + BOLD + OTHLocalization.text("ote.tm.imba.2"))
+            .addInfo(GOLD + BOLD + OTHLocalization.text("ote.tm.imba.3"))
+            .addInfo(GOLD + BOLD + OTHLocalization.text("ote.tm.imba.4"))
+            .addInfo(DARK_BLUE + ITALIC + OTHLocalization.text("ote.tm.imba.5"))
+            .addInfo(GOLD + OTHLocalization.text("ote.tm.imba.6"))
+            .addInfo(DARK_RED + BOLD + OTHLocalization.text("ote.tm.imba.7"))
+            .addInfo(RED + OTHLocalization.text("ote.tm.imba.8"))
+            .addInfo(BLUE + OTHLocalization.format("ote.tm.imba.9", STRIKETHROUGH))
+            .addInfo(GOLD + OTHLocalization.text("ote.tm.imba.10"))
             .addPollutionAmount(getPollutionPerSecond(null))
             .beginStructureBlock(5, 4, 5, true)
             .addController(OTHLocalization.text("oth.hint.front_bottom"))
@@ -186,7 +186,7 @@ public class OTEIMBABlastFurnace extends MTEElectricBlastFurnace {
             .addOutputHatch(OTHLocalization.text("ote.imba.output.top"), 1)
             .addStructureInfo(OTHLocalization.text("oth.hint.pollution_scales_muffler"))
             .addSeparator()
-            .addInfo("§4§l123Technology - IMBA")
+            .addInfo(DARK_RED + BOLD + "123Technology - IMBA")
             .toolTipFinisher();
 
         return tt;
