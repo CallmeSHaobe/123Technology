@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.sBlockCasingsDyson;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.activeCoils;
@@ -188,23 +189,23 @@ public final class OTEBBPlasmaForgeModule extends OTEBBPlasmaForge {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.bbpf.0"))
-            .addInfo(OTHLocalization.text("ote.bbpf.1"))
+        tt.addMachineType(LIGHT_PURPLE + BOLD + OTHLocalization.text("ote.bbpf.0"))
+            .addInfo(OTHLocalization.format("ote.bbpf.1", RED))
             .addInfo(OTHLocalization.text("ote.bbpf.8"))
             .addSeparator()
-            .addInfo(OTHLocalization.text("ote.bbpf.2"))
-            .addInfo(OTHLocalization.text("ote.bbpf.9"))
-            .addInfo(OTHLocalization.text("ote.bbpf.10"))
+            .addInfo(BOLD + OTHLocalization.text("ote.bbpf.2"))
+            .addInfo(GRAY + OTHLocalization.format("ote.bbpf.9", RED, GRAY, GREEN))
+            .addInfo(GRAY + OTHLocalization.format("ote.bbpf.10", WHITE, GRAY))
             .addInfo(OTHLocalization.text("ote.bbpf.3"))
             .addSeparator()
-            .addInfo(OTHLocalization.text("ote.bbpf.4"))
-            .addInfo(OTHLocalization.text("ote.bbpf.11"))
-            .addInfo(OTHLocalization.text("ote.bbpf.6"))
+            .addInfo(GREEN + OTHLocalization.format("ote.bbpf.4", RED, RESET + GREEN))
+            .addInfo(GRAY + OTHLocalization.format("ote.bbpf.11", RED, GRAY))
+            .addInfo(OTHLocalization.format("ote.bbpf.6", RED))
             .addSeparator()
-            .addInfo(OTHLocalization.text("ote.bbpf.7"))
+            .addInfo(RED + OTHLocalization.text("ote.bbpf.7"))
             .addSeparator()
-            .addInfo("§a123Technology - PlasmaForge")
-            .addController(OTHLocalization.text("ote.bbpf.0"))
+            .addInfo(GREEN + "123Technology - PlasmaForge")
+            .addController(LIGHT_PURPLE + BOLD + OTHLocalization.text("ote.bbpf.0"))
             .beginStructureBlock(47, 11, 47, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
             .addOutputBus(OTHLocalization.text("oth.hint.any_output_bus"), 1)

@@ -8,6 +8,7 @@ import net.minecraft.item.ItemStack;
 
 import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.creativetab.CreativeTabsLoader;
+import com.newmaa.othtech.common.item.itemArmor.ItemAmethystJetpack;
 import com.newmaa.othtech.common.item.itemArmor.ItemHelmTallHatLaodeng;
 import com.newmaa.othtech.common.item.itemArmor.ItemPoweredElytra;
 import com.newmaa.othtech.common.item.itemFoods.IngotHotDog;
@@ -21,6 +22,8 @@ import com.newmaa.othtech.common.item.itemFoods.ItemZhangww;
 import com.newmaa.othtech.common.item.itemMisc.ItemComputeCenter;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoToken;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoTokenSilver;
+import com.newmaa.othtech.common.item.itemMisc.ItemHealingAmulet;
+import com.newmaa.othtech.common.item.itemMisc.ItemMicrocosmDebugCell;
 import com.newmaa.othtech.common.item.itemMisc.ItemNuclearBlastBattery;
 import com.newmaa.othtech.common.item.itemMisc.ItemPortableMusicPlayer;
 import com.newmaa.othtech.common.item.itemMisc.ItemPsionicStabilizer;
@@ -66,6 +69,18 @@ public class ItemLoader {
     public static Item itemRiceSingularity = new ItemRiceSingularity();
     public static Item itemSpacetimeCoolingCore = new ItemSpacetimeCoolingCore();
     public static Item itemPsionicStabilizer = new ItemPsionicStabilizer();
+    public static final Item itemMicrocosmDebugCell = new ItemMicrocosmDebugCell(
+        "MicrocosmDebugCell",
+        "ender_eye",
+        null);
+    public static final Item itemMicrocosmDebugCeres = new ItemMicrocosmDebugCell(
+        "MicrocosmDebugCeres",
+        "magma_cream",
+        "Ce");
+    public static final Item itemMicrocosmDebugProteus = new ItemMicrocosmDebugCell(
+        "MicrocosmDebugProteus",
+        "snowball",
+        "Pr");
     public static Item itemVoidPotential = new ItemVoidPotential();
     public static final ItemTrueEndOfReincarnation itemTrueEndOfReincarnation = new ItemTrueEndOfReincarnation();
     public static Item dogSpawnEgg = new ItemDogSpawnEgg();
@@ -114,6 +129,11 @@ public class ItemLoader {
         OTHItemList.PortableMusicPlayer
             .set(registryAndCallback(new ItemPortableMusicPlayer(), "itemPortableMusicPlayer"));
         OTHItemList.Longinus.set(registryAndCallback(new ItemLonginus(), ItemLonginus.REGISTRY_NAME));
+        if (Loader.isModLoaded("Baubles|Expanded") && Loader.isModLoaded("AppleCore")) {
+            HealingAmuletRegistration.register();
+        }
+        OTHItemList.AmethystJetpack
+            .set(registryAndCallback(new ItemAmethystJetpack(), ItemAmethystJetpack.REGISTRY_NAME));
         if (Loader.isModLoaded("etfuturum")) {
             OTHItemList.PoweredElytra
                 .set(registryAndCallback(new ItemPoweredElytra(), ItemPoweredElytra.REGISTRY_NAME));
@@ -129,8 +149,17 @@ public class ItemLoader {
         OTHItemList.DeepSeikoTokenSilver.set(registryAndCallback(itemDeepSeikoTokenSilver, "DeepSeikoTokenSilver"));
         OTHItemList.ComputeCenter.set(registryAndCallback(itemComputeCenter, "ComputeCenter"));
         OTHItemList.RiceSingularity.set(registryAndCallback(itemRiceSingularity, "RiceSingularity"));
+        OTHItemList.LogPrecursor.set(
+            registryAndCallback(
+                new Item().setUnlocalizedName("logPrecursor")
+                    .setTextureName("123technology:logPrecursor")
+                    .setCreativeTab(CreativeTabsLoader.tabothtech),
+                "logPrecursor"));
         OTHItemList.SpacetimeCoolingCore.set(registryAndCallback(itemSpacetimeCoolingCore, "SpacetimeCoolingCore"));
         OTHItemList.PsionicStabilizer.set(registryAndCallback(itemPsionicStabilizer, "PsionicStabilizer"));
+        OTHItemList.MicrocosmDebugCell.set(registryAndCallback(itemMicrocosmDebugCell, "MicrocosmDebugCell"));
+        OTHItemList.MicrocosmDebugCeres.set(registryAndCallback(itemMicrocosmDebugCeres, "MicrocosmDebugCeres"));
+        OTHItemList.MicrocosmDebugProteus.set(registryAndCallback(itemMicrocosmDebugProteus, "MicrocosmDebugProteus"));
         OTHItemList.VoidPotential.set(registryAndCallback(itemVoidPotential, "VoidPotential"));
         OTHItemList.TrueEndOfReincarnation
             .set(registryAndCallback(itemTrueEndOfReincarnation, "TrueEndOfReincarnation"));
@@ -144,6 +173,15 @@ public class ItemLoader {
         OTHItemList.DogYellowSpawnEgg.set(registryAndCallback(dogSpawnEgg, "dogSpawnEgg"));
         OTHItemList.DogRedSpawnEgg.set(new ItemStack(dogSpawnEgg, 1, ItemDogSpawnEgg.META_RED));
         OTHItemList.DogBlueSpawnEgg.set(new ItemStack(dogSpawnEgg, 1, ItemDogSpawnEgg.META_BLUE));
+    }
+
+    // Keep the JVM from resolving IBaubleExpanded when verifying ItemLoader without Baubles.
+    private static final class HealingAmuletRegistration {
+
+        static void register() {
+            OTHItemList.HealingAmulet
+                .set(registryAndCallback(new ItemHealingAmulet(), ItemHealingAmulet.REGISTRY_NAME));
+        }
     }
 
     private static ItemStack registryAndCallback(Item item, String name) {

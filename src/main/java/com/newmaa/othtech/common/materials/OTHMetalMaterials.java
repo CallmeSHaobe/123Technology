@@ -1,5 +1,6 @@
 package com.newmaa.othtech.common.materials;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static net.minecraft.util.StatCollector.translateToLocalFormatted;
 
 import gregtech.api.enums.MaterialBuilder;
@@ -21,7 +22,7 @@ public final class OTHMetalMaterials {
         return metal(
             "Gunmu",
             "Observable Gunmu",
-            translateToLocalFormatted("oth.tt.gunmu.name"),
+            EXTENDED_Z + STRIKETHROUGH + BOLD + translateToLocalFormatted("oth.tt.gunmu.name"),
             0xF8F8FF,
             TextureSet.SET_NONE,
             -0,

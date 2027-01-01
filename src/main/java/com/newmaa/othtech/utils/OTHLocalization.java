@@ -1,11 +1,23 @@
 package com.newmaa.othtech.utils;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+
 import net.minecraft.util.StatCollector;
 
 /** Looks up existing .lang keys in Minecraft's current language without caching translated text. */
 public final class OTHLocalization {
 
+    // Fixed argument positions for numbered descriptions in both languages. See docs/localization.md.
+    private static final Object[] STYLES = { GRAY, AQUA, GREEN, YELLOW, GOLD, LIGHT_PURPLE, RED, DARK_GRAY, ITALIC,
+        BOLD, UNDERLINE, RESET };
+
     private OTHLocalization() {}
+
+    public static String styledLine(String key) {
+        String template = text(key);
+        // Older resource packs use literal percent signs and inline colors.
+        return template.contains("$s") ? format(key, STYLES) : template;
+    }
 
     public static String text(String key) {
         return StatCollector.translateToLocal(key);

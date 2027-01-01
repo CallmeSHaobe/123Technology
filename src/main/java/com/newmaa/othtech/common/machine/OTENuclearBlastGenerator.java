@@ -4,6 +4,7 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static com.newmaa.othtech.common.machine.machineclass.NuclearBlastCalculator.EV;
 import static com.newmaa.othtech.common.machine.machineclass.NuclearBlastCalculator.UHV;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.format;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 
@@ -13,7 +14,6 @@ import java.util.List;
 import net.minecraft.block.Block;
 import net.minecraft.item.ItemStack;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -295,8 +295,8 @@ public class OTENuclearBlastGenerator extends OTHMultiMachineBase<OTENuclearBlas
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + text("otht.con") + ":", text("ote.cm.nbg.0"),
-            text("ote.cm.nbg.1"), text("ote.cm.nbg.2") };
+        return new String[] { AQUA + text("otht.con") + ":", text("ote.cm.nbg.0"), text("ote.cm.nbg.1"),
+            text("ote.cm.nbg.2") };
     }
 
     @Override
@@ -344,14 +344,14 @@ public class OTENuclearBlastGenerator extends OTHMultiMachineBase<OTENuclearBlas
         return new MultiblockTooltipBuilder().addMachineType(text("ote.tm.nbg.0"))
             .addInfo(text("ote.tm.nbg.1"))
             .addInfo(text("ote.tm.nbg.2"))
-            .addInfo(text("ote.tm.nbg.3"))
+            .addInfo(RED + text("ote.tm.nbg.3"))
             .addInfo(text("ote.tm.nbg.4"))
-            .addInfo(text("ote.tm.nbg.5"))
-            .addInfo(format("ote.tm.nbg.6", NuclearBlastFuel.GLOWSTONE_ROD_EU))
-            .addInfo(text("ote.tm.nbg.7"))
+            .addInfo(GRAY + text("ote.tm.nbg.5"))
+            .addInfo(YELLOW + format("ote.tm.nbg.6", NuclearBlastFuel.GLOWSTONE_ROD_EU))
+            .addInfo(RED + text("ote.tm.nbg.7"))
             .addPollutionAmount(POLLUTION_PER_SECOND)
             .addSeparator()
-            .addInfo("§a123Technology - §4Nuclear Blast Generator")
+            .addInfo(GREEN + "123Technology - " + DARK_RED + "Nuclear Blast Generator")
             .beginStructureBlock(5, 5, 5, false)
             .addController(text("ote.tn.nbg"))
             .addStructureInfo(text("ote.cm.nbg.0"))

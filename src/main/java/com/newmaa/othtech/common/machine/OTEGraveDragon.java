@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.sBlockReinforced;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Textures.BlockIcons.*;
@@ -249,8 +250,7 @@ public class OTEGraveDragon extends OTHMultiMachineBase<OTEGraveDragon> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.gd.0"), };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.gd.0"), };
     }
 
     @Override
@@ -314,14 +314,14 @@ public class OTEGraveDragon extends OTHMultiMachineBase<OTEGraveDragon> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.gd.0"))
-            .addInfo(OTHLocalization.text("ote.tm.gd.1"))
-            .addInfo(OTHLocalization.text("ote.tm.gd.2"))
+        tt.addMachineType(RED + BOLD + OTHLocalization.text("ote.tm.gd.0"))
+            .addInfo(YELLOW + ITALIC + OTHLocalization.text("ote.tm.gd.1"))
+            .addInfo(RED + ITALIC + OTHLocalization.text("ote.tm.gd.2"))
             .addInfo(OTHLocalization.text("ote.tm.gd.3"))
             .addInfo(OTHLocalization.text("ote.tm.gd.4"))
-            .addInfo(OTHLocalization.text("ote.tm.gd.5"))
-            .addInfo(OTHLocalization.text("ote.tm.gd.6"))
-            .addInfo(OTHLocalization.text("ote.tm.gd.7"))
+            .addInfo(YELLOW + OTHLocalization.text("ote.tm.gd.5"))
+            .addInfo(YELLOW + OTHLocalization.text("ote.tm.gd.6"))
+            .addInfo(YELLOW + OTHLocalization.text("ote.tm.gd.7"))
             .addTecTechHatchInfo()
             .addSeparator()
             .addController(OTHLocalization.text("ote.tn.gd"))
@@ -333,7 +333,7 @@ public class OTEGraveDragon extends OTHMultiMachineBase<OTEGraveDragon> {
             .addEnergyHatch(OTHLocalization.text("oth.hint.any_energy_hatch"), 2)
             .addMufflerHatch(OTHLocalization.text("oth.hint.any_muffler_hatch"), 1)
             .addSeparator()
-            .addInfo("§a123Technology - §c§lDragonGrave")
+            .addInfo(GREEN + "123Technology - " + RED + BOLD + "DragonGrave")
             .toolTipFinisher();
         return tt;
     }
@@ -420,7 +420,7 @@ public class OTEGraveDragon extends OTHMultiMachineBase<OTEGraveDragon> {
         super.getWailaBody(itemStack, currentTip, accessor, config);
         final NBTTagCompound tag = accessor.getNBTData();
         currentTip.add(
-            EnumChatFormatting.BOLD + translateToLocal("otht.waila.bonus.speed")
+            BOLD + translateToLocal("otht.waila.bonus.speed")
                 + EnumChatFormatting.RESET
                 + ": "
                 + EnumChatFormatting.GOLD

@@ -1,5 +1,6 @@
 package com.newmaa.othtech.common.item.itemFoods;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
@@ -30,7 +31,7 @@ public class ItemTST extends ItemFood {
     public void addInformation(final ItemStack itemStack, final EntityPlayer player, final List toolTip,
         final boolean advancedToolTips) {
 
-        toolTip.add(translateToLocal("tt.tst.0"));
+        toolTip.add(GRAY + translateToLocal("tt.tst.0"));
 
     }
 }

@@ -3,6 +3,7 @@ package com.newmaa.othtech.common.machine;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.newmaa.othtech.common.recipemap.Recipemaps.NaquadahFuelFakeRecipes;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.HatchElement.OutputHatch;
@@ -252,9 +253,8 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.nfg.0") + ":", OTHLocalization.text("ote.cm.nfg.1") + ":",
-            OTHLocalization.text("ote.cm.nfg.2"), };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.nfg.0") + ":",
+            OTHLocalization.text("ote.cm.nfg.1") + ":", OTHLocalization.text("ote.cm.nfg.2"), };
     }
 
     @Override
@@ -315,22 +315,22 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
         tt.addMachineType(OTHLocalization.text("ote.tm.nfg.0"))
-            .addInfo(OTHLocalization.text("ote.tm.nfg.1"))
+            .addInfo(OTHLocalization.format("ote.tm.nfg.1", BOLD + DARK_RED))
             .addInfo(OTHLocalization.text("ote.tm.nfg.2"))
             .addInfo(OTHLocalization.text("ote.tm.nfg.3"))
             .addInfo(OTHLocalization.text("ote.tm.nfg.4"))
             .addInfo(OTHLocalization.text("ote.tm.nfg.5"))
             .addInfo(OTHLocalization.text("ote.tm.nfg.6"))
             .addInfo(OTHLocalization.text("ote.tm.nfg.7"))
-            .addInfo(OTHLocalization.text("ote.tm.nfg.8"))
-            .addInfo(OTHLocalization.text("ote.tm.nfg.9"))
+            .addInfo(GREEN + OTHLocalization.format("ote.tm.nfg.8", RED, GREEN))
+            .addInfo(GREEN + OTHLocalization.text("ote.tm.nfg.9"))
             .addInfo(OTHLocalization.text("ote.tm.nfg.10"))
-            .addInfo(OTHLocalization.text("ote.tm.nfg.12"))
-            .addInfo(OTHLocalization.text("ote.tm.nfg.13"))
-            .addInfo(OTHLocalization.text("ote.tm.nfg.14"))
-            .addInfo(OTHLocalization.text("ote.tm.nfg.15"))
+            .addInfo(GREEN + OTHLocalization.text("ote.tm.nfg.12"))
+            .addInfo(DARK_RED + OTHLocalization.text("ote.tm.nfg.13"))
+            .addInfo(YELLOW + OTHLocalization.text("ote.tm.nfg.14"))
+            .addInfo(RED + OTHLocalization.text("ote.tm.nfg.15"))
             .addSeparator()
-            .addInfo("§b123Technology - KING OF GENERATORS , FOR THE GOD PIGEON")
+            .addInfo(AQUA + "123Technology - KING OF GENERATORS , FOR THE GOD PIGEON")
             .addController(OTHLocalization.text("ote.tm.nfg.16"))
             .beginStructureBlock(6, 4, 9, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)
@@ -402,7 +402,7 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
         super.getWailaBody(itemStack, currentTip, accessor, config);
         final NBTTagCompound tag = accessor.getNBTData();
         currentTip.add(
-            EnumChatFormatting.BOLD + translateToLocal("otht.waila.gen.wire")
+            BOLD + translateToLocal("otht.waila.gen.wire")
                 + EnumChatFormatting.RESET
                 + ": "
                 + EnumChatFormatting.GOLD
@@ -411,7 +411,7 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
                 + "EU/t"
                 + EnumChatFormatting.RESET);
         currentTip.add(
-            EnumChatFormatting.BOLD + translateToLocal("otht.waila.gen.wireless")
+            BOLD + translateToLocal("otht.waila.gen.wireless")
                 + EnumChatFormatting.RESET
                 + ": "
                 + EnumChatFormatting.GOLD
@@ -420,7 +420,7 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
                 + "EU"
                 + EnumChatFormatting.RESET);
         currentTip.add(
-            EnumChatFormatting.BOLD + translateToLocal("otht.waila.tier.pipe")
+            BOLD + translateToLocal("otht.waila.tier.pipe")
                 + EnumChatFormatting.RESET
                 + ": "
                 + EnumChatFormatting.GOLD
@@ -428,14 +428,14 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
                 + EnumChatFormatting.RESET);
 
         currentTip.add(
-            EnumChatFormatting.BOLD + translateToLocal("otht.waila.mode.wireless")
+            BOLD + translateToLocal("otht.waila.mode.wireless")
                 + EnumChatFormatting.RESET
                 + ": "
                 + EnumChatFormatting.RESET
                 + tag.getBoolean("WM")
                 + EnumChatFormatting.RESET);
         currentTip.add(
-            EnumChatFormatting.BOLD + translateToLocal("otht.waila.eff")
+            BOLD + translateToLocal("otht.waila.eff")
                 + EnumChatFormatting.RESET
                 + ": "
                 + EnumChatFormatting.GOLD
@@ -446,7 +446,7 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
         if (tag.getString("pipe")
             .equals("1")) {
             currentTip.add(
-                EnumChatFormatting.BOLD + translateToLocal("otht.waila.gen.requirefluid")
+                BOLD + translateToLocal("otht.waila.gen.requirefluid")
                     + EnumChatFormatting.RESET
                     + ": "
                     + EnumChatFormatting.AQUA
@@ -455,7 +455,7 @@ public class OTENQFuelGeneratorUniversal extends OTHTTMultiMachineBaseEM
         } else if (tag.getString("pipe")
             .equals("2")) {
                 currentTip.add(
-                    EnumChatFormatting.BOLD + translateToLocal("otht.waila.gen.requirefluid")
+                    BOLD + translateToLocal("otht.waila.gen.requirefluid")
                         + EnumChatFormatting.RESET
                         + ": "
                         + EnumChatFormatting.AQUA

@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Textures.BlockIcons.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -212,7 +213,7 @@ public class OTEWoodenFusionReactor extends OTHMultiMachineBase<OTEWoodenFusionR
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
         return new String[] {
-            EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.wfr.0") };
+            AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.wfr.0") };
     }
 
     @Override
@@ -270,13 +271,13 @@ public class OTEWoodenFusionReactor extends OTHMultiMachineBase<OTEWoodenFusionR
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.wfr.0"))
-            .addInfo(OTHLocalization.text("ote.tm.wfr.1"))
+        tt.addMachineType(RED + BOLD + OTHLocalization.text("ote.tm.wfr.0"))
+            .addInfo(AQUA + ITALIC + OTHLocalization.text("ote.tm.wfr.1"))
             .addInfo(OTHLocalization.text("ote.tm.wfr.2"))
             .addInfo(OTHLocalization.text("ote.tm.wfr.3"))
             .addInfo(OTHLocalization.text("ote.tm.wfr.4"))
             .addSeparator()
-            .addInfo("§7123Technology - Steam age")
+            .addInfo(GRAY + "123Technology - Steam age")
             .addController(OTHLocalization.text("ote.tn.wfr"))
             .beginStructureBlock(49, 7, 49, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

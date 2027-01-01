@@ -1,6 +1,6 @@
 package com.newmaa.othtech.common.blocks.antimonia;
 
-import net.minecraftforge.common.MinecraftForge;
+import com.newmaa.othtech.common.blocks.LegacyMetaBlocks;
 
 import cpw.mods.fml.common.registry.GameRegistry;
 
@@ -18,6 +18,8 @@ public final class AntimoniaBlocks {
     public static void initialize() {
         blockAntimonias = new BlockAntimonias();
         GameRegistry.registerBlock(blockAntimonias, BlockAntimonias.Item.class, "blockAntimonias");
-        MinecraftForge.EVENT_BUS.register(new LegacyAntimoniaBlocks());
+        LegacyMetaBlocks.register("antimoniaGrassBlock", blockAntimonias, GRASS, "antimonia/blockAntistone");
+        LegacyMetaBlocks.register("antimoniaDirtBlock", blockAntimonias, DIRT, "antimonia/blockAntistone");
+        LegacyMetaBlocks.register("antimoniaSandBlock", blockAntimonias, SAND, "antimonia/blockAntistone");
     }
 }

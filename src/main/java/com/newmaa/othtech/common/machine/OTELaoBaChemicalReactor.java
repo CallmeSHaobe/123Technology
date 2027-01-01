@@ -2,6 +2,7 @@ package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.GregTechAPI.sBlockCasings8;
 import static gregtech.api.enums.HatchElement.*;
@@ -237,8 +238,7 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.chem.0") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.chem.0") };
     }
 
     @Override
@@ -289,14 +289,14 @@ public class OTELaoBaChemicalReactor extends OTHMultiMachineBase<OTELaoBaChemica
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.chem.0"))
+        tt.addMachineType(YELLOW + BOLD + OTHLocalization.text("ote.tm.chem.0"))
             .addInfo(OTHLocalization.text("ote.tm.chem.2"))
             .addInfo(OTHLocalization.text("ote.tm.chem.3"))
             .addInfo(OTHLocalization.text("ote.tm.chem.4"))
             .addInfo(OTHLocalization.text("ote.tm.chem.7"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo(EnumChatFormatting.YELLOW + "123Technology - LaoBa Chemical Reactor")
+            .addInfo(YELLOW + "123Technology - LaoBa Chemical Reactor")
             .addController(OTHLocalization.text("ote.tn.chem"))
             .beginStructureBlock(7, 13, 7, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

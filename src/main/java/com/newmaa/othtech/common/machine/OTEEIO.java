@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.HatchElement.OutputHatch;
 import static gregtech.api.enums.Textures.BlockIcons.*;
@@ -13,7 +14,6 @@ import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -204,8 +204,7 @@ public class OTEEIO extends OTHMultiMachineBase<OTEEIO> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.eio.0") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.eio.0") };
     }
 
     @Override
@@ -239,16 +238,16 @@ public class OTEEIO extends OTHMultiMachineBase<OTEEIO> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(EnumChatFormatting.WHITE + OTHLocalization.text("ote.tm.eio.0"))
-            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.eio.1"))
-            .addInfo(EnumChatFormatting.ITALIC + OTHLocalization.text("ote.tm.eio.2"))
-            .addInfo(EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.tm.eio.3"))
-            .addInfo(EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.tm.eio.4"))
-            .addInfo(EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.tm.eio.5"))
+        tt.addMachineType(WHITE + BOLD + OTHLocalization.text("ote.tm.eio.0"))
+            .addInfo(ITALIC + OTHLocalization.text("ote.tm.eio.1"))
+            .addInfo(ITALIC + OTHLocalization.text("ote.tm.eio.2"))
+            .addInfo(LIGHT_PURPLE + OTHLocalization.text("ote.tm.eio.3"))
+            .addInfo(LIGHT_PURPLE + OTHLocalization.text("ote.tm.eio.4"))
+            .addInfo(LIGHT_PURPLE + OTHLocalization.text("ote.tm.eio.5"))
             .addInfo(OTHLocalization.text("ote.tm.eio.6"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - EnderIO")
+            .addInfo(GREEN + "123Technology - EnderIO")
             .addController(OTHLocalization.text("ote.tn.eio"))
             .beginStructureBlock(7, 4, 5, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

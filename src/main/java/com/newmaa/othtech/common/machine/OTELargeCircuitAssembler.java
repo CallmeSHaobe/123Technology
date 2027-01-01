@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.Utils.filterValidMTEs;
 import static goodgenerator.loader.Loaders.impreciseUnitCasing;
 import static goodgenerator.loader.Loaders.preciseUnitCasing;
@@ -15,7 +16,6 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.apache.commons.lang3.tuple.Pair;
@@ -240,9 +240,9 @@ public class OTELargeCircuitAssembler extends OTHMultiMachineBase<OTELargeCircui
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.lca.0") + ":", OTHLocalization.text("ote.cm.lca.1") + ":",
-            OTHLocalization.text("ote.cm.lca.2") + ":", OTHLocalization.text("ote.cm.lca.3") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.lca.0") + ":",
+            OTHLocalization.text("ote.cm.lca.1") + ":", OTHLocalization.text("ote.cm.lca.2") + ":",
+            OTHLocalization.text("ote.cm.lca.3") };
     }
 
     @Override
@@ -315,17 +315,18 @@ public class OTELargeCircuitAssembler extends OTHMultiMachineBase<OTELargeCircui
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.lca.0"))
-            .addInfo(OTHLocalization.text("ote.tm.lca.1"))
+        tt.addMachineType(YELLOW + BOLD + OTHLocalization.text("ote.tm.lca.0"))
+            .addInfo(BOLD + OTHLocalization.text("ote.tm.lca.1"))
             .addInfo(OTHLocalization.text("ote.tm.lca.2"))
-            .addInfo(OTHLocalization.text("ote.tm.lca.3"))
+            .addInfo(
+                RAINBOW + BOLD + OTHLocalization.format("ote.tm.lca.3", DARK_RED + BOLD, RAINBOW + BOLD, YELLOW + BOLD))
             .addInfo(OTHLocalization.text("ote.tm.lca.4"))
             .addInfo(OTHLocalization.text("ote.tm.lca.5"))
             .addInfo(OTHLocalization.text("ote.tm.lca.6"))
             .addPollutionAmount(1024)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - Light Industry - LargeCircuitAssembler")
+            .addInfo(GREEN + "123Technology - Light Industry - LargeCircuitAssembler")
             .addController(OTHLocalization.text("ote.tn.lca"))
             .beginStructureBlock(13, 6, 8, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 3)

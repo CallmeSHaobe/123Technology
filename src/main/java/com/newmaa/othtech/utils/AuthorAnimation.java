@@ -1,33 +1,20 @@
 package com.newmaa.othtech.utils;
 
-import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.BOLD;
-import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.RESET;
-import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.UNDERLINE;
 import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.chain;
 import static com.gtnewhorizon.gtnhlib.util.AnimatedTooltipHandler.text;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.function.Supplier;
 
 public final class AuthorAnimation {
 
-    // ── Rainbow animation constants ──────────────────────────────────────────
-    /** Minecraft § colour-codes that form the rainbow sequence (red → pink). */
     private AuthorAnimation() {}
 
-    private static final String[] RAINBOW_CODES = { "§c", // red
-        "§6", // orange
-        "§e", // yellow
-        "§a", // green
-        "§b", // cyan
-        "§9", // blue
-        "§5", // purple
-        "§d", // pink
-    };
-    /** Static label rendered before the animated name. */
-    private static final String PREFIX = "";
+    private static final String[] RAINBOW_CODES = { RED, GOLD, YELLOW, GREEN, AQUA, BLUE, DARK_PURPLE, LIGHT_PURPLE };
+    private static final String LABEL_STYLE = AQUA + BOLD;
     /** Colour of the non-spotlight characters. */
-    private static final String IDLE_COLOR = "§7";
+    private static final String IDLE_COLOR = GRAY;
     /** Emphasis of the spotlight character (bold + underline = "bounced"). */
     private static final String BOUNCE_STYLE = BOLD + UNDERLINE;
     /** Milliseconds each character holds the spotlight before advancing. */
@@ -43,15 +30,19 @@ public final class AuthorAnimation {
      * @return supplier producing a new frame per evaluation
      */
     public static Supplier<String> getTooltipSupplier(String author) {
-        return chain(text("§b§l" + translateToLocal("oth.stm")), () -> buildFrame(System.currentTimeMillis(), author));
+        return chain(
+            text(LABEL_STYLE + translateToLocal("oth.stm")),
+            () -> buildFrame(System.currentTimeMillis(), author));
     }
 
     public static Supplier<String> getTooltipSupplierNormal(String author) {
-        return text("§b§l" + translateToLocal("oth.stm") + RESET + author + RESET);
+        return text(LABEL_STYLE + translateToLocal("oth.stm") + RESET + author + RESET);
     }
 
     public static Supplier<String> getStructureTT(String author) {
-        return chain(text("§b§l" + translateToLocal("oth.sttt")), () -> buildFrame(System.currentTimeMillis(), author));
+        return chain(
+            text(LABEL_STYLE + translateToLocal("oth.sttt")),
+            () -> buildFrame(System.currentTimeMillis(), author));
     }
 
     private static String buildFrame(long nowMs, String author) {

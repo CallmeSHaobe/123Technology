@@ -49,7 +49,10 @@ layout.json
 /_whale/
 /CropsNH-水稻种子/
 /米饭投影-验收/
-/tools/
+/tools/*
+!/tools/hyperology-star.mjs
+!/tools/guidenh/
+/tools/guidenh/__pycache__/
 /generate/*
 !/generate/ayanami/
 /generate/ayanami/*

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GuideNH · 123Technology</title>
+<style>
+/*FONT*/
+*{box-sizing:border-box;scrollbar-color:#bcbcbc #272829;scrollbar-width:thin}
+body{margin:0;color:#ccc;background-color:#13202a;background-image:repeating-linear-gradient(135deg,#0001 0 3px,transparent 3px 6px),radial-gradient(ellipse at center,#1c303d,#0c141c);font:16px/26px Game,"Microsoft YaHei",sans-serif}
+#book{position:fixed;inset:4.8vh 5vw;display:grid;grid-template-rows:36px 1fr 30px;background:#101112;border:2px solid #242526;box-shadow:0 5px 28px #0009}
+header,footer{display:flex;align-items:center;gap:6px;background:#101010;padding:0 9px}
+header{border-bottom:2px solid #292929}
+footer{border-top:2px solid #292929;color:#aaa;font-size:14px;justify-content:space-between;white-space:nowrap;overflow:hidden}
+#title{color:white;flex:1;font-size:18px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;text-shadow:1px 0 white}
+button,input{font:inherit;color:inherit;background:transparent;border:0;min-width:0}
+button{cursor:pointer;padding:1px 7px;line-height:26px}
+button:hover,button:focus-visible{background:#30343a;color:white}
+button:disabled{opacity:.3;cursor:default}
+.symbol{font:20px/26px 'Segoe UI Symbol',sans-serif}
+main{position:relative;min-height:0;display:flex}
+nav{width:clamp(240px,21vw,316px);padding:12px 6px;overflow:auto;background:#151617;border-right:2px solid #2d2d2d}
+nav a{display:flex;align-items:center;gap:8px;padding:8px 6px;border-left:3px solid transparent;font-size:15px;color:#ccc;line-height:22px}
+nav a.sub{padding-left:20px}
+nav a.selected{background:#193440;border-color:#00d3ed;color:#45e9ff}
+nav a:hover{background:#303030;text-decoration:none}
+nav canvas{flex:none;width:26px;height:26px}
+input[type=search]{width:100%;background:#0b0c0d;outline:none;border:2px solid #454648;padding:3px 7px;margin-bottom:12px}
+input:focus{border-color:#74c9da}
+#fold{width:18px;flex:none;color:#999;font:14px sans-serif;padding:0;border-right:2px solid #292929}
+.closed nav{display:none}
+article{overflow:auto;flex:1;padding:14px 24px 30px;overflow-wrap:anywhere}
+p{margin:0 0 10px}
+h2{margin:12px 0 10px;padding-bottom:5px;border-bottom:2px solid #666;font-size:18px;font-weight:400;color:#ddd}
+article>:first-child{margin-top:0}
+a{color:#00cdea;text-decoration:none;cursor:pointer}
+a:hover{color:#6ceaff;text-decoration:underline}
+b,th{font-weight:400;text-shadow:1px 0 currentColor;color:#ddd}
+p img{display:block;max-width:100%;height:auto;image-rendering:auto;cursor:zoom-in}
+ol,ul{padding-left:32px;margin:8px 0 14px}
+li{margin-bottom:4px}
+table{border-collapse:collapse;table-layout:fixed;width:100%;margin:8px 0 14px}
+th,td{text-align:left;padding:2px 6px;vertical-align:top}
+tr+tr{border-top:2px solid #777}
+:is(th,td)+:is(th,td){border-left:2px solid #777}
+.right{text-align:right}
+.item{display:inline-block;padding:0;line-height:0;margin:0 4px 7px 0;vertical-align:middle}
+.item:hover{background:#fff2}
+.scene{display:flex;align-items:flex-start;gap:4px;margin-bottom:14px;max-width:100%}
+.viewport{min-width:0;flex:1}
+.scene canvas{display:block;width:100%;background:#0b0b13;border:2px solid #2d2d3d;touch-action:none;cursor:grab}
+.scene canvas:active{cursor:grabbing}
+.scene aside{display:grid;align-content:start}
+.scene aside button{font:20px/32px "Segoe UI Symbol",sans-serif}
+.scene label{display:flex;align-items:center;gap:10px;justify-content:center}
+.scene input{flex:1;accent-color:#d9d9d9}
+.scene:fullscreen{width:100%!important;background:#101112;padding:16px;align-items:center}
+.scene:fullscreen canvas{height:calc(100vh - 75px)}
+dialog{border:1px solid #555;padding:0;background:#070d17;max-width:94vw}
+dialog::backdrop{background:#000c}
+dialog img{display:block;max-width:93vw;max-height:90vh;cursor:zoom-out}
+@media(max-width:950px){
+ #book{inset:1.5vh 1.5vw}nav{position:absolute;inset:0 auto 0 18px;z-index:2;box-shadow:10px 0 25px #0008}
+ article{padding:12px}header{gap:0}#title{font-size:16px}#source{display:none}
+}
+</style>
+<div id="book">
+<header>
+<button id="menu" class="symbol">☰</button><button id="back" class="symbol">←</button><button id="home" class="symbol">⌂</button>
+<div id="title"></div><button id="prev" class="symbol">◀</button><button id="next" class="symbol">▶</button><button id="language"></button>
+</header>
+<main><nav><input type="search" id="search"><div id="links"></div></nav><button id="fold"></button><article></article></main>
+<footer><span id="status"></span><span id="source"></span></footer>
+</div>
+<dialog><img alt=""></dialog>
+<script>
+'use strict';
+const data=/*DATA*/;
+const $=s=>document.querySelector(s);
+const ids=['gregtech:gt.blockmachines:23625','gregtech:gt.blockmachines:23626','gregtech:gt.blockmachines:23627','123technology:miscCasings:1'];
+let lang,page,pages,order;
+const tr=(zh,en)=>lang==='zh'?zh:en;
+const esc=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const resolve=p=>new URL(p,'https://guide.local/'+page).pathname.slice(1);
+const link=p=>'#'+lang+'/'+p;
+const narrow=()=>matchMedia('(max-width:950px)').matches;
+const live=location.protocol==='http:';
+const loaded={};
+const imagesReady=Promise.all(Object.entries(data.textures).map(async ([key,url])=>{
+ const image=new Image(); image.src=url; await image.decode();loaded[key]=image;
+}));
+/*SCENE*/
+function getPages(){
+ pages={};
+ for(const [path,raw] of Object.entries(data.texts[lang])){
+  const [,meta,body]=raw.split(/^---\s*$/m);
+  const field=key=>meta.match(new RegExp('^\\s*'+key+': (.*)$','m'))?.[1].trim();
+  const title=body.match(/^# (.+)/m)?.[1]||field('title');
+  const item=meta.match(/item_ids:\s+- (.+)/)?.[1].trim();
+  pages[path]={title,label:field('title'),body:body.trim(),item,icon:field('icon'),pos:path==='index.md'?-2:path==='microcosm/index.md'?-1:+field('position')};
+ }
+ order=Object.keys(pages).sort((a,b)=>pages[a].pos-pages[b].pos);
+}
+function inline(s){
+ return esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(!?)\[([^\]]*)\]\(([^)]+)\)/g,(_,img,label,path)=>{
+  const p=resolve(path);
+  if(img) return '<img src="'+(data.images[p]||'')+'" width="600" alt="'+label+'">';
+  return '<a href="'+link(p)+'">'+label+'</a>';
+ });
+}
+function markdown(body){
+ const lines=body.split('\n');
+ const cells=s=>s.slice(1,-1).split('|').map(c=>c.trim());
+ let output='';
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i].trim();
+  if(!line||line.startsWith('# '))continue;
+  if(line.startsWith('## ')){output+='<h2>'+inline(line.slice(3))+'</h2>';continue}
+  if(line.startsWith('|')){
+   const right=cells(lines[i+1]).map(x=>x.endsWith(':'));
+   output+='<table>';let tag='th';
+   while(lines[i]?.startsWith('|')){
+    output+='<tr>'+cells(lines[i]).map((cell,j)=>'<'+tag+(right[j]?' class="right"':'')+'>'+inline(cell)+'</'+tag+'>').join('')+'</tr>';
+    i+=tag==='th'?2:1;tag='td';
+   }
+   output+='</table>';i--;continue;
+  }
+  if(/^(-|\d+\.) /.test(line)){
+   const tag=line.startsWith('-')?'ul':'ol';
+   output+='<'+tag+'>';
+   while(/^(-|\d+\.) /.test(lines[i]||''))output+='<li>'+inline(lines[i++].replace(/^(-|\d+\.) /,''))+'</li>';
+   output+='</'+tag+'>';i--;continue;
+  }
+  if(line.startsWith('<ItemImage')){
+   const id=line.match(/id="(.+?)"/)[1],n=ids.indexOf(id),size=32*Number(line.match(/scale="(\d+)"/)?.[1]||1);
+   const path=order.find(k=>pages[k].item===id);
+   output+='<a class="item" title="'+esc(data.names[lang][n]||id)+'" href="'+link(path||page)+'"><canvas width="'+size+'" height="'+size+'" data-icon="'+n+'"></canvas></a>';
+   continue;
+  }
+  if(line.startsWith('<GameScene')){
+   const start=i;
+   while(i<lines.length&&!lines[i].includes('</GameScene>'))i++;
+   output+='<div class="scene" data-md="'+esc(lines.slice(start,i+1).join('\n'))+'"></div>';
+   continue;
+  }
+  output+='<p>'+inline(line)+'</p>';
+ }
+ return output;
+}
+function sidebar(){
+ const q=$('#search').value.toLowerCase().trim();
+ $('#links').innerHTML=order.filter(k=>{
+  const p=pages[k];
+  return [p.label,p.body.replace(/<[^>]+>/g,''),data.names[lang][ids.indexOf(p.item)]].join(' ').toLowerCase().includes(q);
+ }).map(k=>{
+  const p=pages[k];
+  return '<a class="'+(page===k?'selected ':'')+(p.pos>0?'sub':'')+'" href="'+link(k)+'"><canvas width="32" height="32" data-icon="'+ids.indexOf(p.icon)+'"></canvas>'+esc(p.label)+'</a>';
+ }).join('')||tr('没有匹配的页面','No matching pages');
+ icons($('#links'));
+}
+function fold(close){
+ $('main').classList.toggle('closed',close);$('#fold').textContent=close?'▶':'◀';
+}
+function render(){
+ const parts=location.hash.slice(1).split('/');
+ lang=parts.shift()==='en'?'en':'zh';
+ document.documentElement.lang=tr('zh-CN','en');
+ getPages();
+ page=parts.join('/');
+ if(!Object.hasOwn(pages,page))page='microcosm/index.md';
+ const p=pages[page],index=order.indexOf(page);
+ $('#title').textContent=p.title;
+ document.title=p.title+' · GuideNH';
+ $('#source').textContent=tr('内容来自 ','Source: ')+'123technology/guidenh/_'+tr('zh_cn','en_us')+'/'+page;
+ $('#status').textContent=live?tr('实时预览','Live preview'):tr('离线预览','Offline preview');
+ $('#language').textContent=tr('English','简体中文');
+ $('#search').placeholder=tr('搜索指南','Search guide');
+ $('#prev').disabled=index===0;$('#next').disabled=index===order.length-1;
+ for(const [id,zh,en] of [['menu','目录','Contents'],['back','返回','Back'],['home','主页','Home'],['prev','上一页','Previous'],['next','下一页','Next']])$('#'+id).title=tr(zh,en);
+ $('#search').value='';
+ sidebar();
+ const article=$('article');
+ article.innerHTML=markdown(p.body);
+ article.scrollTop=0;
+ icons(article);
+ article.querySelectorAll('.scene').forEach(scene);
+ if(narrow())fold(true);
+}
+$('#menu').onclick=$('#fold').onclick=()=>fold(!$('main').classList.contains('closed'));
+$('#home').onclick=()=>location.hash=link('index.md');
+$('#prev').onclick=()=>location.hash=link(order[order.indexOf(page)-1]);
+$('#next').onclick=()=>location.hash=link(order[order.indexOf(page)+1]);
+$('#back').onclick=()=>{
+ if(history.state?.guideBack)history.back();
+ else location.hash=link(page==='microcosm/index.md'?'index.md':'microcosm/index.md');
+};
+$('#language').onclick=()=>location.hash='#'+tr('en','zh')+'/'+page;
+$('#search').oninput=sidebar;
+$('#links').onclick=e=>{if(narrow()&&e.target.closest('a'))fold(true)};
+$('#search').onkeydown=e=>{if(e.key==='Enter')$('#links a')?.click()};
+$('article').onclick=e=>{
+ if(e.target.tagName==='IMG'){$('dialog img').src=e.target.src;$('dialog').showModal()}
+};
+$('dialog').onclick=()=>$('dialog').close();
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){$('#search').value='';sidebar();$('#search').blur();if(narrow())fold(true)}
+ if(e.key==='/'&&e.target!==$('#search')){e.preventDefault();fold(false);$('#search').focus()}
+});
+window.onhashchange=()=>{if(!history.state)history.replaceState({guideBack:true},'');render()};
+if(!history.state)history.replaceState({guideBack:false},'',location.hash||'#zh/microcosm/index.md');
+fold(narrow());
+render();
+if(live){
+ const saved=history.state.scroll;
+ if(history.state.closed!==undefined)fold(history.state.closed);
+ if(saved)document.fonts.ready.then(()=>requestAnimationFrame(()=>$('article').scrollTop=saved));
+ setInterval(async()=>{
+  try{
+   const response=await fetch('/version');
+   if(!response.ok)throw Error();
+   $('#status').textContent=tr('实时预览','Live preview');
+   if(await response.text()!==data.stamp){
+    history.replaceState({...history.state,scroll:$('article').scrollTop,closed:$('main').classList.contains('closed')},'');location.reload();
+   }
+  }catch{$('#status').textContent=tr('预览已断开','Preview disconnected')}
+ },1800);
+}
+</script>
+</html>

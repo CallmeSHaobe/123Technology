@@ -176,7 +176,7 @@ oth.fx.counts=Per-frame averages | Tracked %s | Visible %s | Drawn %s | Detailed
 # translated by DeepSeek,I hope someone can help to fix the mistakes of the translation.
 # Godbless. why the naquadah has been translated into silicon rock ? Unbengable
 MetaItemOTH.0.name=Iridiosamarium Alloy Powder
-tt.123=§7IrOsSm - as easy as 1, 2, 3☆
+tt.123=IrOsSm - as easy as 1, 2, 3☆
 MetaItemOTH.1.name=NeI Alloy Powder
 tt.nei=NeI
 MetaItemOTH.2.name=Ashes
@@ -219,26 +219,26 @@ MetaItemOTH.69.name=Placeholder: Support Frame
 MetaItemOTH.70.name=Placeholder: Token
 
 #MetaItem Tooltips
-tt.boardCasimir=§aA substrate that can hold embedded Casimir fins and barely interacts with the outside world. The end of spacetime?
-tt.boardTrans=§aA miniature space containing past, present, future, and infinite possibilities.
-tt.capTrans=§aA chip with infinite storage capacity, capable of containing all paradoxes brought by time in a single spacetime.
-tt.dioTrans=§aTo prevent information pollution from multidimensional spacetimes, each spacetime is unilaterally injected with an information stream upon formation. This is the unique light of Genesis.
-tt.energyHatchSpacetime=§aFor general spacetime circuits, limited computation can also be performed via external energy input.
-tt.finCasimir=§aPairs of fins as small as the fundamental units of spacetime. They can draw endless energy from the vacuum quantum ocean. *Beware of vacuum decay!
-tt.induTrans=§aConventional power supply cannot easily break through hyperdimensional limits, thus requiring a miniaturized device that can power different spacetimes simultaneously.
-tt.beeISA=§7Nanoswarm§a's ultimate form...
-tt.beeMag=§6The swarm buzzes...
-tt.itemEnqing=§e§lThat gleam in your eyes... It powers the lasers at the §4§lSun Factory§e§l.
-tt.yellowPeach=§eFruit from Yellow Peach Grass, as sweet as canned peaches.
-tt.yellowPeach.effect=§bRestores 12 hunger points and grants 30 seconds of §dSpeed V
-tt.leCasimir=§aA modular power source that extends fins into the interdimensional void to draw energy, an essential component for high-level spacetime circuits.
-tt.resTrans=§aAn encapsulated multidimensional spacetime generation device, providing the multidimensional spacetime foundation for the massive spacetime annealing required during computation.
-tt.glassSingularity=§5§l「Emit Life-Dissolving Rainbow」
-tt.machineSingularity=§a§lCompressed to palm size.
-tt.socCosmic=§4§oThe Milky Way's star river lies motionless across the firmament, as if §b§l§ofrozen§4§o....
-tt.socInf=§7§k//§9§lGive life to time; give civilization to the years. §7§k//
-tt.socNor=§c§lAll is One...
-tt.transTrans=§aBreaks through the limitations of distance and time within any encapsulated space, making hyperdimensional communication possible.
+tt.boardCasimir=A substrate that can hold embedded Casimir fins and barely interacts with the outside world. The end of spacetime?
+tt.boardTrans=A miniature space containing past, present, future, and infinite possibilities.
+tt.capTrans=A chip with infinite storage capacity, capable of containing all paradoxes brought by time in a single spacetime.
+tt.dioTrans=To prevent information pollution from multidimensional spacetimes, each spacetime is unilaterally injected with an information stream upon formation. This is the unique light of Genesis.
+tt.energyHatchSpacetime=For general spacetime circuits, limited computation can also be performed via external energy input.
+tt.finCasimir=Pairs of fins as small as the fundamental units of spacetime. They can draw endless energy from the vacuum quantum ocean. *Beware of vacuum decay!
+tt.induTrans=Conventional power supply cannot easily break through hyperdimensional limits, thus requiring a miniaturized device that can power different spacetimes simultaneously.
+tt.beeISA=Nanoswarm%1$s's ultimate form...
+tt.beeMag=The swarm buzzes...
+tt.itemEnqing=That gleam in your eyes... It powers the lasers at the %1$sSun Factory%2$s.
+tt.yellowPeach=Fruit from Yellow Peach Grass, as sweet as canned peaches.
+tt.yellowPeach.effect=Restores 12 hunger points and grants 30 seconds of %1$sSpeed V
+tt.leCasimir=A modular power source that extends fins into the interdimensional void to draw energy, an essential component for high-level spacetime circuits.
+tt.resTrans=An encapsulated multidimensional spacetime generation device, providing the multidimensional spacetime foundation for the massive spacetime annealing required during computation.
+tt.glassSingularity=「Emit Life-Dissolving Rainbow」
+tt.machineSingularity=Compressed to palm size.
+tt.socCosmic=The Milky Way's star river lies motionless across the firmament, as if %1$sfrozen%2$s....
+tt.socInf=//%1$sGive life to time; give civilization to the years. %2$s//
+tt.socNor=All is One...
+tt.transTrans=Breaks through the limitations of distance and time within any encapsulated space, making hyperdimensional communication possible.
 tt.neiISA=Looking for NeI? Check NEI.
 tt.IOS=123, we adore you!
 tt.HYP=Indestructible..
@@ -281,10 +281,10 @@ tt.br.3=It looks like it's still beating...
 tt.br.4=Where are you going to get that first brain...?
 tt.br.5=You knew this was going to cost you something.
 tt.lb.0=That hit the spot. Nutrition crisis averted.
-tt.tst.0=§7Oh, Tastien, oh, Tastien, one bite and your worries are gone~
-tt.ww.0=§b§lThis Is GTNH, with DreamMaster.
-tt.690.0=§z§lOne shot wipes out an entire carrier battle group.
-tt.690.1=§4Warning: Causes a massive explosion. Throw at your own risk.
+tt.tst.0=Oh, Tastien, oh, Tastien, one bite and your worries are gone~
+tt.ww.0=This Is GTNH, with DreamMaster.
+tt.690.0=One shot wipes out an entire carrier battle group.
+tt.690.1=Warning: Causes a massive explosion. Throw at your own risk.
 item.itemZhangww.name=Weiwei Soy Milk
 item.ingotHotDog.name=Hot Dog Ingot
 item.Chives.name=Chives
@@ -293,6 +293,16 @@ item.Dasima.name=Dasima's Pickaxe
 item.ShikanokoNoko.name=Shikanoko Noko's Special Weapon
 item.itemSunLighter.name=§c§oSolar Lighter
 item.itemNukeThrowable.name=GTX690 Tactical Nuclear Graphics Card
+item.itemHealingAmulet.name=Perfect Healing Amulet
+tt.healingAmulet.restore=Quickly restores HP, hunger and saturation.
+tt.healingAmulet.flavor=A tomato a day keeps the doctor away. Oh yeah!
+item.itemAmethystJetpack.name=Enhanced Electric Jetpack
+tt.amethystJetpack.on=Hover mode enabled
+tt.amethystJetpack.off=Hover mode disabled
+tt.amethystJetpack.hoverOn=Hover mode: %1$sOn
+tt.amethystJetpack.hoverOff=Hover mode: %1$sOff
+tt.amethystJetpack.charge=Can be charged in MV machines
+tt.amethystJetpack.fall=No more crash landings!
 item.itemPoweredElytra.name=Electrically Boosted Carbon Fiber-Reinforced Elytra
 tt.poweredElytra.boost=Hold Forward (W by default) while gliding to boost up to 80 blocks/s.
 tt.poweredElytra.cost=While boosting, each additional block/s of speed costs 10,000 EU/s. Use an IV charger.
@@ -376,10 +386,10 @@ tile.nailongCasing.4.name=Subspace Potential Shielding Block
 tile.nailongCasing.5.name=Void Spatial Stabilization Block
 tile.nailongCasing.6.name=Endless Psionic Crystal Glass
 tile.nailongCasing.7.name=Stable Spacetime Potential Glass
-tt.void_nexus.glass.6.0=§7Structural glass tier: §bUIV
-tt.void_nexus.glass.6.1=§8Recognized as a concrete glass block without a structure subchannel; allowed glass blocks may be mixed in Void Nexus glass positions.
-tt.void_nexus.glass.7.0=§7Structural glass tier: §dUMV
-tt.void_nexus.glass.7.1=§8Recognized as a concrete glass block without a structure subchannel; allowed glass blocks may be mixed in Void Nexus glass positions.
+tt.void_nexus.glass.6.0=Structural glass tier: %1$sUIV
+tt.void_nexus.glass.6.1=Recognized as a concrete glass block without a structure subchannel; allowed glass blocks may be mixed in Void Nexus glass positions.
+tt.void_nexus.glass.7.0=Structural glass tier: %1$sUMV
+tt.void_nexus.glass.7.1=Recognized as a concrete glass block without a structure subchannel; allowed glass blocks may be mixed in Void Nexus glass positions.
 
 ### Ayanami ###
 
@@ -553,7 +563,7 @@ item.gunmu.name=§qObservable log0 - Hyperology Polymer
 fluid.gunmu.name=§qObservable log0 - Hyperology Polymer
 item.degunmu.name=§8Unobservable log0 - Hyperology Polymer
 fluid.degunmu.name=§8Unobservable log0 - Hyperology Polymer
-oth.tt.gunmu.name=§z§m§l--------------------------------
+oth.tt.gunmu.name=--------------------------------
 bw.werkstoff.12320.name=Iridiosamarium
 LCL=L.C.L
 RawLCL=Red Raw L.C.L
@@ -676,7 +686,7 @@ oth.dogma.unsafe=[Central Dogma] Unsafe lower corridor. Entry refused.
 ### Machine Basics ###
 
 #Machine_ToolTips
-oth.tm.pollution=§cNote: If the machine shuts down with "Failed to output the pollution.", try installing more Muffler Hatches.
+oth.tm.pollution=Note: If the machine shuts down with "Failed to output the pollution.", try installing more Muffler Hatches.
 oth.sttt=Structure By : 
 oth.stm=Author : 
 oth.tooltip.author=Author:
@@ -691,6 +701,8 @@ oth.hint.any_energy_hatch=Any Energy Hatch
 oth.hint.any_muffler_hatch=Any Muffler Hatch
 oth.hint.any_dynamo_hatch=Any Dynamo Hatch
 oth.hint.front_bottom=Front bottom
+oth.hint.bottom_center=Bottom front center
+oth.hint.dual_input=A fluid-capable Crafting Input Buffer can serve as both ingredient bus and input hatch.
 oth.hint.heat_proof_casing=Heat Proof Machine Casing
 oth.hint.heating_coils=Heating Coils (including advanced coils)
 oth.hint.two_middle_layers=The two middle layers
@@ -817,31 +829,31 @@ otht.waila.gen.requirefluid=Requires Catalyst
 oth.recipe.main.formerNineInOne=This used to be nine-in-one.
 oth.recipe.main.any256000Items=256,000 items of any kind per Singularity
 oth.recipe.main.anyItem=Any item
-oth.recipe.wetware.humanReplica=§b§nHuman Replica-RK800-01
+oth.recipe.wetware.humanReplica=Human Replica-RK800-01
 
 #OTE Machine Template
 ote.tn.pattern=OTE Machine Template
-ote.tm.pattern.0=§e§lOTE Multiblock Template
+ote.tm.pattern.0=OTE Multiblock Template
 ote.tm.pattern.1=Example multiblock controller.
 ote.cm.pattern.0=1 - Energy hatch, input and output buses, and input and output hatches replace machine casings.
 
 ### Machines ###
 
 #9in1
-oth.tm.mnio.0=§c§lLaodeng's Ultimate Creation - 9-in-1 (Mega Processing Factory)
-oth.tm.mnio.1=§a15 processes. Use the GUI mode button to switch categories and Programmed Circuits 20, 21, or 22 to select a process within the category.
-oth.tm.mnio.2=§aMetal Category: Compressor, Lathe, Electromagnetic Polarizer
-oth.tm.mnio.3=§aFluid Category: Fermenter, Fluid Extractor, Extractor
-oth.tm.mnio.4=§aMisc Category: Laser Engraver, Autoclave, Fluid Solidifier
-oth.tm.mnio.5=§aIsa Mode: IsaMill, Industrial Flotation Cell, Utupu-Tanuri
-oth.tm.mnio.6=§aCol Category: Molecular Transformer, Brewery, Fluid Heater
-oth.tm.mnio.7=§bParallel count and recipe time formulas from a certain §9Ice Fairy
-oth.tm.mnio.8=§bEach additional voltage tier reduces the maximum parallel count by 9, from a default of 64 down to a minimum of 9.
-oth.tm.mnio.9=§bRecipe Time = NEI Time * (1 + (Energy Hatch Tier * 16%))
-oth.tm.mnio.10=§bEU Consumption: (1 / Coil Tier) * 0.1, minimum 0.01
-oth.tm.mnio.11=§bHypogen Coil Blocks unlock the stable black hole; Fluxed Electrum Coil Blocks unlock HIP
-oth.tm.mnio.12=§bPerforms 3/4 overclocking (4x EU, 3x speed per overclock).
-oth.tm.mnio.13=§eO mighty 9-in-1, we ADORE you!! ---Sukune_News
+oth.tm.mnio.0=Laodeng's Ultimate Creation - 9-in-1 (Mega Processing Factory)
+oth.tm.mnio.1=15 processes. Use the GUI mode button to switch categories and Programmed Circuits 20, 21, or 22 to select a process within the category.
+oth.tm.mnio.2=Metal Category: Compressor, Lathe, Electromagnetic Polarizer
+oth.tm.mnio.3=Fluid Category: Fermenter, Fluid Extractor, Extractor
+oth.tm.mnio.4=Misc Category: Laser Engraver, Autoclave, Fluid Solidifier
+oth.tm.mnio.5=Isa Mode: IsaMill, Industrial Flotation Cell, Utupu-Tanuri
+oth.tm.mnio.6=Col Category: Molecular Transformer, Brewery, Fluid Heater
+oth.tm.mnio.7=Parallel count and recipe time formulas from a certain %1$sIce Fairy
+oth.tm.mnio.8=Each additional voltage tier reduces the maximum parallel count by 9, from a default of 64 down to a minimum of 9.
+oth.tm.mnio.9=Recipe Time = NEI Time * (1 + (Energy Hatch Tier * 16%))
+oth.tm.mnio.10=EU Consumption: (1 / Coil Tier) * 0.1, minimum 0.01
+oth.tm.mnio.11=Hypogen Coil Blocks unlock the stable black hole; Fluxed Electrum Coil Blocks unlock HIP
+oth.tm.mnio.12=Performs 3/4 overclocking (4x EU, 3x speed per overclock).
+oth.tm.mnio.13=O mighty 9-in-1, we ADORE you!! ---Sukune_News
 ote.cm.mnio.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, and Input/Output Hatch: replace Multi-Machine Casings; supports TecTech Energy Hatches.
 ote.cm.mnio.1=God said, "Let there be light," and there was 9-in-1.
 ote.cm.mnio.2=The sky cannot hold two suns. The 9-in-1 is the only sun in our hearts.
@@ -852,7 +864,7 @@ ote.tm.m9in1.mode.3=IsaMill-Flotation Cell-Utupu-Tanuri (Isa)
 ote.tm.m9in1.mode.4=Molecular-Brewing-Fluid Heating (Col)
 
 #EIO
-ote.tm.eio.0=§lZhongdeng's Ultimate Creation - Ender IO Complex
+ote.tm.eio.0=Zhongdeng's Ultimate Creation - Ender IO Complex
 ote.tm.eio.1=The souls of monsters shall finally be liberated.
 ote.tm.eio.2=Is this the charm of industrialization..?
 ote.tm.eio.3=Using advanced EU-based machines to replace RF machines is a great advancement.
@@ -867,26 +879,26 @@ oth.recipe.eio.anySpawner=Any Spawner
 oth.recipe.eio.boundSpawner=Bound Spawner
 
 #EpicCoccOven
-ote.tm.cocc.0=§d§nXiaodeng's Ultimate Creation, Zhongdeng's Hope, Laodeng's Unattainable Dream - Epic Coke Oven
-ote.tm.cocc.1=§n§cNever underestimate the power of Xiaodeng...
-ote.tm.cocc.2=§oThe true ultimate machine: no exorbitant cost, no messy mechanics.
-ote.tm.cocc.3=§oAll it does is burn specific materials into coke.
-ote.tm.cocc.4=§eConversion Ratio: Diamond or Diamond Dust -> Coke 1:1024, Coal or Coal Dust -> Coke 1:16, Dirt -> Coke 1:1 (How is this done?)
-ote.tm.cocc.5=§eTime: 1800 * 20 ticks - (Coke Output / 5) ticks, minimum 200 ticks. Power: 0 EU/t.
-ote.tm.cocc.6=§c§lNote: If the machine shuts down with "Failed to output the pollution.", try installing more Muffler Hatches.
+ote.tm.cocc.0=Xiaodeng's Ultimate Creation, Zhongdeng's Hope, Laodeng's Unattainable Dream - Epic Coke Oven
+ote.tm.cocc.1=Never underestimate the power of Xiaodeng...
+ote.tm.cocc.2=The true ultimate machine: no exorbitant cost, no messy mechanics.
+ote.tm.cocc.3=All it does is burn specific materials into coke.
+ote.tm.cocc.4=Conversion Ratio: Diamond or Diamond Dust -> Coke 1:1024, Coal or Coal Dust -> Coke 1:16, Dirt -> Coke 1:1 (How is this done?)
+ote.tm.cocc.5=Time: 1800 * 20 ticks - (Coke Output / 5) ticks, minimum 200 ticks. Power: 0 EU/t.
+ote.tm.cocc.6=Note: If the machine shuts down with "Failed to output the pollution.", try installing more Muffler Hatches.
 ote.cm.cocc.0=1 - Input/Output Bus, Input/Output Hatch, and Muffler Hatch: replace Solid Steel Machine Casings.
 
 #Fishtorio
-ote.tm.ft.0=§lLaodeng's Ultimate Creation - Alien Fishery
-ote.tm.ft.1=§bPraise the great creator Dr.Jumping! Without her universal formula 'Lord = 6', how could Laodengs ever have the chance to use such a machine?
-ote.tm.ft.2=§bSpecific fishing principle: The Jumping Identity solves the uncertainty problem inherent in dimension blocks, making the establishment of small dimensions inside the fishery possible. Various 'fish' will be caught by the Cuttlefish God inside the fishery.
+ote.tm.ft.0=Laodeng's Ultimate Creation - Alien Fishery
+ote.tm.ft.1=Praise the great creator Dr.Jumping! Without her universal formula 'Lord = 6', how could Laodengs ever have the chance to use such a machine?
+ote.tm.ft.2=Specific fishing principle: The Jumping Identity solves the uncertainty problem inherent in dimension blocks, making the establishment of small dimensions inside the fishery possible. Various 'fish' will be caught by the Cuttlefish God inside the fishery.
 ote.tm.ft.3='Fish' include fish, walruses, Chive Pockets, Cetus Algae, Cubic Fish, Mossy Stone Bricks, etc. *Blocks from Antimonia might work too. Try at your own risk.
 ote.tm.ft.4=The Dimension Block in the controller slot decides the pool: T0 rolls T0 dimension dusts, T1/T2 and so on
 ote.tm.ft.6=Random drops. Gacha strikes again. Biebie.
 ote.tm.ft.7=Roll from the full item pool for a flat 1,000 Enqing per run, regardless of parallels. Parallels = voltage tier^1.4. Each run takes 5 s and draws 1 A at the hatch voltage per parallel.
-ote.tm.ft.8=§cThe whole item pool never yields any item from GTNH Core / Universal Singularities / SG Craft
+ote.tm.ft.8=The whole item pool never yields any item from GTNH Core / Universal Singularities / SG Craft
 ote.tm.ft.9=Dimension dust pool parallels = voltage tier^3, still 5 s per run, 1A of the hatch tier per parallel
-ote.tm.ft.10=§cAlso never yields: Creative ME storage/fluid cells, Essentia cells, Deep Dark Portal, Creative Vending Upgrade (editable in config)
+ote.tm.ft.10=Also never yields: Creative ME storage/fluid cells, Essentia cells, Deep Dark Portal, Creative Vending Upgrade (editable in config)
 ote.tm.ft.11=§6Supports Multi-Amp and Laser Energy Hatches; §call excess output is voided
 ote.cm.ft.0=1 - Input/Output Bus, Input/Output Hatch, and Energy Hatch: replace Fishery Machine Casings; place the Dimension Block in the controller slot or an Input Bus.
 GT5U.gui.text.recipe_result.ft_no_dim=§4Out of the General's Favor! Supply 1,000 Enqing or put a valid Dimension Block in the controller slot.
@@ -898,20 +910,20 @@ ote.tm.food.0=Just a generator.
 ote.tm.food.1=No more worrying about eating too much.
 ote.tm.food.2=Fengkuang Di burns all the food.
 ote.tm.food.3=Power output: food hunger value^2 * coil tier * machine casing tier * 2 EU/t, up to 1 A at MAX. 64 parallels; burns up to one stack of identical food per run.
-ote.tm.food.4=§c§lNote: If the machine shuts down with "Failed to output the pollution.", try installing more Muffler Hatches.
+ote.tm.food.4=Note: If the machine shuts down with "Failed to output the pollution.", try installing more Muffler Hatches.
 ote.tm.food.5=All hail our generous benefactor Safari_xiu! Without her, there'd be no 123 today. Biebie.
 ote.cm.food.0=1 - Input/Output Bus, Input/Output Hatch, and Muffler Hatch: replace Solid Steel Machine Casings.
 ote.cm.food.1=2 - Dynamo Hatch: replaces a rear Solid Steel Machine Casing.
 
 #Dragon Grave
-ote.tm.gd.0=§c§lLaodeng's Ultimate Creation - Fatalis Tamer (New Draconic Evolution Fusion Crafter)
-ote.tm.gd.1=§e§oDragon Research stacked thousands of times, industrial progress for the first time.
-ote.tm.gd.2=§c§oPraise the NHU God, the Egg Machine is about to start...
+ote.tm.gd.0=Laodeng's Ultimate Creation - Fatalis Tamer (New Draconic Evolution Fusion Crafter)
+ote.tm.gd.1=Dragon Research stacked thousands of times, industrial progress for the first time.
+ote.tm.gd.2=Praise the NHU God, the Egg Machine is about to start...
 ote.tm.gd.3=Tier 3 machine casings unlock perfect overclocking.
 ote.tm.gd.4=Maximum parallels = machine casing tier * 128. The highest tier raises the limit to 2,147,483,647.
-ote.tm.gd.5=§eTime Multiplier = 1 - 0.05 * Coil Tier
-ote.tm.gd.6=§eMachine Casing Tier limits executable recipe tier.
-ote.tm.gd.7=§eAfter modifying the structure, remove and place the controller again to recheck it.
+ote.tm.gd.5=Time Multiplier = 1 - 0.05 * Coil Tier
+ote.tm.gd.6=Machine Casing Tier limits executable recipe tier.
+ote.tm.gd.7=After modifying the structure, remove and place the controller again to recheck it.
 ote.tm.gd.9= §lBiebie Master - HuimaoX
 ote.cm.gd.0=1 - Energy Hatch, Input/Output Bus, and Input/Output Hatch: replace Naquadah Polymer Machine Casings; supports TecTech Energy Hatches.
 
@@ -924,23 +936,23 @@ ote.tm.exc.4=Power: 123 EU/t. Adjust the processing time in the controller's par
 ote.cm.exc.0=1 - Input/Output Bus, Input/Output Hatch, and Energy Hatch: replace Robust Tungstensteel Machine Casings; supports TecTech Energy Hatches.
 
 #IMBA EBF
-ote.tm.imba.0=§lSuper OP Blast Furnace
-ote.tm.imba.1=§6§lNo Power Consumption!
-ote.tm.imba.2=§6§lUp to 2,147,483,647 parallels!
-ote.tm.imba.3=§6§lAny job finishes in 10 ticks!
-ote.tm.imba.4=§6§lBuilt-in neutron star! No upper furnace temperature limit!
-ote.tm.imba.5=§1§oA blessing from the creator of EOHBUF.
-ote.tm.imba.6=§6"Legend says a god designed this machine while drunk and forgot to delete it upon waking. Thus, it descended to the mortal world."
-ote.tm.imba.7=§4§lPerformance? Maxed out! Cost? Suspiciously low!
-ote.tm.imba.8=§cYou might find yourself asking, 'Wait, are we actually allowed to build this?'
-ote.tm.imba.9=§9No more shortages, bottlenecks or power cuts. Now you can wreak havoc on the server §mand laugh at everyone in the group chat!!
-ote.tm.imba.10=§6It's not a tool, it's a player's dream, a DEV's nightmare!
+ote.tm.imba.0=Super OP Blast Furnace
+ote.tm.imba.1=No Power Consumption!
+ote.tm.imba.2=Up to 2,147,483,647 parallels!
+ote.tm.imba.3=Any job finishes in 10 ticks!
+ote.tm.imba.4=Built-in neutron star! No upper furnace temperature limit!
+ote.tm.imba.5=A blessing from the creator of EOHBUF.
+ote.tm.imba.6="Legend says a god designed this machine while drunk and forgot to delete it upon waking. Thus, it descended to the mortal world."
+ote.tm.imba.7=Performance? Maxed out! Cost? Suspiciously low!
+ote.tm.imba.8=You might find yourself asking, 'Wait, are we actually allowed to build this?'
+ote.tm.imba.9=No more shortages, bottlenecks or power cuts. Now you can wreak havoc on the server %1$sand laugh at everyone in the group chat!!
+ote.tm.imba.10=It's not a tool, it's a player's dream, a DEV's nightmare!
 ote.tm.imba.12= §4§l§mDuke of Burgundy, the mad heiress§4§l---§c§lSafariXiu☆
 ote.cm.imba.0=1 - Top output hatches, 2 - Top center muffler, 3 - Bottom input/output buses and hatches and exactly one maintenance hatch. No energy hatch required.
 ote.imba.output.top=Fluid outputs, any top-layer casing
 
 #Laoba
-ote.tm.chem.0=§e§lLaodeng's Ultimate Creation - Lao Ba's Rh-Pd Reactor (Chemical Reactor & Chemical Plant)
+ote.tm.chem.0=Laodeng's Ultimate Creation - Lao Ba's Rh-Pd Reactor (Chemical Reactor & Chemical Plant)
 ote.tm.chem.2=Chemical Plant Mode: Time = NEI Time * (1 - Coil Tier * 0.15), with a minimum time multiplier of 0.1. Up to 16 parallels, no catalyst consumption, and lossy overclocking.
 ote.tm.chem.3=Large Chemical Reactor Mode: Time = NEI Time * (1 - Coil Tier * 0.1), with a minimum time multiplier of 0.1. Unlimited parallels and perfect overclocking.
 ote.tm.chem.4=Chemical Plant tier equals glass tier. Large Chemical Reactor recipes have no glass-tier requirement.
@@ -969,10 +981,10 @@ ote.bin.chat.processing_time=Current processing time: %s ticks
 GT5U.gui.text.recipe_result.bin_tier_low=§4Structure tier too low. Recycler mode requires tier 2, AE Singularity mode requires tier 3, and Neutronium Compressor mode requires tier 4. Upgrade the structure first.
 
 #LCA
-ote.tm.lca.0=§e§lLight Industry Plan - Large Circuit Assembler
-ote.tm.lca.1=§lPlain and simple...
+ote.tm.lca.0=Light Industry Plan - Large Circuit Assembler
+ote.tm.lca.1=Plain and simple...
 ote.tm.lca.2=The Energy Hatch tier limits the recipe tier.
-ote.tm.lca.3=§q§lUpgrade the Precise Electronic Unit Casings for a §4§lcooler§q§l look (§e§lThis is just so cooooool and useful!§q§l)
+ote.tm.lca.3=Upgrade the Precise Electronic Unit Casings for a %1$scooler%2$s look (%3$sThis is just so cooooool and useful!%2$s)
 ote.tm.lca.4=Speed + 123%
 ote.tm.lca.5=Performs perfect overclocks.
 ote.tm.lca.6=Structure is not complicated at all!
@@ -982,10 +994,10 @@ ote.cm.lca.2=3 - Input Hatch, Input Bus.
 ote.cm.lca.3=Hatch positions are just suggestions. I couldn't figure out how to enforce them. Biebie.
 
 #MCA
-ote.tm.mca.0=§d§lThe Ultimate Secret of Circuit Assembly - Advanced High Energy Circuit Assembly Line
-ote.tm.mca.1=§qAn affordable circuit assembly facility that retains the original Circuit Assembly Line's packaging mechanic and accepts assemblies directly.
-ote.tm.mca.2=§q§o"Is it a bit too OP?"
-ote.tm.mca.3=§bThe glass tier determines the machine's appearance. If it fails to form, break and replace the controller.
+ote.tm.mca.0=The Ultimate Secret of Circuit Assembly - Advanced High Energy Circuit Assembly Line
+ote.tm.mca.1=An affordable circuit assembly facility that retains the original Circuit Assembly Line's packaging mechanic and accepts assemblies directly.
+ote.tm.mca.2="Is it a bit too OP?"
+ote.tm.mca.3=The glass tier determines the machine's appearance. If it fails to form, break and replace the controller.
 ote.tm.mca.4=Starts at 128 parallels and gains 16 per additional voltage tier.
 ote.tm.mca.5=Insert a UEV Field Generator into the controller slot to enable perfect overclocking.
 ote.cm.mca.0=1 - Input/Output Bus, Input/Output Hatch, Energy Hatch: Replace Solid Steel Machine Casings. Supports TecTech Energy Hatches.
@@ -993,7 +1005,7 @@ ote.cm.mca.0=1 - Input/Output Bus, Input/Output Hatch, Energy Hatch: Replace Sol
 #Orbital Entanglement
 ote.entanglement.launcher=Orbital Entanglement Launch Module
 ote.entanglement.resolver=Exotic Entanglement Ground Resolver Module
-ote.entanglement.machine_type=§dProject §cExotic §h- "Cloud of Poems" Orbital Computing Modules
+ote.entanglement.machine_type=Project %1$sExotic %2$s- "Cloud of Poems" Orbital Computing Modules
 ote.tm.la.0=Launch computing satellites into space for true "cloud" computing.
 ote.tm.la.1=Requires tier III or better accelerator tracks.
 ote.tm.la.2=Compute points are shared within the dimension.
@@ -1001,7 +1013,7 @@ ote.tm.la.3=No star systems will be dismantled, and no poems will be written.
 ote.tm.la.4=If conventional computing has reached its limit, why not turn space into a data center?
 ote.tm.la.5=EU/t = actual parallels × (default duration / set duration)^0.78 × base EU/t per parallel (default: 1 A UHV).
 ote.tm.la.6=Settings: parallel limit [0, 2147483647]; duration [1, 2147483647] ticks.
-ote.tm.la.7=§d§lAh, ah, ah, ah, ah.
+ote.tm.la.7=Ah, ah, ah, ah, ah.
 ote.tm.la.8=Each satellite grants %s compute point. Each "Aleph" matrix grants %s points.
 ote.tm.so.0=Spends orbital compute points to make resolver arrays or "Aleph" resolver cores.
 ote.tm.so.1=Requires tier III or better accelerator tracks.
@@ -1010,7 +1022,7 @@ ote.tm.so.3=Though worlds apart, we are still neighbors.
 ote.tm.so.4=If conventional computing has reached its limit, why not turn space into a data center?
 ote.tm.so.5=EU/t = actual parallels × (default duration / set duration)^0.91 × base EU/t per parallel.
 ote.tm.so.6=Settings: parallel limit [0, 2147483647]; duration [1, 2147483647] ticks.
-ote.tm.so.7=§d§lAh, ah, ah, ah... sigh.
+ote.tm.so.7=Ah, ah, ah, ah... sigh.
 ote.tm.so.8=Default power per parallel: 1 A UHV for arrays, 1 A UEV for "Aleph" cores.
 ote.entanglement.setting.parallels=Parallel limit (0 disables starts)
 ote.entanglement.setting.duration=Duration (ticks)
@@ -1025,34 +1037,34 @@ oth.recipe.entanglement_resolver.point_cost=Computing point cost: %s per run
 #pump
 ote.tm.pump.0=Space Drill Module
 ote.tm.pump.1=Adds a Space Drill to the Space Elevator.
-ote.tm.pump.2=§lI am Pleasant Goat!
+ote.tm.pump.2=I am Pleasant Goat!
 ote.tm.pump.3=Draws power directly from the Space Elevator, without an Energy Hatch.
 ote.tm.pump.4=The selected planet and gas type determine the fluid output.
 ote.tm.pump.5=With fluid voiding off, available output space limits parallels and batch size.
-ote.tm.pump.6=§9Operating Voltage: §aMAX§r per parallel; the energy buffer limits total parallels.
-ote.tm.pump.7=Can process up to §e5§r different recipes simultaneously.
-ote.tm.pump.8=Requires a §6MK-V§r or higher accelerator track.
+ote.tm.pump.6=Operating Voltage: %1$sMAX%2$s per parallel; the energy buffer limits total parallels.
+ote.tm.pump.7=Can process up to %1$s5%2$s different recipes simultaneously.
+ote.tm.pump.8=Requires a %1$sMK-V%2$s or higher accelerator track.
 ote.tm.pump.9=Space Elevator Base Casing.
 ote.tm.pump.10=Any Space Elevator Base Casing.
 ote.tm.pump.11=§b§lAuthor: §lBiebie Master - HuimaoX
 ote.tm.pump.output_pending=Fluids awaiting output:
 
 #MEBF
-ote.tm.mebf.0=§lLaodeng's Ultimate Creation - Industrial Blast Furnace
-ote.tm.mebf.1=§lLaodeng's Ultimate Creation - Industrial Blast Furnace
-ote.tm.mebf.2=§b  EU Consumption: 90%
-ote.tm.mebf.3=§b  Speed + 120%
-ote.tm.mebf.4=§6  Requires at least 123,000 L of Blazing Pyrotheum in an Input Hatch but does not consume it.
-ote.tm.mebf.5=§l 「Blazing Pyrotheum, you only need a few thousand and then it's obsolete」---Modified Wind Brother Quote
+ote.tm.mebf.0=Laodeng's Ultimate Creation - Industrial Blast Furnace
+ote.tm.mebf.1=Laodeng's Ultimate Creation - Industrial Blast Furnace
+ote.tm.mebf.2=  EU Consumption: 90%
+ote.tm.mebf.3=  Speed + 120%
+ote.tm.mebf.4=  Requires at least 123,000 L of Blazing Pyrotheum in an Input Hatch but does not consume it.
+ote.tm.mebf.5= 「Blazing Pyrotheum, you only need a few thousand and then it's obsolete」---Modified Wind Brother Quote
 ote.tm.mebf.6=Please note glass tier requirement.
 ote.tm.mebf.7=Checks for presence of Blazing Pyrotheum in Input Hatch during structure check.
 ote.cm.mebf.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Volcanus Casings. Supports TecTech Energy Hatches, subject to the glass tier restriction (Really!)
 
 #EEC
-ote.tm.eec.0=§e§lLaodeng's Ultimate Creation - Soul Prison (Extreme Entity Crusher)
-ote.tm.eec.1=§l§4"The Bodhisattva Avalokiteshvara, practicing deep Prajna Paramita, clearly saw the emptiness of all five aggregates, transcending all suffering."
-ote.tm.eec.2=§l§4Advanced technology prevents this machine from connecting to Blood Magic rituals. Enchanted or damaged equipment is automatically destroyed. Put all Powered Spawners into the HV Input Bus. Supports up to 16 spawners.
-ote.tm.eec.3=§n§bThe charm of industrialization......?
+ote.tm.eec.0=Laodeng's Ultimate Creation - Soul Prison (Extreme Entity Crusher)
+ote.tm.eec.1="The Bodhisattva Avalokiteshvara, practicing deep Prajna Paramita, clearly saw the emptiness of all five aggregates, transcending all suffering."
+ote.tm.eec.2=Advanced technology prevents this machine from connecting to Blood Magic rituals. Enchanted or damaged equipment is automatically destroyed. Put all Powered Spawners into the HV Input Bus. Supports up to 16 spawners.
+ote.tm.eec.3=The charm of industrialization......?
 ote.tm.eec.4=Parallel: 134217728, Fixed Power: 64A MAX per spawner, Fortune Level 32.
 ote.tm.eec.5=Note: Multiblock structure has too many blocks, cannot preview structure.
 ote.tm.eec.6=Stats: Soul Sand * 2200, Block of Botmium * 1493, Radiant Naquadah Alloy Casing * 12309
@@ -1065,70 +1077,70 @@ GT5U.gui.text.recipe_result.oth.eec.locked=Restore the locked spawner types and 
 GT5U.gui.text.recipe_result.oth.eec.xp_full=Experience fluid blocked. Add an output hatch or allow fluid voiding.
 
 #Freezer
-ote.tm.fz.0=§lLaodeng's Ultimate Creation - Vacuum Freezer
-ote.tm.fz.1=§b  EU Consumption: 100%
-ote.tm.fz.2=§b  Speed + 100%
-ote.tm.fz.3=§b  Parallel: 1024
-ote.tm.fz.4=§6  Requires at least 123,000 L of Gelid Cryotheum in an Input Hatch but does not consume it.
-ote.tm.fz.5=§q§l「The Mega Gelid Cryotheum Freezer's in an awkward spot. One rank up, the TST Freezer. One rank down, the stock GT cube. Can't climb, can't drop. Hardstuck.」
+ote.tm.fz.0=Laodeng's Ultimate Creation - Vacuum Freezer
+ote.tm.fz.1=  EU Consumption: 100%
+ote.tm.fz.2=  Speed + 100%
+ote.tm.fz.3=  Parallel: 1024
+ote.tm.fz.4=  Requires at least 123,000 L of Gelid Cryotheum in an Input Hatch but does not consume it.
+ote.tm.fz.5=「The Mega Gelid Cryotheum Freezer's in an awkward spot. One rank up, the TST Freezer. One rank down, the stock GT cube. Can't climb, can't drop. Hardstuck.」
 ote.cm.fz.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Advanced Cryogenic Casings. Supports TecTech Energy Hatches.
 ote.cm.fz.1=You're really building this thing?
 
 #MegaIsaFactory
-ote.tm.misa.0=§2§lIsa Lord's Ultimate Creation - Isa Integrated Factory
-ote.tm.misa.1=§oThe magical Isa series, merging trash and chemical products into one, isn't that amazing?
-ote.tm.misa.2=§oClick the machine main block in NEI to get an all-in-one masterpiece...
-ote.tm.misa.3=§dA favorite among Laodengs: skip the whole production chain just to save a few TPS.
+ote.tm.misa.0=Isa Lord's Ultimate Creation - Isa Integrated Factory
+ote.tm.misa.1=The magical Isa series, merging trash and chemical products into one, isn't that amazing?
+ote.tm.misa.2=Click the machine main block in NEI to get an all-in-one masterpiece...
+ote.tm.misa.3=A favorite among Laodengs: skip the whole production chain just to save a few TPS.
 ote.tm.misa.4=Performs perfect overclocks.
 ote.tm.misa.5=Time Multiplier: 1 / Coil Tier
 ote.tm.misa.6=Power Multiplier: Glass Tier ^ -0.1
 ote.tm.misa.7='Grinder Complex' item determines the recipe tier the machine can execute.
-ote.tm.misa.8=§aAnd even has §4unexpected§a surprises hehe...
+ote.tm.misa.8=And even has %1$sunexpected%2$s surprises hehe...
 ote.cm.misa.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Vacuum Casings. Supports TecTech Energy Hatches.
 ote.cm.misa.1=2 - Muffler Hatch: Replace IsaMill Exterior Casings.
 
 #MegaIsaForge
-ote.tm.mifo.0=§b§lLaodeng's Ultimate Creation - Divine Isa Machine (Laodeng Maker & Space Assembler)
-ote.tm.mifo.1=§c§l'I rejected the §4Blood Magic's favor§c and the §eBee's sweetness'
-ote.tm.mifo.2=§dIsa Lord Certified
-ote.tm.mifo.3=§7Unimaginable speed and parallelism.
+ote.tm.mifo.0=Laodeng's Ultimate Creation - Divine Isa Machine (Laodeng Maker & Space Assembler)
+ote.tm.mifo.1='I rejected the %1$sBlood Magic's favor%2$s and the %3$sBee's sweetness'
+ote.tm.mifo.2=Isa Lord Certified
+ote.tm.mifo.3=Unimaginable speed and parallelism.
 ote.tm.mifo.4=Time = NEI Time * { 1 / {Voltage Tier^[(Glass Tier / 2)+1]}^(1/3)}
-ote.tm.mifo.5=§qInsert an Astral Array Fabricator into the controller slot to unlock Space Assembly Mode.
+ote.tm.mifo.5=Insert an Astral Array Fabricator into the controller slot to unlock Space Assembly Mode.
 ote.tm.mifo.6=First module: the Biebie Plasma Forge Module.
 ote.tm.mifo.7=Replace the Gallifreyan Stabilisation Field Generator at the glass sphere above and one block inward from the controller. Face the module in the same direction as the controller.
 ote.tm.mifo.8=Unlocks the Biebie Plasma Forge for the Isa Forge. (So it's a fancier DTPF?) See the module tooltip for details.
 ote.cm.mifo.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Ultimate Molecular Casings. Supports TecTech Energy Hatches.
 ote.tm.mifo.mode.0=Isa Forge Mode
 ote.tm.mifo.mode.1=Space Assembly Mode
-otht.nei.isa.1=§aTier 1 milling requires a NeI Alloy Grinder Complex
-otht.nei.isa.2=§aTier 2 milling requires an Iridiosamarium Alloy Grinder Complex
-otht.nei.isa.3=§aTier 3 milling requires a Hypogen Grinder Complex
-otht.nei.isa.4=§aTier 4 milling requires an Eternal Grinder Complex
+otht.nei.isa.1=Tier 1 milling requires a NeI Alloy Grinder Complex
+otht.nei.isa.2=Tier 2 milling requires an Iridiosamarium Alloy Grinder Complex
+otht.nei.isa.3=Tier 3 milling requires a Hypogen Grinder Complex
+otht.nei.isa.4=Tier 4 milling requires an Eternal Grinder Complex
 
 #MegaNqFF
-ote.tm.mnf.0=§z§lAn Epic Machine That Puts Eight Giant Steam Machines to Shame - Compressed Naquadah Fuel Refinery
-ote.tm.mnf.1=§l§oDonut Happy Plus Series
+ote.tm.mnf.0=An Epic Machine That Puts Eight Giant Steam Machines to Shame - Compressed Naquadah Fuel Refinery
+ote.tm.mnf.1=Donut Happy Plus Series
 ote.tm.mnf.2=Spare power after parallel processing allows overclocks. Each uses 4x EU/t for 1/4 the time.
 ote.tm.mnf.3=Tier 1 Coil: 16 parallel, up to 1 overclock; Tier 2 Coil: 32 parallel, up to 2 overclocks.
 ote.tm.mnf.4=Tier 3 Coil: 64 parallel, up to 3 overclocks; Tier 4 Coil: 1919810 parallel, up to 123 overclocks.
-ote.tm.mnf.5=Tier 4 coils unlock the §cexclusive recipe pool.
-ote.tm.mnf.6=§bUse the GUI mode button to switch modes. The §cexclusive recipe pool§b allows higher-tier single-step recipes.
+ote.tm.mnf.5=Tier 4 coils unlock the %1$sexclusive recipe pool.
+ote.tm.mnf.6=Use the GUI mode button to switch modes. The %1$sexclusive recipe pool%2$s allows higher-tier single-step recipes.
 ote.cm.mnf.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch : Replace Naquadah Fuel Refinery Casing, supports TecTech Energy Hatch.
 ote.tm.mnf.mode.0=Naquadah Fuel Refinery Mode
 ote.tm.mnf.mode.1=Compressed Naquadah Fuel Refinery Mode
 ote.tm.mnf.parallel.max=Maximum Parallel
 
 #MQFT
-ote.tm.mqft.0=§e§lAnother Creation by the Laodengs - §b「Dirac Inverter」
-ote.tm.mqft.1=§b§lManipulation of virtual particles stirs up waves in the quantum sea...
-ote.tm.mqft.2=§dSupply basic materials to complete complex chemical and physical processes in one step.
-ote.tm.mqft.3=§dRelies on virtual particles in the quantum sea, output can exceed input scale.
-ote.tm.mqft.4=§d*Mass is still conserved, just converted from virtual to real particles.
+ote.tm.mqft.0=Another Creation by the Laodengs - %1$s「Dirac Inverter」
+ote.tm.mqft.1=Manipulation of virtual particles stirs up waves in the quantum sea...
+ote.tm.mqft.2=Supply basic materials to complete complex chemical and physical processes in one step.
+ote.tm.mqft.3=Relies on virtual particles in the quantum sea, output can exceed input scale.
+ote.tm.mqft.4=*Mass is still conserved, just converted from virtual to real particles.
 ote.tm.mqft.5=Dirac Inversion Mode has unexpected surprises.
-ote.tm.mqft.6=§9Each Time Dilation Field Generator tier reduces recipe duration by 10%.
-ote.tm.mqft.7=§9Stabilisation Field Generator tiers below 6 leave output unchanged.
-ote.tm.mqft.8=§9Stabilisation Field Generator tiers 6–8 double the output.
-ote.tm.mqft.9=§9Stabilisation Field Generator tiers 9 and above triple the output.
+ote.tm.mqft.6=Each Time Dilation Field Generator tier reduces recipe duration by 10%.
+ote.tm.mqft.7=Stabilisation Field Generator tiers below 6 leave output unchanged.
+ote.tm.mqft.8=Stabilisation Field Generator tiers 6–8 double the output.
+ote.tm.mqft.9=Stabilisation Field Generator tiers 9 and above triple the output.
 ote.cm.mqft.0=1 - Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Mining Black Plutonium Casings. Supports TecTech Energy Hatches.
 
 #MAT
@@ -1137,7 +1149,7 @@ ote.tm.mat.1=Due to outdated IV technology, breaking the controller while it is 
 ote.tm.mat.2=Will it really be useful?
 ote.tm.mat.3=Is Samarium enough? Should be enough? Come on! Try Mini!
 ote.tm.mat.4=Please do not use extremely high-amperage laser hatches, or the transformer may break.
-ote.tm.mat.5=§c§lWarning: Explosion is Dragon Pile-style, power proportional to input! Disable in config on servers!
+ote.tm.mat.5=Warning: Explosion is Dragon Pile-style, power proportional to input! Disable in config on servers!
 ote.tm.mat.6=Structure center.
 ote.tm.mat.7=0x High Power Casing (minimum).
 ote.tm.mat.8=Any Energy Hatch, Laser Target Hatch.
@@ -1146,20 +1158,20 @@ ote.cm.mat.0=1 - Energy Hatch, Dynamo Hatch, or Laser Hatch: Replace High Power 
 
 #NqFuelGU
 ote.tm.nfg.0=Tonghua's Dream
-ote.tm.nfg.1= §l§4"Not enough power, right? -v-"
+ote.tm.nfg.1= %1$s"Not enough power, right? -v-"
 ote.tm.nfg.2=Upgraded version of Tonghua, can support Naquadah Fuel, but cannot use traditional fuel ~ Truly clean energy.
 ote.tm.nfg.3=The controller's duration setting is in ticks. Effective wireless output (EU/t) = total energy generated / duration in ticks.
 ote.tm.nfg.4=Same design as Tonghua, but also has large Naquadah bonuses (Really?)
 ote.tm.nfg.5=Consumes all matching fuel and promoter in the input hatches at once.
 ote.tm.nfg.6=Thanks to the great Iridiosamarium, energy output is tripled.
 ote.tm.nfg.7=Tier 2 pipe casings unlock wireless mode. Use the GUI button while idle to switch.
-ote.tm.nfg.8=§aHigher-tier structures require higher-tier §cpromoters§a: Tier 1 uses Atomic Separation Promoter; Tier 2 uses Hyperdimensional Plasma Promoter.
-ote.tm.nfg.9=§aEfficiency increases with runtime, +1% per second, max always 200%.
+ote.tm.nfg.8=Higher-tier structures require higher-tier %1$spromoters%2$s: Tier 1 uses Atomic Separation Promoter; Tier 2 uses Hyperdimensional Plasma Promoter.
+ote.tm.nfg.9=Efficiency increases with runtime, +1% per second, max always 200%.
 ote.tm.nfg.10=Total energy (EU) = fuel amount × output multiplier (3) × efficiency × recipe power (EU/t) × recipe duration (ticks).
-ote.tm.nfg.12=§aNote: If set time cost < 20 ticks, efficiency will not accumulate.
-ote.tm.nfg.13=§4You know what will happen.
-ote.tm.nfg.14=§eWarning: Forcing high-tier Naquadah fuel through wired mode will run your power meter backwards. Biebie.
-ote.tm.nfg.15=§cSupports TecTech Multi-Amp Dynamo Hatches and Laser Source Hatches. Prefer a 1,073,741,824 A Laser Source Hatch linked directly to a capacitor bank.
+ote.tm.nfg.12=Note: If set time cost < 20 ticks, efficiency will not accumulate.
+ote.tm.nfg.13=You know what will happen.
+ote.tm.nfg.14=Warning: Forcing high-tier Naquadah fuel through wired mode will run your power meter backwards. Biebie.
+ote.tm.nfg.15=Supports TecTech Multi-Amp Dynamo Hatches and Laser Source Hatches. Prefer a 1,073,741,824 A Laser Source Hatch linked directly to a capacitor bank.
 ote.tm.nfg.16=Power Kun(generator).
 ote.cm.nfg.0=4 - Dynamo Hatch or Laser Source Hatch: Replace Radiant Naquadah Alloy Casings. Supports TecTech Dynamo Hatches.
 ote.cm.nfg.1=3 - Input Hatch, Output Hatch: Replace Radiant Naquadah Alloy Casings.
@@ -1170,18 +1182,18 @@ ote.fluid.gen.1=Atomic Separation Promoter
 ote.fluid.gen.2=Hyperdimensional Plasma Promoter
 
 #BBPF
-ote.bbpf.0=§d§lLaodeng's Legendary Creation - Hyperdimensional Biebie Forge
-ote.bbpf.1="§cSo the DTPF without catalyst reduction is this good -V-"
-ote.bbpf.2=§lParallel Formula: 1230 + Coil Tier * 1230
+ote.bbpf.0=Laodeng's Legendary Creation - Hyperdimensional Biebie Forge
+ote.bbpf.1="%1$sSo the DTPF without catalyst reduction is this good -V-"
+ote.bbpf.2=Parallel Formula: 1230 + Coil Tier * 1230
 ote.bbpf.3="Mom doesn't have to worry about catalyst residue anymore"
-ote.bbpf.4=§aInsert an §cAstral Array Fabricator§r§a to enable perfect overclocking, raise the maximum parallels to 2,147,483,647, and unlock wireless mode.
+ote.bbpf.4=Insert an %1$sAstral Array Fabricator%2$s to enable perfect overclocking, raise the maximum parallels to 2,147,483,647, and unlock wireless mode.
 ote.bbpf.5=Toggle Wireless Mode.
-ote.bbpf.6=If the wireless energy debit fails after the initial power check, the inputs may be §clost.
-ote.bbpf.7=§cSupports standard Energy Hatches, Multi-Amp Energy Hatches, and TecTech Laser Target Hatches.
+ote.bbpf.6=If the wireless energy debit fails after the initial power check, the inputs may be %1$slost.
+ote.bbpf.7=Supports standard Energy Hatches, Multi-Amp Energy Hatches, and TecTech Laser Target Hatches.
 ote.bbpf.8=As a Divine Isa Forge module, it can run advanced forge recipes or "split" certain materials.
-ote.bbpf.9=§7Each coil tier reduces energy use by §c8%§7 and duration by §a8%§7. At tier 14, both drop to 1% of their base values.
-ote.bbpf.10=§7At machine level 2, the parallel limit rises to the integer maximum of §f2,147,483,647§7, regardless of coil tier.
-ote.bbpf.11=§7Wireless mode: requires an Astral Array Fabricator and is toggled in the GUI. §cDo not install energy hatches.§7 Parallel is capped by available wireless energy, charged in full at recipe start.
+ote.bbpf.9=Each coil tier reduces energy use by %1$s8%%%2$s and duration by %3$s8%%%2$s. At tier 14, both drop to 1%% of their base values.
+ote.bbpf.10=At machine level 2, the parallel limit rises to the integer maximum of %1$s2,147,483,647%2$s, regardless of coil tier.
+ote.bbpf.11=Wireless mode: requires an Astral Array Fabricator and is toggled in the GUI. %1$sDo not install energy hatches.%2$s Parallel is capped by available wireless energy, charged in full at recipe start.
 ote.bbpf.12=§7Structure: §f605§7 heating coils - the source of heat and efficiency
 ote.bbpf.13=§7plus §f1,864§7 Dimensionally Transcendent Casings, §f153§7 Dimensional Bridges, and §f250§7 Dimensional Injection Casings (hatch positions)
 ote.bbpf.14=§7§f54§7 quantum glass blocks float at the core, staring into the dimensional rift
@@ -1199,13 +1211,13 @@ ote.bbpf_module.front=Enter from above the ring; hatch slots are on both walls o
 ote.gui.isa.bb.unlinked=Unlinked
 ote.gui.isa.bb.incomplete=Detected, not formed
 ote.gui.isa.bb.connected=Connected
-ote.gui.isa.bb.module=§b§oBiebie Module
-ote.gui.isa.bb.host=§4§lIsa Forge Host
+ote.gui.isa.bb.module=Biebie Module
+ote.gui.isa.bb.host=Isa Forge Host
 GT5U.gui.text.recipe_result.oth_bbpf_module_no_isa=Not connected to a formed ISA Forge
 
 #computer
 ote.calc.rank=Computer Case
-ote.computer.name=§l§uAlien§c Quantum Supercomputer§r
+ote.computer.name=Alien%1$s Quantum Supercomputer
 ote.computer.hint.0=1 - Standard Hatch, Optical Connector, or Computer Casing
 ote.computer.hint.1=2 - Computer Rack or High Power Casing
 ote.computer.hint.2=3 - Coolant Input Hatch or Computer Heat Vent
@@ -1219,36 +1231,36 @@ ote.computer.desc.2=Galactic computing power in the palm of your hand.
 ote.computer.coolant=Requires Super Coolant to run. Coolant consumption (L/t) = (computation / 50) × overclock ratio^1.2 × overvoltage ratio^0.6.
 ote.computer.coolantinput=Any Input Hatch (Coolant Input Hatch)
 ote.computer.info.coolant_usage=Coolant Consumption: %s
-ote.computer.desc.coolant.01=§c[§lCoolant System]§r Coolant input supports §cME Input Hatch§r!
+ote.computer.desc.coolant.01=[%1$sCoolant System]%2$s Coolant input supports %3$sME Input Hatch%2$s!
 ote.computer.noliquid=Not enough Super Coolant to run.
-ote.computer.output.x2=§cDue to Biebie God's favor, all output computation is doubled, §r§l please note coolant consumption.
+ote.computer.output.x2=Due to Biebie God's favor, all output computation is doubled, %1$s please note coolant consumption.
 ote.computer.recipe=Alien Computer Component Recipes
 ote.computer.chat.wireless.enabled=Wireless mode enabled
 ote.computer.chat.wireless.disabled=Wireless mode disabled
 
 #SINOPEC
-ote.tm.sinopec.0=§q§lHeavy Industry Plan - SINOPEC Integrated Factory
-ote.tm.sinopec.1=§l§aThe final destination of black gold...
-ote.tm.sinopec.2=§lOne-stop solution.
+ote.tm.sinopec.0=Heavy Industry Plan - SINOPEC Integrated Factory
+ote.tm.sinopec.1=The final destination of black gold...
+ote.tm.sinopec.2=One-stop solution.
 ote.tm.sinopec.3=Coil Tier < 10: Time Multiplier = 1 - Coil Tier * 0.1, ≥10 fixed at 0.1.
 ote.tm.sinopec.4=Insert Iridiosamarium Alloy Powder into the controller slot to enable perfect overclocking and remove the default 64-parallel cap.
 ote.cm.sinopec.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatch: Replace Robust Tungstensteel Machine Casings. Supports TecTech Energy Hatches.
 ote.cm.sinopec.1=2 - Muffler Hatch : Chimney top center machine casing, actually can be placed next to main block too.
 
 #SunFactory
-ote.tm.sf.0=§c§lLaodeng's Legendary Creation - Mega PCB Factory | SMD Workshop | NMD Wafer Fab | Component Aggregator
-ote.tm.sf.1=§e§lJuche! March! South!
-ote.tm.sf.2=§5A cutting-edge megastructure imported from a mysterious country at the northern end of a certain peninsula.
-ote.tm.sf.3=§5With the General's Favor (Enqing), raw materials become circuit board components in a single step.
-ote.tm.sf.4=§5Frightening yields. Flawless precision.
-ote.tm.sf.5=§aConsumes 1 Enqing per tick while running.
-ote.tm.sf.attention=§c§lWarning: Enqing cannot be supplied through a Crafting Input Bus (ME) or Crafting Input Buffer (ME)!
+ote.tm.sf.0=Laodeng's Legendary Creation - Mega PCB Factory | SMD Workshop | NMD Wafer Fab | Component Aggregator
+ote.tm.sf.1=Juche! March! South!
+ote.tm.sf.2=A cutting-edge megastructure imported from a mysterious country at the northern end of a certain peninsula.
+ote.tm.sf.3=With the General's Favor (Enqing), raw materials become circuit board components in a single step.
+ote.tm.sf.4=Frightening yields. Flawless precision.
+ote.tm.sf.5=Consumes 1 Enqing per tick while running.
+ote.tm.sf.attention=Warning: Enqing cannot be supplied through a Crafting Input Bus (ME) or Crafting Input Buffer (ME)!
 ote.tm.sf.6=Set recipe NEI output multiplier in config, default 1x, rounded.
-ote.tm.sf.7=§bInsert a stack of Nanoswarms into the controller slot. The speed bonus scales with floor(log2(stack size)).
-ote.tm.sf.8=§bCarbon Nanoswarm -- -2%
-ote.tm.sf.9=§bSpacetime Nanoswarm -- 30%
-ote.tm.sf.10=§bEternal Nanoswarm -- 75%
-ote.tm.sf.11=§bUniversium Nanoswarm -- 150%
+ote.tm.sf.7=Insert a stack of Nanoswarms into the controller slot. The speed bonus scales with floor(log2(stack size)).
+ote.tm.sf.8=Carbon Nanoswarm -- -2%
+ote.tm.sf.9=Spacetime Nanoswarm -- 30%
+ote.tm.sf.10=Eternal Nanoswarm -- 75%
+ote.tm.sf.11=Universium Nanoswarm -- 150%
 ote.tm.sf.12=sfg Channel = 0 unlocks PCB Factory.
 ote.tm.sf.13=sfg Channel = 2 unlocks SMD Workshop.
 ote.tm.sf.14=sfg Channel = 5 unlocks NMD Wafer Fab.
@@ -1268,10 +1280,10 @@ ote.sf.chat.mode.4=Switched to §bComponent Aggregator Mode
 GT5U.gui.button.mode_switch=Mode Switch
 
 #TangShan
-ote.tm.ts.0=§e§lHeavy Industry Plan - Tangshan Steelworks
-ote.tm.ts.1=§l§8Endless black smoke continuously billows from the chimneys.
-ote.tm.ts.2=§l§8The inevitable path of industrialization......
-ote.tm.ts.3=§l§8One-stop solution for various steel-related alloys: GTPP / GT5U, and some BW.
+ote.tm.ts.0=Heavy Industry Plan - Tangshan Steelworks
+ote.tm.ts.1=Endless black smoke continuously billows from the chimneys.
+ote.tm.ts.2=The inevitable path of industrialization......
+ote.tm.ts.3=One-stop solution for various steel-related alloys: GTPP / GT5U, and some BW.
 ote.tm.ts.4=Normal Time Multiplier: 1 / Coil Tier.
 ote.tm.ts.5=Wireless duration = 240 s / (Programmed Circuit setting ^ 2), rounded down to whole ticks (minimum 1 tick).
 ote.tm.ts.6=Wireless Energy (EU) = recipe power (EU/t) × processed recipe duration (ticks, before the wireless override) × Programmed Circuit configuration².
@@ -1283,26 +1295,26 @@ ote.cm.ts.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, Input/Output Hatc
 ote.cm.ts.1=2 - Muffler Hatch: Replace Solid Steel Machine Casings (on the chimney or beside the controller).
 
 #WoodenFusion
-ote.tm.wfr.0=§c§lThe Final Fantasy of the Steam Age - Steam Fusion Reactor
-ote.tm.wfr.1=§b§oAll it does, through some unknowable means, is convert steam into Hydrogen Plasma.
+ote.tm.wfr.0=The Final Fantasy of the Steam Age - Steam Fusion Reactor
+ote.tm.wfr.1=All it does, through some unknowable means, is convert steam into Hydrogen Plasma.
 ote.tm.wfr.2=EU Consumption: 0, Time: (Input Steam Amount(L) / 1000) * 20sec, higher tier steam reduces runtime.
 ote.tm.wfr.3=Time: Normal Steam - 100%, Superheated Steam: 50%, Supercritical Steam: 10%.
 ote.tm.wfr.4=Hydrogen Plasma per 1,000 L of steam: Steam = 1 L, Superheated Steam = 10 L, Supercritical Steam = 100 L.
 ote.cm.wfr.0=1 - Input/Output Hatch : Replace Stone Bricks.
 
 #Steam 9in1
-ote.tm.s9in1.0=§lAnother Miracle of the Steam Age - Steam 9-in-1
-ote.tm.s9in1.1=§7§o§nLong ago, in the land of NH, they told tales of a mysterious machine.
-ote.tm.s9in1.2=§7§o§nXiaodengs, Zhongdengs, Laodengs, even Xindengs and Jiudengs... With that machine, they could all reach impossible heights.
-ote.tm.s9in1.3=§7§o§nThen one day the dreaded Creator, DreamMasterXXL, found the machine and struck it down.
-ote.tm.s9in1.4=§7§o§nIn its place, DreamMaster gave us a new generation of high-performance machines. A blessing, perhaps.
-ote.tm.s9in1.5=§7§o§nBut the Laodengs who knew its glory swore to keep its memory alive and pass down the sacred tradition of +2 parallels.
-ote.tm.s9in1.6=§7§o§nYOU. Yes, you, Laodeng. Now that you've heard this story I just made up, never forget the great God of the 9-in-1 and his +2 parallels~UwUb.
-ote.tm.s9in1.7=§l§bThe 9-in-1 lives on in the Steam Age. What a legacy!
-ote.tm.s9in1.8=§cNine processes. Use the GUI mode button to switch categories and a Programmed Circuit set to 20, 21, or 22 to select a process within the category.
-ote.tm.s9in1.9=Category 1: §cWater Pump-Alloy Smelter-Extract (Name: metalProcess0),
-ote.tm.s9in1.10=Category 2: §cOre Wash-Pulverize-Forge (Name: oreProcess0),
-ote.tm.s9in1.11=Category 3: §cCompress-Mix-Centrifuge (Name: metalProcess1),
+ote.tm.s9in1.0=Another Miracle of the Steam Age - Steam 9-in-1
+ote.tm.s9in1.1=Long ago, in the land of NH, they told tales of a mysterious machine.
+ote.tm.s9in1.2=Xiaodengs, Zhongdengs, Laodengs, even Xindengs and Jiudengs... With that machine, they could all reach impossible heights.
+ote.tm.s9in1.3=Then one day the dreaded Creator, DreamMasterXXL, found the machine and struck it down.
+ote.tm.s9in1.4=In its place, DreamMaster gave us a new generation of high-performance machines. A blessing, perhaps.
+ote.tm.s9in1.5=But the Laodengs who knew its glory swore to keep its memory alive and pass down the sacred tradition of +2 parallels.
+ote.tm.s9in1.6=YOU. Yes, you, Laodeng. Now that you've heard this story I just made up, never forget the great God of the 9-in-1 and his +2 parallels~UwUb.
+ote.tm.s9in1.7=The 9-in-1 lives on in the Steam Age. What a legacy!
+ote.tm.s9in1.8=Nine processes. Use the GUI mode button to switch categories and a Programmed Circuit set to 20, 21, or 22 to select a process within the category.
+ote.tm.s9in1.9=Category 1: %1$sWater Pump-Alloy Smelter-Extract (Name: metalProcess0),
+ote.tm.s9in1.10=Category 2: %1$sOre Wash-Pulverize-Forge (Name: oreProcess0),
+ote.tm.s9in1.11=Category 3: %1$sCompress-Mix-Centrifuge (Name: metalProcess1),
 ote.tm.s9in1.12=Defaults to 256 parallels and 85% of the NEI recipe duration. If the recipe won't start, try disabling Input Separation. Supports advanced input/output buses and hatches.
 ote.tm.s9in1.13=Simply too Biebie.
 ote.tm.s9in1.14=With GTNL: a Large Steam Input Hatch, Pipeless Steam Hatch, or Pipeless Jetstream Hatch can replace the steam input. Breel Steam Buses can replace the item buses.
@@ -1314,7 +1326,7 @@ ote.tm.s9in1.mode.1=Ore Wash-Pulverize-Forge (oreProcess0)
 ote.tm.s9in1.mode.2=Compress-Mix-Centrifuge (metalProcess1)
 
 #Beeyonds
-ote.tm.bee.0=§aBeedengs' First Creation - Beeyonds' Home (Large Industrial Apiary)
+ote.tm.bee.0=Beedengs' First Creation - Beeyonds' Home (Large Industrial Apiary)
 ote.tm.bee.1=An HV Large Apiary. #Really only for bees!
 ote.tm.bee.2=Seriously, why not use Industrial Apiaries :)
 ote.tm.bee.3=Insert queens to produce continuously, up to 12 slots
@@ -1334,19 +1346,19 @@ GT5U.gui.text.recipe_result.bee_needqueen=§4Only queens are accepted here; mate
 
 #MegaThermalCentrifuge
 ote.tn.mtc=Ural Mountains Thermal Separation Plant
-ote.tm.mtc.0=§lThe Ultimate Soviet Creation - Mega Thermal Centrifuge
-ote.tm.mtc.1=§b  EU Cost: 100%
-ote.tm.mtc.2=§b  Speed + 100%
-ote.tm.mtc.3=§b  Parallel: 1024
-ote.tm.mtc.4=§6  Uses GT++ Thermal Processing Casings for structure
-ote.tm.mtc.5=§l "The steel torrent of the Urals never ceases - ores are forged into the Motherland's lifeblood in the centrifugal inferno"
+ote.tm.mtc.0=The Ultimate Soviet Creation - Mega Thermal Centrifuge
+ote.tm.mtc.1=  EU Cost: 100%
+ote.tm.mtc.2=  Speed + 100%
+ote.tm.mtc.3=  Parallel: 1024
+ote.tm.mtc.4=  Uses GT++ Thermal Processing Casings for structure
+ote.tm.mtc.5= "The steel torrent of the Urals never ceases - ores are forged into the Motherland's lifeblood in the centrifugal inferno"
 ote.cm.mtc.0=1 - Muffler Hatch, Energy Hatch, Input/Output Bus, and Input/Output Hatch: replace Thermal Processing Machine Casings; supports TecTech Energy Hatches.
 
 #LargeQuHub
 ote.tn.quhub=Large Qu-Brand Hub
-ote.tm.quhub.0=§lXiaodeng's Comical Creation - One Big Region.
-ote.tm.quhub.1=§bOnly standard and multi-amp Dynamo Hatches and Energy Hatches are supported
-ote.tm.quhub.2=§cLaser Target and Laser Source Hatches are not supported
+ote.tm.quhub.0=Xiaodeng's Comical Creation - One Big Region.
+ote.tm.quhub.1=Only standard and multi-amp Dynamo Hatches and Energy Hatches are supported
+ote.tm.quhub.2=Laser Target and Laser Source Hatches are not supported
 ote.tm.quhub.5=§bThe blueprint determines the number of stacked slices; maximum slices = coil tier^3
 ote.cm.quhub.0=1 - Energy Hatch / Multi-Amp Energy Hatch / Dynamo Hatch / Multi-Amp Dynamo Hatch: Replace Solid Steel Machine Casings (no laser hatches).
 
@@ -1402,13 +1414,13 @@ GT5U.gui.text.recipe_result.ote_no_schematic=§4The required rocket schematic is
 
 #SWC
 ote.tn.swc=Superconductor Spinning Jenny
-ote.tm.swc.0=§lLaodeng's Pride - Fully Automatic Superconductor Spinner
-ote.tm.swc.1=§b§o§lA new era for superconducting wire! Even the server's most primitive Xiaodeng puffs up with pride at the sight of a Laodeng's new machine.
+ote.tm.swc.0=Laodeng's Pride - Fully Automatic Superconductor Spinner
+ote.tm.swc.1=A new era for superconducting wire! Even the server's most primitive Xiaodeng puffs up with pride at the sight of a Laodeng's new machine.
 ote.tm.swc.2=Requires at least UV Component Assembly Line Casings. 1024 parallels at UV, 4x per tier above UV
 ote.tm.swc.3=Each coil tier cuts 6% of the base duration
 ote.tm.swc.4=Eternal Coils and UMV or higher casings unlock perfect overclocking
 ote.tm.swc.6=Glass tier limits the voltage tier of recipes you can run
-ote.tm.swc.7=§b§o§lAnd the Precise Assembler is finally free.
+ote.tm.swc.7=And the Precise Assembler is finally free.
 ote.cm.swc.0=Center the controller on the second layer from the bottom, facing outward horizontally
 ote.cm.swc.1=Place a Molecular Casing 11 blocks behind and 3 blocks above the controller
 ote.cm.swc.2=Leave the 7x7x7 space above it empty
@@ -1423,12 +1435,201 @@ ote.gui.swc.enable=Enable chamber animation
 otht.recipe.fast_superconductor=Rapid Superconductor Manufacturing
 tile.123technology.wire_chamber_test.name=Superconducting Wire Animation Test Block
 
+#MCC
+ote.tn.mcc=The Microcosm Collector's Cabinet
+ote.tn.mcc.input=Cosmic Evolution Input Hatch
+ote.tn.mcc.bus=Microcosm Cell Bus
+gt.blockmachines.otemicrocosmcabinet.name=The Microcosm Collector's Cabinet
+gt.blockmachines.otemicrocosmcellbus.name=Microcosm Cell Bus
+gt.blockmachines.otemicrocosminputhatch.name=Cosmic Evolution Input Hatch
+tile.microcosmControl.name=Microcosm Control Block
+item.MicrocosmDebugCell.name=§dMicrocosm Debug Cell (9/9/9)
+item.MicrocosmDebugCeres.name=§6Microcosm Debug Cell - Ceres (9/9/9)
+item.MicrocosmDebugProteus.name=§bMicrocosm Debug Cell - Proteus (9/9/9)
+ote.tm.mcc.0=Cosmic Display Cabinet
+ote.tm.mcc.1=We once saw creating a universe as the ultimate goal of civilization.
+ote.tm.mcc.2=Now we just need a cabinet big enough to hold them all.
+ote.tm.mcc.3=Insert an AE cell containing the Eye of Harmony structure into each cabinet's Cell Bus
+ote.tm.mcc.4=A dimension marker block is required. Add Astral Arrays for extra parallels
+ote.tm.mcc.5=Lock the cell, check the structure, parallels, recipe tier and overclocking, then start
+ote.tm.mcc.6=Each cabinet has its own inputs and outputs
+ote.tm.mcc.7=Thank the great creator! Double the output in half the time, with half the fluid
+ote.tm.mcc.8=You once gazed at the stars and wondered what lay beyond the universe.
+ote.tm.mcc.9=Now you know. Another slot.
+ote.tm.mcc.10=Author: Lokisidus
+ote.tt.mcc.input.0=Only for The Microcosm Collector's Cabinet. Connect the front to an ME network
+ote.tt.mcc.input.1=Automatically draws the fluids still needed for this cabinet's current recipe
+ote.tt.mcc.bus.0=Insert a configured AE cell and lock it to begin
+ote.tt.mcc.bus.1=Breaking the bus while locked will destroy the cell
+ote.tt.mcc.control.0=The power to control a microcosm at will. Is that all?
+ote.cm.mcc.0=Fit a Cell Bus at the top of each of the 8 front columns. Empty slots are allowed
+ote.cm.mcc.1=Below each bus fit two Cosmic Evolution Input Hatches, an item output bus and a fluid output hatch
+ote.cm.mcc.2=Reinforced Spatial Structure Casings can fill the four lower ports. Leave all eight centers empty
+ote.cm.mcc.3=Fill the other 98 positions in the 11x9 controller panel with Microcosm Control Blocks
+ote.cm.mcc.in=Positions 2 and 3 require Cosmic Evolution Input Hatches with ME cables on the front
+ote.cm.mcc.items=Position 4 in each column
+ote.cm.mcc.fluid=Position 5 in each column
+ote.mcc.panel.empty=Empty
+ote.mcc.panel.unlocked=Open
+ote.mcc.panel.standby=Locked
+ote.mcc.panel.idle=Ready
+ote.mcc.panel.supply=Wait ME
+ote.mcc.panel.power=Low EU
+ote.mcc.panel.running=Running
+ote.mcc.panel.output=Output
+ote.mcc.panel.return=Return
+ote.mcc.panel.paused=Paused
+ote.mcc.panel.incomplete=Ports?
+ote.mcc.panel.changed=Changed
+ote.mcc.panel.frozen=Review
+ote.mcc.panel.offline=Offline
+ote.mcc.gui.total=Start %s MAX
+ote.mcc.gui.mean=Avg %s MAX/t
+ote.mcc.gui.powerHint=Running columns only. Start sums batch costs. Average accounts for the 20-tick start interval. 1 MAX = 2147483647 EU
+ote.mcc.gui.rateHint=Expected gross output of running columns at up to one start per second, before subtracting inputs
+ote.mcc.gui.star=Raw Star Matter
+ote.mcc.gui.black=Black Dwarf
+ote.mcc.gui.white=White Dwarf
+ote.mcc.gui.universium=Universium
+ote.mcc.gui.debit=Start -%s MAX
+ote.mcc.gui.credit=Return +%s MAX
+ote.mcc.gui.pickup=Pick up cell
+ote.mcc.gui.virtual=Virtual circuit %s
+ote.mcc.gui.slotHint=No cell inserted
+ote.mcc.gui.inventory=Inventory
+ote.mcc.gui.fixed=Release to reconfigure
+ote.mcc.gui.network=1 = upper hatch, 2 = lower hatch. Green means ME online
+ote.mcc.gui.standby=Awaiting start
+ote.mcc.gui.locked=Locked
+ote.mcc.gui.details=04 Details
+ote.mcc.gui.manifest=Packing list
+ote.mcc.gui.pending=Pending
+ote.mcc.gui.clear=No pending products or reserved fluids
+ote.mcc.gui.failure=Byproduct
+ote.mcc.gui.reserved=Reserved
+ote.mcc.gui.renderOn=FX: On
+ote.mcc.gui.renderOff=FX: Off
+ote.mcc.gui.render0=Native
+ote.mcc.gui.render1=Cabinet
+ote.mcc.gui.renderHint=Toggle rendering for all eight cabinets. Production is unaffected
+ote.mcc.gui.styleHint=Change the style for all eight cabinets. Your selection is saved even when rendering is off
+ote.mcc.gui.scroll=Scroll %s/%s
+ote.mcc.gui.short.unlock=Release
+ote.mcc.gui.short.start=Start
+ote.mcc.gui.short.lock=Lock
+ote.mcc.gui.short.ocOn=OC on
+ote.mcc.gui.short.ocOff=OC off
+ote.mcc.gui.overview=01 Control
+ote.mcc.gui.control=02 Cabinet
+ote.mcc.gui.active=Running  %s / 8
+ote.mcc.gui.insert=Insert cell
+ote.mcc.gui.start=Confirm start
+ote.mcc.gui.ocOn=OC enabled
+ote.mcc.gui.ocOff=OC disabled
+ote.mcc.gui.ocHint=Each level halves time, 4x EU
+ote.mcc.gui.lockHint=Lock the cell to set OC
+ote.mcc.gui.waiting=Waiting for a cell
+ote.mcc.gui.ports=03 Chambers
+ote.mcc.gui.number=No.
+ote.mcc.gui.bus=Cell bus
+ote.mcc.gui.upper=Upper ME
+ote.mcc.gui.lower=Lower ME
+ote.mcc.gui.items=Item out
+ote.mcc.gui.fluid=Fluid out
+ote.mcc.gui.absent=Missing
+ote.mcc.gui.present=Loaded
+ote.mcc.gui.online=Online
+ote.mcc.gui.disconnected=Offline
+ote.mcc.gui.installed=Fitted
+ote.mcc.gui.equipped=Fully fitted  %s / 8
+ote.mcc.gui.connected=ME online  %s / %s
+ote.mcc.gui.open=Open cabinet 0%s
+ote.mcc.gui.chunks=Waiting for chunks
+ote.mcc.gui.load=Load all chunks containing the cabinet
+ote.mcc.gui.recheck=Structure incomplete. Check the structure.
+ote.mcc.gui.offline=Offline
+ote.mcc.gui.empty=Empty
+ote.mcc.gui.unreadable=Invalid cell
+ote.mcc.gui.unlocked=Unlocked
+ote.mcc.gui.idle=Enabled
+ote.mcc.gui.running=Running
+ote.mcc.gui.supply=Awaiting ME
+ote.mcc.gui.power=Low wireless EU
+ote.mcc.gui.return=Returning fluid
+ote.mcc.gui.output=Output pending
+ote.mcc.gui.frozen=Check batch
+ote.mcc.gui.changed=Binding changed
+ote.mcc.gui.incomplete=Missing ports
+ote.mcc.gui.paused=Paused
+ote.mcc.gui.fields=Fields %s/%s/%s  Arrays %s  OC %s
+ote.mcc.gui.left=%s/%s OK, %s items, %s fluids
+ote.mcc.gui.lock=Lock cell
+ote.mcc.gui.unlock=Request release
+ote.mcc.part.EYE=Eye of Harmony controller
+ote.mcc.part.SPACE=Reinforced Spatial Structure Casing
+ote.mcc.part.TIME=Reinforced Temporal Structure Casing
+ote.mcc.part.ACCELERATION=Time Acceleration Field Generator
+ote.mcc.part.COMPRESSION=Spacetime Compression Field Generator
+ote.mcc.part.STABILITY=Stabilisation Field Generator
+ote.mcc.part.BOUNDARY=Infinite Spacetime Energy Boundary Casing
+ote.mcc.part.BUS_IN=Input Bus
+ote.mcc.part.TANK_IN=Input Hatch
+ote.mcc.part.BUS_OUT=Output Bus
+ote.mcc.part.TANK_OUT=Output Hatch
+ote.mcc.part.PLANET=Dimension marker block
+ote.mcc.part.ARRAY=Astral Array
+ote.mcc.part.CIRCUIT=Programmed Circuit
+ote.mcc.review.usage=/mccreview <controllerX> <Y> <Z> <column1-8> [batch operation applied [confirm]]
+ote.mcc.review.info=Batch %s, operation %s, account %s, resource %s, prior buffer %s, maximum applied %s (use 0 or 1 for EU)
+ote.mcc.review.denied=Cannot resolve. Check binding, owner, pending record, batch, operation and amount
+ote.mcc.review.confirm=Verify %s was applied, then append confirm within 10 seconds. An incorrect decision may duplicate or lose resources
+ote.mcc.review.done=Recorded %s applied. This column will unlock after all returns or outputs clear
+ote.mcc.standby=Cell locked. Confirm start at the controller
+ote.mcc.packing=Pack 1816 hardware items and one dimension marker block. Leave all input and output ports outside the cell
+ote.mcc.column=Column 0%s: %s, %s
+ote.mcc.present=Cell inserted
+ote.mcc.empty=Empty slot
+ote.mcc.complete=All ports installed
+ote.mcc.incomplete=Missing ports
+ote.mcc.debug=Creative lock only. 9/9/9 fields, 1 Astral Array, 8 parallels, 10 s before overclocking
+ote.mcc.controls=Select a column at the controller, insert and lock a cell, set overclocking and confirm start. Release after settlement
+ote.mcc.cost=Each column has its own inputs. EU is charged and returned to the controller owner's wireless account
+ote.mcc.bonus=Half the time and fluid input, twice the item and fluid output of an equivalent Eye of Harmony
+ote.mcc.offline=Cabinet offline. Check the structure and load all chunks
+ote.mcc.unreadable=Unable to read storage cell
+ote.mcc.noPlanet=No planet recipe found for this debug cell
+ote.mcc.tier=Compression field tier %s, required %s
+ote.mcc.unsupported=Unsupported item or storage data: %s x%s
+ote.mcc.count=%s: stored %s, target %s, shortage %s (negative means excess)
+ote.mcc.mixed=%s mixes tiers %s and %s
+ote.mcc.preview=%s, acceleration/compression/stability %s/%s/%s, arrays %s, parallels %s, circuit %s
+ote.mcc.energy=Duration %s ticks, start %s MAX, return %s MAX, base success %s%%
+ote.mcc.stellar=Requires %s mB of %s (RawStarMatter) per cycle
+ote.mcc.gases=Requires %s mB hydrogen and %s mB helium per cycle
+ote.mcc.confirm=Sneak-use a screwdriver to lock the cell, then confirm start at the controller
+ote.mcc.denied=Only the controller owner or teammates may operate this bus. Debug cells require Creative Mode to lock
+ote.mcc.state=Column 0%s: %s
+ote.mcc.unlocked=Unlocked. You can remove the cell
+ote.mcc.idle=Locked, awaiting start
+ote.mcc.changed=Binding or manifest mismatch. Column paused
+ote.mcc.paused=Locked, controller paused
+ote.mcc.power=Locked, insufficient wireless EU
+ote.mcc.supply=Waiting for ME supply. Collected fluid stays in this column
+ote.mcc.running=Evolution %s/%s ticks
+ote.mcc.output=Succeeded %s/%s, %s item types and %s fluid types pending
+ote.mcc.return=Returning unused fluid via this column’s output hatch
+ote.mcc.frozen=Batch %s held at %s. Verify account %s, cost %s MAX, refund %s MAX
+ote.mcc.releasing=Unlocking after settlement and delivery
+ote.mcc.recover=Controller (%s, %s, %s) is missing. If permanently lost, sneak-click with a screwdriver again within 10 s. Only the cell is released. No batch or EU is restored
+ote.mcc.recoverDenied=Only the original controller owner or a creative operator can recover this cell
+ote.mcc.protected=Unlock affected Cell Buses before dismantling
+
 #WLC
-ote.tn.wlc=§cLarge Wireless Charger
-ote.tm.wlc.0=§eLaodeng's Ultimate Creation - Configurable Wireless Charger
-ote.tm.wlc.1=§oWell, maybe this is how wireless charging should have worked all along.
-ote.tm.wlc.2=§o§b(No §4Energy Cores§b, so no need to encode a dozen patterns.)
-ote.tm.wlc.3=§7Adjust all settings in the §aparameter bar§7.
+ote.tn.wlc=Large Wireless Charger
+ote.tm.wlc.0=Laodeng's Ultimate Creation - Configurable Wireless Charger
+ote.tm.wlc.1=Well, maybe this is how wireless charging should have worked all along.
+ote.tm.wlc.2=(No %1$sEnergy Cores%2$s, so no need to encode a dozen patterns.)
+ote.tm.wlc.3=Adjust all settings in the %1$sparameter bar%2$s.
 ote.tm.wlc.4=Power draw = Voltage * Current * Radius (m)^0.18 EU/t
 ote.tm.wlc.5=The owner can right-click with a screwdriver to toggle public charging.
 ote.tm.wlc.6=Public charging shares each pulse among players in range in the same dimension.
@@ -1436,8 +1637,8 @@ ote.tm.wlc.7=T1: EV-ZPM, up to 5 A and 131072 m.
 ote.tm.wlc.8=T2: UV-MAX, up to 2147483647 A and 2147483647 m.
 ote.cm.wlc.0=Replace at least one Tesla Base Casing with a normal, multi-amp or laser energy hatch.
 ote.cm.wlc.1=Bottom front center
-ote.cm.wlc.2=§bT1 - Tesla Coil §7(1 blueprint)
-ote.cm.wlc.3=§bT2 - Armillary Sphere §7(2 or more blueprints)
+ote.cm.wlc.2=T1 - Tesla Coil %1$s(1 blueprint)
+ote.cm.wlc.3=T2 - Armillary Sphere %1$s(2 or more blueprints)
 ote.cm.wlc.4=Install at least one normal, multi-amp or laser energy hatch in the marked base slots (6 front, 6 rear).
 ote.tm.wlc.mode.0=Wireless charging: owner only.
 ote.tm.wlc.mode.1=Wireless charging: all players in range.
@@ -1455,11 +1656,11 @@ ote.tn.nbg=Nuclear Blast Generator
 ote.tm.nbg.0=Nuclear Blast Generator - Item Charging
 ote.tm.nbg.1=§7Exhausts the fuel rods after 5 seconds to charge the item in the controller.
 ote.tm.nbg.2=§7The rods and item are checked at detonation. Swapping them does not reset the timer.
-ote.tm.nbg.3=§cRemoving the battery will not stop the blast! An empty slot wastes all recovered EU.
+ote.tm.nbg.3=Removing the battery will not stop the blast! An empty slot wastes all recovered EU.
 ote.tm.nbg.4=§6EV-UV blasts cause no radiation. Only the controller and its contents are protected. §aNo blast at UHV.
-ote.tm.nbg.5=§7Nuclear Blast Batteries can be overcharged repeatedly. Full ordinary items waste excess EU.
-ote.tm.nbg.6=§eEach Glowstone rod draws %s EU from the battery to become a Sunnarium rod before other rods generate EU.
-ote.tm.nbg.7=§cIf the charge falls short, Nailong laughs and eats the battery and every fuel rod in the reactor!
+ote.tm.nbg.5=Nuclear Blast Batteries can be overcharged repeatedly. Full ordinary items waste excess EU.
+ote.tm.nbg.6=Each Glowstone rod draws %s EU from the battery to become a Sunnarium rod before other rods generate EU.
+ote.tm.nbg.7=If the charge falls short, Nailong laughs and eats the battery and every fuel rod in the reactor!
 ote.cm.nbg.0=Place the controller below the front access port. Insert fuel rods through the port.
 ote.cm.nbg.1=Place an IC2 Nuclear Reactor in the center with one Reactor Chamber on each of its six faces.
 ote.cm.nbg.2=The Machine Casing above the port sets the tier. Use a stack size of 1-6 for EV-UHV.
@@ -1570,10 +1771,10 @@ MetaItemOTH.29.name=Whale Core Data Hard Drive
 item.WhiteRice.name=White Rice
 item.YellowPeach.name=§eYellow Peach
 item.SpoiledRice.name=Spoiled Rice
-tt.ds.rice.0=§bIngredient of the Rice Singularity
-tt.ds.rice.1=§7Compressed into a single point inside a pseudostable black hole
-tt.ds.rice.spoiled.0=§2It went bad...
-tt.ds.rice.spoiled.1=§7Cannot be used to make a Rice Singularity (who would eat spoiled rice?)
+tt.ds.rice.0=Ingredient of the Rice Singularity
+tt.ds.rice.1=Compressed into a single point inside a pseudostable black hole
+tt.ds.rice.spoiled.0=It went bad...
+tt.ds.rice.spoiled.1=Cannot be used to make a Rice Singularity (who would eat spoiled rice?)
 item.DeepSeikoToken.name=DeepSeiko Debug Token
 tt.ds.token.0=Gold debug token (not intended for normal play)
 tt.ds.token.1=Insert into the controller's compute slot for maximum computation and all three upgrades
@@ -1587,27 +1788,27 @@ tt.ds.compute.d99=Compute card - coefficient 0.08
 tt.ds.compute.d199=Compute card - coefficient 0.16
 tt.ds.compute.d999=Compute card - coefficient 0.25
 item.RiceSingularity.name=Rice Singularity
-tt.ds.singularity.0=§b1234 bowls of white rice compressed into one point
-tt.ds.singularity.1=§7Requires the Pseudostable Black Hole Containment Field (stable black hole)
+tt.ds.singularity.0=1234 bowls of white rice compressed into one point
+tt.ds.singularity.1=Requires the Pseudostable Black Hole Containment Field (stable black hole)
 item.SpacetimeCoolingCore.name=Spacetime Cooling Core
-tt.ds.core.0=§bIt can cool everything
+tt.ds.core.0=It can cool everything
 
 #DeepSeiko Controller
-ote.tn.ds=§b§lDeepSeiko General-Purpose Assembly and Observation System Prototype
+ote.tn.ds=DeepSeiko General-Purpose Assembly and Observation System Prototype
 gt.blockmachines.deepseiko.name=§b§lDeepSeiko General-Purpose Assembly and Observation System Prototype
 ote.tm.ds.type=Laodeng's Ultimate Creation - General-Purpose Assembly and Observation System
-ote.tm.ds.0=§bA high-energy machine from an unknown dimension
-ote.tm.ds.0b=§7Perhaps it can help you a lot?!
-ote.tm.ds.1=§b■ Assembly Line: perfect overclocking, no Data Sticks required
-ote.tm.ds.2=§b■ Assembly Line: structure block tiers give extra bonuses
-ote.tm.ds.3=§d■ Condensate: uses only the recipe's original fluid inputs and an enhanced version of the standard BEC point system
-ote.tm.ds.4=§d■ Condensate: unlock it in the Machine Upgrade panel, then raise the Nanoswarm tier as required by the recipe
-ote.tm.ds.5=§d■ Condensate: compute cards boost speed (Optical, Quantum, Planck, D99, D199, D999)... and a 690?!
-ote.tm.ds.5b=§d■ Condensate: unlock the ultimate upgrade for full performance
-ote.tm.ds.6=§cA§6t§et§ae§bn§dt§ci§6o§en §ai§bs §da§cl§6l §ey§ao§bu §dn§ce§6e§ed§a.
+ote.tm.ds.0=A high-energy machine from an unknown dimension
+ote.tm.ds.0b=Perhaps it can help you a lot?!
+ote.tm.ds.1=■ Assembly Line: perfect overclocking, no Data Sticks required
+ote.tm.ds.2=■ Assembly Line: structure block tiers give extra bonuses
+ote.tm.ds.3=■ Condensate: uses only the recipe's original fluid inputs and an enhanced version of the standard BEC point system
+ote.tm.ds.4=■ Condensate: unlock it in the Machine Upgrade panel, then raise the Nanoswarm tier as required by the recipe
+ote.tm.ds.5=■ Condensate: compute cards boost speed (Optical, Quantum, Planck, D99, D199, D999)... and a 690?!
+ote.tm.ds.5b=■ Condensate: unlock the ultimate upgrade for full performance
+ote.tm.ds.6=Attention is all you need.
 ote.tm.ds.7=§dAuthors: §bLokisidus §d&& §9§zDeepSeek 41F
-ote.tm.ds.perf=§7Upgrading the structure blocks improves the whole machine: speed, EU and parallel
-ote.tm.ds.perf2=§7Supports multi-amp energy hatches and laser hatches
+ote.tm.ds.perf=Upgrading the structure blocks improves the whole machine: speed, EU and parallel
+ote.tm.ds.perf2=Supports multi-amp energy hatches and laser hatches
 ote.ds.mode.al=§bSwitched: Assembly Line mode (P0)
 ote.ds.mode.bec=§dSwitched: Condensate mode (needs Condensate Adapter)
 
@@ -1639,9 +1840,9 @@ ote.ds.hatch.universal=any standard GT hatch (bus / input-output / energy / lase
 ote.tm.ds.hint.controller=Controller: center of the snout tip
 ote.tm.ds.hint.bays=Standard hatch bays around the head ring; accepts any hatch
 ote.tm.ds.hint.rings.2=Each channel ranges from 1 to 10: 1 = Blubber Casing; 2–10 = matching field generator (Crude through Gallifreyan)
-ote.tm.ds.hint.rings.4=§7Left Fin (time): §a+5% speed§7 per effective level above 1, plus an extra 10% at max for §a×1.50
-ote.tm.ds.hint.rings.5=§7Right Fin (space): §b-5% EU§7 per effective level above 1, plus an extra 10% reduction at max for §b×0.50
-ote.tm.ds.hint.rings.6=§bTop Fin (stability)§7: §a+2.5% speed§7 and §b-2.5% EU§7 per effective level above 1, up to §a×1.20 §7/ §b×0.80
+ote.tm.ds.hint.rings.4=Left Fin (time): %1$s+5%% speed%2$s per effective level above 1, plus an extra 10%% at max for %1$s×1.50
+ote.tm.ds.hint.rings.5=Right Fin (space): %1$s-5%% EU%2$s per effective level above 1, plus an extra 10%% reduction at max for %1$s×0.50
+ote.tm.ds.hint.rings.6=Top Fin (stability)%1$s: %2$s+2.5%% speed%1$s and %3$s-2.5%% EU%1$s per effective level above 1, up to %2$s×1.20 %1$s/ %3$s×0.80
 
 #DeepSeiko Recipes
 otht.recipe.DeepSeikoBEC=§b§lDeepSeiko Condensate
@@ -1653,8 +1854,8 @@ oth.recipe.deepSeiko.naniteUpgrade=Machine upgrade → Swarm T%s → T%s
 oth.recipe.deepSeiko.naniteRequirement=Requires %s tier-%s nanoswarms
 oth.recipe.deepSeiko.ultimateUpgrade=Machine upgrade → Ultimate objective (total computation ×2)
 oth.recipe.deepSeiko.ultimateRequirement=UXV casings %s + magnetic nanoswarms %s + stargate plates %s
-ote.ds.nei.nanite.line1=§bRequires the machine's Nanite upgrade
-ote.ds.nei.nanite.line2=§bto tier %s
+ote.ds.nei.nanite.line1=Requires the machine's Nanite upgrade
+ote.ds.nei.nanite.line2=to tier %s
 
 #DeepSeiko Upgrades
 # DeepSeiko v1.8 machine checkup / debug token
@@ -1663,18 +1864,20 @@ ote.ds.upg.bec=Unlock Condensate
 ote.ds.upg.nanite=Nanoswarm Tier +1
 ote.ds.upg.ultimate=Ultimate upgrade
 ote.ds.gui.token=Debug token active: max compute / all upgrades / perfect feeding
-ote.ds.upg.done.bec=§6Condensate: done
-ote.ds.upg.done.nanite=§6Nanites: done
-ote.ds.upg.done.ultimate=§6Ultimate: done
-ote.ds.upg.allDone=§6All upgrades done
+ote.ds.upg.done.bec=Condensate: done
+ote.ds.upg.done.nanite=Nanites: done
+ote.ds.upg.done.ultimate=Ultimate: done
+ote.ds.upg.allDone=All upgrades done
 
 #DeepSeiko Console
 # DeepSeiko v1.9 console / rings / coolant
 ote.ds.gui.mode.al=Assembly Line
 ote.ds.gui.mode.bec=Condensate
 ote.ds.gui.btn.console=DeepSeiko Console
+ote.ds.gui.rice.on=Rice hologram on. Click to turn off.
+ote.ds.gui.rice.off=Rice hologram off. Click to turn on.
 ote.ds.gui.probe.boost=Current boost
-ote.ds.gui.probe.ultimate=Ultimate x2 unlocked
+ote.ds.gui.probe.ultimate=Ultimate upgrade unlocked
 ote.ds.gui.probe.rings=Ring levels (time/space/stab)
 ote.ds.upg.fill=Fill from inventory
 ote.ds.gui.speed=Speed
@@ -1687,13 +1890,13 @@ ote.ds.chat.modeLocked=§cCannot switch modes while crafting
 ote.ds.lang.computeCard=Compute Card
 ote.ds.gui.total=Total
 ote.ds.gui.compute=Compute
-ote.ds.gui.boost=Speed
+ote.ds.gui.boost=Rings
 ote.ds.gui.power=EU Use
 ote.ds.gui.rate=Rate
 ote.ds.gui.ring.time=Time
 ote.ds.gui.ring.space=Space
 ote.ds.gui.ring.stab=Stability
-ote.ds.gui.throughput=§dThroughput: %s pts/tick
+ote.ds.gui.throughput=Throughput: %s pts/tick
 ote.ds.gui.nanite=Nanites
 ote.ds.gui.ultimate=Ultimate
 ote.ds.gui.state.unlocked=Unlocked
@@ -1705,8 +1908,8 @@ ote.ds.info.rate=Progress Rate
 ote.ds.info.perTick=pts/t
 ote.ds.info.eta=ETA
 ote.ds.info.seconds=s
-ote.ds.gui.avatar1=§1Still hungry. Again. QAQ
-ote.ds.gui.avatar2=§1I know you can see me. Where's my rice?!
+ote.ds.gui.avatar1=Still hungry. Again. QAQ
+ote.ds.gui.avatar2=I know you can see me. Where's my rice?!
 
 #DeepSeiko Errors
 # DeepSeiko recipe failure messages (SimpleCheckRecipeResult keys are prefixed with GT5U.gui.text.recipe_result.)
@@ -1765,37 +1968,37 @@ tc.aspect.sechsieben=Sechsieben
 #AbstractSanctum
 ote.tn.abstract_sanctum=Nailong Sanctum
 ote.abstract_sanctum.tooltip.0=Arcane Integration Complex
-ote.abstract_sanctum.tooltip.1=§oThree schools of magic, just to see His face...
-ote.abstract_sanctum.tooltip.2=§oSo this is the disease called §e§oMilk§r§o?
+ote.abstract_sanctum.tooltip.1=%9$sThree schools of magic, just to see His face...
+ote.abstract_sanctum.tooltip.2=%9$sSo this is the disease called %4$s%9$sMilk%12$s%9$s?
 ote.abstract_sanctum.tooltip.3=---
-ote.abstract_sanctum.tooltip.4=§bCrafting §7- §a40 s §7base time, imperfect overclocking
-ote.abstract_sanctum.tooltip.5=§7Processes §aBotania§7, §dThaumcraft §7and §cBlood Magic §7recipes
-ote.abstract_sanctum.tooltip.6=§7Starts at §b1 §7parallel, §b+2 §7per overclock
-ote.abstract_sanctum.tooltip.7=§7Recipes that copy the central item's data allow §e1 §7parallel
-ote.abstract_sanctum.tooltip.8=§7Spend more Mana, Salis Mundus or Life Essence to craft faster
-ote.abstract_sanctum.tooltip.9=§7All three at §e4x §7give §a10.17x §7speed. Maximum speed is §a10.75x §7base
+ote.abstract_sanctum.tooltip.4=%2$sCrafting %1$s- %3$s40 s %1$sbase time, imperfect overclocking
+ote.abstract_sanctum.tooltip.5=%1$sProcesses %3$sBotania%1$s, %6$sThaumcraft %1$sand %7$sBlood Magic %1$srecipes
+ote.abstract_sanctum.tooltip.6=%1$sStarts at %2$s1 %1$sparallel, %2$s+2 %1$sper overclock
+ote.abstract_sanctum.tooltip.7=%1$sRecipes that copy the central item's data allow %4$s1 %1$sparallel
+ote.abstract_sanctum.tooltip.8=%1$sSpend more Mana, Salis Mundus or Life Essence to craft faster
+ote.abstract_sanctum.tooltip.9=%1$sAll three at %4$s4x %1$sgive %3$s10.17x %1$sspeed. Maximum speed is %3$s10.75x %1$sbase
 ote.abstract_sanctum.tooltip.10=---
-ote.abstract_sanctum.tooltip.11=§dDuplication §7- §a6.4 s §7base time, LV, perfect overclocking
-ote.abstract_sanctum.tooltip.12=§7Starts at §b64 §7parallels, doubles per overclock
-ote.abstract_sanctum.tooltip.13=§7The sample stays in the Input Bus. Each parallel consumes
-ote.abstract_sanctum.tooltip.14=§b100 L Liquid Mana§7, §c100 L Life Essence §7and §62 §7Salis Mundus
-ote.abstract_sanctum.tooltip.15=§7Circuit §e24 §7copies Salis Mundus. Bring §61 §7as a sample
+ote.abstract_sanctum.tooltip.11=%6$sDuplication %1$s- %3$s6.4 s %1$sbase time, LV, perfect overclocking
+ote.abstract_sanctum.tooltip.12=%1$sStarts at %2$s64 %1$sparallels, doubles per overclock
+ote.abstract_sanctum.tooltip.13=%1$sThe sample stays in the Input Bus. Each parallel consumes
+ote.abstract_sanctum.tooltip.14=%2$s100 L Liquid Mana%1$s, %7$s100 L Life Essence %1$sand %5$s2 %1$sSalis Mundus
+ote.abstract_sanctum.tooltip.15=%1$sCircuit %4$s24 %1$scopies Salis Mundus. Bring %5$s1 %1$sas a sample
 ote.abstract_sanctum.tooltip.16=---
-ote.abstract_sanctum.tooltip.17=§7Use the three controller slots to waive the following costs
-ote.abstract_sanctum.tooltip.18=§bEternal Mana Pool §7waives Mana
-ote.abstract_sanctum.tooltip.19=§6Akashic Record §7waives Salis Mundus
-ote.abstract_sanctum.tooltip.20=§cArmok's Blood Orb §7waives Life Essence
+ote.abstract_sanctum.tooltip.17=%1$sUse the three controller slots to waive the following costs
+ote.abstract_sanctum.tooltip.18=%2$sEternal Mana Pool %1$swaives Mana
+ote.abstract_sanctum.tooltip.19=%5$sAkashic Record %1$swaives Salis Mundus
+ote.abstract_sanctum.tooltip.20=%7$sArmok's Blood Orb %1$swaives Life Essence
 ote.abstract_sanctum.tooltip.21=---
-ote.abstract_sanctum.tooltip.22=§7Supply an extra §e144 L of Oganesson §7per run via an Input Hatch
-ote.abstract_sanctum.tooltip.23=§7Crafting §b+4 §7or duplication §b+64§7. No Og from ME Crafting Inputs
-ote.abstract_sanctum.tooltip.24=§7No bonus for single-parallel recipes or recipes that use Og
-ote.abstract_sanctum.tooltip.25=§8The mysterious laughter can be disabled in the config
-ote.cm.abstract_sanctum.0=§7Place the controller in the center of the §e5th §7layer from the bottom
-ote.cm.abstract_sanctum.1=§7Replace up to §e12 §7Nailong Casings one layer below the controller
-ote.cm.abstract_sanctum.2=§7Hatch positions form a §e5×5 §7ring without the corners
-ote.cm.abstract_sanctum.3=§7Use one glass tier throughout. §eZPM+ §7for Multi-Amp, §dUIV+ §7for Laser Hatches
-ote.cm.abstract_sanctum.4=§cNo TecTech Wireless Multi-Amp Hatches
-ote.cm.abstract_sanctum.build=§7Keep all Canned Yellow Peach Casings in place
+ote.abstract_sanctum.tooltip.22=%1$sSupply an extra %4$s144 L of Oganesson %1$sper run via an Input Hatch
+ote.abstract_sanctum.tooltip.23=%1$sCrafting %2$s+4 %1$sor duplication %2$s+64%1$s. No Og from ME Crafting Inputs
+ote.abstract_sanctum.tooltip.24=%1$sNo bonus for single-parallel recipes or recipes that use Og
+ote.abstract_sanctum.tooltip.25=%8$sThe mysterious laughter can be disabled in the config
+ote.cm.abstract_sanctum.0=%1$sPlace the controller in the center of the %4$s5th %1$slayer from the bottom
+ote.cm.abstract_sanctum.1=%1$sReplace up to %4$s12 %1$sNailong Casings one layer below the controller
+ote.cm.abstract_sanctum.2=%1$sHatch positions form a %4$s5×5 %1$sring without the corners
+ote.cm.abstract_sanctum.3=%1$sUse one glass tier throughout. %4$sZPM+ %1$sfor Multi-Amp, %6$sUIV+ %1$sfor Laser Hatches
+ote.cm.abstract_sanctum.4=%7$sNo TecTech Wireless Multi-Amp Hatches
+ote.cm.abstract_sanctum.build=Keep all Canned Yellow Peach Casings in place
 ote.cm.abstract_sanctum.input_bus=Ingredients, samples and programmed circuits
 ote.cm.abstract_sanctum.output_bus=Crafted or duplicated items
 ote.cm.abstract_sanctum.input_hatch=Liquid Mana, Life Essence and optional Oganesson
@@ -1811,7 +2014,7 @@ ote.abstract_sanctum.gui.blood=Life Essence
 ote.abstract_sanctum.gui.config=§b✦ Material Multipliers ✦
 ote.abstract_sanctum.gui.range=§8Range 1.0-10.0, step 0.1
 ote.abstract_sanctum.gui.open_usage=§eClick to view related NEI recipes. You can bookmark them there.
-ote.abstract_sanctum.gui.parallel=§6Current parallels:§f %s
+ote.abstract_sanctum.gui.parallel=Current parallels:%2$s %1$s
 ote.abstract_sanctum.gui.core.active=§b✦ Nailong Core: §aMana circuits resonating
 ote.abstract_sanctum.gui.core.idle=§5✦ Nailong Core: §7Idle; rune array remains stable
 ote.abstract_sanctum.upgrade.mana=§bEternal Mana Pool: Mana cost is reduced to zero
@@ -1870,67 +2073,67 @@ Material.manifestedpsionics=Manifested Psionics
 item.VoidPotential.name=Void Potential
 item.PsionicStabilizer.name=Psionic Stabilizer
 item.TrueEndOfReincarnation.name=True End of Reincarnation
-tt.true_end_of_reincarnation.1=§5§oFifty years of mortal life, as fleeting as a dream.
-tt.true_end_of_reincarnation.2=§bMAX §7- A pact the Void Nexus Matrix accepts before all other fuels
-tt.true_end_of_reincarnation.3=§dEndless power and boundless psionic energy. It awaits only your assent.
-tt.true_end_of_reincarnation.4=§8§oAre you sure you want to do this?
+tt.true_end_of_reincarnation.1=Fifty years of mortal life, as fleeting as a dream.
+tt.true_end_of_reincarnation.2=MAX %1$s- A pact the Void Nexus Matrix accepts before all other fuels
+tt.true_end_of_reincarnation.3=Endless power and boundless psionic energy. It awaits only your assent.
+tt.true_end_of_reincarnation.4=Are you sure you want to do this?
 
 #VNM
 ote.tn.vnm=Void Nexus Matrix
 ote.tt.vnm=The Laodengs' Ultimate Creation of Magic and Technology - Mega Essentia Generator ┊ Psionic Generator
-ote.tm.vnm.1=§oWhen you gaze into the Void, who's looking back at you?
+ote.tm.vnm.1=%9$sWhen you gaze into the Void, who's looking back at you?
 ote.tm.vnm.2=---
-ote.tm.vnm.3=§7Burns §dessentia§7. Higher heat and better phase balance yield more EU
-ote.tm.vnm.4=§7Unlock §bU1 Psionic Theory §7for free in the upgrade menu to begin
-ote.tm.vnm.5=§7Use an §bAdvanced Essentia Stocking Input Bus (ME) §7for essentia
-ote.tm.vnm.6=§7A normal cycle lasts §a5 s §7and burns up to §b2,000,000 §7essentia
-ote.tm.vnm.7=§7Normal output (EU/t) ≈ §btotal essentia §7× §6average heat §7× §dmultiplier §7÷ §e50
-ote.tm.vnm.8=§dMultiplier §7depends on quality, phase balance, tier, upgrades and catalysts
-ote.tm.vnm.9=§7The wand needs §e1 Vis/t§7. Charge it for a full cycle before starting
-ote.tm.vnm.10=§bU3 §7removes the Vis cost. Leave the wand in the controller
+ote.tm.vnm.3=%1$sBurns %6$sessentia%1$s. Higher heat and better phase balance yield more EU
+ote.tm.vnm.4=%1$sUnlock %2$sU1 Psionic Theory %1$sfor free in the upgrade menu to begin
+ote.tm.vnm.5=%1$sUse an %2$sAdvanced Essentia Stocking Input Bus (ME) %1$sfor essentia
+ote.tm.vnm.6=%1$sA normal cycle lasts %3$s5 s %1$sand burns up to %2$s2,000,000 %1$sessentia
+ote.tm.vnm.7=%1$sNormal output (EU/t) ≈ %2$stotal essentia %1$s× %5$saverage heat %1$s× %6$smultiplier %1$s÷ %4$s50
+ote.tm.vnm.8=%6$sMultiplier %1$sdepends on quality, phase balance, tier, upgrades and catalysts
+ote.tm.vnm.9=%1$sThe wand needs %4$s1 Vis/t%1$s. Charge it for a full cycle before starting
+ote.tm.vnm.10=%2$sU3 %1$sremoves the Vis cost. Leave the wand in the controller
 ote.tm.vnm.11=---
-ote.tm.vnm.12=§7Supply upgrade materials through §eregular Input Buses
-ote.tm.vnm.13=§bU11 §7supports §d1 §7Psionic Manifestation Module, §bU15 §7supports §d4 §7modules
-ote.tm.vnm.14=§bU16 §7enables wireless EU output in the controller GUI
-ote.tm.vnm.15=§bU17 §7can burn up to §b2,000,000 §7items with aspects per cycle
-ote.tm.vnm.16=§7Item mode cuts both burn efficiency and EU output to §c20%§7. Penalties stack
-ote.tm.vnm.17=§cU16 - Every 60 s of uptime gives nearby players 1 permanent Warp
-ote.tm.vnm.18=§aU21 §7prevents further Warp from the matrix
+ote.tm.vnm.12=%1$sSupply upgrade materials through %4$sregular Input Buses
+ote.tm.vnm.13=%2$sU11 %1$ssupports %6$s1 %1$sPsionic Manifestation Module, %2$sU15 %1$ssupports %6$s4 %1$smodules
+ote.tm.vnm.14=%2$sU16 %1$senables wireless EU output in the controller GUI
+ote.tm.vnm.15=%2$sU17 %1$scan burn up to %2$s2,000,000 %1$sitems with aspects per cycle
+ote.tm.vnm.16=%1$sItem mode cuts both burn efficiency and EU output to %7$s20%%%1$s. Penalties stack
+ote.tm.vnm.17=%7$sU16 - Every 60 s of uptime gives nearby players 1 permanent Warp
+ote.tm.vnm.18=%3$sU21 %1$sprevents further Warp from the matrix
 ote.tm.vnm.19=---
-ote.tm.vnm.20=§7Catalyst costs stack across tiers. Count only full groups per cycle
-ote.tm.vnm.21=§eUEV §7- Per §b1,000 §7essentia, §6144 L Molten Cosmic Neutronium
-ote.tm.vnm.22=§eUIV §7- Per §b1,000,000 §7essentia, §610 L Semistable Antimatter
-ote.tm.vnm.23=§7Low Cosmic Neutronium? EU ×§c60%§7. Low Antimatter? EU ×§c1%
-ote.tm.vnm.24=§eUMV §7- Per §b100,000 §7essentia, §61,000 L Protomatter
-ote.tm.vnm.25=§7Each such group also costs §61 §7Creative Essentia Cell
-ote.tm.vnm.26=§dUXV §7- Add §66,000 L Molten Eternity §7and §664 §7of those cells per cycle
-ote.tm.vnm.27=§cMissing any catalyst added at UMV or UXV prevents startup
+ote.tm.vnm.20=%1$sCatalyst costs stack across tiers. Count only full groups per cycle
+ote.tm.vnm.21=%4$sUEV %1$s- Per %2$s1,000 %1$sessentia, %5$s144 L Molten Cosmic Neutronium
+ote.tm.vnm.22=%4$sUIV %1$s- Per %2$s1,000,000 %1$sessentia, %5$s10 L Semistable Antimatter
+ote.tm.vnm.23=%1$sLow Cosmic Neutronium? EU ×%7$s60%%%1$s. Low Antimatter? EU ×%7$s1%%
+ote.tm.vnm.24=%4$sUMV %1$s- Per %2$s100,000 %1$sessentia, %5$s1,000 L Protomatter
+ote.tm.vnm.25=%1$sEach such group also costs %5$s1 %1$sCreative Essentia Cell
+ote.tm.vnm.26=%6$sUXV %1$s- Add %5$s6,000 L Molten Eternity %1$sand %5$s64 %1$sof those cells per cycle
+ote.tm.vnm.27=%7$sMissing any catalyst added at UMV or UXV prevents startup
 
 #VNM Structure
-ote.cm.vnm.0=§cLarge structure! The full preview may cause lag.
-ote.cm.vnm.1=§7Controller offset §e(133, 115, 129)§7. Recommended height §eY = 118
-ote.cm.vnm.2=§7Place a §dThaumcraft wand §7in the controller slot
-ote.cm.vnm.3=§7Only §e24 §7Magical Machine Casings below the controller accept host hatches
-ote.cm.vnm.4=§7Go down 1 layer for the §e3×3 §7ring, 2 layers for the §e5×5 §7ring
-ote.cm.vnm.5=§7Auto-build fills all §e4 §7module slots with §cBloody Ichorium Blocks§7.
-ote.cm.vnm.6=§7Hatches on each platform serve only its module
-ote.cm.vnm.7=§7Use §e1-5 §7blueprints for §eUHV-UXV§7. Match one tier throughout
-ote.cm.vnm.8=§7Only changes from the previous tier are listed below
-ote.cm.vnm.9=§eUHV §7Draconium Fusion Casing, Neutronium Reinforced Borosilicate Glass
-ote.cm.vnm.10=§7Heat-Resistant Trinium Plated Casing, Tairitsu Advanced Casing, Magic Casing
-ote.cm.vnm.11=§eUEV §7Wyvern Fusion Casing
-ote.cm.vnm.12=§eUIV §7Awakened Draconium Fusion Casing, Omni-Purpose Infinity Fused Glass
-ote.cm.vnm.13=§7Metastable Oganesson Advanced Casing
-ote.cm.vnm.14=§eUMV §7Chaotic Fusion Casing, Endless Psionic Crystal Glass
-ote.cm.vnm.15=§7Gravity Stabilization Casing, Psionically Infused Reality Stabilization Block
-ote.cm.vnm.16=§7Fusion Machine Casing Mk-IV
-ote.cm.vnm.17=§dUXV §7Subspace Potential Shielding Block, Stable Spacetime Potential Glass
-ote.cm.vnm.18=§7Void Spatial Stabilization Block, Psionically Wrapped Machine Stabilization Shell
+ote.cm.vnm.0=%7$sLarge structure! The full preview may cause lag.
+ote.cm.vnm.1=%1$sController offset %4$s(133, 115, 129)%1$s. Recommended height %4$sY = 118
+ote.cm.vnm.2=%1$sPlace a %6$sThaumcraft wand %1$sin the controller slot
+ote.cm.vnm.3=%1$sOnly %4$s24 %1$sMagical Machine Casings below the controller accept host hatches
+ote.cm.vnm.4=%1$sGo down 1 layer for the %4$s3×3 %1$sring, 2 layers for the %4$s5×5 %1$sring
+ote.cm.vnm.5=%1$sAuto-build fills all %4$s4 %1$smodule slots with %7$sBloody Ichorium Blocks%1$s.
+ote.cm.vnm.6=%1$sHatches on each platform serve only its module
+ote.cm.vnm.7=%1$sUse %4$s1-5 %1$sblueprints for %4$sUHV-UXV%1$s. Match one tier throughout
+ote.cm.vnm.8=%1$sOnly changes from the previous tier are listed below
+ote.cm.vnm.9=%4$sUHV %1$sDraconium Fusion Casing, Neutronium Reinforced Borosilicate Glass
+ote.cm.vnm.10=%1$sHeat-Resistant Trinium Plated Casing, Tairitsu Advanced Casing, Magic Casing
+ote.cm.vnm.11=%4$sUEV %1$sWyvern Fusion Casing
+ote.cm.vnm.12=%4$sUIV %1$sAwakened Draconium Fusion Casing, Omni-Purpose Infinity Fused Glass
+ote.cm.vnm.13=%1$sMetastable Oganesson Advanced Casing
+ote.cm.vnm.14=%4$sUMV %1$sChaotic Fusion Casing, Endless Psionic Crystal Glass
+ote.cm.vnm.15=%1$sGravity Stabilization Casing, Psionically Infused Reality Stabilization Block
+ote.cm.vnm.16=%1$sFusion Machine Casing Mk-IV
+ote.cm.vnm.17=%6$sUXV %1$sSubspace Potential Shielding Block, Stable Spacetime Potential Glass
+ote.cm.vnm.18=%1$sVoid Spatial Stabilization Block, Psionically Wrapped Machine Stabilization Shell
 ote.cm.vnm.input_bus=Item fuels and catalysts. Crafting Inputs count for assembly only
 ote.cm.vnm.input_hatch=Fluid catalysts and Life Essence
 ote.cm.vnm.output_bus=Optional, for withdrawing Void Potential
 ote.cm.vnm.dynamo=Laser Sources only. Keep installed even in wireless mode
-ote.vnm.struct.description=§7Fit at least 1 Input Bus or Crafting Input and at least 1 Laser Source Hatch
+ote.vnm.struct.description=Fit at least 1 Input Bus or Crafting Input and at least 1 Laser Source Hatch
 ote.vnm.struct.wands=Place a Thaumcraft wand in the controller slot.
 ote.vnm.struct.laser_only=Only Laser Source Hatches are accepted for wired power output.
 ote.vnm.struct.module_power=Optional, powers Psionic Manifestation Modules only
@@ -1970,32 +2173,32 @@ ote.vnm.gui.mode.items=§dItem mode uses items with essentia aspects from item i
 ote.vnm.gui.mode.essentia=§bEssentia mode draws essentia from Advanced Essentia Stocking Input Buses (ME).
 ote.vnm.gui.mode.free=§7Can toggle at any time (or can you?)
 ote.vnm.gui.required_structure_tier=Requires structure tier T%s (current T%s)
-ote.vnm.gui.synchronized=§bSynchronized / unlocked
-ote.vnm.gui.header=§b✦ VOID LINK // NEXUS COMMAND
-ote.vnm.gui.stage=§7STAGE      §f
-ote.vnm.gui.modules=§7MODULES    §b
-ote.vnm.gui.output=§7OUTPUT     §6
-ote.vnm.gui.phase=§7PHASE DEVIATION      §5
+ote.vnm.gui.synchronized=Synchronized / unlocked
+ote.vnm.gui.header=✦ VOID LINK // NEXUS COMMAND
+ote.vnm.gui.stage=STAGE      %1$s
+ote.vnm.gui.modules=MODULES    %1$s
+ote.vnm.gui.output=OUTPUT     %1$s
+ote.vnm.gui.phase=PHASE DEVIATION      %1$s
 ote.vnm.gui.heat=§7AVERAGE HEAT       §d
-ote.vnm.gui.heat_short=§7HEAT §d
-ote.vnm.gui.grid=§7PARALLEL       §b
-ote.vnm.gui.veil=§7VOID POTENTIAL       §d
+ote.vnm.gui.heat_short=HEAT
+ote.vnm.gui.grid=PARALLEL       %1$s
+ote.vnm.gui.veil=VOID POTENTIAL       %1$s
 ote.vnm.gui.wand=§7WAND VIS       §a
-ote.vnm.gui.wand_short=§7WAND §a
-ote.vnm.gui.star_array=§7STAR ARRAY BURN   §e
+ote.vnm.gui.wand_short=WAND
+ote.vnm.gui.star_array=STAR ARRAY BURN   %1$s
 ote.vnm.gui.star_array.on=Active | Forced six-phase balance | Void Potential output ×4
 ote.vnm.gui.star_array.off=Inactive
-ote.vnm.gui.core_crystal=§7STARGATE CORE   §e
+ote.vnm.gui.core_crystal=STARGATE CORE   %1$s
 ote.vnm.gui.core_crystal.on=Detected
 ote.vnm.gui.core_crystal.off=Not detected
-ote.vnm.gui.stargate=§7STARGATE RESONANCE   §e
-ote.vnm.gui.separator=§8━━━━━━━━━━━━━━━━━━━━
-ote.vnm.gui.link=§7LINK       §f
-ote.vnm.gui.wireless_on=§bWIRELESS
-ote.vnm.gui.wireless_off=§8LASER
-ote.vnm.gui.material_on=§dITEM INPUT
-ote.vnm.gui.material_off=§bESSENTIA
-ote.vnm.gui.contract_seconds=§7Contract remaining   §d
+ote.vnm.gui.stargate=STARGATE RESONANCE   %1$s
+ote.vnm.gui.separator=━━━━━━━━━━━━━━━━━━━━
+ote.vnm.gui.link=LINK       %1$s
+ote.vnm.gui.wireless_on=WIRELESS
+ote.vnm.gui.wireless_off=LASER
+ote.vnm.gui.material_on=ITEM INPUT
+ote.vnm.gui.material_off=ESSENTIA
+ote.vnm.gui.contract_seconds=Contract remaining   %1$s
 
 #VNM Potential
 ote.vnm.potential.deposit_success=Deposited Void Potential from the input bus
@@ -2008,7 +2211,7 @@ ote.vnm.potential.no_output=§cThe output bus is missing or has insufficient spa
 ote.vnm.gui.potential.deposit=§aDeposit Void Potential from the input bus, up to 200 points
 ote.vnm.gui.potential.withdraw=§dWithdraw Void Potential as items into the output bus
 ote.vnm.gui.potential.title=§d✦ VOID POTENTIAL TRANSFER
-ote.vnm.gui.potential.value=§7RESERVE  §d
+ote.vnm.gui.potential.value=RESERVE
 ote.vnm.gui.potential.open_hint=§8Open the potential transfer panel
 ote.vnm.gui.potential.deposit_short=§a▼  DEPOSIT
 ote.vnm.gui.potential.withdraw_short=§d▲  WITHDRAW
@@ -2019,13 +2222,13 @@ ote.vnm.gui.potential.u28_required=§7Requires "Find One's Own Path"
 
 #VNM Upgrades
 ote.vnm.gui.grid_title=§b✦ VOID NEXUS // ASCENSION GRID
-ote.vnm.gui.grid_summary=§d%s§7/28 NODES  §8| §b%s PARALLEL  §8| §d%s POTENTIAL
+ote.vnm.gui.grid_summary=%1$s%4$s/28 NODES  %5$s| %6$s%2$s PARALLEL  %5$s| %7$s%3$s POTENTIAL
 ote.vnm.gui.required_stage=Minimum stage
 ote.vnm.gui.current_stage=Current stage
-ote.vnm.gui.purchased=§bUnlocked and active
-ote.vnm.gui.purchased_inactive=§eUnlocked. Requires a higher current stage or structure tier to take effect.
-ote.vnm.gui.purchase.click=§eLeft click to submit upgrade materials. See NEI for the cost.
-ote.vnm.gui.purchase.requirements=§cThe current stage or structure tier is insufficient
+ote.vnm.gui.purchased=Unlocked and active
+ote.vnm.gui.purchased_inactive=Unlocked. Requires a higher current stage or structure tier to take effect.
+ote.vnm.gui.purchase.click=Left click to submit upgrade materials. See NEI for the cost.
+ote.vnm.gui.purchase.requirements=The current stage or structure tier is insufficient
 ote.vnm.gui.purchase.success=§bUpgrade complete; node activated
 ote.vnm.gui.purchase.already=§bThis node is already unlocked
 ote.vnm.gui.purchase.stage_locked=§cThe current machine stage is insufficient
@@ -2035,16 +2238,16 @@ ote.vnm.gui.prerequisites=Prerequisite nodes: %s
 ote.vnm.gui.purchase.prerequisites=§cPrerequisite nodes are not unlocked
 ote.vnm.gui.purchase.materials_missing=§cMissing upgrade materials. Check regular item input buses and the NEI cost.
 ote.vnm.gui.purchase.materials_unavailable=§cThe upgrade materials could not be registered
-ote.vnm.gui.lore=§dResearch records
-ote.vnm.gui.effect=§bUpgrade effect
+ote.vnm.gui.lore=Research records
+ote.vnm.gui.effect=Upgrade effect
 
 #VNM Recipes
 otht.recipe.void_nexus=Void Nexus Matrix: Essentia Heat Values
 otht.recipe.void_nexus_upgrades=§b§lVoid Nexus Matrix: Upgrade Materials
-otht.nei.void_nexus.aspect=§7Aspect: §b%s §8(%s)
-otht.nei.void_nexus.heat=§7Base heat: §6%s EU
-otht.nei.void_nexus.level=§7Heat level: §d%s
-otht.nei.void_nexus.note=§8The icon is display-only; runtime essentia is pulled from the Advanced Essentia Stocking Input Bus (ME)
+otht.nei.void_nexus.aspect=Aspect: %3$s%1$s %4$s(%2$s)
+otht.nei.void_nexus.heat=Base heat: %2$s%1$s EU
+otht.nei.void_nexus.level=Heat level: %2$s%1$s
+otht.nei.void_nexus.note=The icon is display-only; runtime essentia is pulled from the Advanced Essentia Stocking Input Bus (ME)
 oth.recipe.void_nexus_upgrades.any_uxv=Any UXV circuits x4 (different types may be mixed)
 oth.recipe.void_nexus_upgrades.unbound_keystone=The planar keystone must be unbound
 GT5U.gui.text.recipe_result.void_nexus_wand_charge=The host wand is missing or lacks vis for this round
@@ -2146,25 +2349,25 @@ ote.tm.pmm.3="Life Weave Contract" unlocks nanite acceleration in the controller
 ote.tm.pmm.4=Supply overclocking fluids directly to this module. The host does not accept them for overclocking
 ote.tm.pmm.5=Host input energy is split evenly among linked modules, with unused shares redistributed; recipes can skip unlimited tiers, with overclocking limited only by buffered EU and overclock fluid
 ote.pmm.struct.description=5 × 2 × 5; base Arcane Casings can be replaced with an Input Bus, an Input Hatch, or an Output Bus
-ote.pmm.gui.header=§bPSIONIC MANIFESTATION // MODULE DIAGNOSTICS
-ote.pmm.gui.link=§7Host link: §f
-ote.pmm.gui.linked=§aConnected
-ote.pmm.gui.unlinked=§cDisconnected
-ote.pmm.gui.host=§7Host tier: §f
-ote.pmm.gui.rated=§7Rated input: §e
-ote.pmm.gui.oc_limit=§7Current available amperage: §e
-ote.pmm.gui.parallel_limit=§7Parallel limit: §b
-ote.pmm.gui.host_buffer=§7Host input buffer: §6
-ote.pmm.gui.buffer=§7Module buffer: §6
-ote.pmm.gui.usage=§7Current power consumption: §c
-ote.pmm.gui.separator=§8━━━━━━━━━━━━━━━━━━━━
-ote.pmm.gui.nanite=§7"Life Weave Contract" nanites: §a
-ote.pmm.gui.potential=§7"Outer Plane Guest" potential speed: §d
-ote.pmm.gui.permanent=§7"Dark River" permanent speed: §d
-ote.pmm.gui.total_speed=§7Duration after node acceleration: §b
-ote.pmm.gui.overclock=§7Overclocks / duration divisor: §e
-ote.pmm.gui.final_duration=§7Final duration including overclock: §b
-ote.pmm.gui.progress=§7Recipe progress: §f
+ote.pmm.gui.header=PSIONIC MANIFESTATION // MODULE DIAGNOSTICS
+ote.pmm.gui.link=Host link: %1$s
+ote.pmm.gui.linked=Connected
+ote.pmm.gui.unlinked=Disconnected
+ote.pmm.gui.host=Host tier: %1$s
+ote.pmm.gui.rated=Rated input: %1$s
+ote.pmm.gui.oc_limit=Current available amperage: %1$s
+ote.pmm.gui.parallel_limit=Parallel limit: %1$s
+ote.pmm.gui.host_buffer=Host input buffer: %1$s
+ote.pmm.gui.buffer=Module buffer: %1$s
+ote.pmm.gui.usage=Current power consumption: %1$s
+ote.pmm.gui.separator=━━━━━━━━━━━━━━━━━━━━
+ote.pmm.gui.nanite="Life Weave Contract" nanites: %1$s
+ote.pmm.gui.potential="Outer Plane Guest" potential speed: %1$s
+ote.pmm.gui.permanent="Dark River" permanent speed: %1$s
+ote.pmm.gui.total_speed=Duration after node acceleration: %1$s
+ote.pmm.gui.overclock=Overclocks / duration divisor: %1$s
+ote.pmm.gui.final_duration=Final duration including overclock: %1$s
+ote.pmm.gui.progress=Recipe progress: %1$s
 otht.recipe.psionic_manifestation=Psionic Manifestation Module
 GT5U.gui.text.recipe_result.psionic_module_not_connected=The Psionic Manifestation Module is not linked to a Void Nexus Matrix
 GT5U.gui.text.recipe_result.psionic_module_harmony_required=The host has not completed "Psionic Harmony"
@@ -2282,11 +2485,11 @@ oth.corona.fallback=No safe landing near the entrance. Rerouting to Overworld sp
 oth.corona.inventory_full=Free one inventory slot before removing the gate core.
 
 #BlackSun Structure
-oth.hint.blacksun.wireless=§7Team wireless grid. No power or maintenance hatches.
-oth.hint.blacksun.tier_lock=§cNo downgrades! Removing upgrades breaks the structure.
-oth.hint.blacksun.build=§7Install at least one fluid input and one fluid output on the front.
-oth.hint.blacksun.ports=§7Front hatches may be standard, multi-input or ME.
-oth.hint.blacksun.debug=§8Supports debug inputs and free power hatches.
+oth.hint.blacksun.wireless=Team wireless grid. No power or maintenance hatches.
+oth.hint.blacksun.tier_lock=No downgrades! Removing upgrades breaks the structure.
+oth.hint.blacksun.build=Install at least one fluid input and one fluid output on the front.
+oth.hint.blacksun.ports=Front hatches may be standard, multi-input or ME.
+oth.hint.blacksun.debug=Supports debug inputs and free power hatches.
 oth.hint.blacksun.input=At least one on the front
 oth.hint.blacksun.output=At least one on the front, ME supported
 
@@ -2348,15 +2551,15 @@ oth.blacksun.nei.sample=Produce in a multiblock first
 oth.blacksun.nei.down=Superstable input ≤ 1,024 L/s
 
 #BlackSun Components
-oth.blacksun.component.gate=§6Place outside the Solar Core. Insert an Institute VII core.
-oth.blacksun.component.return=§cRemoving the gate ends the 1,024-block protection!
-oth.blacksun.component.field=§bSolar Core only. Radius 4,096. §cUnsafe below Y=0!
-oth.blacksun.component.mother=§6Harvest with Silk Touch. Reusable catalyst for compressing Solar Crystal Motes.
-oth.blacksun.component.ore=§7GT drop rules apply. No Fortune on replaced ores.
-oth.blacksun.component.crystalMote.0=§e§lLooks like it'll fade any second
+oth.blacksun.component.gate=Place outside the Solar Core. Insert an Institute VII core.
+oth.blacksun.component.return=Removing the gate ends the 1,024-block protection!
+oth.blacksun.component.field=Solar Core only. Radius 4,096. %1$sUnsafe below Y=0!
+oth.blacksun.component.mother=Harvest with Silk Touch. Reusable catalyst for compressing Solar Crystal Motes.
+oth.blacksun.component.ore=GT drop rules apply. No Fortune on replaced ores.
+oth.blacksun.component.crystalMote.0=%4$s%10$sLooks like it'll fade any second
 oth.blacksun.component.chipped.0=§r
 oth.blacksun.component.flawed.0=§r
-oth.blacksun.component.crystal.0=§6§lA piece of the Sun, sealed inside
+oth.blacksun.component.crystal.0=%5$s%10$sA piece of the Sun, sealed inside
 oth.blacksun.component.flawless.0=§r
 oth.blacksun.component.exquisite.0=§r
 oth.blacksun.component.crystalRaw.0=§r
@@ -2367,45 +2570,45 @@ oth.blacksun.component.solaronRaw.0=§r
 oth.blacksun.component.solaronCrushed.0=§r
 oth.blacksun.component.solaronPurified.0=§r
 oth.blacksun.component.solaronDust.0=§r
-oth.blacksun.component.solaronIngot.0=§e§lHold a star in the palm of your hand
-oth.blacksun.component.solaronIngot.1=§8No crossover. Keep your hands off it, T1 planet lord
+oth.blacksun.component.solaronIngot.0=%4$s%10$sHold a star in the palm of your hand
+oth.blacksun.component.solaronIngot.1=%8$sNo crossover. Keep your hands off it, T1 planet lord
 oth.blacksun.component.solaronPlate.0=§r
 oth.blacksun.component.solaronDouble.0=§r
 oth.blacksun.component.solaronRod.0=§r
 oth.blacksun.component.solaronBolt.0=§r
 oth.blacksun.component.fluid.solaron.0=§r
 oth.blacksun.component.fluid.excited.0=§r
-oth.blacksun.component.fluid.degenerate.0=§e§lStabilize a piece of a star
-oth.blacksun.component.fluid.condensate.0=§e§lFeed the Sun to a black hole
-oth.blacksun.component.fluid.superstable.0=§e§lDirac was right all along
-oth.blacksun.component.fluid.void.0=§8Some say it's just a vacuum
-oth.blacksun.component.fluid.polar.0=§e§lTurns out you can squeeze water out of a vacuum
+oth.blacksun.component.fluid.degenerate.0=%4$s%10$sStabilize a piece of a star
+oth.blacksun.component.fluid.condensate.0=%4$s%10$sFeed the Sun to a black hole
+oth.blacksun.component.fluid.superstable.0=%4$s%10$sDirac was right all along
+oth.blacksun.component.fluid.void.0=%8$sSome say it's just a vacuum
+oth.blacksun.component.fluid.polar.0=%4$s%10$sTurns out you can squeeze water out of a vacuum
 
 #BlackSun Block Tooltips
-oth.blacksun.component.casing.0.0=§e§lShackle the Sun
-oth.blacksun.component.casing.1.0=§e§lThe Sun runs through these pipes
-oth.blacksun.component.casing.2.0=§e§lTake the Sun apart and see what makes it tick
-oth.blacksun.component.casing.3.0=§e§lOne becomes two, two become four, four become a full tank
-oth.blacksun.component.casing.4.0=§e§lReturn light to sender
-oth.blacksun.component.casing.5.0=§e§lShow sunlight the way
-oth.blacksun.component.casing.6.0=§e§lWhat keeps the black hole from falling through the floor?
-oth.blacksun.component.casing.7.0=§e§lEven light takes a detour
-oth.blacksun.component.casing.8.0=§e§lA foothold between two gravity wells
-oth.blacksun.component.casing.9.0=§e§lDew in a vacuum?
+oth.blacksun.component.casing.0.0=%4$s%10$sShackle the Sun
+oth.blacksun.component.casing.1.0=%4$s%10$sThe Sun runs through these pipes
+oth.blacksun.component.casing.2.0=%4$s%10$sTake the Sun apart and see what makes it tick
+oth.blacksun.component.casing.3.0=%4$s%10$sOne becomes two, two become four, four become a full tank
+oth.blacksun.component.casing.4.0=%4$s%10$sReturn light to sender
+oth.blacksun.component.casing.5.0=%4$s%10$sShow sunlight the way
+oth.blacksun.component.casing.6.0=%4$s%10$sWhat keeps the black hole from falling through the floor?
+oth.blacksun.component.casing.7.0=%4$s%10$sEven light takes a detour
+oth.blacksun.component.casing.8.0=%4$s%10$sA foothold between two gravity wells
+oth.blacksun.component.casing.9.0=%4$s%10$sDew in a vacuum?
 oth.blacksun.component.casing.10.0=§r
 oth.blacksun.component.casing.11.0=§r
-oth.blacksun.component.casing.12.0=§e§lPin a black hole to a Lagrange point
-oth.blacksun.component.casing.13.0=§e§lOne way past the horizon
-oth.blacksun.component.window.0=§e§lDo not look directly at the Sun
-oth.blacksun.component.conjugate.0=§e§lAntimatter at peace with itself
-oth.blacksun.component.stellarRock.0=§eThere are rocks inside the Sun?
+oth.blacksun.component.casing.12.0=%4$s%10$sPin a black hole to a Lagrange point
+oth.blacksun.component.casing.13.0=%4$s%10$sOne way past the horizon
+oth.blacksun.component.window.0=%4$s%10$sDo not look directly at the Sun
+oth.blacksun.component.conjugate.0=%4$s%10$sAntimatter at peace with itself
+oth.blacksun.component.stellarRock.0=%4$sThere are rocks inside the Sun?
 oth.blacksun.component.stellarDust.0=§r
 oth.blacksun.component.cluster.0=§r
-oth.blacksun.component.flora.0.0=§eWhich way does a sunflower face on the Sun?
-oth.blacksun.component.flora.1.0=§eThere's shade here?
-oth.blacksun.component.flora.2.0=§eHold on tight. The Sun is right below you
-oth.blacksun.component.flora.3.0=§eBranches follow the magnetic field lines
-oth.blacksun.component.flora.4.0=§eRooted in plasma, yet unstained
+oth.blacksun.component.flora.0.0=%4$sWhich way does a sunflower face on the Sun?
+oth.blacksun.component.flora.1.0=%4$sThere's shade here?
+oth.blacksun.component.flora.2.0=%4$sHold on tight. The Sun is right below you
+oth.blacksun.component.flora.3.0=%4$sBranches follow the magnetic field lines
+oth.blacksun.component.flora.4.0=%4$sRooted in plasma, yet unstained
 
 #BlackSun HUD
 oth.blacksun.hud.draw=Wireless draw
@@ -2505,37 +2708,37 @@ oth.blacksun.gui.state.demand=No order
 ote.tn.sdmsa=Stellar Deep Matter Siphon Array
 ote.tn.sdmsa.short=Stellar Siphon
 ote.tm.sdmsa.0=Stellar Matter Siphon, SDMSA
-ote.tm.sdmsa.1=§oThe Sun has five billion years left. We cannot wait that long.
+ote.tm.sdmsa.1=%9$sThe Sun has five billion years left. We cannot wait that long.
 ote.tm.sdmsa.2=---
-ote.tm.sdmsa.3=§7Extracts local §6underground fluids §7and §bplasmas
-ote.tm.sdmsa.4=§cOnly one may run per team per dimension!
-ote.tm.sdmsa.5=§7Each cycle lasts 1 s. Selected fluids share the parallels equally.
-ote.tm.sdmsa.6=§7In demand mode, requests scale down proportionally if output falls short.
+ote.tm.sdmsa.3=%1$sExtracts local %5$sunderground fluids %1$sand %2$splasmas
+ote.tm.sdmsa.4=%7$sOnly one may run per team per dimension!
+ote.tm.sdmsa.5=%1$sEach cycle lasts 1 s. Selected fluids share the parallels equally.
+ote.tm.sdmsa.6=%1$sIn demand mode, requests scale down proportionally if output falls short.
 ote.tm.sdmsa.7=---
-ote.tm.sdmsa.8=§7Single-fluid output per second = §abase rate §7× §bparallels
-ote.tm.sdmsa.9=§7Base rates per parallel (§eUMV §7/ §dUXV§7, L/s)
-ote.tm.sdmsa.10=§7Underground fluids §a8,000,000 §7/ §a32,000,000
-ote.tm.sdmsa.11=§7The following fluids are available only in the §6Solar Core§7:
-ote.tm.sdmsa.12=§eHe, N, H, O, Ar, Fe and Ni plasmas §a1,000,000 §7/ §a4,000,000
-ote.tm.sdmsa.13=§eCelestial Tungsten and Astral Titanium plasmas §a5,000 §7/ §a20,000
-ote.tm.sdmsa.14=§eProtomatter §a6,000 §7/ §a48,000
-ote.tm.sdmsa.15=§dUXV only: Runite and Advanced Nitinol plasmas §a20,000
-ote.tm.sdmsa.16=§dUXV only: Raw Star Matter §a1,000
+ote.tm.sdmsa.8=%1$sSingle-fluid output per second = %3$sbase rate %1$s× %2$sparallels
+ote.tm.sdmsa.9=%1$sBase rates per parallel (%4$sUMV %1$s/ %6$sUXV%1$s, L/s)
+ote.tm.sdmsa.10=%1$sUnderground fluids %3$s8,000,000 %1$s/ %3$s32,000,000
+ote.tm.sdmsa.11=%1$sThe following fluids are available only in the %5$sSolar Core%1$s:
+ote.tm.sdmsa.12=%4$sHe, N, H, O, Ar, Fe and Ni plasmas %3$s1,000,000 %1$s/ %3$s4,000,000
+ote.tm.sdmsa.13=%4$sCelestial Tungsten and Astral Titanium plasmas %3$s5,000 %1$s/ %3$s20,000
+ote.tm.sdmsa.14=%4$sProtomatter %3$s6,000 %1$s/ %3$s48,000
+ote.tm.sdmsa.15=%6$sUXV only: Runite and Advanced Nitinol plasmas %3$s20,000
+ote.tm.sdmsa.16=%6$sUXV only: Raw Star Matter %3$s1,000
 ote.tm.sdmsa.17=---
-ote.tm.sdmsa.18=§7Power draw = §a§l§nB§7 × §bparallels§7^2 EU/t
-ote.tm.sdmsa.19=§eUMV §7up to §b64 §7parallels, §aB §7≈ §a1.65e12 §7EU/t
-ote.tm.sdmsa.20=§dUXV §7up to §b1,024 §7parallels, §aB §7≈ §a2.64e13 §7EU/t
-ote.tm.sdmsa.21=§7Boost cost per parallel: §d10 / 40 L/s of Vacuum Polarization Fluid
-ote.tm.sdmsa.22=§7Boost increases output by §a20%§7 and lowers the power exponent to §a1.8§7. Falls back to power alone if fluid runs short.
-ote.tm.sdmsa.23=§dUXV §7at full load extracting Raw Star Matter
-ote.tm.sdmsa.24=§7Unboosted §a1,024,000 L/s §7at §e2.77e19 §7EU/t
-ote.tm.sdmsa.25=§7Boosted §a1,228,800 L/s §7at §e6.92e18 §7EU/t
-ote.cm.sdmsa.0=Top center of the main tower's front face, §e9 §7hatch positions
+ote.tm.sdmsa.18=%1$sPower draw = %3$s%10$s%11$sB%1$s × %2$sparallels%1$s^2 EU/t
+ote.tm.sdmsa.19=%4$sUMV %1$sup to %2$s64 %1$sparallels, %3$sB %1$s≈ %3$s1.65e12 %1$sEU/t
+ote.tm.sdmsa.20=%6$sUXV %1$sup to %2$s1,024 %1$sparallels, %3$sB %1$s≈ %3$s2.64e13 %1$sEU/t
+ote.tm.sdmsa.21=%1$sBoost cost per parallel: %6$s10 / 40 L/s of Vacuum Polarization Fluid
+ote.tm.sdmsa.22=%1$sBoost increases output by %3$s20%%%1$s and lowers the power exponent to %3$s1.8%1$s. Falls back to power alone if fluid runs short.
+ote.tm.sdmsa.23=%6$sUXV %1$sat full load extracting Raw Star Matter
+ote.tm.sdmsa.24=%1$sUnboosted %3$s1,024,000 L/s %1$sat %4$s2.77e19 %1$sEU/t
+ote.tm.sdmsa.25=%1$sBoosted %3$s1,228,800 L/s %1$sat %4$s6.92e18 %1$sEU/t
+ote.cm.sdmsa.0=Top center of the main tower's front face, %4$s9 %1$shatch positions
 ote.cm.sdmsa.1=Add a tower on each side of the main tower for UXV
-ote.cm.sdmsa.2=§7The expanded array must be exactly §d53 §7blocks wide
-ote.cm.sdmsa.3=§7An ME Output Hatch is recommended for multiple fluids
-ote.cm.sdmsa.4=§7Blueprint count: 1 for the UMV tower, 2 for all three UXV towers.
-ote.cm.sdmsa.build=§7Install a front fluid output. Boosting also requires a fluid input.
+ote.cm.sdmsa.2=%1$sThe expanded array must be exactly %6$s53 %1$sblocks wide
+ote.cm.sdmsa.3=%1$sAn ME Output Hatch is recommended for multiple fluids
+ote.cm.sdmsa.4=%1$sBlueprint count: 1 for the UMV tower, 2 for all three UXV towers.
+ote.cm.sdmsa.build=Install a front fluid output. Boosting also requires a fluid input.
 ote.cm.sdmsa.input=Only needed for Vacuum Polarization Fluid
 ote.tm.sdmsa.direct=Equal / single
 ote.tm.sdmsa.mode=Extraction
@@ -2555,45 +2758,45 @@ ote.tm.sdmsa.setting.5=Target L/s (0 off)
 ote.tn.saba=Superstable Antimatter Breeder Array
 ote.tn.saba.short=Antimatter Breeder
 ote.tm.saba.0=Antimatter Breeder, SABA
-ote.tm.saba.1=§oLaodeng, leave a liter for the next batch, would you?
+ote.tm.saba.1=%9$sLaodeng, leave a liter for the next batch, would you?
 ote.tm.saba.2=---
-ote.tm.saba.3=§e§lBreeds antimatter using solar energy
-ote.tm.saba.4=§7Converts §6Protomatter §7into §bantimatter§7.
-ote.tm.saba.5=§7Supply §bSemi-Stable Antimatter §7to seed the array
-ote.tm.saba.6=§7Each second, replenish the seed stock before exporting
-ote.tm.saba.7=§61 L Protomatter §7→ §b1 L Semi-Stable Antimatter
-ote.tm.saba.8=§dUXV §616 L Protomatter §7+ §61 L Primordial Matter §7→ §b1 L Superstable Antimatter
-ote.tm.saba.9=§cOnly runs in the Solar Core dimension!
+ote.tm.saba.3=%4$s%10$sBreeds antimatter using solar energy
+ote.tm.saba.4=%1$sConverts %5$sProtomatter %1$sinto %2$santimatter%1$s.
+ote.tm.saba.5=%1$sSupply %2$sSemi-Stable Antimatter %1$sto seed the array
+ote.tm.saba.6=%1$sEach second, replenish the seed stock before exporting
+ote.tm.saba.7=%5$s1 L Protomatter %1$s→ %2$s1 L Semi-Stable Antimatter
+ote.tm.saba.8=%6$sUXV %5$s16 L Protomatter %1$s+ %5$s1 L Primordial Matter %1$s→ %2$s1 L Superstable Antimatter
+ote.tm.saba.9=%7$sOnly runs in the Solar Core dimension!
 ote.tm.saba.10=---
-ote.tm.saba.11=§b§l§nS§7 is the active seed stock across all 16 chambers (L)
-ote.tm.saba.12=§eUMV §7holds §b1e10 L§7, §aQ §7= 0.25 × √§bS
-ote.tm.saba.13=§dUXV §7holds §b1e12 L§7, §aQ §7= √§bS
-ote.tm.saba.14=§7Containment draws 1e12 × (§bS§7 / 1e6)^0.25 EU/t
-ote.tm.saba.15=§7Excitation adds 1e10 × §aQ §7× §6N§7^1.5 EU/t
-ote.tm.saba.16=§6§l§nN§7 Excitation multiplier: 1 / 2 / 4 / 8 / 16 / 32 / 64. Default: §64×
-ote.tm.saba.17=§d§l§nR§7 Synchrony (%)  100 / 95 / 90 / 85 / 80 / 73 / 65
-ote.tm.saba.18=§7Use one optional fluid to raise synchrony up to §d100%
-ote.tm.saba.19=§7Spacetime §d+10%§7, Primordial Matter §d+20%§7, Polar fluid §d+35%
+ote.tm.saba.11=%2$s%10$s%11$sS%1$s is the active seed stock across all 16 chambers (L)
+ote.tm.saba.12=%4$sUMV %1$sholds %2$s1e10 L%1$s, %3$sQ %1$s= 0.25 × √%2$sS
+ote.tm.saba.13=%6$sUXV %1$sholds %2$s1e12 L%1$s, %3$sQ %1$s= √%2$sS
+ote.tm.saba.14=%1$sContainment draws 1e12 × (%2$sS%1$s / 1e6)^0.25 EU/t
+ote.tm.saba.15=%1$sExcitation adds 1e10 × %3$sQ %1$s× %5$sN%1$s^1.5 EU/t
+ote.tm.saba.16=%5$s%10$s%11$sN%1$s Excitation multiplier: 1 / 2 / 4 / 8 / 16 / 32 / 64. Default: %5$s4×
+ote.tm.saba.17=%6$s%10$s%11$sR%1$s Synchrony (%%)  100 / 95 / 90 / 85 / 80 / 73 / 65
+ote.tm.saba.18=%1$sUse one optional fluid to raise synchrony up to %6$s100%%
+ote.tm.saba.19=%1$sSpacetime %6$s+10%%%1$s, Primordial Matter %6$s+20%%%1$s, Polar fluid %6$s+35%%
 ote.tm.saba.20=---
-ote.tm.saba.21=§7Base output = §aQ §7× §6N §7× §dR§7^2 / 16 L/s
-ote.tm.saba.22=§7Amounts are in liters of §bSuperstable Antimatter§7. For the Semi-Stable equivalent, multiply by §b16
-ote.tm.saba.23=§7Above 1e3 / 1e4 / 1e5 / 1e6 L/s
-ote.tm.saba.24=§7each successive band yields §a50% / 20% / 5% / 1%
-ote.tm.saba.25=§cFatigue rises above 25,000 L/s and recovers below it
-ote.tm.saba.26=§7At maximum fatigue, output is capped at §c25,000 L/s
-ote.tm.saba.27=§7Full active stock, 64×, no fatigue, Polarization Fluid
-ote.tm.saba.28=§eUMV §7Semi-Stable §b376,000 L/s §7at §a1.28e17 §7EU/t
-ote.tm.saba.29=§dUXV §7Superstable §b98,500 L/s §7at §a5.12e18 §7EU/t
+ote.tm.saba.21=%1$sBase output = %3$sQ %1$s× %5$sN %1$s× %6$sR%1$s^2 / 16 L/s
+ote.tm.saba.22=%1$sAmounts are in liters of %2$sSuperstable Antimatter%1$s. For the Semi-Stable equivalent, multiply by %2$s16
+ote.tm.saba.23=%1$sAbove 1e3 / 1e4 / 1e5 / 1e6 L/s
+ote.tm.saba.24=%1$seach successive band yields %3$s50%% / 20%% / 5%% / 1%%
+ote.tm.saba.25=%7$sFatigue rises above 25,000 L/s and recovers below it
+ote.tm.saba.26=%1$sAt maximum fatigue, output is capped at %7$s25,000 L/s
+ote.tm.saba.27=%1$sFull active stock, 64×, no fatigue, Polarization Fluid
+ote.tm.saba.28=%4$sUMV %1$sSemi-Stable %2$s376,000 L/s %1$sat %3$s1.28e17 %1$sEU/t
+ote.tm.saba.29=%6$sUXV %1$sSuperstable %2$s98,500 L/s %1$sat %3$s5.12e18 %1$sEU/t
 ote.tm.saba.30=---
-ote.tm.saba.31=§7Shutdown, lost containment power or 60 s idle freezes seeds
-ote.tm.saba.32=§7Frozen seeds draw no power. Thawing prepays §e5 min §7of upkeep
-ote.tm.saba.33=§7Auto Balance picks the lowest setting up to N that maintains output.
-ote.cm.saba.0=Front center, §e8 §7hatch positions
-ote.cm.saba.1=For UXV, put §d1 §7Phase Conjugation Core in the lower right slot
-ote.cm.saba.2=§7Upgrading preserves the stock. §cLeave the core in its slot!
-ote.cm.saba.3=§7A Phase Conjugation Casing cannot replace the core
-ote.cm.saba.4=§7Leave output space for both grades when producing both
-ote.cm.saba.5=§7Both tiers use the same frame. Count 2 previews UXV but does not install the core.
+ote.tm.saba.31=%1$sShutdown, lost containment power or 60 s idle freezes seeds
+ote.tm.saba.32=%1$sFrozen seeds draw no power. Thawing prepays %4$s5 min %1$sof upkeep
+ote.tm.saba.33=%1$sAuto Balance picks the lowest setting up to N that maintains output.
+ote.cm.saba.0=Front center, %4$s8 %1$shatch positions
+ote.cm.saba.1=For UXV, put %6$s1 %1$sPhase Conjugation Core in the lower right slot
+ote.cm.saba.2=%1$sUpgrading preserves the stock. %7$sLeave the core in its slot!
+ote.cm.saba.3=%1$sA Phase Conjugation Casing cannot replace the core
+ote.cm.saba.4=%1$sLeave output space for both grades when producing both
+ote.cm.saba.5=%1$sBoth tiers use the same frame. Count 2 previews UXV but does not install the core.
 ote.cm.saba.missing_core=Missing Phase Conjugation Core
 ote.tm.saba.mode.0=Balance
 ote.tm.saba.mode.1=Maximum
@@ -2612,44 +2815,44 @@ ote.tm.saba.setting.8=Active chambers
 ote.tn.sclac=Singularity Confinement Lagrange Annihilation Core
 ote.tn.sclac.short=Annihilation Core
 ote.tm.sclac.0=Antimatter Generator, SCLAC
-ote.tm.sclac.1=§oThe switch is off. Who is going to tell the black hole?
+ote.tm.sclac.1=%9$sThe switch is off. Who is going to tell the black hole?
 ote.tm.sclac.2=---
-ote.tm.sclac.3=§7Generates power by reacting §6matter §7with §bSemi-Stable Antimatter§7.
-ote.tm.sclac.4=§7Consumes equal volumes of §6matter §7and §bantimatter
-ote.tm.sclac.5=§eThis time, there's no damn loop
-ote.tm.sclac.6=§7Ignition consumes one §6regular black hole seed
-ote.tm.sclac.7=§7Each 5-second cycle draws only the fluids it needs
-ote.tm.sclac.8=§dUXV §7and above accept §bSuperstable Antimatter §7at §61:1
-ote.tm.sclac.9=§cGeneration stops if Nullity cannot be vented!
+ote.tm.sclac.3=%1$sGenerates power by reacting %5$smatter %1$swith %2$sSemi-Stable Antimatter%1$s.
+ote.tm.sclac.4=%1$sConsumes equal volumes of %5$smatter %1$sand %2$santimatter
+ote.tm.sclac.5=%4$sThis time, there's no damn loop
+ote.tm.sclac.6=%1$sIgnition consumes one %5$sregular black hole seed
+ote.tm.sclac.7=%1$sEach 5-second cycle draws only the fluids it needs
+ote.tm.sclac.8=%6$sUXV %1$sand above accept %2$sSuperstable Antimatter %1$sat %5$s1:1
+ote.tm.sclac.9=%7$sGeneration stops if Nullity cannot be vented!
 ote.tm.sclac.10=---
-ote.tm.sclac.11=§7Power = §a§l§nA§7 × §bantimatter equivalent§7^§6§l§nE§7 EU/t
-ote.tm.sclac.12=§7Each liter of §bSemi-Stable Antimatter §7counts as §b1 §7unit, §aA §7= §a1e10
-ote.tm.sclac.13=§7Each liter of §bSuperstable Antimatter §7counts as §b16 §7units, §aA §7= §a4e10
-ote.tm.sclac.14=§6§l§nE§7 is the mean matter exponent weighted by volume consumed
-ote.tm.sclac.15=§7At black hole mass §dM §7≤ 512, each exponent is capped at §61.24
-ote.tm.sclac.16=§7The cap then rises linearly until mass reaches §d1,600§7, where the cap is §61.36
-ote.tm.sclac.17=§7At this mass, molten MHDCSM reaches §61.40
-ote.tm.sclac.18=§7Nullity = §bantimatter equivalent §7× weighted residue rate
+ote.tm.sclac.11=%1$sPower = %3$s%10$s%11$sA%1$s × %2$santimatter equivalent%1$s^%5$s%10$s%11$sE%1$s EU/t
+ote.tm.sclac.12=%1$sEach liter of %2$sSemi-Stable Antimatter %1$scounts as %2$s1 %1$sunit, %3$sA %1$s= %3$s1e10
+ote.tm.sclac.13=%1$sEach liter of %2$sSuperstable Antimatter %1$scounts as %2$s16 %1$sunits, %3$sA %1$s= %3$s4e10
+ote.tm.sclac.14=%5$s%10$s%11$sE%1$s is the mean matter exponent weighted by volume consumed
+ote.tm.sclac.15=%1$sAt black hole mass %6$sM %1$s≤ 512, each exponent is capped at %5$s1.24
+ote.tm.sclac.16=%1$sThe cap then rises linearly until mass reaches %6$s1,600%1$s, where the cap is %5$s1.36
+ote.tm.sclac.17=%1$sAt this mass, molten MHDCSM reaches %5$s1.40
+ote.tm.sclac.18=%1$sNullity = %2$santimatter equivalent %1$s× weighted residue rate
 ote.tm.sclac.19=---
-ote.tm.sclac.20=§7Load §dR §7= §bantimatter equivalent §7/ (1,250 × §dM§7)
-ote.tm.sclac.21=§7Tier limits and full output with no power diverted
-ote.tm.sclac.22=§eUMV §7mass §d64§7, 1 matter type, per cycle: §b80,000 L Semi-Stable
-ote.tm.sclac.23=§7With §6Excited Solaron §7≈ §a1.20e16 §7EU/t
-ote.tm.sclac.24=§dUXV §7mass §d512§7, up to 2 matter types, per cycle: §b40,000 L Superstable
-ote.tm.sclac.25=§7With §6Stellar Degenerate Matter §7≈ §a6.33e17 §7EU/t
-ote.tm.sclac.26=§cMAX §7mass §d1,600§7, up to 3 matter types, per cycle: §b125,000 L Superstable
-ote.tm.sclac.27=§7With §6molten MHDCSM §7≈ §a2.65e19 §7EU/t
+ote.tm.sclac.20=%1$sLoad %6$sR %1$s= %2$santimatter equivalent %1$s/ (1,250 × %6$sM%1$s)
+ote.tm.sclac.21=%1$sTier limits and full output with no power diverted
+ote.tm.sclac.22=%4$sUMV %1$smass %6$s64%1$s, 1 matter type, per cycle: %2$s80,000 L Semi-Stable
+ote.tm.sclac.23=%1$sWith %5$sExcited Solaron %1$s≈ %3$s1.20e16 %1$sEU/t
+ote.tm.sclac.24=%6$sUXV %1$smass %6$s512%1$s, up to 2 matter types, per cycle: %2$s40,000 L Superstable
+ote.tm.sclac.25=%1$sWith %5$sStellar Degenerate Matter %1$s≈ %3$s6.33e17 %1$sEU/t
+ote.tm.sclac.26=%7$sMAX %1$smass %6$s1,600%1$s, up to 3 matter types, per cycle: %2$s125,000 L Superstable
+ote.tm.sclac.27=%1$sWith %5$smolten MHDCSM %1$s≈ %3$s2.65e19 %1$sEU/t
 ote.tm.sclac.28=---
-ote.tm.sclac.29=§7Divert a fraction §aP§7. Grid output = power × (1 − §aP§7)
-ote.tm.sclac.30=§7Growth at full load = (1 + 7 × §aP§7) × §6weighted growth factor
-ote.tm.sclac.31=§6Solar Degenerate Condensate §7gives §a4× §7or §a32× §7at full diversion
-ote.tm.sclac.32=§7At 1× growth the three stages take §e24 / 48 / 96 §7hours
-ote.tm.sclac.33=§cBelow 10% load§7, use §610 × M × (1 − 10R) L/s Molten Spacetime
-ote.tm.sclac.34=§cUpkeep continues while idle! §7Without supplies, a full black hole evaporates in §e6 / 18 / 48 §7hours.
-ote.cm.sclac.0=Top front center, up to §e9 §7Solaron Flux Yokes
-ote.cm.sclac.1=§7Retain earlier stages. MAX totals §d9 §7lockers and §c3 §7valves
-ote.cm.sclac.2=§7Supply a new seed after complete evaporation
-ote.cm.sclac.3=§7Blueprint count: 1 for UMV, 2 for UXV, 3 for MAX. Build in order.
+ote.tm.sclac.29=%1$sDivert a fraction %3$sP%1$s. Grid output = power × (1 − %3$sP%1$s)
+ote.tm.sclac.30=%1$sGrowth at full load = (1 + 7 × %3$sP%1$s) × %5$sweighted growth factor
+ote.tm.sclac.31=%5$sSolar Degenerate Condensate %1$sgives %3$s4× %1$sor %3$s32× %1$sat full diversion
+ote.tm.sclac.32=%1$sAt 1× growth the three stages take %4$s24 / 48 / 96 %1$shours
+ote.tm.sclac.33=%7$sBelow 10%% load%1$s, use %5$s10 × M × (1 − 10R) L/s Molten Spacetime
+ote.tm.sclac.34=%7$sUpkeep continues while idle! %1$sWithout supplies, a full black hole evaporates in %4$s6 / 18 / 48 %1$shours.
+ote.cm.sclac.0=Top front center, up to %4$s9 %1$sSolaron Flux Yokes
+ote.cm.sclac.1=%1$sRetain earlier stages. MAX totals %6$s9 %1$slockers and %7$s3 %1$svalves
+ote.cm.sclac.2=%1$sSupply a new seed after complete evaporation
+ote.cm.sclac.3=%1$sBlueprint count: 1 for UMV, 2 for UXV, 3 for MAX. Build in order.
 ote.cm.sclac.seed_bus=Optional. Seeds also fit in the controller slot.
 ote.tm.sclac.setting.1=Antimatter
 ote.tm.sclac.setting.2=Matter I
@@ -2664,37 +2867,37 @@ ote.tm.sclac.setting.8=Reinvest
 ote.tn.vpr=Vacuum Polarization Regenerator
 ote.tn.vpr.short=Vacuum Regenerator
 ote.tm.vpr.0=Vacuum Polarization Regenerator, VPR
-ote.tm.vpr.1=§o“What's in that tank?” “Nothing.” “Then what did it produce...?”
+ote.tm.vpr.1=%9$s“What's in that tank?” “Nothing.” “Then what did it produce...?”
 ote.tm.vpr.2=---
-ote.tm.vpr.3=§7On §6Antimonia§7, absorb §bNullity §7before each 1 s conversion
-ote.tm.vpr.4=§7Each §b1 L of Nullity §7stores §a1 V §7of polarization energy
-ote.tm.vpr.5=§7Converting §a1 V §7costs §e2e13 §7EU
-ote.tm.vpr.6=§eUMV §7stores §a1e8 V §7and absorbs up to §b20,000 L/s
-ote.tm.vpr.7=§dUXV §7stores §a2e9 V §7and absorbs up to §b500,000 L/s
+ote.tm.vpr.3=%1$sOn %5$sAntimonia%1$s, absorb %2$sNullity %1$sbefore each 1 s conversion
+ote.tm.vpr.4=%1$sEach %2$s1 L of Nullity %1$sstores %3$s1 V %1$sof polarization energy
+ote.tm.vpr.5=%1$sConverting %3$s1 V %1$scosts %4$s2e13 %1$sEU
+ote.tm.vpr.6=%4$sUMV %1$sstores %3$s1e8 V %1$sand absorbs up to %2$s20,000 L/s
+ote.tm.vpr.7=%6$sUXV %1$sstores %3$s2e9 V %1$sand absorbs up to %2$s500,000 L/s
 ote.tm.vpr.8=---
-ote.tm.vpr.9=§7Depth §dD §7= log₂(1 + §astored V§7 / 1e6), rounded down
-ote.tm.vpr.10=§7Holding depth §dD §7reserves (2^§dD §7− 1) × 1e6 V
-ote.tm.vpr.11=§7Max parallels = 2^(§dD §7− 1). Each consumes up to §a1,024 V/s
-ote.tm.vpr.12=§eUMV §7max depth §d6§7, 32 parallels    §dUXV §7max depth §d10§7, 512 parallels
-ote.tm.vpr.13=§7Output per second = §aavailable V/s §7÷ cost per liter, rounded down
-ote.tm.vpr.14=§7Peak Polarization Fluid output while draining storage
-ote.tm.vpr.15=§eUMV §b65,536 L/s    §dUXV §b1,048,576 L/s §7at §e5.24e17 §7EU/t
+ote.tm.vpr.9=%1$sDepth %6$sD %1$s= log₂(1 + %3$sstored V%1$s / 1e6), rounded down
+ote.tm.vpr.10=%1$sHolding depth %6$sD %1$sreserves (2^%6$sD %1$s− 1) × 1e6 V
+ote.tm.vpr.11=%1$sMax parallels = 2^(%6$sD %1$s− 1). Each consumes up to %3$s1,024 V/s
+ote.tm.vpr.12=%4$sUMV %1$smax depth %6$s6%1$s, 32 parallels    %6$sUXV %1$smax depth %6$s10%1$s, 512 parallels
+ote.tm.vpr.13=%1$sOutput per second = %3$savailable V/s %1$s÷ cost per liter, rounded down
+ote.tm.vpr.14=%1$sPeak Polarization Fluid output while draining storage
+ote.tm.vpr.15=%4$sUMV %2$s65,536 L/s    %6$sUXV %2$s1,048,576 L/s %1$sat %4$s5.24e17 %1$sEU/t
 ote.tm.vpr.16=---
-ote.tm.vpr.17=§7Required polarization depth and energy cost per liter of output
-ote.tm.vpr.18=§d1. §7Vacuum Polarization Fluid §a0.5 V    §d2. §7Protomatter §a4 V
-ote.tm.vpr.19=§d3. §7Space or Time §a256 V    §d4. §7Spacetime §a512 V
-ote.tm.vpr.20=§d5. §7Cosmic Neutronium §a128 V    §d6. §7Neutronium §a256 V
-ote.tm.vpr.21=§d7. §7Quark-Gluon Plasma §a512 V    §d8. §7Primordial Matter §a1,024 V
-ote.tm.vpr.22=§d9. §7White Dwarf Matter §a2,048 V  §d10. §7Black Dwarf Matter §a4,096 V
-ote.tm.vpr.23=§cAll but Polarization Fluid require prior team production!
+ote.tm.vpr.17=%1$sRequired polarization depth and energy cost per liter of output
+ote.tm.vpr.18=%6$s1. %1$sVacuum Polarization Fluid %3$s0.5 V    %6$s2. %1$sProtomatter %3$s4 V
+ote.tm.vpr.19=%6$s3. %1$sSpace or Time %3$s256 V    %6$s4. %1$sSpacetime %3$s512 V
+ote.tm.vpr.20=%6$s5. %1$sCosmic Neutronium %3$s128 V    %6$s6. %1$sNeutronium %3$s256 V
+ote.tm.vpr.21=%6$s7. %1$sQuark-Gluon Plasma %3$s512 V    %6$s8. %1$sPrimordial Matter %3$s1,024 V
+ote.tm.vpr.22=%6$s9. %1$sWhite Dwarf Matter %3$s2,048 V  %6$s10. %1$sBlack Dwarf Matter %3$s4,096 V
+ote.tm.vpr.23=%7$sAll but Polarization Fluid require prior team production!
 ote.tm.vpr.24=---
-ote.tm.vpr.25=§dUXV §7can also downgrade antimatter at depth §d6 §7or higher
-ote.tm.vpr.26=§b1 L Superstable §7+ §a1 V §7= §b12 L Semi-Stable Antimatter
-ote.tm.vpr.27=§7No prior production required. Consumes up to §b1,024 L/s of Superstable Antimatter.
-ote.cm.vpr.0=Front center, up to §e8 §7Solaron Flux Yokes
-ote.cm.vpr.1=§7Feed Nullity. For downgrading, add Superstable Antimatter
-ote.cm.vpr.2=§7Blueprint count: 1 for UMV, 2 for UXV. Only the polarization core changes.
-ote.cm.vpr.3=§7Remove the UMV core before placing its UXV replacement. Builders never overwrite blocks.
+ote.tm.vpr.25=%6$sUXV %1$scan also downgrade antimatter at depth %6$s6 %1$sor higher
+ote.tm.vpr.26=%2$s1 L Superstable %1$s+ %3$s1 V %1$s= %2$s12 L Semi-Stable Antimatter
+ote.tm.vpr.27=%1$sNo prior production required. Consumes up to %2$s1,024 L/s of Superstable Antimatter.
+ote.cm.vpr.0=Front center, up to %4$s8 %1$sSolaron Flux Yokes
+ote.cm.vpr.1=%1$sFeed Nullity. For downgrading, add Superstable Antimatter
+ote.cm.vpr.2=%1$sBlueprint count: 1 for UMV, 2 for UXV. Only the polarization core changes.
+ote.cm.vpr.3=%1$sRemove the UMV core before placing its UXV replacement. Builders never overwrite blocks.
 ote.tm.vpr.setting.1=Product
 ote.tm.vpr.setting.2=Parallel limit
 ote.tm.vpr.setting.3=Reserve
@@ -2725,6 +2928,10 @@ Material.amorphousantimony=Amorphous Antimony
 Material.excitedantimony=Excited Antimony
 fluid.excitedantimony=Excited Antimony
 fluid.excitedantimony.name=Excited Antimony
+Material.crownantimony=Crown Antimony
+Material.electricgold=Electric Gold
+fluid.molten.electricgold=Molten Electric Gold
+fluid.molten.electricgold.name=Molten Electric Gold
 
 #Hyperology Casings
 tile.hyperologyCasings.0.name=Rodin Coil I
@@ -2737,15 +2944,19 @@ tile.hyperologyCasings.6.name=Industrial Field Concentrator
 tile.hyperologyCasings.7.name=Ultrahigh-Speed Electron Stream Generator
 tile.hyperologyCasings.8.name=Antimony Field Collimator
 tile.hyperologyCasings.9.name=Gadolinium-Beryllium Machine Casing
+tile.hyperologyCasings.10.name=Rodin Coil IV
+tile.hyperologyCasings.11.name=Rodin Coil V
+tile.hyperologyCasings.12.name=Rodin Coil VI
+tile.hyperologyCasings.13.name=Hyperology Particle Conduit
+tile.hyperologyCasings.14.name=Supercritical Containment Casing
+tile.hyperologyCasings.15.name=Observation Casing
+tile.divineAntimonyCrownCasing.name=Divine Antimony Crown Machine Casing
 
 #SmallHyperologyReactor
 ote.hyperology.name=Small Hyperology Reactor %s
 ote.hyperology.type=Miniature Hyperology Reactor
-ote.hyperology.principle=Sulfur, boron and high-speed electrons generate an antimony field.
-ote.hyperology.fuel=Each ignition uses up to %s of each dust.
-ote.hyperology.formula=Field duration (s) = level × sulfur × 0.8 × boron × 2
+ote.hyperology.formula=Field duration (s) = 1.6 × level × sulfur dust count × boron dust count
 ote.hyperology.max=Maximum field: %s Bs
-ote.hyperology.voltage=Max input: %,d EU/t (%s)
 ote.hyperology.joke.1=Can antimony really react with itself?
 ote.hyperology.joke.2=Magic bonds solve everything.
 ote.hyperology.joke.3=Perfectly sound under the principles of Hyperology.
@@ -2756,88 +2967,281 @@ ote.hyperology.minimum=Minimum: %s (%s)
 ote.hyperology.required=Required field: %s Bs
 ote.hyperology.power=Power: %,d EU/t
 ote.hyperology.duration=Duration: %s s
-ote.hyperology.ignition=Minimum fuel shown per ignition.
+ote.hyperology.ignition=Min. fuel: 1 Sulfur + 1 Boron
 ote.hyperology.field=Current field: %s Bs
 ote.hyperology.status.IDLE=Idle
 ote.hyperology.status.RUNNING=Channeling
-ote.hyperology.remaining=Field time left: %s s
+ote.hyperology.remaining=Field remaining: %s s
 ote.hyperology.external.on=S+B: On
 ote.hyperology.external.off=S+B: Off
 ote.hyperology.external.title=Automatic sulfur and boron input
-ote.hyperology.external.help=When off, add both dusts by hand. Other inputs are unaffected.
-ote.hyperology.slot.sulfur=Locked to Sulfur Dust
-ote.hyperology.slot.boron=Locked to Boron Dust
+ote.hyperology.slot.sulfur=Sulfur Dust only
+ote.hyperology.slot.boron=Boron Dust only
 otht.recipe.hyperology=Hyperology Reactions
 
 #LHR
 ote.tn.lhr=Large Hyperology Reactor
 ote.tm.lhr.0=A First Creation of the Great Antimony - Large Hyperology Reactor
 ote.tm.lhr.1=§o§zOne Thousand Bs! Antimony Field Rotation.
-ote.tm.lhr.2=Facing the controller, supply sulfur on the left and boron on the right. Both sides accept any Input Bus, including standard, ME and Debug buses. Ignition requires at least 2 dusts per side.
 ote.tm.lhr.3=§7An introductory §qHyperology§7 machine. Even a three-year-old on Antimonia (IQ around 180) could build this toy. Still a bit advanced for Earthlings.
-ote.tm.lhr.4=§7Runs more Hyperology reactions faster and more efficiently. Supports stronger antimony fields.
 ote.tm.lhr.5=§7Field duration in seconds = highest Energy Hatch tier × log10(sulfur)^1.1 × log10(boron)^1.5
-ote.tm.lhr.6=§7Click Sb to set 1-1000 Bs. Idle power is strength² EU/t. Recipes use perfect overclocks.
-ote.tm.lhr.7=§eA wireless antimony field replaces the local field, saving fuel and upkeep. Recipes still use power.
-ote.cm.lhr.0=Controller at bottom front center. Replace other Plutonium-Antimony Alloy Machine Casings with hatches and a separate ingredient bus.
-ote.cm.lhr.1=Any Input Bus immediately left of the controller. Only Sulfur Dust is consumed.
-ote.cm.lhr.2=Any Input Bus immediately right of the controller. Only Boron Dust is consumed.
-ote.cm.lhr.3=Optional. Replace a standard Plutonium-Antimony Alloy Machine Casing. Local ignition resumes if the wireless antimony field is lost.
+ote.cm.lhr.0=1 - Energy Hatches, Input/Output Buses and Hatches replace Plutonium-Antimony Alloy Machine Casings.
+ote.cm.lhr.1=Sulfur Dust only, immediately left of the controller
+ote.cm.lhr.2=Boron Dust only, immediately right of the controller
+ote.cm.lhr.3=Optional, manually replace a Plutonium-Antimony Alloy Machine Casing
+ote.cm.lhr.quip=Antimonian children under three must be accompanied by a parent during construction.
+ote.cm.lhr.power=Pu-Sb casings, at least one IV or higher. Multi-amp and laser accepted.
+ote.cm.lhr.feed=Recipe ingredients, in place of a Pu-Sb casing
 ote.gui.lhr.wireless=Wireless field: %s Bs
-ote.gui.lhr.standby=Local ignition and refueling paused
+ote.gui.lhr.standby=Local ignition paused
 ote.gui.lhr.title=Antimony Field
 ote.gui.lhr.strength=Strength (1-1000 Bs)
 ote.gui.lhr.sulfur=Sulfur per ignition
 ote.gui.lhr.boron=Boron per ignition
 ote.gui.lhr.power=Idle power: %s EU/t
-ote.gui.lhr.estimate=Full charge: %s s
+ote.gui.lhr.estimate=Max. burn time: %s s
 ote.gui.lhr.remaining=Field remaining: %s s
 otht.recipe.large_hyperology=Large Hyperology Reactor
-GT5U.gui.text.recipe_result.lhr_field=Antimony field too weak. Increase the strength at the active source.
+GT5U.gui.text.recipe_result.lhr_field=Insufficient antimony field strength
 
 #XLAFG
 ote.tn.xlafg=Extra Large Antimony Field Generator
-ote.tm.xlafg.0=§5§lAn Intermediate Creation of the Great Antimony - Extra Large Antimony Field Generator
-ote.tm.xlafg.1=§b§mWinner of Antimonia's highest honor, the "Swellfur Boride" (Sb) Prize.
-ote.tm.xlafg.2=§cYou've made it to advanced Hyperology. Your IQ must be 200+5i by now.
-ote.tm.xlafg.3=§cGenerates high-intensity antimony fields and niobium fields (also known as anti-antimony fields).
-ote.tm.xlafg.4=§cField strength ranges from -114514 to 114514 Bs. -1 Bs = 1 Bn, the unit of niobium field strength.
-ote.tm.xlafg.5=§cSpecial hatches transmit both fields wirelessly to other Hyperology machines.
-ote.tm.xlafg.6=§eClick the rainbow §qSb §ebutton to set field strength (Bs). Maintenance costs |strength|^1.2 * 51 + 51000 EU/t.
-ote.tm.xlafg.7=§eIgnition requires |strength| * 5.1 L of fluid, split between 95% Molten Boron and 5% Sulfur Plasma.
-ote.tm.xlafg.8=§eIgnition consumes boron and sulfur based on field strength and costs |strength| * 510000 EU up front.
-ote.tm.xlafg.9=§eIgnition also consumes |strength| * 0.051 L of Excited Antimony.
-ote.tm.xlafg.10=§eStores 64 billion EU for ignition. Once ignited, the field lasts indefinitely on electricity alone.
-ote.tm.xlafg.11=§cPower loss instantly collapses the field. You'll need to ignite it again.
-ote.tm.xlafg.12=§eSet to 0 to stop. Changing strength requires ignition again. Each fluid rounds up to whole litres.
+ote.tm.xlafg.0=An Intermediate Creation of the Great Antimony - Extra Large Antimony Field Generator
+ote.tm.xlafg.1=Winner of Antimonia's highest honor, the "Swellfur Boride" (Sb) Prize.
+ote.tm.xlafg.2=You've made it to advanced Hyperology. Your IQ must be 200+5i by now.
+ote.tm.xlafg.4=Field range -114514 to 114514 Bs, 1 Bn = -1 Bs
+ote.tm.xlafg.formula=Upkeep = ceil(51 × |field strength|^1.2 + 51000) EU/t
 ote.cm.xlafg.0=What the hell is going on? Can someone tell me plz.
-ote.cm.xlafg.1=Optional. Manually replace any Gadolinium-Beryllium Machine Casing.
-ote.cm.xlafg.2=Replace Gadolinium-Beryllium Machine Casings with at least one Energy Hatch and one Input Hatch. Multi-amp and laser power supported.
+ote.cm.xlafg.1=Optional, manually replace a Gadolinium-Beryllium Machine Casing
+ote.cm.xlafg.2=1 - Energy and Input Hatches replace Gd-Be casings. TecTech Energy Hatches supported.
+ote.cm.xlafg.quip=The remaining 5i of your IQ may now be put to good use.
+ote.cm.xlafg.power=Gd-Be casings. Multi-amp and laser accepted.
 ote.gui.xlafg.title=Antimony Field Generator
 ote.gui.xlafg.target=Target (Bs)
 ote.gui.xlafg.antimony=Antimony field: %s Bs
 ote.gui.xlafg.niobium=Niobium field: %s Bn
-ote.gui.xlafg.stored=Stored: %s EU
+ote.gui.xlafg.stored=Ignition buffer: %s EU
 ote.gui.xlafg.ignite=Ignition: %s EU
 ote.gui.xlafg.power=Upkeep: %s EU/t
 ote.gui.xlafg.boron=Molten Boron: %s L
 ote.gui.xlafg.sulfur=Sulfur Plasma: %s L
 ote.gui.xlafg.excited=Excited Antimony: %s L
-ote.gui.xlafg.warning=Changes require reignition. 0 stops.
+ote.gui.xlafg.warning=Strength changes require reignition. 0 = off
 ote.gui.xlafg.apply=Apply Strength
-GT5U.gui.text.recipe_result.xlafg_off=Click Sb to set a nonzero field strength.
-GT5U.gui.text.recipe_result.xlafg_charging=Charging for ignition. Click Sb for progress.
-GT5U.gui.text.recipe_result.xlafg_fuel=Missing ignition fluids. Click Sb for amounts.
+GT5U.gui.text.recipe_result.xlafg_off=No field strength set
+GT5U.gui.text.recipe_result.xlafg_charging=Buffering ignition energy
+GT5U.gui.text.recipe_result.xlafg_fuel=Insufficient ignition fluids
+
+#HGM
+ote.tn.hgm=Hyperology God Machine
+ote.tm.hgm.0=The Final Creation of the Great Antimony - Hyperology God Machine
+ote.tm.hgm.1=God took seven days to create the world. You just need enough EU.
+ote.tm.hgm.motto=Gott ist tot.
+ote.tm.hgm.intro.1=With an IQ of 200+5i and diligent study of Hyperology, you have at last glimpsed Antimonian industry.
+ote.tm.hgm.intro.2=Esteemed Earthlings, it is our privilege to present the crowning achievement of Hyperology.
+ote.tm.hgm.intro.3=The more observant Laodengs will have noticed that this, too, is a 9-in-1.
+ote.tm.hgm.intro.4=The controller count alone has increased by no fewer than eight.
+ote.tm.hgm.formula=Energy per batch (EU) = power per recipe (EU/t) × base duration (ticks) × parallels
+ote.tm.hgm.parallel=Parallel limit: %1$s, ×4 per recipe tier, up to %2$s
+ote.cm.hgm.0=1 - Energy Hatches and Wireless Antimony Field Wok Receivers replace the four Gd-Be rows above the controller.
+ote.cm.hgm.1=Replace the raised Neutronium Stabilization Casing in any gold frame. Face the module outwards.
+ote.cm.hgm.quip=Lighting the God Machine itself, however, still calls for 374 blocks of Glowstone.
+ote.cm.hgm.temple=Inverted Temple and Eight Floating Islands
+ote.cm.hgm.center=Front center of the lower temple, 19 blocks below and 100 above
+ote.cm.hgm.power=Four Gd-Be rows above the controller. Multi-amp and laser accepted.
+ote.cm.hgm.manual=Optional, fit manually in the four front Gd-Be rows
+ote.cm.hgm.towers=Hyperology Modules
+ote.cm.hgm.limit=All 8 islands required. One module per island and per type. Keep unused stabilizer casings.
+ote.cm.hgm.dock=Raised socket in any island's gold frame, facing outwards
+ote.cm.hgm.rows=Four front rows of Gd-Be casings
+ote.cm.hgm.mixed=1-68 total in the four front Gd-Be rows, any mix
+ote.cm.hgm.hint=1 - %1$s: fit in the four front Gd-Be rows.
+ote.gui.hgm.ignition.on=Sb ignition: §aOn
+ote.gui.hgm.ignition.off=Sb ignition: §cOff
+ote.gui.hgm.ignition.core=External fields: core Sb only. Internal fields: both Sb switches.
+ote.gui.hgm.ignition.emitter=Internal fields also require the core Sb switch.
+ote.gui.hgm.ignition.restart=Either switch turns off both internal fields.
+ote.gui.hgm.effects.on=Temple effects: §aOn
+ote.gui.hgm.effects.off=Temple effects: §cOff
+ote.gui.hgm.linked=Linked
+ote.gui.hgm.idle=Offline
+ote.gui.hgm.absent=Empty
+ote.gui.hgm.short.hgm=Core
+ote.gui.hgm.short.hasp=Splitter
+ote.gui.hgm.short.haco=Constructor
+ote.gui.hgm.short.hfhr=Reactor
+ote.gui.hgm.short.hscf=Emitter
+ote.gui.hgm.short.hpol=Polymerizer
+ote.gui.hgm.short.hlog=Observer
+ote.gui.hgm.short.hbbm=Backflow
+ote.gui.hgm.short.hpcm=Collider
+ote.gui.hgm.side.0=Front
+ote.gui.hgm.side.1=Right
+ote.gui.hgm.side.2=Back
+ote.gui.hgm.side.3=Left
+ote.gui.hgm.charge=Energy buffer
+ote.gui.hgm.set=Set
+ote.gui.hgm.fuels=B %s L / S plasma %s L / Sb* %s L
+ote.gui.hgm.offline=Core offline
+ote.gui.hgm.online=Linked to core
+ote.gui.hgm.paid=Energy buffer: %s / %s EU
+ote.gui.hgm.run=Parallels: %s   Progress: %s / %s ticks
+ote.gui.hgm.cycle=Left: next, right: previous
+ote.gui.hgm.parallel=Parallel limit
+ote.gui.hgm.buffer=log0 buffer: %s / %s L
+ote.gui.hgm.mode.0=Polymerization - Output Hatch
+ote.gui.hgm.mode.1=Observation - Input Hatch
+ote.gui.hgm.mode.2=Auto - Core buffer
+ote.gui.hgm.cancel=Release buffered EU
+otht.nei.hgm.field=Minimum field %s Bs / %s Bn
+otht.nei.hgm.bs=Required Sb field: %s Bs
+otht.nei.hgm.bn=Required Nb field: %s Bn
+otht.nei.hgm.rp=RP cost: %s
+
+#HASP
+ote.tn.hasp=Atomic Disassembly Module
+ote.tm.hasp.0=The Great Antimony's Ultimate Macerator - Atomic Disassembly Module
+ote.tm.hasp.intro.1=For generations, even the finest Industrial Macerators have stood helpless before a pile of dust.
+ote.tm.hasp.intro.2=Today we report a solution to a problem that has vexed countless Earthlings.
+ote.tm.hasp.formula=Yield per unit (protons, neutrons, electrons) = (Z, A - Z, Z) × 10^6
+ote.cm.hasp.0=Input Bus or Input Hatch
+ote.cm.hasp.quip=This machine accepts no responsibility for restoring pulverized articles to their original condition.
+ote.cm.hasp.error=Input Bus or Input Hatch required
+otht.recipe.hasp=Atomic Disassembly Module
+
+#HACO
+ote.tn.haco=Atomic Construction Module
+ote.tm.haco.0=The Great Antimony's Molecular Transformer - Atomic Construction Module
+ote.tm.haco.intro.1=This great invention fulfils the ancient dream of turning stone into gold.
+ote.tm.haco.intro.2=On Antimonia, of course, turning tin into antimony is of considerably greater practical importance.
+ote.cm.haco.0=Output Bus or Output Hatch
+ote.cm.haco.quip=This machine assumes all responsibility disclaimed by its predecessor.
+ote.cm.haco.error=Output Bus or Output Hatch required
+otht.recipe.haco=Atomic Construction Module
+
+#HFHR
+ote.tn.hfhr=Final Hyperology Reaction Module
+ote.tm.hfhr.0=The Pinnacle of Hyperology - Final Hyperology Reaction Module
+ote.tm.hfhr.intro.1=Hyperology now yields Infinity, Hypogen, every superconducting base and even Space-Time itself.
+ote.tm.hfhr.intro.2=Of particular merit is the preservation of the time-honoured tradition of producing eggs.
+ote.cm.hfhr.0=Input and Output Buses, Input and Output Hatches
+ote.cm.hfhr.quip=In the production of eggs alone, the hen retains a considerable cost advantage.
+otht.recipe.hfhr=Final Hyperology Reaction Module
+
+#HSCF
+ote.tn.hscf=Supercritical Antimony Field Emitter
+ote.tm.hscf.0=Another Triumph of the Great Antimony - Supercritical Antimony Field Emitter
+ote.tm.hscf.motto=Fifty-One Million Bs! Antimony Field Rotation.
+ote.tm.hscf.intro.1=Having won the "Swellfur Boride" Prize, Antimonia's scholars declined to rest on their laurels.
+ote.tm.hscf.intro.2=We can now channel in both directions at once. A red-letter day in the annals of Hyperology.
+ote.tm.hscf.formula=Upkeep per pole = ceil(5.1 × field strength^1.2 + 51000) EU/t
+ote.cm.hscf.0=Input Hatches and optional Wireless Antimony Field Transmitters
+ote.cm.hscf.quip=Electricity consumed in reverse operation shall likewise be paid for in the forward direction.
+
+#HPOL
+ote.tn.hpol=log0 Polymerization Module
+item.logPrecursor.name=log0 Polymerization Precursor
+ote.tm.hpol.0=The Laodengs' Final Fantasy - log0 Polymerization Module
+ote.tm.hpol.intro.1=A most intricate series of Hyperological reactions has brought log0 into mass production.
+ote.tm.hpol.intro.2=Regrettably, no one has yet laid eyes on a single specimen.
+ote.cm.hpol.0=Input Bus, Input and Output Hatches
+ote.cm.hpol.quip=This year's log0 output will be published upon observation.
+otht.recipe.hpol=log0 Polymerization Module
+
+#HLOG
+ote.tn.hlog=Forced log0 Observation Module
+ote.tm.hlog.0=Yet Another Creation of the Laodengs - Forced log0 Observation Module
+ote.tm.hlog.motto=Esse est percipi.
+ote.tm.hlog.intro.1=The Laodengs spared no expense to give the fruits of the preceding operation their due recognition.
+ote.tm.hlog.intro.2=At long last, we may behold log0 in all its glory.
+ote.tm.hlog.rp=Cost per batch: %s RP
+ote.cm.hlog.0=Input and Output Hatches
+ote.cm.hlog.quip=Inspection confirms the existence of log0.
+ote.gui.hlog.rp=Team RP: %s   Cost per batch: %s
+otht.recipe.hlog=Forced log0 Observation Module
+
+#HBBM
+ote.tn.hbbm=Hyperological Beamline Backflow Module
+ote.tm.hbbm.0=A By-product of Hyperology - Hyperological Beamline Backflow Module
+ote.tm.hbbm.intro.1=Atomic disassembly has made protons, neutrons and electrons remarkably cheap by-products.
+ote.tm.hbbm.intro.2=The profitable employment of these surplus particles thus became a matter worthy of study.
+ote.cm.hbbm.0=Regular Beam Output Hatches (1-8)
+ote.cm.hbbm.quip=The matter of surplus particles has been referred to the downstream department.
+ote.cm.hbbm.output=Regular Beam Output Hatch
+ote.cm.hbbm.order=1-8 in the four front Gd-Be rows. Fit manually, numbered top to bottom.
+ote.cm.hbbm.error=Requires 1-8 regular Beam Output Hatches
+ote.gui.hbbm.rate=Rate/s
+ote.gui.hbbm.focus=Focus
+ote.gui.hbbm.reserve=Reserve (billions of particles)
+ote.gui.hbbm.state.0=Core offline
+ote.gui.hbbm.state.1=No output hatch
+ote.gui.hbbm.state.2=Disabled
+ote.gui.hbbm.state.3=Particle limits exceeded
+ote.gui.hbbm.state.4=Insufficient antimony field
+ote.gui.hbbm.state.5=Output hatch busy
+ote.gui.hbbm.state.6=Insufficient unreserved particles
+ote.gui.hbbm.state.7=Buffering energy
+ote.gui.hbbm.state.8=Emitting
+
+#HPCM
+ote.tn.hpcm=Hyperological Particle Collider Module
+ote.tm.hpcm.0=The Great Antimony's High-Energy Physics Lab - Hyperological Particle Collider Module
+ote.tm.hpcm.intro.1=In ages past, Earthlings built a colossal particle collider at great expense in pursuit of the God particle.
+ote.tm.hpcm.intro.2=Today, that same technology has rendered invaluable service to the log0 industry.
+ote.cm.hpcm.0=Regular beam inputs ×2 plus a fluid output or 1-2 regular beam outputs
+ote.cm.hpcm.quip=Institute of High Energy Physics, Antimonian Ministry of Forestry.
+ote.cm.hpcm.input=Regular Beam Input Hatch
+ote.cm.hpcm.pair=Exactly 2, fit manually in the four front Gd-Be rows
+ote.cm.hpcm.output=0-2, fit manually in the four front Gd-Be rows
+ote.cm.hpcm.products=At least one fluid or beam output. Dual beams require two beam outputs.
+ote.cm.hpcm.error=Requires 2 regular beam inputs and a fluid output or 1-2 regular beam outputs.
+ote.gui.hpcm.input=Per beam: ≥ %s GeV, ≥ %s p+, focus 100
+ote.gui.hpcm.plasma=Quark-gluon plasma
+ote.gui.hpcm.experiment=Randomness Experiment (%s) +%s RP
+ote.gui.hpcm.auto=log0 cycle (%s/%s)
+ote.gui.hpcm.next=Current: %s
+ote.gui.hpcm.state.0=Idle
+ote.gui.hpcm.state.1=Insufficient field
+ote.gui.hpcm.state.2=Invalid or full output hatch
+ote.gui.hpcm.state.3=Buffering energy
+ote.gui.hpcm.state.4=Waiting for two proton beams
+ote.gui.hpcm.state.5=Colliding
+ote.gui.hpcm.state.6=No GT team for collider owner
+otht.recipe.hpcm=Randomness Experiment
+otht.nei.hpcm.fields=Both fields: %s
+otht.nei.hpcm.trials=Focus 100, %s trials
 
 #WirelessAntimonyField
 ote.tn.waft=Wireless Antimony Field Transmitter
-ote.tm.waft.0=§eOutput hatch for the Extra Large Antimony Field Generator. Positive for antimony, negative for niobium.
+ote.tm.waft.0=Sends antimony or niobium fields across dimensions. Same team and colour.
+ote.tm.waft.positive=Antimony output (Bs)
+ote.tm.waft.negative=Niobium output (Bn)
 ote.tn.wafr=Wireless Antimony Field Wok Receiver
-ote.tm.wafr.0=§eInput hatch for Hyperology machines. Wok-Fi is ready. Waiting for a signal.
-ote.tm.waf.1=Match GT team and hatch paint to link across dimensions. Unpainted hatches share the default channel.
-ote.tm.waf.2=Only the strongest field of each type on the channel is received. Fields do not stack.
-ote.tm.waf.3=Right-click with an empty hand to check field strengths.
+ote.tm.wafr.0=Receives the strongest field of each type for your team and colour.
 ote.tm.waf.reading=Antimony field: %s Bs, niobium field: %s Bn.
+
+#RPH
+ote.tn.rph=Probability Interference Hatch
+ote.tm.rph.0=An industrial application of the law of conservation of probability.
+ote.tm.rph.1=God does play dice. He never specified the material.
+ote.tm.rph.formula=|ΔRP| = 51250 × |ΔP| × Parallels × N
+ote.tm.rph.weight=Purification N = 1, 2, 4, 8, 16. QFT N = 1. Eye of Harmony N = 128.
+ote.cm.rph.0=One per Eye of Harmony, Quantum Force Transformer or Grade 1, 2, 3, 5 or 6 Purification Unit.
+ote.cm.rph.1=Optional: 1 Probability Interference Hatch in a general hatch position
+ote.cm.rph.qft=Optional bottom hatch: 1 Probability Interference Hatch for the circuit-selected output
+ote.gui.rph.mode.0=Off
+ote.gui.rph.mode.1=Bank RP
+ote.gui.rph.mode.2=Spend RP
+ote.gui.rph.target=Target
+ote.gui.rph.balance=Current RP: %s (%s RP)
+ote.gui.rph.chance=Last roll: %s → %s
+ote.gui.rph.parallel=Actual parallels: %s
+ote.gui.rph.team=Only this hatch's GT team can change settings.
+ote.waila.rph.chance=Current recipe chance: %s
+ote.waila.rph.estimate=Current recipe chance (estimated): %s
+ote.command.rph.usage=/rpgive <amount> [online player]
+ote.command.rph.amount=Enter a positive multiple of %s RP, up to %s RP per grant.
+ote.command.rph.given=Granted %s's team %s RP. Current balance: %s RP.
 
 ### Quest Lines ###
 # BetterQuesting: betterquesting.quest.<base64url-uuid>.name|desc  (%% = %, %n = newline)

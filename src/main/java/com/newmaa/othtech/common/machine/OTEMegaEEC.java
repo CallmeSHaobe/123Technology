@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Textures.BlockIcons.OVERLAY_DTPF_OFF;
@@ -26,7 +27,6 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.nbt.NBTTagList;
 import net.minecraft.nbt.NBTTagString;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.EnumDifficulty;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldProviderHell;
@@ -502,8 +502,7 @@ public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.eec.0") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.eec.0") };
     }
 
     @Override
@@ -565,14 +564,14 @@ public class OTEMegaEEC extends OTHMultiMachineBase<OTEMegaEEC> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.eec.0"))
-            .addInfo(OTHLocalization.text("ote.tm.eec.1"))
-            .addInfo(OTHLocalization.text("ote.tm.eec.2"))
-            .addInfo(OTHLocalization.text("ote.tm.eec.3"))
+        tt.addMachineType(YELLOW + BOLD + OTHLocalization.text("ote.tm.eec.0"))
+            .addInfo(BOLD + DARK_RED + OTHLocalization.text("ote.tm.eec.1"))
+            .addInfo(BOLD + DARK_RED + OTHLocalization.text("ote.tm.eec.2"))
+            .addInfo(UNDERLINE + AQUA + OTHLocalization.text("ote.tm.eec.3"))
             .addInfo(OTHLocalization.text("ote.tm.eec.4"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - §4EEC")
+            .addInfo(GREEN + "123Technology - " + DARK_RED + "EEC")
             .addController(OTHLocalization.text("ote.tn.eec"))
             .beginStructureBlock(50, 143, 56, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

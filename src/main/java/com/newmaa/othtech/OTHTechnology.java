@@ -20,12 +20,14 @@ import com.newmaa.othtech.common.OreDictionaryLoader;
 import com.newmaa.othtech.common.beeyonds.OTHBeeyonds;
 import com.newmaa.othtech.common.blocks.BlockEva00EntryPlug;
 import com.newmaa.othtech.common.blocks.BlockWireChamberTest;
+import com.newmaa.othtech.common.blocks.LegacyMetaBlocks;
 import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.fluids.AntimoniaFluids;
 import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
 import com.newmaa.othtech.common.blocks.fluids.RossFluids;
 import com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings;
+import com.newmaa.othtech.common.blocks.misc.BlockMiscCasings;
 import com.newmaa.othtech.common.blocks.nailong.NailongCasings;
 import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
 import com.newmaa.othtech.common.blocks.te.OTEEva00EntryPlug;
@@ -72,7 +74,6 @@ import cpw.mods.fml.common.registry.GameRegistry;
 import cpw.mods.fml.common.registry.GameRegistry.Type;
 import gregtech.api.GregTechAPI;
 import gregtech.api.enums.OrePrefixes;
-import gregtech.api.util.GTModHandler;
 import gregtech.api.util.GTOreDictUnificator;
 import gtnhintergalactic.recipe.SpacePumpingRecipes;
 
@@ -106,7 +107,7 @@ public class OTHTechnology {
 
     public static final String modName = Tags.MODNAME;
 
-    public static final String VERSION = "2.3.0";
+    public static final String VERSION = "3.0.0";
 
     public static final String Arthur = "Laodengs";
 
@@ -165,8 +166,15 @@ public class OTHTechnology {
         RossFluids.initialize();
         DeepSeikoBlocks.initialize();
         HyperologyCasings.initialize();
+        BlockMiscCasings.initialize();
         NailongCasings.initialize();
         SolarMachineBlockLoader.initialize();
+        // Preserve the old numeric ID even for chunks and inventories first read after a later restart.
+        LegacyMetaBlocks.register(
+            "microcosmControl",
+            BlockMiscCasings.INSTANCE,
+            BlockMiscCasings.MICROCOSM_CONTROL,
+            "microcosm/control/0");
         com.newmaa.othtech.common.item.itemMisc.ItemBlackSunComponent.init();
         BlackSunFluids.initialize();
         com.newmaa.othtech.common.dimensions.solar.SolarCoreLoader.preInit(event);
@@ -195,24 +203,20 @@ public class OTHTechnology {
         API.hideItem(new ItemStack(RossFluids.BlockLCL));
         API.hideItem(new ItemStack(RossFluids.BlockRawLCL));
         API.hideItem(new ItemStack(RocketRenderBlock));
-        API.hideItem(
-            new ItemStack(
-                GTModHandler.getModItem(MODID, "antimoniaGrassBlock")
-                    .getItem()));
-        API.hideItem(
-            new ItemStack(
-                GTModHandler.getModItem(MODID, "antimoniaSandBlock")
-                    .getItem()));
-        API.hideItem(
-            new ItemStack(
-                GTModHandler.getModItem(MODID, "antimoniaDirtBlock")
-                    .getItem()));
+        LegacyMetaBlocks.hideItems();
     }
 
     @Mod.EventHandler
     public void remapLegacyRegistrations(FMLMissingMappingsEvent event) {
         String legacyPrefix = LEGACY_MODID + ":";
         for (FMLMissingMappingsEvent.MissingMapping mapping : event.getAll()) {
+            // The crown and its ItemBlock keep damage 0. LegacyMetaBlocks handles the control block at damage 1.
+            if ((MODID + ":divineAntimonyCrownCasing").equals(mapping.name)
+                || (LEGACY_MODID + ":divineAntimonyCrownCasing").equals(mapping.name)) {
+                if (mapping.type == Type.BLOCK) mapping.remap(BlockMiscCasings.INSTANCE);
+                else if (mapping.type == Type.ITEM) mapping.remap(Item.getItemFromBlock(BlockMiscCasings.INSTANCE));
+                continue;
+            }
             if ((MODID + ":antimoniaStoneBlock").equals(mapping.name)
                 || (LEGACY_MODID + ":antimoniaStoneBlock").equals(mapping.name)) {
                 if (mapping.type == Type.BLOCK) {

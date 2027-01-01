@@ -47,6 +47,12 @@ public class LateMixins implements ILateMixinLoader {
         mixins.add("SolarCoverStorageMixin");
         mixins.add("SolarGeneratorMixin");
         mixins.add("BlackSunEyeMixin");
+        mixins.add("RPStructureMixin");
+        mixins.add("RPEyeMixin");
+        mixins.add("RPQFTMixin");
+        mixins.add("RPQFTLogicMixin");
+        mixins.add("RPWaterMixin");
+        mixins.add("RPWaterFailureMixin");
         mixins.add("SolarEyeStorageMixin");
         mixins.add("SolarVoidMinerMixin");
         mixins.add("SolarFermiumMixin");
@@ -74,6 +80,10 @@ public class LateMixins implements ILateMixinLoader {
             mixins.add("EtFuturumUndergroundMixin");
             if (FMLCommonHandler.instance()
                 .getSide() == Side.CLIENT) mixins.add("PoweredElytraTextureMixin");
+        }
+        if (loadedMods.contains("nutrition") && loadedMods.contains("Baubles|Expanded")
+            && loadedMods.contains("AppleCore")) {
+            mixins.add("HealingAmuletNutritionMixin");
         }
         if (loadedMods.contains(CROPSNH_MODID)) mixins.add(CROP_LOADER_MIXIN);
         if (loadedMods.contains("IC2") && FMLCommonHandler.instance()

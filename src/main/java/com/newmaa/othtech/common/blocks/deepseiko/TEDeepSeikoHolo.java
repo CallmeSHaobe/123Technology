@@ -28,8 +28,12 @@ public class TEDeepSeikoHolo extends TileEntity {
         markDirty();
     }
 
-    private boolean hasOwner() {
+    public boolean hasOwner() {
         return ownerY != OWNER_NONE;
+    }
+
+    public boolean isOwnedBy(IGregTechTileEntity base) {
+        return ownerX == base.getXCoord() && ownerY == base.getYCoord() && ownerZ == base.getZCoord();
     }
 
     // region 宿主自检
@@ -52,7 +56,9 @@ public class TEDeepSeikoHolo extends TileEntity {
         TileEntity tile = worldObj.getTileEntity(ownerX, ownerY, ownerZ);
         if (!(tile instanceof IGregTechTileEntity gregTile)) return false;
         IMetaTileEntity metaTile = gregTile.getMetaTileEntity();
-        if (!(metaTile instanceof OTEDeepSeiko seiko) || !seiko.isStructureFormed()) return false;
+        if (!(metaTile instanceof OTEDeepSeiko seiko) || !seiko.isStructureFormed() || !seiko.isRiceHoloEnabled()) {
+            return false;
+        }
         // 位置自检：投影必须正好在控制器正面 HOLO_FRONT_DISTANCE 格处（常量与机器侧共用，避免改一处漏一处）。
         // 改过距离/朝向以后，老位置留下来的影块会在下一次自检时被清掉（否则会出现"两个碗"）。
         net.minecraftforge.common.util.ForgeDirection front = gregTile.getFrontFacing();

@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Mods.IndustrialCraft2;
@@ -264,7 +265,7 @@ public class OTEFoodGenerator extends OTHTTMultiMachineBaseEM implements IConstr
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":",
             OTHLocalization.text("ote.cm.food.0") + ":", OTHLocalization.text("ote.cm.food.1") };
     }
 
@@ -338,12 +339,12 @@ public class OTEFoodGenerator extends OTHTTMultiMachineBaseEM implements IConstr
             .addInfo(OTHLocalization.text("ote.tm.food.1"))
             .addInfo(OTHLocalization.text("ote.tm.food.2"))
             .addInfo(OTHLocalization.text("ote.tm.food.3"))
-            .addInfo(OTHLocalization.text("ote.tm.food.4"))
+            .addInfo(RED + BOLD + OTHLocalization.text("ote.tm.food.4"))
             .addInfo(OTHLocalization.text("ote.tm.food.5"))
             .addPollutionAmount(100000)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - FoodGenerator")
+            .addInfo(GREEN + "123Technology - FoodGenerator")
             .addController(OTHLocalization.text("ote.tn.food"))
             .beginStructureBlock(15, 15, 20, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

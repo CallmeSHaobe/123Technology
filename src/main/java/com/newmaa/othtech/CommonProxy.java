@@ -14,6 +14,8 @@ import com.newmaa.othtech.common.entity.EntityLoader;
 import com.newmaa.othtech.common.entity.ayanamiclass.AyanamiHostileTargeting;
 import com.newmaa.othtech.common.entity.droneclass.DroneChunkLoader;
 import com.newmaa.othtech.common.item.ItemLoader;
+import com.newmaa.othtech.common.machine.machineclass.hyperology.RPGiveCommand;
+import com.newmaa.othtech.common.machine.machineclass.microcosm.MicrocosmReviewCommand;
 import com.newmaa.othtech.common.machine.single.WarpTaintSavedData;
 import com.newmaa.othtech.event.EventEvaPlugCrash;
 
@@ -61,6 +63,8 @@ public class CommonProxy {
 
     public void serverStarting(FMLServerStartingEvent event) {
         event.registerServerCommand(new EventEvaPlugCrash.Command());
+        event.registerServerCommand(new MicrocosmReviewCommand());
+        event.registerServerCommand(new RPGiveCommand());
     }
 
     public Object createAyanamiHandGui(EntityPlayer player, EntityAyanami npc) {

@@ -2,6 +2,7 @@ package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.onElementPass;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.enums.HatchElement.Dynamo;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -10,7 +11,6 @@ import java.util.List;
 
 import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import org.jetbrains.annotations.NotNull;
@@ -155,8 +155,10 @@ public class OTEMiniActiveTransformer extends OTHTTMultiMachineBaseEM
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.mat.0"), // 1 - Energy IO
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.mat.0"), // 1
+                                                                                                                   // -
+                                                                                                                   // Energy
+                                                                                                                   // IO
         };
     }
 
@@ -175,10 +177,10 @@ public class OTEMiniActiveTransformer extends OTHTTMultiMachineBaseEM
             .addInfo(OTHLocalization.text("ote.tm.mat.2"))
             .addInfo(OTHLocalization.text("ote.tm.mat.3"))
             .addInfo(OTHLocalization.text("ote.tm.mat.4"))
-            .addInfo(OTHLocalization.text("ote.tm.mat.5"))
+            .addInfo(RED + BOLD + OTHLocalization.text("ote.tm.mat.5"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - MINI NUKE")
+            .addInfo(GREEN + "123Technology - MINI NUKE")
             // .addInfo(translateToLocal("爆炸威力等于安培数"))
             .beginStructureBlock(1, 3, 1, false)
             .addController(OTHLocalization.text("ote.tm.mat.6"))

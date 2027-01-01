@@ -2,6 +2,7 @@ package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.sBlockCasings2;
 import static gregtech.api.GregTechAPI.sBlockCasings3;
 import static gregtech.api.GregTechAPI.sBlockCasings4;
@@ -222,7 +223,7 @@ public class OTESINOPEC extends OTHMultiMachineBase<OTESINOPEC> {
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":",
             OTHLocalization.text("ote.cm.sinopec.0") + ":", OTHLocalization.text("ote.cm.sinopec.1") };
     }
 
@@ -280,15 +281,15 @@ public class OTESINOPEC extends OTHMultiMachineBase<OTESINOPEC> {
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.sinopec.0"))
-            .addInfo(OTHLocalization.text("ote.tm.sinopec.1"))
-            .addInfo(OTHLocalization.text("ote.tm.sinopec.2"))
+        tt.addMachineType(RAINBOW + BOLD + OTHLocalization.text("ote.tm.sinopec.0"))
+            .addInfo(BOLD + GREEN + OTHLocalization.text("ote.tm.sinopec.1"))
+            .addInfo(BOLD + OTHLocalization.text("ote.tm.sinopec.2"))
             .addInfo(OTHLocalization.text("ote.tm.sinopec.3"))
             .addInfo(OTHLocalization.text("ote.tm.sinopec.4"))
             .addPollutionAmount(6400)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - Heavy industry - SINOPEC")
+            .addInfo(GREEN + "123Technology - Heavy industry - SINOPEC")
             .addController(OTHLocalization.text("ote.tn.sinopec"))
             .beginStructureBlock(48, 49, 33, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

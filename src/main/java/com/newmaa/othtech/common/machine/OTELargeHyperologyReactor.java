@@ -4,6 +4,9 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.transpose;
 import static com.newmaa.othtech.common.blocks.hyperology.BlockCasingsHypero.*;
 import static com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings.hyperologyCasings;
+import static com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyTooltip.casing;
+import static com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyTooltip.signature;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
@@ -16,7 +19,6 @@ import java.util.Set;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.util.AxisAlignedBB;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 
 import com.google.common.io.ByteArrayDataInput;
@@ -633,8 +635,10 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + text("otht.con") + ":", text("ote.cm.lhr.0"),
-            text("ote.cm.lhr.1"), text("ote.cm.lhr.2"), text("ote.tn.wafr") + ": " + text("ote.cm.lhr.3") };
+        String bus = text("oth.hint.input_bus") + ": ";
+        return new String[] { AQUA + text("otht.con") + ":", WHITE + text("ote.cm.lhr.0"),
+            WHITE + "2 - " + bus + text("ote.cm.lhr.1"), WHITE + "3 - " + bus + text("ote.cm.lhr.2"),
+            GOLD + text("ote.cm.lhr.quip") };
     }
 
     @Override
@@ -683,25 +687,28 @@ public class OTELargeHyperologyReactor extends OTHMultiMachineBase<OTELargeHyper
         tt.addMachineType(text("ote.tm.lhr.0"))
             .addInfo(text("ote.tm.lhr.1"))
             .addInfo(text("ote.tm.lhr.3"))
-            .addInfo(text("ote.tm.lhr.4"))
             .addInfo(text("ote.tm.lhr.5"))
-            .addInfo(text("ote.tm.lhr.6"))
-            .addInfo(text("ote.tm.lhr.7"))
-            .addInfo(text("ote.tm.lhr.2"))
-            .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§l123Technology - §ka§c§o§lHyperology Plan§7§ka")
-            .addController(text("ote.tn.lhr"))
+            .addInfo(signature("LargeHyperologyReactor"))
+            .addStructureInfo(AQUA + text("ote.tn.lhr"))
             .beginStructureBlock(9, 9, 9, false)
-            .addInputBus(text("oth.hint.any_input_bus"), 1)
-            .addInputBus(text("ote.cm.lhr.1"), 2)
-            .addInputBus(text("ote.cm.lhr.2"), 3)
-            .addOutputBus(text("oth.hint.any_output_bus"), 1)
-            .addInputHatch(text("oth.hint.any_input_hatch"), 1)
-            .addOutputHatch(text("oth.hint.any_output_hatch"), 1)
-            .addEnergyHatch(text("oth.hint.any_energy_hatch"), 1)
+            .addController(RED + text("oth.hint.bottom_center"))
+            .addCasing("88", Casings.ReinforcedGlass.getLocalizedName(), false)
+            .addCasing("20", casing(RODIN_IV), false)
+            .addCasing("120", casing(PLUTONIUM_ANTIMONY_PIPE), false)
+            .addCasing("8", casing(EXCITATION), false)
+            .addCasing("2", casing(CONCENTRATOR), false)
+            .addCasing("8", casing(COLLIMATOR), false)
+            .addCasing("0-51", casing(PLUTONIUM_ANTIMONY), false)
+            .addEnergyHatch("1-52", text("ote.cm.lhr.power"), 1)
+            .addInputBus("1", text("ote.cm.lhr.1"), 2)
+            .addInputBus("1", text("ote.cm.lhr.2"), 3)
+            .addInputBus("1-52", text("ote.cm.lhr.feed"), 1)
+            .addInputHatch("1-52", casing(PLUTONIUM_ANTIMONY), 1)
+            .addOutputBus("0-51", casing(PLUTONIUM_ANTIMONY), 1)
+            .addOutputHatch("0-51", casing(PLUTONIUM_ANTIMONY), 1)
             .addOtherStructurePart(text("ote.tn.wafr"), text("ote.cm.lhr.3"), 1)
-            .addStructureInfo(text("ote.cm.lhr.0"))
+            .addStructureInfo(GRAY + text("oth.hint.dual_input"))
             .toolTipFinisher();
         return tt;
     }

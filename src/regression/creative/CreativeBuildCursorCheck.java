@@ -11,6 +11,7 @@ import net.minecraftforge.common.util.ForgeDirection;
 import com.gtnewhorizon.structurelib.alignment.enumerable.ExtendedFacing;
 import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
+import com.newmaa.othtech.common.machine.machineclass.hyperology.StarPart;
 import com.newmaa.othtech.utils.ShapeLoader;
 
 /** Run with the main compile classpath, compiled classes and resources. No world is needed. */
@@ -35,12 +36,24 @@ public final class CreativeBuildCursorCheck {
     }
 
     public static void main(String[] args) {
-        String[][] shape = ShapeLoader.loadCompressed(
-            "/assets/123technology/structures/ote/OTEExtraLargeAntimonyFieldGenerator_shapeMain.shape.gz");
+        check(
+            "/assets/123technology/structures/ote/OTEExtraLargeAntimonyFieldGenerator_shapeMain.shape.gz",
+            40,
+            72,
+            0,
+            65_605);
+        int[] blocks = { 77090, 12189, 12283, 14664, 15087, 12639, 15237, 9427, 10713 };
+        if (blocks.length != StarPart.values().length) throw new AssertionError("Missing tower block count");
+        for (StarPart part : StarPart.values())
+            check(part.resource(), part.a, part.b, part.c, blocks[part.ordinal()] - 1);
+    }
+
+    private static void check(String path, int left, int top, int frontOffset, int expectedCount) {
+        String[][] shape = ShapeLoader.loadCompressed(path);
         StructureDefinition.Builder<Object> builder = StructureDefinition.<Object>builder()
             .addShape("main", shape);
         Map<Character, Marker> markers = new HashMap<>();
-        for (char key : "0123456789ABCDEFGH".toCharArray()) {
+        for (char key : "0123456789ABCDEFGHIJKLMNOP".toCharArray()) {
             markers.put(key, new Marker());
             builder.addElement(key, markers.get(key));
         }
@@ -49,7 +62,7 @@ public final class CreativeBuildCursorCheck {
         for (ForgeDirection front : ForgeDirection.VALID_DIRECTIONS) {
             if (front.offsetY != 0) continue;
             ExtendedFacing facing = ExtendedFacing.of(front);
-            CreativeBuildCursor<Object> cursor = new CreativeBuildCursor<>(piece, 40, 72, 0);
+            CreativeBuildCursor<Object> cursor = new CreativeBuildCursor<>(piece, left, top, frontOffset);
             int[] xyz = new int[3];
             int[] expected = new int[3];
             int count = 0;
@@ -61,7 +74,7 @@ public final class CreativeBuildCursorCheck {
                         if (key == ' ' || key == '~') continue;
                         while (cursor.current(facing, xyz)
                             .isNavigating()) cursor.advance();
-                        facing.getWorldOffset(new int[] { a - 40, b - 72, c }, expected);
+                        facing.getWorldOffset(new int[] { a - left, b - top, c - frontOffset }, expected);
                         for (int attempt = 0; attempt < 2; attempt++) {
                             if (cursor.current(facing, xyz) != markers.get(key) || !Arrays.equals(xyz, expected)) {
                                 throw new AssertionError(
@@ -73,8 +86,8 @@ public final class CreativeBuildCursorCheck {
                     }
                 }
             }
-            if (count != 65_605 || !cursor.finished()) throw new AssertionError(front + " count " + count);
-            System.out.println("PASS: " + front + " " + count + " positions, markers and retries");
+            if (count != expectedCount || !cursor.finished()) throw new AssertionError(front + " count " + count);
+            System.out.println("PASS: " + path + " " + front + " " + count + " positions, markers and retries");
         }
     }
 }

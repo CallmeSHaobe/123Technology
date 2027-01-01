@@ -6,6 +6,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 
 import net.minecraft.client.renderer.texture.IIconRegister;
 import net.minecraft.creativetab.CreativeTabs;
@@ -25,6 +26,8 @@ public class ItemAdder extends ItemAdder_Basic {
 
     public static final Set<Integer> MetaSet = new HashSet<>();
     public static final Map<Integer, String[]> MetaItemTooltipsMap = new HashMap<>();
+
+    private static final Map<Integer, Supplier<String>> localizedTooltips = new HashMap<>();
 
     public final String unlocalizedName;
 
@@ -55,6 +58,11 @@ public class ItemAdder extends ItemAdder_Basic {
 
         return initItem(aName, aMeta);
 
+    }
+
+    public static ItemStack initLocalizedItem(String name, int meta, Supplier<String> tooltip) {
+        localizedTooltips.put(meta, tooltip);
+        return initItem(name, meta);
     }
 
     // region Overrides
@@ -103,6 +111,8 @@ public class ItemAdder extends ItemAdder_Basic {
         if (meta == ItemRegister.UNIVERSAL_ARMOR_PLATE_META) {
             theTooltipsList.add(OTHLocalization.text("MetaItemOTH.34.tooltip"));
         }
+        Supplier<String> tooltip = localizedTooltips.get(meta);
+        if (tooltip != null) theTooltipsList.add(tooltip.get());
         if (null != MetaItemTooltipsMap.get(meta)) {
             String[] tooltips = MetaItemTooltipsMap.get(meta);
             theTooltipsList.addAll(Arrays.asList(tooltips));
