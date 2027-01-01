@@ -81,6 +81,10 @@ public class LateMixins implements ILateMixinLoader {
             if (FMLCommonHandler.instance()
                 .getSide() == Side.CLIENT) mixins.add("PoweredElytraTextureMixin");
         }
+        if (loadedMods.contains("nutrition") && loadedMods.contains("Baubles|Expanded")
+            && loadedMods.contains("AppleCore")) {
+            mixins.add("HealingAmuletNutritionMixin");
+        }
         if (loadedMods.contains(CROPSNH_MODID)) mixins.add(CROP_LOADER_MIXIN);
         if (loadedMods.contains("IC2") && FMLCommonHandler.instance()
             .getSide() == Side.CLIENT) {

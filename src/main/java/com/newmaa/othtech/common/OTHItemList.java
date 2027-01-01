@@ -127,6 +127,8 @@ public enum OTHItemList {
     NukeThrowable,
     PositronCannon,
     Longinus,
+    HealingAmulet,
+    AmethystJetpack,
     PoweredElytra,
     RecordPRKA,
     // 三色狗刷怪蛋：同一个物品的三个 metadata
