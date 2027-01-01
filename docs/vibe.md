@@ -98,7 +98,7 @@ Tooltip 和搭建提示按[颜色与格式](localization.md#颜色与格式)使�
 
 ## Windows 构建、验收与 PR
 
-1. **构建环境**：从实际仓库运行 `gradlew.bat`，以 [Wrapper](../gradle/wrapper/gradle-wrapper.properties)、[Daemon JDK](../gradle/gradle-daemon-jvm.properties)和项目 toolchain 为准，不把三者混为一谈。离线失败先检查 Elytra 缓存 `build/elytra_conventions/<版本>.json` 是否匹配。缺依赖优先从仓库声明的来源补齐；不得已才用单次 init script 注入经核对的坐标、版本和 classifier，不提交机器相关缓存或临时替代脚本。
+1. **构建环境**：从实际仓库运行 `gradlew.bat`，以 [Wrapper](../gradle/wrapper/gradle-wrapper.properties)、[Daemon JDK](../gradle/gradle-daemon-jvm.properties)和项目 toolchain 为准，不把三者混为一谈。[依赖声明](../dependencies.gradle)中的 `gtnhDev` 从[版本表](../gradle/gtnh-2.9.0.properties)读取版本。新增依赖或升级整合包时，核对 DreamAssemblerXXL 的 `releases/manifests/<版本>.json`，按小写名称查找 `mods` 中的 `version_tag`，写入版本表时保留 Maven artifact ID 的大小写。缺依赖优先从仓库声明的来源补齐。不得已才用单次 init script 注入经核对的坐标、版本和 classifier，不提交机器相关缓存或临时替代脚本。
 2. **格式和打包**：Java 用 Spotless。仅处理本次文件时，给 `-PspotlessIdeHook=` 传逗号分隔的绝对路径，并确认日志确实处理了目标文件；钩子返回零不等于跑了完整 `spotlessCheck`。复查 `git diff --check`、差异范围与完整编译。Forge 交付包用 `reobfJar`，核对 `mcmod.info`、Mixin refmap（如适用）和预期类；只有明确要求 NO-GIT 包时才为构建进程设置 `VERSION=NO-GIT-TAG-SET`。
 3. **实机和报告**：用[隔离的 GTNH 调试客户端](../README.md#调试完整-gtnh-客户端)而非用户原来的 `.minecraft`。`runFullGtnhClient` 用 `run/` 持久化实例与存档，下载缓存留在 `build/`。查当前实例的 `logs/latest.log`、必要时查 `logs/fml-client-latest.log`，沿成形、匹配、首扣、运行、出料定位第一处偏离。分别记录格式化、完整编译、打包、客户端启动、实际游戏验证；单测或编译成功不等于实机通过。交付 JAR 核对源码基线、时间、大小、SHA-256 和实例实际加载路径；JAR 被占用时先查锁定路径，获授权后才关闭客户端。
 4. **Git 与 PR**：按指定上游分支核对基线，只暂存任务相关文件，保留已有历史。按用户授权推送到 fork 或开 PR，不默认发布；推送后用 `git ls-remote` 验证远端 SHA。遇到 promisor remote 缺对象先确认浅/部分克隆及上游是否可达；必要时只给相关 Git 进程设置用户指定的代理，仍缺对象再考虑补历史或把所需提交移植到完整克隆。

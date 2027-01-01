@@ -9,7 +9,7 @@
 - **Mod ID:** `123Technology`
 - **Archive/file base name:** `OTHTechnology`
 - **Root package:** `com.newmaa.othtech`
-- **GTNH target version:** 2.8.0
+- **GTNH target version:** 2.9.0
 - **Minecraft version:** 1.7.10 / Forge 10.13.4.1614
 
 ## Repository Structure
@@ -61,7 +61,7 @@ CI runs automatically on pushes and PRs to `master`/`main` via `.github/workflow
 
 ## Key Dependencies
 
-Declared in `dependencies.gradle` using `elytraModpackVersion` helper:
+Declare dependencies in `dependencies.gradle`. For each `gtnhDev` dependency, pin the GTNH release version in `gradle/gtnh-2.9.0.properties` using the exact Maven artifact ID.
 
 - `GT5-Unofficial` — GregTech 5 (core recipes, machines, materials)
 - `NewHorizonsCoreMod` — GTNH core mod (structures, utilities)
