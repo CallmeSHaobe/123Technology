@@ -11,7 +11,7 @@ public final class ProbabilityInterference {
     public static final int OFF = 0, STORE = 1, SPEND = 2;
     public static final int CERTAIN = 10_000;
     public static final long PARTICLES = 51_250;
-    public static final int EYE_WEIGHT = 128, LOG_WEIGHT = 128;
+    public static final int QFT_WEIGHT = 1, EYE_WEIGHT = 128, LOG_WEIGHT = 128;
     public static final long OBSERVATION = PARTICLES * LOG_WEIGHT * (HyperologyLedger.LOG_BATCH / 144);
     public static final long EIGHTHS = 8;
     private static final long STEP = PARTICLES * EIGHTHS / CERTAIN;

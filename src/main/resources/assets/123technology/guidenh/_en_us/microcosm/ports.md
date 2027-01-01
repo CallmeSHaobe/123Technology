@@ -12,24 +12,22 @@ item_ids:
 
 ![Controller and eight numbered columns, seen from the front](../assets/images/microcosm_ports.png)
 
-The gold diamond marks the controller. Each blue outline marks a column of ports. Facing the unmirrored front, read 01 through 08 from left to right. Every port sits in the same front plane as the controller.
+Viewed from the front of the upright, unmirrored structure, columns run from 01 to 08 from left to right. The gold diamond marks the controller. Blue outlines mark the ports.
 
-## Count from the controller
+## Port coordinates
 
-Start at controller height (0). The heights in each row run from the top port to the bottom one.
+All ports share the controller's front plane. Heights are relative to the controller in blocks, positive above and negative below. For example, the Cell Bus for column 04 is 32 blocks to the left of the controller and 5 blocks above it.
 
-| Cabinet | Left / right | Port heights |
-| --- | --- | --- |
-| 01 / 08 | 128 | +17, +15, +13, +11, +9 |
-| 02 / 07 | 96 | +9, +7, +5, +3, +1 |
-| 03 / 06 | 64 | +6, +4, +2, 0, -2 |
+| Column (left / right) | Horizontal distance | Port heights from top to bottom |
+| --- | ---: | --- |
 | 04 / 05 | 32 | +5, +3, +1, -1, -3 |
+| 03 / 06 | 64 | +6, +4, +2, 0, -2 |
+| 02 / 07 | 96 | +9, +7, +5, +3, +1 |
+| 01 / 08 | 128 | +17, +15, +13, +11, +9 |
 
-**Keep one Reinforced Spatial Structure Casing between adjacent ports.**
+## Port order
 
-## One column, top to bottom
-
-This 3 × 11 section of the front panel has five ports down the middle and 28 Reinforced Spatial Structure Casings around them. The example uses ME outputs.
+Install the five components in each active column from top to bottom. Leave one Reinforced Spatial Structure Casing between adjacent ports.
 
 <GameScene width="360" height="210" interactive={true} showGrid={false}>
   <Block id="tectech:gt.blockcasingsBA0:11" x="0" y="10" z="0" />
@@ -67,16 +65,18 @@ This 3 × 11 section of the front panel has five ports down the middle and 28 Re
   <Block id="tectech:gt.blockcasingsBA0:11" x="2" y="0" z="0" />
 </GameScene>
 
-1. **Microcosm Cell Bus** holds [one item storage cell](cell.md). All eight buses are required.
-2. **Cosmic Evolution Input Hatch** (upper) has priority for hydrogen or Raw Star Matter.
-3. **Cosmic Evolution Input Hatch** (lower) has priority for helium. Either hatch can make up a shortfall from the other.
-4. **Item Output Bus** receives this column's items.
-5. **Fluid Output Hatch** receives fluid products, failure byproducts and unused inputs when you cancel collection.
+1. The **Microcosm Cell Bus** holds one AE2 item storage cell. The controller provides access to this slot.
+2. The upper **Cosmic Evolution Input Hatch** has priority for hydrogen or Raw Star Matter (RSM).
+3. The lower **Cosmic Evolution Input Hatch** has priority for helium. Either hatch can supply any shortfall from the other.
+4. The **Item Output Bus** receives the column's item products.
+5. The **Fluid Output Hatch** receives fluid products, molten spacetime from failures and unused inputs when collection is canceled.
 
-## Connect to ME
+## ME network
 
-Fit both dedicated input hatches in every active column. Standard and generic ME input hatches cannot replace them. Connect an ME cable to each front face. Each hatch uses one channel. They can share a network and need no filters. Void buses and hatches are invalid outputs.
+Each active column requires two **Cosmic Evolution Input Hatches**. Standard input hatches and generic ME input hatches cannot replace them. Neither output accepts a void bus or hatch.
 
-Open **03 Chambers** to check that both inputs are online and both outputs are fitted. Click a row to open the corresponding cabinet.
+Connect ME cables to the front of the input hatches. Both hatches may share one network and require no filters. Each input hatch uses 1 channel, for a total of 16 input channels across eight active columns.
 
-[Pack a cell](cell.md) · [Start a run](operation.md) · [Back to the cabinet](index.md)
+Open **03 Chambers** to check whether the input hatches are online and both outputs are installed. Select a row to open **02 Cabinet** for that column.
+
+[Packing list](cell.md) · [Operation and troubleshooting](operation.md) · [Back to the cabinet](index.md)

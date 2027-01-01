@@ -166,23 +166,29 @@ TecTech 的两条组装机配方依赖项目已引入的 NHCore。D 位按 `Bloc
 
 | 字符与数量 | 方块 | 无 TST 的制作路线 |
 | --- | --- | --- |
-| `@` ×98 | 微型宇宙控制方块 `123technology:microcosmControl:0` | 在 UMV 扫描仪研究收纳总线，120 秒。UXV 装配线使用专用仓和总线各 1 件等 16 项物品及 4 种流体，200,000 tick 产 16 块。 |
+| `@` ×98 | 微型宇宙控制方块 `123technology:miscCasings:1` | 在 UMV 扫描仪研究收纳总线，120 秒。UXV 装配线使用专用仓和总线各 1 件等 16 项物品及 4 种流体，200,000 tick 产 16 块。 |
 | `y` ×41,038 | 白矮星物质块 `gregtech:gt.blockmetal9:6` | 原生鸿蒙之眼可产熔融白矮星物质，铸锭后每 9 锭用 UXV 压缩机压成 1 块，196 tick。 |
 | `z` ×10,515 | 无尽冷却机械方块 `gregtech:gt.blockcasings8:14` | GT5U `PCBFactoryRecipes` 用 1 个 Hypogen 框架、2 个无尽转子、6 张铥板和 1,152 mB 熔融时空在 UMV 组装机制作 1 块，200 tick。 |
 | `*` ×163 | 日核凝晶导光板 `123technology:solarCasing:5` | [黑日系列](machines/blacksun.md)的太阳核心提供日耀素和日核凝晶。[RecipesBlackSun](../src/main/java/com/newmaa/othtech/recipe/RecipesBlackSun.java) 第 13 条用普通和无瑕凝晶、2,304 mB 日耀素等在 UMV 组装机制作 4 块，240 tick。 |
 
 2026-12-28 在含 TST 0.8.3 的隔离服和未安装 TST 的独立新世界读取 GT 配方表，两边均有表中 y、z、* 三种材料的产出，白矮星物质块另有挤压机路线。三个配方均不需要展柜本身。含 TST 的存档副本已验证换材成形和原盘续作。无 TST 环境仅核对注册，未实测建造与生存生产。
 
+### 展柜与上帝机共用的机械方块
+
+两套隔离服均已核对 [`miscCasings`](../src/main/java/com/newmaa/othtech/common/blocks/misc/BlockMiscCasings.java) 的组装机、装配线产出和 StructureLib 放置条件。上帝机的 `J` 只接受 Meta 0，展柜的 `@` 只接受 Meta 1。两者都参与 GT 机器更新，掉落保留 Meta。
+
+无 TST 隔离服另用旧版生成的世界验证了 `divineAntimonyCrownCasing` 和 `microcosmControl` 的迁移。跨区块放置的机壳、箱内物品和重启后首次访问的远处区块均转换正确，物品数量、自定义名称和附加 NBT 保持不变。将旧注册名的命名空间改为 `123Technology` 的副本也通过了检查。
+
 ## 超理学上帝机
 
 [浮岛复合体](hyperology.md#超理学上帝机)使用九份蓝图。两种环境均按 [RecipesHyperology](../src/main/java/com/newmaa/othtech/recipe/RecipesHyperology.java) 和 [RecipesHyperologyStar](../src/main/java/com/newmaa/othtech/recipe/RecipesHyperologyStar.java) 登记，未新增 TST 替代物或补方。H 默认使用钆铍机械方块。0 到 F 对应超理学机壳的十六进制 Meta。岛面金框的中心标记使用铌钛镁激发机械方块，副塔绕组和支架按所属阶段取材。
 
-[中枢结构](../src/main/java/com/newmaa/othtech/common/machine/OTEHyperologyPart.java)的 I、K 使用 GT5U 5.09.54.265 的原生方块，J 为独立注册的上帝锑冠机械方块。中枢含八岛和断环，三种机壳从 UHV 开始用于全部九份结构。有无 TST 均可用 GT5U、NewHorizonsCoreMod 2.9.99 和本模组的配方制作。
+[中枢结构](../src/main/java/com/newmaa/othtech/common/machine/OTEHyperologyPart.java)的 I、K 使用 GT5U 5.09.54.265 的原生方块，J 为上帝锑冠机械方块。中枢含八岛和断环，三种机壳从 UHV 开始用于全部九份结构。有无 TST 均可用 GT5U、NewHorizonsCoreMod 2.9.99 和本模组的配方制作。
 
 | 中枢用量 / 满配总用量 | 方块与实际 Meta | 无 TST 时的产出路径 |
 | --- | --- | --- |
 | I 与 P ×34,030 / 75,894 | 中子素稳定机壳 `sBlockCasings10:8` | NHCore `AssemblerRecipes`，UV 组装机 16 号电路，UHV 机壳 ×1、ZPM 场发生器 ×1、硅岩合金框架 ×4 和螺丝 ×24，产出 4 个。UHV 机壳用 8 块中子素板配 8 号电路组装 |
-| J ×23,741 / 37,397 | 上帝锑冠机械方块 `123technology:divineAntimonyCrownCasing:0` | NHCore 的 LV 组装机配方用 6 块 Stellite 板和 1 个 Nitinol 60 框架做 1 个激光约束机壳 `sBlockCasings10:1`。每 32 个配 8 颗皇冠锑、4 块钆铍机壳、1 个 UHV 电路和 510 L 激发态锑，在 UHV 组装机中用 100 tick 制成 32 个锑冠机壳 |
+| J ×23,741 / 37,397 | 上帝锑冠机械方块 `123technology:miscCasings:0` | NHCore 的 LV 组装机配方用 6 块 Stellite 板和 1 个 Nitinol 60 框架做 1 个激光约束机壳 `sBlockCasings10:1`。每 32 个配 8 颗皇冠锑、4 块钆铍机壳、1 个 UHV 电路和 510 L 激发态锑，在 UHV 组装机中用 100 tick 制成 32 个锑冠机壳 |
 | K ×7,014 / 21,278 | 活性中子素压缩机壳 `sBlockCasings10:7` | BartWorks `Assembler` 在 LuV 组装高级防辐射机壳。NHCore `ChemicalBathRecipes` 在 UV 用 1,152 L 熔融中子素浸洗成普通中子素机壳 `sBlockCasings10:6`，再由 `PolarizerRecipes` 在 UV 磁化，产出 1 个 |
 | L / M / N / O 共 374 / 374 | 原版萤石 `minecraft:glowstone:0` | GT5U `CompressorRecipes` 用 4 份萤石粉压缩，2 EU/t、15 秒。也可在 `FluidSolidifierRecipes` 用方块模具和 576 L 熔融萤石凝固，4 EU/t、12 tick |
 
@@ -222,9 +228,11 @@ TecTech 的两条组装机配方依赖项目已引入的 NHCore。D 位按 `Bloc
 
 [概率干涉仓](hyperology.md#rp-粒子与概率干涉仓)使用 MTE ID 23637。两种环境共用同一条 UHV 研究站装配线，样品为无线锑场铁锅端子。通用仓位只在 GT 原有结构中增加可选项，自动搭建仍可使用原机壳。无新增 TST 替代物或补方。
 
-有、无 TST 的隔离服务端均已通过注册检查。日志须同时包含实际 TST 状态和 `RP hatch and 6 hosts`。核对研究样品、两档电路、仓室 ID、五种净水单元与鸿蒙之眼的接入范围，以及六号塔 NEI 与单批 RP 消耗。注册检查不代替放置仓室和实际工序测试。
+日志须同时包含实际 TST 状态和 `RP hatch and 7 hosts`。核对研究样品、两档电路、仓室 ID、五种净水单元、鸿蒙之眼和 GT++ 量子操纵者的接入范围，以及六号塔 NEI 与单批 RP 消耗。量子操纵者只开放底部 H，顶部 T 保留输出用途。注册检查不代替放置仓室和实际工序测试。
 
-本次另用临时世界分别完成 14 组检查。六台宿主逐台按完整蓝图搭建，依次验证原结构、单仓、双仓拒绝及拆除多余仓后的恢复。另八组在隔离服调用实际工序方法，覆盖五种净水单元、鸿蒙之眼与六号塔的外部仓和自动交接模式。测试使用受控的工艺状态、场强和能量缓存，未跑整条产线。带 TST 的服务端重启后读回 5.125 RP。
+有、无 TST 的隔离服务端均通过注册检查和 17 组临时世界测试。七台宿主逐台按完整蓝图搭建，依次验证原结构、单仓、双仓拒绝及拆除多余仓后的恢复。另十组调用实际工序方法，覆盖七台宿主、六号塔的外部仓与自动交接模式，以及八号塔的随机性实验。测试使用受控的工艺状态、场强和能量缓存，未跑整条产线。
+
+QFT 使用[两条现有配方](../src/main/java/com/newmaa/othtech/recipe/RecipesQFTRecipes.java)，核对电路选择、输入分离、物品和流体出料、熔化产物、双等离子体聚焦、实际批量、余额不足、跨队隔离、读档与停机。另用测试总线模拟开工取料被拒，确认支出退回、收入作废。复查时应同时检查仓室 Waila 数据和队伍余额。
 
 ## 双环境验收
 

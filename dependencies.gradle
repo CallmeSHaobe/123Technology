@@ -1,9 +1,13 @@
+def versionFile = file('gradle/gtnh-2.9.0.properties')
+def gtnhVersions = new Properties()
+versionFile.withInputStream { gtnhVersions.load(it) }
 
-elytraModpackVersion {
-    gtnhVersion = "2.9.0"
-    // Elytra conventions v1.1.1 将此值直接作为 allowFromCaching 传入；设为 true 才会读取本地清单。
-    manifestNoCache = true
-    attachManifestVersionToJar = false
+def gtnhDev = { String name ->
+    def version = gtnhVersions.getProperty(name)?.trim()
+    if (!version) {
+        throw new GradleException("Missing version for ${name} in ${versionFile.name}")
+    }
+    return "com.github.GTNewHorizons:${name}:${version}:dev"
 }
 
 dependencies {
@@ -72,6 +76,9 @@ dependencies {
     }
     runtimeOnlyNonPublishable(gtnhDev("CropsNH"))
     runtimeOnlyNonPublishable(gtnhDev("BetterBuildersWands"))
+    // GuideNH can register its config before GTNHExtLib loads GTNHLib's fastutil dependency.
+    runtimeOnlyNonPublishable("it.unimi.dsi:fastutil:8.5.18")
+    runtimeOnlyNonPublishable(gtnhDev("GuideNH"))
     runtimeOnlyNonPublishable(gtnhDev("AspectRecipeIndex"))
     compileOnly(gtnhDev("AspectRecipeIndex"))
     runtimeOnlyNonPublishable(rfg.deobf('curse.maven:thaumcraft-nei-plugin-225095:2241913'))
@@ -103,10 +110,4 @@ dependencies {
             force "com.github.GTNewHorizons:GTNHLib:0.11.54"
         }
     }
-
-}
-
-@SuppressWarnings('GrMethodMayBeStatic')
-String gtnhDev(String name, String classifier = "dev") {
-    return elytraModpackVersion.gtnh(name, classifier)
 }

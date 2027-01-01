@@ -29,7 +29,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureElementNoPlacement;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.gtnewhorizon.structurelib.structure.StructureUtility;
-import com.newmaa.othtech.common.blocks.BlockMicrocosmControl;
+import com.newmaa.othtech.common.blocks.misc.BlockMiscCasings;
 import com.newmaa.othtech.common.blocks.solar.SolarCasing;
 import com.newmaa.othtech.common.blocks.solar.SolarMachineBlockLoader;
 import com.newmaa.othtech.common.machine.gui.MicrocosmGui;
@@ -668,7 +668,7 @@ public class OTEMicrocosmCabinet extends OTHMultiMachineBase<OTEMicrocosmCabinet
                     MAIN,
                     ShapeLoader
                         .loadCompressed("/assets/123technology/structures/ote/OTEMicrocosmCabinet_shapeMain.shape.gz"))
-                .addElement('@', ofBlock(BlockMicrocosmControl.INSTANCE, 0))
+                .addElement('@', ofBlock(BlockMiscCasings.INSTANCE, BlockMiscCasings.MICROCOSM_CONTROL))
                 .addElement('Y', ofBlock(sBlockCasingsBA0, 11))
                 .addElement('Z', ofBlock(sBlockCasingsBA0, 10))
                 .addElement('y', ofBlock(sBlockMetal9, 6))

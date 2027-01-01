@@ -17,7 +17,7 @@
 | PositronCannonArmsMixin、LonginusThrowPoseMixin | 同为 ModelBiped.setRotationAngles 尾部回调，重复读取玩家、手持物和左右臂。合成一次分派。阳电子炮持有即生效，朗基努斯之枪仅使用时生效，保留蓄力插值。 |
 | BlackSunPreviewMaterialsMixin、VoidNexusPreviewMaterialsMixin | 同为 BRUtil.getIngredients 返回回调。合并控制器查询，分别处理材料。只有黑日分支要求当前渲染层包含控制器，不能把该判断提前到公共部分。验证材料栏、分层和样板导出。 |
 | GTOrePrefixOTHMixin | 11 组分支只有两种规则。盐酸、空气、石头、黑花岗岩、红花岗岩、玄武岩、钢、青铜、黄铜、木炭共用 9 个前缀，氯仅 ore 和 rawOre。可提取材料判断与前缀判断，避免在 GT 枚举初始化期间缓存尚未就绪的对象。保留未命中时的原逻辑。GT 的 mGeneratedItems 仍受禁用列表和 mCondition 限制，无法直接等价替换。 |
-| AntimoniaItemStackMixin | 优先试用 Postea 1.2.7 的 ItemStackReplacementManager.addSimpleReplacement(originalId, item, newMeta, true)。最后一个参数避免连带改区块。其 SimpleTransformationRegistry 写入物品 ID 和 Damage，保留其他标签。当前开发类路径已有 Postea，但需先确认发布依赖和服务端映射时序。先保留隐藏旧方块与区块转换，验证两种命名空间、仅客户端读取、箱子、玩家背包、嵌套物品及二次存读档，再移除 OTH 的全局回调。若进一步改用 BlockReplacementManager，注意其默认同时注册物品转换，不要与现有映射重复执行。 |
+| LegacyMetaItemStackMixin | 锑星草、土、沙和微型宇宙控制方块共用 [LegacyMetaBlocks](../src/main/java/com/newmaa/othtech/common/blocks/LegacyMetaBlocks.java)。保留隐藏的旧注册名，以便重启后仍能识别未加载区块和库存中的数字 ID。`ItemStack.readFromNBT` 返回时只替换旧物品和 Damage，保留数量及附加标签。区块加载时单独转换已放置的方块。上帝锑冠仍用 Meta 0，由 FML 直接映射。若改用 Postea，需先验证多次重启后延迟加载的区块、玩家背包和嵌套物品。 |
 
 [加载器](../src/main/java/com/newmaa/othtech/utils/LateMixins.java) 可在 getMixins 内只取一次物理端，复用客户端判断，保持可选模组条件。主配置和延迟配置的时序不同，不能仅因文件少而把二者合并。
 
@@ -39,11 +39,13 @@
 
 ## 超理学概率干涉
 
-GT5U 5.09.54.265 的四个定向注入共用[仓位接口](../src/main/java/com/newmaa/othtech/common/machine/machineclass/hyperology/RPPort.java)。升级 GT 时需同时检查结构字符、抽签调用及完工回调。保留 GT 全局概率算法和共享配方。
+GT5U 5.09.54.265 的六个定向注入共用[仓位接口](../src/main/java/com/newmaa/othtech/common/machine/machineclass/hyperology/RPPort.java)。升级 GT 时需同时检查结构字符、抽签调用及完工回调。保留 GT 全局概率算法和共享配方。
 
 | Mixin | 注入点与复查项 |
 | --- | --- |
-| RPStructureMixin | 仅扩展鸿蒙之眼 H 和一、二、三、五、六级净水单元的 H、A、B、B、H。保留原始机壳与仓室。检查搭建提示、重复仓拒绝和重检后移除。只有干涉仓向 Waila 提供概率，主机保留原生提示。检查鸿蒙开工锁定、净水实时预估、反复查看不动账、停机或拆仓后不再显示。 |
+| RPStructureMixin | 仅扩展鸿蒙之眼 H、量子操纵者底部 H 和一、二、三、五、六级净水单元的 H、A、B、B、H。保留原始机壳与仓室。检查搭建提示、重复仓拒绝和重检后移除。只有干涉仓向 Waila 提供概率，主机保留原生提示。检查鸿蒙和 QFT 开工锁定、净水实时预估、反复查看不动账、停机或拆仓后不再显示。 |
+| RPQFTLogicMixin | 核对 `MTEQuantumForceTransformer$3` 仍为 QFT 的匿名加工逻辑。读取原机电路编号，在并行与超频检查通过后修改本次概率数组的一项。物品、熔化物品、流体共用一次结算，仍用原机的两个产物回调抽签。 |
+| RPQFTMixin | 开工锁定，存档保留本批概率、待入账数和原队伍。核对 ME 拒绝、断电和等离子体不足。后者会清空产物并强制进度到顶，仍会调用完工回调。 |
 | RPEyeMixin | 在 `processRecipe` 传给原生并行抽签的参数上干涉。成功并行和支出在开工时锁定，收入随批次存档，正常完工才入账。检查单并行保底、失败时空返还、停机、星阵与 BlackSunEyeMixin 的成功产物认证。 |
 | RPWaterMixin | 只有带仓且经过扣料的周期才允许在 `endCycle` 的最终抽签时存取。调试、硬性失败和未接入的单元沿用原判。GT 抽签用小于等于，干涉时下移一个万分点以精确覆盖目标数量的签。 |
 | RPWaterFailureMixin | 五级读取 `ruinedCycle`，六级读取 `removedTooEarly`。工艺报废时预估和结算都跳过干涉。有效配方允许从 0% 提升或从 100% 降低，按实际并行计费。 |

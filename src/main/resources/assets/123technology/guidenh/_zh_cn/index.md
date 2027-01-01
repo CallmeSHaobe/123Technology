@@ -10,6 +10,6 @@ navigation:
 
 <ItemImage id="gregtech:gt.blockmachines:23625" scale="3" />
 
-把鸿蒙之眼收进 AE2 物品存储元件, 让八个星球在同一座展柜里独立演化.
+展柜设有八条独立的收纳总线, 可同时运行最多八组鸿蒙之眼配方. 每列通过 AE2 物品存储元件配置目标星球和场发生器.
 
-[结构建造](microcosm/structure.md) · [结构展示](microcosm/preview.md) · [仓室位置](microcosm/ports.md) · [装箱清单](microcosm/cell.md) · [使用指南](microcosm/operation.md)
+[结构建造](microcosm/structure.md) · [分层模型](microcosm/preview.md) · [仓室与接线](microcosm/ports.md) · [装箱清单](microcosm/cell.md) · [运行与排错](microcosm/operation.md)

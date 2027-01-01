@@ -8,13 +8,13 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-import com.newmaa.othtech.common.blocks.antimonia.LegacyAntimoniaBlocks;
+import com.newmaa.othtech.common.blocks.LegacyMetaBlocks;
 
 @Mixin(ItemStack.class)
-public abstract class AntimoniaItemStackMixin {
+public abstract class LegacyMetaItemStackMixin {
 
     @Inject(method = "readFromNBT", at = @At("RETURN"))
-    private void oth$convertAntimonia(NBTTagCompound tag, CallbackInfo ci) {
-        LegacyAntimoniaBlocks.convertStack((ItemStack) (Object) this);
+    private void oth$convertLegacyBlock(NBTTagCompound tag, CallbackInfo ci) {
+        LegacyMetaBlocks.convertStack((ItemStack) (Object) this);
     }
 }

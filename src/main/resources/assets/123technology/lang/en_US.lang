@@ -3216,9 +3216,10 @@ ote.tn.rph=Probability Interference Hatch
 ote.tm.rph.0=An industrial application of the law of conservation of probability.
 ote.tm.rph.1=God does play dice. He never specified the material.
 ote.tm.rph.formula=|ΔRP| = 51250 × |ΔP| × Parallels × N
-ote.tm.rph.weight=Purification N = 1, 2, 4, 8, 16. Eye of Harmony N = 128.
-ote.cm.rph.0=One per Eye of Harmony or Grade 1, 2, 3, 5 or 6 Purification Unit.
+ote.tm.rph.weight=Purification N = 1, 2, 4, 8, 16. QFT N = 1. Eye of Harmony N = 128.
+ote.cm.rph.0=One per Eye of Harmony, Quantum Force Transformer or Grade 1, 2, 3, 5 or 6 Purification Unit.
 ote.cm.rph.1=Optional: 1 Probability Interference Hatch in a general hatch position
+ote.cm.rph.qft=Optional bottom hatch: 1 Probability Interference Hatch for the circuit-selected output
 ote.gui.rph.mode.0=Off
 ote.gui.rph.mode.1=Bank RP
 ote.gui.rph.mode.2=Spend RP
