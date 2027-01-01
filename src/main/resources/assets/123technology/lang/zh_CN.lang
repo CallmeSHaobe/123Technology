@@ -3210,9 +3210,10 @@ ote.tn.rph=概率干涉仓
 ote.tm.rph.0=概率守恒定律的工业化应用.
 ote.tm.rph.1=上帝确实掷骰子, 但并未规定骰子的质地.
 ote.tm.rph.formula=|ΔRP| = 51250 × |ΔP| × 并行数 × N
-ote.tm.rph.weight=净水 N = 1, 2, 4, 8, 16. 鸿蒙之眼 N = 128.
-ote.cm.rph.0=鸿蒙之眼及 1, 2, 3, 5, 6 级净水单元, 每台限一仓.
+ote.tm.rph.weight=净水 N = 1, 2, 4, 8, 16. QFT N = 1. 鸿蒙之眼 N = 128.
+ote.cm.rph.0=鸿蒙之眼, 量子操纵者及 1, 2, 3, 5, 6 级净水单元, 每台限一仓.
 ote.cm.rph.1=可选: 概率干涉仓 ×1, 替换通用仓位的机壳
+ote.cm.rph.qft=底部可装概率干涉仓 ×1, 仅干涉电路选中的产物
 ote.gui.rph.mode.0=关闭
 ote.gui.rph.mode.1=RP 积攒
 ote.gui.rph.mode.2=RP 爆发

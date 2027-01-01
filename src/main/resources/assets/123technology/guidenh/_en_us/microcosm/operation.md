@@ -6,40 +6,57 @@ navigation:
   icon: gregtech:gt.blockmachines:23625
 ---
 
-# Operation
+# Operation and troubleshooting
 
-With the same setup, the cabinet takes half the time and half the fluid input of an Eye of Harmony. It doubles all item and fluid outputs, including molten spacetime from failed parallels. Success chance, start cost and EU return stay the same. Batches take at least one tick. Fluid requirements round up to whole mB. Canceling collection returns only the amount drawn.
+## Requirements
 
-## Start the first batch
+The controller owner and their teammates can operate the cabinet. Keep the controller enabled during operation. Each column draws the full start cost from the controller owner's wireless account and returns EU to the same account when evolution ends. The account must cover the entire start cost in advance. The display uses **1 MAX = 2,147,483,647 EU**.
 
-The controller owner or a teammate can operate the cabinet. Enable the controller and make sure the owner's wireless account can cover the full start cost.
+## Starting a batch
 
-1. Open **03 Chambers** and click the connected column to enter **02 Cabinet**.
-2. Pick up the [packed cell](cell.md) from your inventory and click the upper-right slot. Check the planet, parallels, success chance and fluid requirements. Previewing a cell draws no fluids or EU.
-3. Click **Lock cell**. Leave overclocking off for the first run. To speed it up, enable OC and select virtual circuit 1-24. Each level halves the duration down to one tick and multiplies the start cost by four.
-4. Check the start cost and EU return, then click **Confirm start**. A locked cell waits for confirmation. Each column attempts to start once every 20 ticks. The account is charged only after all inputs have been collected.
-5. When evolution ends, the account receives the EU return. The column delivers its products through its own outputs and automatically repeats once all products have cleared.
+1. Select a connected column in **01 Control** or **03 Chambers** to open **02 Cabinet**.
+2. Pick up the packed cell from the inventory and click the upper-right slot. The preview shows the target planet, parallels, success chance and fluid requirements per batch. It consumes no fluids or EU.
+3. Click **Lock cell** and select the overclock level. The column waits for confirmation.
+4. Click **Confirm start** in the same position. The column collects the required fluids, then deducts the start cost and begins evolution.
 
-One MAX equals 2,147,483,647 EU. The rate shown in Control estimates gross output from running columns before subtracting inputs.
+The column delivers its products through its own Item Output Bus and Fluid Output Hatch. Once all products have cleared, it automatically starts the next batch.
 
-## Watch a galaxy evolve
+## Overclocking and start interval
 
-In **01 Control**, switch from **Native** to **Cabinet** and enable FX. The switch and style apply to all eight columns without affecting production. To check for undelivered products, open **04 Details** and select **Pending**.
+Overclock levels range from 1 to 24. Each additional level halves the evolution time and multiplies the start cost by 4. Evolution takes at least 1 tick.
 
-## Change cells or OC settings
+**Each column can start at most one batch every 20 ticks.** Reducing the duration from 20 ticks to 10 ticks leaves a wait of 10 ticks before the next start, even if all products clear immediately. In this case, overclocking further increases the start cost without shortening the interval between starts.
 
-In **02 Cabinet**, click **Request release**. Leave the controller running and the outputs clear. During collection, the column returns reserved fluids through its fluid output hatch. During evolution, it finishes the batch and delivers the remaining products before unlocking. It will not start another batch.
+The estimated output rate in **01 Control** includes only running columns and does not subtract fluid inputs.
 
-Click the unlocked slot with an empty cursor to retrieve the cell. To change OC, lock the cell again, choose the new level and confirm the start.
+## Changing cells or overclock levels
 
-**Forcibly removing a locked Cell Bus destroys the cell and its contents.** Unlock the bus and retrieve the cell before dismantling.
+Select **Request release** in **02 Cabinet**. Keep the controller enabled and the outputs clear.
+
+- During collection, the column returns any fluids already drawn through its Fluid Output Hatch.
+- During evolution, the column completes the batch, returns EU and delivers all remaining products before unlocking. It will not start another batch.
+
+Once the cell unlocks, click the slot with an empty cursor to retrieve it. To change only the overclock level, leave the cell in place, lock it again, select the new level and confirm the start.
+
+**Unlock and retrieve all cells before dismantling the cabinet. Forcibly removing a locked Cell Bus destroys the cell and its contents.**
 
 ## Troubleshooting
 
-- **Missing ports** — Check all five positions in [03 Chambers](ports.md). Look for casings left in place of ports.
-- **Awaiting ME** — Check H₂, He or RSM levels in 02 and verify the input channels. The column keeps any fluid already collected.
-- **Low wireless EU** — Fund the controller owner's account for the full start cost. The return is credited later.
-- **Output pending or Returning fluid** — Check Pending in 04. Make room in the affected output, including space for molten spacetime from failed parallels.
-- **Check batch** — Record the cabinet and batch numbers, pause the controller and ask an administrator to check the account and ME records. Leave the cell and controller in place.
+If a column stops after a batch, select it in **04 Details** and open **Pending**. The fluid output must also accept molten spacetime from failed parallels. Any undelivered product prevents the next batch from starting.
 
-[Packing list](cell.md) · [Back to the cabinet](index.md)
+| Status | Action |
+| --- | --- |
+| Waiting for chunks | Load all chunks occupied by the cabinet, including unused columns. |
+| Missing ports | Check **03 Chambers** for missing components. Replace the casing in each marked position with the required bus or hatch. |
+| Invalid cell | Open **Packing list** in **04 Details**. Check item counts, generator tiers and item data. |
+| Awaiting start | Click **Confirm start** in **02 Cabinet**. |
+| Awaiting ME | Check the H₂, He or RSM shortfall in **02 Cabinet**, then check the input channels and ME inventory. The column retains collected fluids. |
+| Low wireless EU | Fund the controller owner's wireless account for the full start cost. The EU return is available only after evolution ends. |
+| Output pending / Returning fluid | Open **Pending** and check output capacity and filters. Returned inputs leave through this column's Fluid Output Hatch. |
+| Check batch | Stop the controller and leave it and the original cell in place. Record the column and batch numbers for an administrator to check against the wireless account and ME records. |
+
+## Galaxy display
+
+Enable FX in **01 Control** and switch the style from **Native** to **Cabinet**. A galaxy appears in each running column. Both settings apply to all eight columns and have no effect on production.
+
+[Packing list](cell.md) · [Ports and wiring](ports.md) · [Back to the cabinet](index.md)

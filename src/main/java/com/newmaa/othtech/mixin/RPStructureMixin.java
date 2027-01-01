@@ -22,12 +22,13 @@ import gregtech.common.tileentities.machines.multi.purification.MTEPurificationU
 import gregtech.common.tileentities.machines.multi.purification.MTEPurificationUnitOzonation;
 import gregtech.common.tileentities.machines.multi.purification.MTEPurificationUnitPlasmaHeater;
 import gregtech.common.tileentities.machines.multi.purification.MTEPurificationUnitUVTreatment;
+import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTEQuantumForceTransformer;
 import tectech.thing.metaTileEntity.multi.MTEEyeOfHarmony;
 
 @Mixin(
     value = { MTEEyeOfHarmony.class, MTEPurificationUnitClarifier.class, MTEPurificationUnitOzonation.class,
         MTEPurificationUnitFlocculation.class, MTEPurificationUnitPlasmaHeater.class,
-        MTEPurificationUnitUVTreatment.class },
+        MTEPurificationUnitUVTreatment.class, MTEQuantumForceTransformer.class },
     remap = false)
 public abstract class RPStructureMixin implements RPPort.Host {
 
@@ -68,6 +69,6 @@ public abstract class RPStructureMixin implements RPPort.Host {
             ordinal = 0),
         require = 1)
     private String oth$hint(String separator) {
-        return OTHLocalization.text("ote.cm.rph.1");
+        return OTHLocalization.text(this instanceof RPPort.Quantum ? "ote.cm.rph.qft" : "ote.cm.rph.1");
     }
 }

@@ -7,10 +7,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
+import net.minecraft.block.Block;
 import net.minecraft.init.Blocks;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.crafting.CraftingManager;
 import net.minecraft.item.crafting.IRecipe;
+import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.fluids.FluidStack;
 
 import com.dreammaster.item.NHItemList;
@@ -18,9 +20,11 @@ import com.gtnewhorizon.structurelib.structure.IStructureElement;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.OTHTechnology;
 import com.newmaa.othtech.common.OTHItemList;
+import com.newmaa.othtech.common.blocks.antimonia.AntimoniaBlocks;
 import com.newmaa.othtech.common.blocks.fluids.BlackSunFluids;
-import com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings;
+import com.newmaa.othtech.common.blocks.misc.BlockMiscCasings;
 import com.newmaa.othtech.common.machine.OTEHyperologyPart;
+import com.newmaa.othtech.common.machine.OTEMicrocosmCabinet;
 import com.newmaa.othtech.common.machine.hatch.OTEProbabilityInterferenceHatch;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyLedger;
 import com.newmaa.othtech.common.machine.machineclass.hyperology.RPPort;
@@ -39,6 +43,7 @@ import bartworks.system.material.WerkstoffLoader;
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.Mod;
 import cpw.mods.fml.common.event.FMLServerStartedEvent;
+import cpw.mods.fml.common.registry.GameRegistry;
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
 import gregtech.api.enums.CondensateType;
@@ -58,6 +63,7 @@ import gregtech.api.util.GTUtility;
 import gregtech.common.tileentities.machines.multi.purification.MTEPurificationUnitBase;
 import gtPlusPlus.core.material.MaterialsAlloy;
 import gtPlusPlus.core.material.Particle;
+import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTEQuantumForceTransformer;
 import gtnhlanth.common.beamline.BeamInformation;
 import tectech.recipe.TecTechRecipeMaps;
 import tectech.recipe.TecTechRecipeMaps.TTResearchStationALRecipe;
@@ -101,6 +107,10 @@ public final class HyperologyRegistryCheck {
         checkOutput(RecipeMaps.compressorRecipes, new ItemStack(Blocks.glowstone));
         checkOutput(RecipeMaps.fluidSolidifierRecipes, new ItemStack(Blocks.glowstone));
         checkAllotropes();
+        checkLegacyStack("microcosmControl", MicrocosmControl.get(1));
+        checkLegacyStack("antimoniaGrassBlock", new ItemStack(AntimoniaBlocks.blockAntimonias, 1, 1));
+        checkLegacyStack("antimoniaDirtBlock", new ItemStack(AntimoniaBlocks.blockAntimonias, 1, 2));
+        checkLegacyStack("antimoniaSandBlock", new ItemStack(AntimoniaBlocks.blockAntimonias, 1, 3));
         int atoms = Loader.isModLoaded("TwistSpaceTechnology") ? 114 : 113;
         checkProcesses(StarPart.SPLIT, atoms);
         checkProcesses(StarPart.BUILD, atoms + 2);
@@ -115,7 +125,7 @@ public final class HyperologyRegistryCheck {
         checkProcesses(StarPart.POLYMERIZE, 1);
         checkProcesses(StarPart.OBSERVE, 1);
         OTHTechnology.LOG.info(
-            "Hyperology star checks passed, TST={}, 9 controllers, RP hatch and 6 hosts, 17 Hyperology casings, 3 GT casings and glowstone",
+            "Hyperology star checks passed, TST={}, 9 controllers, RP hatch and 7 hosts, 17 Hyperology casings, 3 GT casings and glowstone",
             Loader.isModLoaded("TwistSpaceTechnology"));
     }
 
@@ -127,7 +137,9 @@ public final class HyperologyRegistryCheck {
             "RP hatch id");
         int hosts = 0;
         for (Object machine : GregTechAPI.METATILEENTITIES) {
-            boolean allowed = machine instanceof MTEEyeOfHarmony;
+            boolean qft = machine instanceof MTEQuantumForceTransformer;
+            require(qft == (machine instanceof RPPort.Quantum), "RP quantum output hook");
+            boolean allowed = machine instanceof MTEEyeOfHarmony || qft;
             boolean canFail = false;
             if (machine instanceof MTEPurificationUnitBase<?>) {
                 int tier = ((MTEPurificationUnitBase<?>) machine).getWaterTier();
@@ -143,7 +155,7 @@ public final class HyperologyRegistryCheck {
                 hosts++;
             }
         }
-        require(hosts == 6, "RP hosts " + hosts);
+        require(hosts == 7, "RP hosts " + hosts);
         checkResearch(
             ProbabilityInterferenceHatch,
             AntimonyFieldReceiverHatch,
@@ -689,6 +701,7 @@ public final class HyperologyRegistryCheck {
         require(
             trim != null && trim.getPredicate()
                 .test(DivineAntimonyCrownCasing.get(1))
+                && !trim.getPredicate().test(MicrocosmControl.get(1))
                 && !trim.getPredicate()
                     .test(Casings.LaserContainmentCasing.toStack(1)),
             part + " crown casing placement");
@@ -738,7 +751,49 @@ public final class HyperologyRegistryCheck {
                 && metal.mFluidInputs[0].isFluidStackIdentical(Materials.Helium.getGas(1000))
                 && metal.mFluidOutputs[0].isFluidStackIdentical(WerkstoffLoader.LiquidHelium.getFluidOrGas(1000)),
             "Electric Gold cooling");
-        ItemStack casing = new ItemStack(HyperologyCasings.divineAntimonyCrownCasing, 32);
+        checkMiscCasings(crown);
+        checkLogProduction();
+    }
+
+    private static void checkLegacyStack(String name, ItemStack expected) {
+        Block legacy = GameRegistry.findBlock(OTHTechnology.MODID, name);
+        require(legacy != null, "missing legacy mapping " + name);
+        ItemStack old = new ItemStack(legacy, 37, 0).setStackDisplayName("legacy");
+        ItemStack restored = ItemStack.loadItemStackFromNBT(old.writeToNBT(new NBTTagCompound()));
+        require(
+            expected.isItemEqual(restored) && restored.stackSize == old.stackSize
+                && ItemStack.areItemStackTagsEqual(old, restored),
+            "legacy stack conversion " + name);
+    }
+
+    private static void checkMiscCasings(ItemStack crown) {
+        require(
+            GameRegistry.findBlock(OTHTechnology.MODID, "miscCasings") == BlockMiscCasings.INSTANCE,
+            "misc casing registry name");
+        ItemStack casing = new ItemStack(BlockMiscCasings.INSTANCE, 32, 0);
+        ItemStack control = new ItemStack(BlockMiscCasings.INSTANCE, 16, 1);
+        require(
+            control.isItemEqual(MicrocosmControl.get(1)) && "tile.microcosmControl".equals(control.getUnlocalizedName())
+                && !control.isItemEqual(casing),
+            "microcosm control identity");
+        OTEMicrocosmCabinet cabinet = (OTEMicrocosmCabinet) GregTechAPI.METATILEENTITIES[23625];
+        StructureDefinition<?> definition = (StructureDefinition<?>) cabinet.getStructureDefinition();
+        IStructureElement.BlocksToPlace frame = definition.getElements()
+            .get('@').getBlocksToPlace(null, null, 0, 0, 0, null, null);
+        require(frame != null && frame.getPredicate().test(control) && !frame.getPredicate().test(casing),
+            "microcosm control placement");
+        require(
+            GTRecipe.RecipeAssemblyLine.sAssemblylineRecipes.stream()
+                .filter(r -> control.isItemEqual(r.mOutput) && r.mOutput.stackSize == 16)
+                .count() == 1,
+            "microcosm control assembly line");
+        for (int meta = 0; meta <= 1; meta++) {
+            require(
+                GregTechAPI.isMachineBlock(BlockMiscCasings.INSTANCE, meta)
+                    && casing.getItem().getMetadata(meta) == meta
+                    && BlockMiscCasings.INSTANCE.damageDropped(meta) == meta,
+                "misc casing metadata " + meta);
+        }
         require(
             casing.isItemEqual(DivineAntimonyCrownCasing.get(1))
                 && "tile.divineAntimonyCrownCasing".equals(casing.getUnlocalizedName()),
@@ -751,7 +806,6 @@ public final class HyperologyRegistryCheck {
                 && contains(trim.mInputs, GadoliniumBerylliumCasing.get(4))
                 && trim.mFluidInputs[0].isFluidStackIdentical(BWMaterials.ExcitedAntimony.getFluidOrGas(510)),
             "UHV crown casing assembly");
-        checkLogProduction();
     }
 
     private static void checkLogProduction() {

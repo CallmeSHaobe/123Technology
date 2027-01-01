@@ -72,6 +72,7 @@ dependencies {
     }
     runtimeOnlyNonPublishable(gtnhDev("CropsNH"))
     runtimeOnlyNonPublishable(gtnhDev("BetterBuildersWands"))
+    runtimeOnlyNonPublishable(gtnhDev("GuideNH"))
     runtimeOnlyNonPublishable(gtnhDev("AspectRecipeIndex"))
     compileOnly(gtnhDev("AspectRecipeIndex"))
     runtimeOnlyNonPublishable(rfg.deobf('curse.maven:thaumcraft-nei-plugin-225095:2241913'))

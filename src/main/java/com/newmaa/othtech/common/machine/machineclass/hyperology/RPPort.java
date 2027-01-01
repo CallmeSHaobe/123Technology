@@ -8,11 +8,13 @@ import com.newmaa.othtech.common.machine.hatch.OTEProbabilityInterferenceHatch;
 
 import gregtech.api.GregTechAPI;
 import gregtech.api.casing.Casings;
+import gregtech.api.enums.TAE;
 import gregtech.api.interfaces.tileentity.IGregTechTileEntity;
 import gregtech.api.metatileentity.implementations.MTEMultiBlockBase;
 import gregtech.api.util.GTStructureUtility;
 import gregtech.api.util.GTUtility;
 import gregtech.common.tileentities.machines.multi.purification.MTEPurificationUnitBase;
+import gtPlusPlus.xmod.gregtech.common.tileentities.machines.multi.production.MTEQuantumForceTransformer;
 import tectech.thing.metaTileEntity.multi.MTEEyeOfHarmony;
 
 /** One optional, non-I/O port. Publish only the result of a real, complete structure scan. */
@@ -30,6 +32,12 @@ public final class RPPort {
 
         /** Current roll in basis points, or -1 while idle. */
         int oth$currentChance();
+    }
+
+    /** The QFT's processing logic owns the roll, but only the controller survives a world reload. */
+    public interface Quantum {
+
+        int oth$lockOutput(int chance, int parallels);
     }
 
     private final Host controller;
@@ -101,6 +109,7 @@ public final class RPPort {
     }
 
     private static int texture(Object machine, char key) {
+        if (machine instanceof MTEQuantumForceTransformer && key == 'H') return TAE.getIndexFromPage(0, 10);
         if (machine instanceof MTEEyeOfHarmony && key == 'H')
             return Casings.InfiniteSpacetimeEnergyBoundaryCasing.getTextureId();
         if (!(machine instanceof MTEPurificationUnitBase<?>unit)) return -1;

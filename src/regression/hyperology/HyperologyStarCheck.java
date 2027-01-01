@@ -128,6 +128,13 @@ public final class HyperologyStarCheck {
                 .intValueExact() == 40 && ProbabilityInterference.particles(BigInteger.valueOf(41))
                     .equals("5.125"),
             "fractional RP");
+        Result qft = data.interfere(other, 5000, 8, QFT_WEIGHT, STORE, 0);
+        require(qft.delta == 205_000L * EIGHTHS, "QFT single selected output");
+        data.credit(other, qft.delta);
+        Result focused = data.interfere(other, 1250, 8, QFT_WEIGHT, SPEND, CERTAIN);
+        require(
+            focused.after == 6250 && focused.delta == -qft.delta && data.balance(other).intValueExact() == 40,
+            "QFT partial boost across all actual parallels");
         int weight = 1;
         for (int tier : new int[] { 1, 2, 3, 5, 6 }) {
             require(waterWeight(tier) == weight, "water weight " + tier);

@@ -4,7 +4,6 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.newmaa.othtech.common.blocks.hyperology.BlockCasingsHypero.GADOLINIUM_BERYLLIUM;
 import static com.newmaa.othtech.common.blocks.hyperology.BlockCasingsHypero.RODIN_UHV;
-import static com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings.divineAntimonyCrownCasing;
 import static com.newmaa.othtech.common.blocks.hyperology.HyperologyCasings.hyperologyCasings;
 import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.format;
@@ -33,6 +32,7 @@ import com.gtnewhorizon.structurelib.structure.IStructureElementChain;
 import com.gtnewhorizon.structurelib.structure.ISurvivalBuildEnvironment;
 import com.gtnewhorizon.structurelib.structure.StructureDefinition;
 import com.newmaa.othtech.OTHTechnology;
+import com.newmaa.othtech.common.blocks.misc.BlockMiscCasings;
 import com.newmaa.othtech.common.machine.gui.HyperologyStarGui;
 import com.newmaa.othtech.common.machine.hatch.OTEAntimonyFieldReceiverHatch;
 import com.newmaa.othtech.common.machine.hatch.OTEAntimonyFieldTransmitterHatch;
@@ -224,7 +224,7 @@ public abstract class OTEHyperologyPart<T extends OTEHyperologyPart<T>> extends 
                     .addElement('O', lamp(ofBlock(hyperologyCasings, RODIN_UHV)));
             }
             definition = builder.addElement('I', stabilizer)
-                .addElement('J', ofBlock(divineAntimonyCrownCasing, 0))
+                .addElement('J', ofBlock(BlockMiscCasings.INSTANCE, BlockMiscCasings.DIVINE_ANTIMONY_CROWN))
                 .addElement('K', Casings.ActiveNeutroniumCasing.asElement())
                 .addElement('H', service)
                 .build();
