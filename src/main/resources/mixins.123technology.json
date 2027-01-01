@@ -16,7 +16,6 @@
     "CircuitComponentOTHMixin",
     "NACBoardProcessorOTHMixin",
     "ItemDimensionDisplayRendererOTHMixin",
-    "HealingAmuletHungerMixin",
     "PoweredElytraMovementMixin"
   ],
   "client": [

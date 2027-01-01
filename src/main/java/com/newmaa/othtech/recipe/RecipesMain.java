@@ -232,7 +232,7 @@ public class RecipesMain implements IRecipePool {
         GameRegistry.addShapedRecipe(
             OTHItemList.HealingAmulet.get(1),
             "ABA",
-            "TTT",
+            "TJT",
             "TST",
             'A',
             healingAxe,
@@ -241,7 +241,9 @@ public class RecipesMain implements IRecipePool {
             'T',
             tomato,
             'S',
-            gluttonyShard);
+            gluttonyShard,
+            'J',
+            OTHItemList.LeekBox.getItem());
     }
 
     private static void addSpinningJennyRecipe() {

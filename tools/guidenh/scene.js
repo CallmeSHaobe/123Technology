@@ -31,8 +31,8 @@ function makeTiles(){
  ctx.canvas.width=ctx.canvas.height=32;ctx.imageSmoothingEnabled=false;
  return blocks.map((name,i)=>{
   const draw=image=>{if(image)ctx.drawImage(image,0,0,image.width,image.width,0,0,32,32)};
-  ctx.fillStyle=palette[i];ctx.fillRect(0,0,32,32);
-  if(i>=7&&i<=10)draw(loaded.Y);
+  ctx.fillStyle=name==='~'?palette[0]:palette[i];ctx.fillRect(0,0,32,32);
+  if(name==='~'||(i>=7&&i<=10))draw(loaded.Y);
   draw(loaded[name]);
   const pixels=ctx.getImageData(0,0,32,32).data;
   return [0.82,0.68,1].map(shade=>{
