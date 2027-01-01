@@ -3117,7 +3117,6 @@ ote.tm.haco.intro.2=On Antimonia, of course, turning tin into antimony is of con
 ote.cm.haco.0=Output Bus or Output Hatch
 ote.cm.haco.quip=This machine assumes all responsibility disclaimed by its predecessor.
 ote.cm.haco.error=Output Bus or Output Hatch required
-ote.gui.haco.jump=Shift + click: skip 10 entries
 otht.recipe.haco=Atomic Construction Module
 
 #HFHR
