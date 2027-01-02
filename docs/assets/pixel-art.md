@@ -27,7 +27,7 @@
 
 日耀素沿用 GT 材质。日核凝晶的粗矿、碎矿、洗净碎矿、粉和五级宝石都走 [RenderSolarCrystal](../../src/main/java/com/newmaa/othtech/common/render/materials/RenderSolarCrystal.java) 的材料渲染入口。只对日核凝晶读取 `items/blacksun` 的全彩图。五级宝石各保留 16×16、160 帧动画。[物品栏辉光](../../src/main/java/com/newmaa/othtech/common/dimensions/solar/SolarInventoryGlowRenderer.java) 按等级叠加光晕，只有传奇级加星闪。NEI、手持与掉落物复用 GT 物品，检查时同时查看其他材料，避免修改共享物品的渲染器。
 
-四台[黑日主机](../machines/blacksun.md)的初版 32×32 前脸有 133~134 色且全部不透明。现用 32×32 分层面板，待机每帧 10~11 色，运行每帧 11~12 色，外缘均留出 300 个透明像素。`front<i>_1_glow` 逐帧只取运行面板最亮的两档强调色，每帧 57~106 个像素。检查关闭 GT 辉光时运行图是否完整，开启后亮点是否跟随动画，机壳和金属边框不进辉光层。
+四台[黑日主机](../machines/blacksun.md)和九台[超理学上帝机控制器](../hyperology.md#超理学上帝机)的正面均为 32×32。外缘留 324 个透明像素露出机壳，1 像素宽的灰框使用 `#484848`。上帝机中枢和八座副塔都使用黑底。八座副塔待机时框内约 76%～86% 为纯黑。七号与八号的图标见[粒子模块设计稿](../machines/hyperology-particles/README.md)。待机与运行共用固定轮廓，运动限于图案内部或其轨迹。亮层逐帧取运行图中的高亮像素，灰框与底色不发光。关闭 GT 辉光时，完整运行图仍应可见。
 
 ## 恒星岩层与矿石
 

@@ -1,5 +1,6 @@
 package com.newmaa.othtech.common.item.itemWeapons;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import java.util.List;
@@ -41,8 +42,8 @@ public class ItemNukeThrowable extends Item {
     public void addInformation(final ItemStack itemStack, final EntityPlayer player, final List toolTip,
         final boolean advancedToolTips) {
 
-        toolTip.add(translateToLocal("tt.690.0"));
-        toolTip.add(translateToLocal("tt.690.1"));
+        toolTip.add(EXTENDED_Z + BOLD + translateToLocal("tt.690.0"));
+        toolTip.add(DARK_RED + translateToLocal("tt.690.1"));
 
     }
 

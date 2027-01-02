@@ -2,6 +2,7 @@ package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.sBlockCasings1;
 import static gregtech.api.GregTechAPI.sBlockCasings2;
 import static gregtech.api.GregTechAPI.sBlockCasings3;
@@ -26,7 +27,6 @@ import javax.annotation.Nullable;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -345,9 +345,9 @@ public class OTEMiniSteamNineInOne extends OTHSteamMultiBase<OTEMiniSteamNineInO
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
         return new String[] {
-            EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.s9in1.0"),
-            EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.cm.s9in1.1"),
-            EnumChatFormatting.GOLD + OTHLocalization.text("ote.cm.s9in1.2") };
+            AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.s9in1.0"),
+            LIGHT_PURPLE + OTHLocalization.text("ote.cm.s9in1.1"),
+            GOLD + OTHLocalization.text("ote.cm.s9in1.2") };
     }
 
     @Override
@@ -398,26 +398,26 @@ public class OTEMiniSteamNineInOne extends OTHSteamMultiBase<OTEMiniSteamNineInO
         @Override
         protected MultiblockTooltipBuilder createTooltip() {
             final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-            tt.addMachineType(OTHLocalization.text("ote.tm.s9in1.0"))
+            tt.addMachineType(BOLD + OTHLocalization.text("ote.tm.s9in1.0"))
                 .addSeparator()
-                .addInfo(OTHLocalization.text("ote.tm.s9in1.1"))
-                .addInfo(OTHLocalization.text("ote.tm.s9in1.2"))
-                .addInfo(OTHLocalization.text("ote.tm.s9in1.3"))
-                .addInfo(OTHLocalization.text("ote.tm.s9in1.4"))
-                .addInfo(OTHLocalization.text("ote.tm.s9in1.5"))
-                .addInfo(OTHLocalization.text("ote.tm.s9in1.6"))
+                .addInfo(GRAY + ITALIC + UNDERLINE + OTHLocalization.text("ote.tm.s9in1.1"))
+                .addInfo(GRAY + ITALIC + UNDERLINE + OTHLocalization.text("ote.tm.s9in1.2"))
+                .addInfo(GRAY + ITALIC + UNDERLINE + OTHLocalization.text("ote.tm.s9in1.3"))
+                .addInfo(GRAY + ITALIC + UNDERLINE + OTHLocalization.text("ote.tm.s9in1.4"))
+                .addInfo(GRAY + ITALIC + UNDERLINE + OTHLocalization.text("ote.tm.s9in1.5"))
+                .addInfo(GRAY + ITALIC + UNDERLINE + OTHLocalization.text("ote.tm.s9in1.6"))
                 .addSeparator()
-                .addInfo(OTHLocalization.text("ote.tm.s9in1.7"))
-                .addInfo(OTHLocalization.text("ote.tm.s9in1.8"))
-                .addInfo(OTHLocalization.text("ote.tm.s9in1.9"))
-                .addInfo(OTHLocalization.text("ote.tm.s9in1.10"))
-                .addInfo(OTHLocalization.text("ote.tm.s9in1.11"))
+                .addInfo(BOLD + AQUA + OTHLocalization.text("ote.tm.s9in1.7"))
+                .addInfo(RED + OTHLocalization.text("ote.tm.s9in1.8"))
+                .addInfo(OTHLocalization.format("ote.tm.s9in1.9", RED))
+                .addInfo(OTHLocalization.format("ote.tm.s9in1.10", RED))
+                .addInfo(OTHLocalization.format("ote.tm.s9in1.11", RED))
                 .addInfo(OTHLocalization.text("ote.tm.s9in1.12"))
                 .addInfo(OTHLocalization.text("ote.tm.s9in1.13"));
             if (ModsEnum.GTNL.isModLoaded()) tt.addInfo(OTHLocalization.text("ote.tm.s9in1.14"));
             tt.addPollutionAmount(233)
                 .addSeparator()
-                .addInfo("§a123Technology - For The Machines of the Past")
+                .addInfo(GREEN + "123Technology - For The Machines of the Past")
                 .addController(OTHLocalization.text("ote.tn.s9in1"))
                 .beginStructureBlock(5, 3, 3, false)
                 .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

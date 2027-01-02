@@ -2,6 +2,7 @@ package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.enums.Mods.Chisel;
@@ -379,8 +380,8 @@ public class OTETangShanSteelFactory extends OTHMultiMachineBase<OTETangShanStee
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.ts.0") + ":", OTHLocalization.text("ote.cm.ts.1") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.ts.0") + ":",
+            OTHLocalization.text("ote.cm.ts.1") };
     }
 
     @Override
@@ -464,10 +465,10 @@ public class OTETangShanSteelFactory extends OTHMultiMachineBase<OTETangShanStee
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.ts.0"))
-            .addInfo(OTHLocalization.text("ote.tm.ts.1"))
-            .addInfo(OTHLocalization.text("ote.tm.ts.2"))
-            .addInfo(OTHLocalization.text("ote.tm.ts.3"))
+        tt.addMachineType(YELLOW + BOLD + OTHLocalization.text("ote.tm.ts.0"))
+            .addInfo(BOLD + DARK_GRAY + OTHLocalization.text("ote.tm.ts.1"))
+            .addInfo(BOLD + DARK_GRAY + OTHLocalization.text("ote.tm.ts.2"))
+            .addInfo(BOLD + DARK_GRAY + OTHLocalization.text("ote.tm.ts.3"))
             .addInfo(OTHLocalization.text("ote.tm.ts.4"))
             .addInfo(OTHLocalization.text("ote.tm.ts.5"))
             .addInfo(OTHLocalization.text("ote.tm.ts.6"))
@@ -477,7 +478,7 @@ public class OTETangShanSteelFactory extends OTHMultiMachineBase<OTETangShanStee
             .addPollutionAmount(19200)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - Heavy industry - SteelFactory")
+            .addInfo(GREEN + "123Technology - Heavy industry - SteelFactory")
             .addController(OTHLocalization.text("ote.tn.ts"))
             .beginStructureBlock(43, 41, 42, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

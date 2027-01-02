@@ -9,11 +9,14 @@ import com.newmaa.othtech.common.OTHItemList;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoBlocks;
 import com.newmaa.othtech.common.blocks.deepseiko.DeepSeikoCasingMeta;
 import com.newmaa.othtech.common.item.itemMisc.ItemTrueEndOfReincarnation;
+import com.newmaa.othtech.common.machine.icecream.IceMaterials;
+import com.newmaa.othtech.common.machine.machineclass.hyperology.StarPart;
 import com.newmaa.othtech.common.recipemap.formatter.MISASpecialValueFormatter;
 import com.newmaa.othtech.common.recipemap.formatter.VoidNexusHeatFormatter;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.AbstractSanctumFrontend;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.DeepSeikoBECFrontend;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.HyperologyFrontend;
+import com.newmaa.othtech.common.recipemap.recipeMapFrontends.HyperologyStarFrontend;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.LargeHyperologyFrontend;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.OTH_GeneralFrontend;
 import com.newmaa.othtech.common.recipemap.recipeMapFrontends.OTH_GeneralFrontendFireRocket;
@@ -37,6 +40,36 @@ import gregtech.nei.formatter.HeatingCoilSpecialValueFormatter;
 import gregtech.nei.formatter.SimpleSpecialValueFormatter;
 
 public class Recipemaps {
+
+    public static final RecipeMap<RecipeMapBackend> ATOMIC_SPLIT = starMap(StarPart.SPLIT, OTHItemList.AtomicSplitter);
+    public static final RecipeMap<RecipeMapBackend> ATOMIC_BUILD = starMap(
+        StarPart.BUILD,
+        OTHItemList.AtomicConstructor);
+    public static final RecipeMap<RecipeMapBackend> FINAL_HYPEROLOGY = starMap(
+        StarPart.REACT,
+        OTHItemList.FinalHyperologyReactor);
+    public static final RecipeMap<RecipeMapBackend> LOG_POLYMERIZATION = starMap(
+        StarPart.POLYMERIZE,
+        OTHItemList.LogPolymerization);
+    public static final RecipeMap<RecipeMapBackend> LOG_OBSERVATION = starMap(
+        StarPart.OBSERVE,
+        OTHItemList.LogObservation);
+    public static final RecipeMap<RecipeMapBackend> RANDOMNESS_EXPERIMENT = starMap(
+        StarPart.COLLIDE,
+        OTHItemList.ParticleCollider);
+
+    private static RecipeMap<RecipeMapBackend> starMap(StarPart part, OTHItemList controller) {
+        return RecipeMapBuilder.of("otht.recipe." + part.key)
+            .maxIO(4, 2, 4, 2)
+            .neiTransferRect(3, 87, 140, 40)
+            .frontend((ui, nei) -> new HyperologyStarFrontend(ui, nei, part))
+            .neiSpecialInfoFormatter(info -> com.newmaa.othtech.recipe.RecipesHyperologyStar.describe(info.recipe))
+            .neiHandlerInfo(
+                builder -> builder.setDisplayStack(controller.get(1))
+                    .setHeight(140)
+                    .setMaxRecipesPerPage(1))
+            .build();
+    }
 
     public static final RecipeMap<RecipeMapBackend> FAST_SUPERCONDUCTOR = RecipeMapBuilder
         .of("otht.recipe.fast_superconductor")
@@ -288,6 +321,19 @@ public class Recipemaps {
         .neiHandlerInfo(
             builder -> builder.setDisplayStack(OTHItemList.VoidNexusMatrix.get(1))
                 .setMaxRecipesPerPage(1))
+        .build();
+    /** Preview only. The shop accepts coins and materials through the same bus. */
+    public static final RecipeMap<RecipeMapBackend> ICE_CREAM_UPGRADES = RecipeMapBuilder
+        .of(NEIRecipeMaps.ICE_CREAM_UPGRADES)
+        .maxIO(5, 0, 0, 0)
+        .minInputs(1, 0)
+        .dontUseProgressBar()
+        .frontend(IceMaterials.UpgradeFrontend::new)
+        .neiSpecialInfoFormatter(info -> IceMaterials.describe(info.recipe.mSpecialValue))
+        .neiRecipeComparator(Comparator.comparingInt(recipe -> recipe.mSpecialValue))
+        .neiHandlerInfo(
+            builder -> builder.setDisplayStack(OTHItemList.IceCreamMachine.get(1))
+                .setMultipleWidgetsAllowed(false))
         .build();
     public static final RecipeMap<RecipeMapBackend> PSIONIC_MANIFESTATION = RecipeMapBuilder
         .of("otht.recipe.psionic_manifestation")

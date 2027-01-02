@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.enums.HatchElement.*;
 import static gregtech.api.util.GTStructureUtility.buildHatchAdder;
 
@@ -8,7 +9,6 @@ import java.util.List;
 
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraftforge.common.util.ForgeDirection;
 import net.minecraftforge.fluids.FluidStack;
 
@@ -200,8 +200,8 @@ public class OTEMegaFreezerGTpp extends OTHMultiMachineBase<OTEMegaFreezerGTpp> 
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.fz.0"), EnumChatFormatting.GOLD + OTHLocalization.text("ote.cm.fz.0") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.fz.0"),
+            GOLD + OTHLocalization.text("ote.cm.fz.0") };
     }
 
     @Override
@@ -234,17 +234,17 @@ public class OTEMegaFreezerGTpp extends OTHMultiMachineBase<OTEMegaFreezerGTpp> 
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.fz.0"))
-            .addInfo(OTHLocalization.text("ote.tm.fz.1"))
-            .addInfo(OTHLocalization.text("ote.tm.fz.2"))
-            .addInfo(OTHLocalization.text("ote.tm.fz.3"))
-            .addInfo(OTHLocalization.text("ote.tm.fz.4"))
-            .addInfo(OTHLocalization.text("ote.tm.fz.5"))
-            .addInfo(OTHLocalization.text("oth.tm.pollution"))
+        tt.addMachineType(BOLD + OTHLocalization.text("ote.tm.fz.0"))
+            .addInfo(AQUA + OTHLocalization.text("ote.tm.fz.1"))
+            .addInfo(AQUA + OTHLocalization.text("ote.tm.fz.2"))
+            .addInfo(AQUA + OTHLocalization.text("ote.tm.fz.3"))
+            .addInfo(GOLD + OTHLocalization.text("ote.tm.fz.4"))
+            .addInfo(RAINBOW + BOLD + OTHLocalization.text("ote.tm.fz.5"))
+            .addInfo(RED + OTHLocalization.text("oth.tm.pollution"))
             .addPollutionAmount(128000)
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - VacuumFreezer")
+            .addInfo(GREEN + "123Technology - VacuumFreezer")
             .addController(OTHLocalization.text("ote.tn.fz"))
             .beginStructureBlock(15, 15, 15, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

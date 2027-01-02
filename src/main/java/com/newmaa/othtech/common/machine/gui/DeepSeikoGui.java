@@ -1,5 +1,7 @@
 package com.newmaa.othtech.common.machine.gui;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.format;
 import static net.minecraft.util.StatCollector.translateToLocal;
 
 import net.minecraft.util.EnumChatFormatting;
@@ -18,6 +20,7 @@ import com.cleanroommc.modularui.screen.ModularPanel;
 import com.cleanroommc.modularui.screen.viewport.GuiContext;
 import com.cleanroommc.modularui.theme.WidgetTheme;
 import com.cleanroommc.modularui.utils.Alignment;
+import com.cleanroommc.modularui.value.sync.BooleanSyncValue;
 import com.cleanroommc.modularui.value.sync.IntSyncValue;
 import com.cleanroommc.modularui.value.sync.LongSyncValue;
 import com.cleanroommc.modularui.value.sync.PanelSyncManager;
@@ -49,6 +52,8 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
 
     /** 右下角头像：assets/123technology/textures/gui/deepseiko.png */
     private static final UITexture AVATAR = UITexture.fullImage("123technology", "gui/deepseiko");
+    private static final UITexture WHALE_ON = UITexture.fullImage("123technology", "gui/ds_whale_on");
+    private static final UITexture WHALE_OFF = UITexture.fullImage("123technology", "gui/ds_whale_off");
 
     /** 两块细面板的句柄 + 自动打开标记（用户要求：打开一级界面时自动弹出） */
     private IPanelHandler speedHandler;
@@ -111,7 +116,24 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
     /** 控制台入口放在「右侧按钮行」（电源面板按钮旁边），不再挤占右边那列按钮，避免和电源键叠在一起 */
     @Override
     protected Flow createRightPanelGapRow(ModularPanel parent, PanelSyncManager syncManager) {
-        return super.createRightPanelGapRow(parent, syncManager).child(createConsoleButton(parent, syncManager));
+        return super.createRightPanelGapRow(parent, syncManager).child(createConsoleButton(parent, syncManager))
+            .child(createRiceHoloButton(syncManager));
+    }
+
+    private IWidget createRiceHoloButton(PanelSyncManager sync) {
+        BooleanSyncValue enabled = new BooleanSyncValue(multiblock::isRiceHoloEnabled);
+        sync.syncValue("ds_rice_holo", enabled);
+        sync.registerServerSyncedAction("ds_toggle_rice_holo", buf -> multiblock.toggleRiceHolo());
+        return new ButtonWidget<>().size(18)
+            .overlay(new DynamicDrawable(() -> enabled.getBoolValue() ? WHALE_ON : WHALE_OFF))
+            .tooltipAutoUpdate(true)
+            .tooltipBuilder(
+                t -> t.addLine(IKey.lang(enabled.getBoolValue() ? "ote.ds.gui.rice.on" : "ote.ds.gui.rice.off")))
+            .onMousePressed(button -> {
+                if (button != 0) return false;
+                sync.callSyncedAction("ds_toggle_rice_holo");
+                return true;
+            });
     }
 
     /** 头像点击状态：气泡 3 秒消失；连点 3 下换台词 */
@@ -126,10 +148,10 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
         lastClickAt = now;
         ++clickStreak;
         if (clickStreak >= 3) {
-            bubbleText = translateToLocal("ote.ds.gui.avatar2");
+            bubbleText = DARK_BLUE + translateToLocal("ote.ds.gui.avatar2");
             clickStreak = 0;
         } else {
-            bubbleText = translateToLocal("ote.ds.gui.avatar1");
+            bubbleText = DARK_BLUE + translateToLocal("ote.ds.gui.avatar1");
         }
         bubbleUntil = now + 3000L;
     }
@@ -193,7 +215,7 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
                     .setEnabledIf(w -> mode.getIntValue() == 1))
             // 处理速度（仅凝聚态）
             .child(
-                IKey.dynamic(() -> String.format(translateToLocal("ote.ds.gui.throughput"), rate.getStringValue()))
+                IKey.dynamic(() -> LIGHT_PURPLE + format("ote.ds.gui.throughput", rate.getStringValue()))
                     .asWidget()
                     .marginBottom(1)
                     .fullWidth()
@@ -230,7 +252,7 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
         this.upgradeHandler = upgRef[0];
         return new ButtonWidget<>().size(18)
             .overlay(GuiTextures.GEAR)
-            .tooltip(t -> t.addLine(EnumChatFormatting.AQUA + translateToLocal("ote.ds.gui.btn.console")))
+            .tooltip(t -> t.addLine(AQUA + translateToLocal("ote.ds.gui.btn.console")))
             .tooltipShowUpTimer(0)
             .onMousePressed(d -> {
                 if (speedRef[0].isPanelOpen()) {
@@ -248,9 +270,9 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
     private ModularPanel buildSpeedPanel(ModularPanel parent, PanelSyncManager sm) {
         StringSyncValue vTotal = new StringSyncValue(() -> fmtNum(multiblock.getSpeedMultiplier()));
         StringSyncValue vCompute = new StringSyncValue(() -> fmtNum(multiblock.getComputeFactor()));
-        StringSyncValue vRing = new StringSyncValue(() -> fmt2(multiblock.getRingSpeedFactor()));
+        StringSyncValue vRing = new StringSyncValue(
+            () -> fmt2(multiblock.getRingSpeedFactor() * multiblock.getRingStabSpeedFactor()));
         StringSyncValue vEu = new StringSyncValue(() -> fmt2(multiblock.getEuFactor()));
-        StringSyncValue vUlt = new StringSyncValue(() -> fmt2(multiblock.isSpeedUnlocked() ? 2.0F : 1.0F));
         StringSyncValue vT = new StringSyncValue(() -> "T" + multiblock.getTimeLevel());
         StringSyncValue vS = new StringSyncValue(() -> "T" + multiblock.getSpaceLevel());
         StringSyncValue vB = new StringSyncValue(() -> "T" + multiblock.getStabLevel());
@@ -260,7 +282,6 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
         sm.syncValue("ds_sp_compute", vCompute);
         sm.syncValue("ds_sp_ring", vRing);
         sm.syncValue("ds_sp_eu", vEu);
-        sm.syncValue("ds_sp_ult", vUlt);
         sm.syncValue("ds_sp_t", vT);
         sm.syncValue("ds_sp_s", vS);
         sm.syncValue("ds_sp_b", vB);
@@ -416,7 +437,7 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
         final int bx = ow - 78;
         p.child(
             overlayButton(
-                () -> vBec.getIntValue() == 1 ? translateToLocal("ote.ds.upg.done.bec")
+                () -> vBec.getIntValue() == 1 ? GOLD + translateToLocal("ote.ds.upg.done.bec")
                     : translateToLocal("ote.ds.upg.bec"),
                 1,
                 sm,
@@ -424,7 +445,7 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
                 13));
         p.child(
             overlayButton(
-                () -> vNan.getIntValue() >= 10 ? translateToLocal("ote.ds.upg.done.nanite")
+                () -> vNan.getIntValue() >= 10 ? GOLD + translateToLocal("ote.ds.upg.done.nanite")
                     : translateToLocal("ote.ds.upg.nanite"),
                 2,
                 sm,
@@ -432,7 +453,7 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
                 33));
         p.child(
             overlayButton(
-                () -> vUlt.getIntValue() == 1 ? translateToLocal("ote.ds.upg.done.ultimate")
+                () -> vUlt.getIntValue() == 1 ? GOLD + translateToLocal("ote.ds.upg.done.ultimate")
                     : translateToLocal("ote.ds.upg.ultimate"),
                 3,
                 sm,
@@ -441,7 +462,7 @@ public class DeepSeikoGui extends MTEMultiBlockBaseGui<OTEDeepSeiko> {
         p.child(
             overlayButton(
                 () -> vBec.getIntValue() == 1 && vNan.getIntValue() >= 10 && vUlt.getIntValue() == 1
-                    ? translateToLocal("ote.ds.upg.allDone")
+                    ? GOLD + translateToLocal("ote.ds.upg.allDone")
                     : translateToLocal("ote.ds.upg.fill"),
                 4,
                 sm,

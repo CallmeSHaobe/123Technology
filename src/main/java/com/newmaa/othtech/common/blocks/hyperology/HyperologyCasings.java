@@ -25,6 +25,12 @@ public final class HyperologyCasings {
         register(OTHItemList.HyperologyElectronGenerator, BlockCasingsHypero.ELECTRON_GENERATOR);
         register(OTHItemList.AntimonyFieldCollimator, BlockCasingsHypero.COLLIMATOR);
         register(OTHItemList.GadoliniumBerylliumCasing, BlockCasingsHypero.GADOLINIUM_BERYLLIUM);
+        register(OTHItemList.RodinCoilUHV, BlockCasingsHypero.RODIN_UHV);
+        register(OTHItemList.RodinCoilUIV, BlockCasingsHypero.RODIN_UIV);
+        register(OTHItemList.RodinCoilUXV, BlockCasingsHypero.RODIN_UXV);
+        register(OTHItemList.HyperologyParticlePipe, BlockCasingsHypero.PARTICLE_PIPE);
+        register(OTHItemList.CriticalRestraint, BlockCasingsHypero.CRITICAL_RESTRAINT);
+        register(OTHItemList.ObservationCasing, BlockCasingsHypero.OBSERVATION);
     }
 
     private static void register(OTHItemList item, int meta) {

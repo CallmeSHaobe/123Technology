@@ -1,5 +1,8 @@
 package com.newmaa.othtech.common.machine.single;
 
+import static com.newmaa.othtech.common.machine.machineclass.hyperology.HyperologyTooltip.signature;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -446,9 +449,8 @@ public final class OTESmallHyperologyReactor extends OTHSingleMachineBase {
 
     @Override
     public String[] getDescription() {
-        return new String[] { LANG.text("type"), LANG.text("principle"), LANG.format("fuel", fuelLimit()),
+        return new String[] { LANG.text("type"), GRAY + ITALIC + LANG.text("joke." + tier.level()),
             LANG.text("formula"), LANG.format("max", tier.field),
-            LANG.format("voltage", GTValues.V[mTier], tier.name()), "§7§o" + LANG.text("joke." + tier.level()),
-            "§e123Technology" };
+            signature("SmallHyperologyReactor" + tier.romanLevel()) };
     }
 }

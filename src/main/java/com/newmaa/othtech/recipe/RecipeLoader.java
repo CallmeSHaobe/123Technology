@@ -28,15 +28,15 @@ public class RecipeLoader {
 
     public static void loadRecipes() {
         IRecipePool[] recipePools = new IRecipePool[] { new RecipesComponentAssemblyLineRecipes(),
-            new RecipesBlastFurnaceRecipes(), new RecipesFreezerRecipes(), new RecipesMain(), new RecipesMAXs(),
-            new RecipesMegaISAForge(), new RecipesMixerRecipes(), new RecipesQFTRecipes(), new RecipesMegaQFT(),
-            new RecipesCyclotronRecipes(), new RecipesCircuit(), new RecipesSINOPEC(),
-            new RecipesTangshanSteelFactory(), new RecipesSunFactoryEnqing(), new RecipesEpicCokeOvenFake(),
-            new RecipesWoodenFusionReactor(), new RecipesMISA(), new RecipesNaquadah(), new RecipesEIO(),
-            new RecipesEXH(), new RecipesNewWetware(), new RecipesAntimonia(), new RecipesNASA(), new RecipesOTHOre(),
-            new RecipesAbstractSanctum(), new RecipesDeepSeiko(), new RecipesVoidNexus(), new RecipesBBPF(),
-            new RecipesBlackSun(), new BlackSunPreview(), new RecipesHyperology(), new RecipesDE(),
-            new RecipesSuperconductorWire() };
+            new RecipesBlastFurnaceRecipes(), new RecipesFreezerRecipes(), new RecipesIceCream(), new RecipesMint(),
+            new RecipesMain(), new RecipesMAXs(), new RecipesMegaISAForge(), new RecipesMixerRecipes(),
+            new RecipesQFTRecipes(), new RecipesMegaQFT(), new RecipesCyclotronRecipes(), new RecipesCircuit(),
+            new RecipesSINOPEC(), new RecipesTangshanSteelFactory(), new RecipesSunFactoryEnqing(),
+            new RecipesEpicCokeOvenFake(), new RecipesWoodenFusionReactor(), new RecipesMISA(), new RecipesNaquadah(),
+            new RecipesEIO(), new RecipesEXH(), new RecipesNewWetware(), new RecipesAntimonia(), new RecipesNASA(),
+            new RecipesOTHOre(), new RecipesAbstractSanctum(), new RecipesDeepSeiko(), new RecipesVoidNexus(),
+            new RecipesBBPF(), new RecipesBlackSun(), new BlackSunPreview(), new RecipesHyperology(), new RecipesDE(),
+            new RecipesSuperconductorWire(), new RecipesMicrocosmCabinet() };
         if (!ModsEnum.TwistSpaceTechnology.isModLoaded()) {
             new RecipesAxonium().loadRecipes();
             new RecipesMana().loadRecipes();

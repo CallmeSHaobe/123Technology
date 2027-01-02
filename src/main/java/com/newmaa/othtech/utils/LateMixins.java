@@ -47,6 +47,12 @@ public class LateMixins implements ILateMixinLoader {
         mixins.add("SolarCoverStorageMixin");
         mixins.add("SolarGeneratorMixin");
         mixins.add("BlackSunEyeMixin");
+        mixins.add("RPStructureMixin");
+        mixins.add("RPEyeMixin");
+        mixins.add("RPQFTMixin");
+        mixins.add("RPQFTLogicMixin");
+        mixins.add("RPWaterMixin");
+        mixins.add("RPWaterFailureMixin");
         mixins.add("SolarEyeStorageMixin");
         mixins.add("SolarVoidMinerMixin");
         mixins.add("SolarFermiumMixin");
@@ -54,6 +60,8 @@ public class LateMixins implements ILateMixinLoader {
         mixins.add("SolarOreBlockMixin");
         mixins.add("SolarEyeStoneMixin");
         mixins.add("BlackSunProductionMixin");
+        mixins.add("BureauMufflerMixin");
+        mixins.add("BureauDirectPollutionMixin");
         mixins.add("SolarIntegratedOreMixin");
         mixins.add("SolarMoteLockMixin");
         if (FMLCommonHandler.instance()

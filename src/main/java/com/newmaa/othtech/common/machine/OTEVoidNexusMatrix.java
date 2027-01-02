@@ -4,6 +4,8 @@ import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.fo
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofChain;
 import static com.newmaa.othtech.common.compat.thaumcraft.VoidNexusUpgrade.*;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+import static com.newmaa.othtech.utils.OTHLocalization.format;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static goodgenerator.loader.Loaders.gravityStabilizationCasing;
 import static goodgenerator.loader.Loaders.magicCasing;
@@ -2366,11 +2368,11 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         OTHMachineTooltip.addInfoLines(tt, "ote.tm.vnm.");
         tt.addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - Void Nexus Matrix")
+            .addInfo(GREEN + "123Technology - Void Nexus Matrix")
             .beginStructureBlock(266, 233, 266, false)
             .addController(text("ote.tn.vnm"));
         OTHMachineTooltip.addStructureLines(tt, STRUCTURE_HINTS);
-        tt.addStructureInfo(text(BUILD_HINT))
+        tt.addStructureInfo(GRAY + text(BUILD_HINT))
             .addInputBus(text("ote.cm.vnm.input_bus"), 1)
             .addInputHatch(text("ote.cm.vnm.input_hatch"), 1)
             .addOutputBus(text("ote.cm.vnm.output_bus"), 1)
@@ -2415,7 +2417,8 @@ public class OTEVoidNexusMatrix extends OTHTTMultiMachineBaseEM
         NBTTagCompound tag = accessor.getNBTData();
         if (tag.getLong("vnContractSeconds") > 0L) {
             currentTip.add(
-                translateToLocal("ote.vnm.gui.contract_seconds") + formatNumber(tag.getLong("vnContractSeconds"))
+                GRAY + format("ote.vnm.gui.contract_seconds", LIGHT_PURPLE)
+                    + formatNumber(tag.getLong("vnContractSeconds"))
                     + " s");
         }
         currentTip.add(

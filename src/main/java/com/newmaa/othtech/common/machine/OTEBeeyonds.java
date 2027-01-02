@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.sBlockCasings1;
 import static gregtech.api.GregTechAPI.sBlockReinforced;
 import static gregtech.api.enums.GTValues.V;
@@ -408,8 +409,7 @@ public class OTEBeeyonds extends OTHTTMultiMachineBaseEM implements IConstructab
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.bee.0"), };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.bee.0"), };
     }
 
     @Override
@@ -422,7 +422,7 @@ public class OTEBeeyonds extends OTHTTMultiMachineBaseEM implements IConstructab
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.bee.0"))
+        tt.addMachineType(GREEN + OTHLocalization.text("ote.tm.bee.0"))
             .addInfo(OTHLocalization.text("ote.tm.bee.1"))
             .addInfo(OTHLocalization.text("ote.tm.bee.2"))
             .addInfo(OTHLocalization.text("ote.tm.bee.3"))
@@ -432,7 +432,7 @@ public class OTEBeeyonds extends OTHTTMultiMachineBaseEM implements IConstructab
             .addInfo(OTHLocalization.text("ote.tm.bee.7"))
             .addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - Beeyonds")
+            .addInfo(GREEN + "123Technology - Beeyonds")
             .beginStructureBlock(23, 22, 5, false)
             .addController(OTHLocalization.text("ote.tn.bee"))
             .addEnergyHatch(OTHLocalization.text("oth.hint.any_plastic_concrete"), 1)

@@ -4,6 +4,7 @@ import static com.gtnewhorizon.cropsnh.utility.ModUtils.ModIDs.GregTech;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlockUnlocalizedName;
 import static com.newmaa.othtech.utils.ModsEnum.ThaumicBases;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static com.newmaa.othtech.utils.OTHLocalization.text;
 import static gregtech.api.enums.HatchElement.Energy;
 import static gregtech.api.enums.HatchElement.ExoticEnergy;
@@ -683,11 +684,11 @@ public class OTEAbstractSanctum extends OTHMultiMachineBase<OTEAbstractSanctum> 
         OTHMachineTooltip.addInfoLines(tt, "ote.abstract_sanctum.tooltip.");
         tt.addTecTechHatchInfo()
             .addSeparator()
-            .addInfo("§a123Technology - AbstractSanctum")
+            .addInfo(GREEN + "123Technology - AbstractSanctum")
             .beginStructureBlock(41, 27, 41, false)
             .addController(text("ote.tn.abstract_sanctum"));
         OTHMachineTooltip.addStructureLines(tt, STRUCTURE_HINTS);
-        tt.addStructureInfo(text(BUILD_HINT))
+        tt.addStructureInfo(GRAY + text(BUILD_HINT))
             .addInputBus(text("ote.cm.abstract_sanctum.input_bus"), 1)
             .addOutputBus(text("ote.cm.abstract_sanctum.output_bus"), 1)
             .addInputHatch(text("ote.cm.abstract_sanctum.input_hatch"), 1)

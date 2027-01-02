@@ -4,6 +4,7 @@ import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlocksTiered;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.withChannel;
 import static com.newmaa.othtech.common.recipemap.Recipemaps.NQF;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static goodgenerator.api.recipe.GoodGeneratorRecipeMaps.naquadahFuelRefineFactoryRecipes;
 import static gregtech.api.enums.HatchElement.InputHatch;
 import static gregtech.api.enums.HatchElement.OutputHatch;
@@ -214,8 +215,7 @@ public class OTEMegaNQFuelFactory extends OTHTTMultiMachineBaseEM implements ICo
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("otht.con") + ":",
-            OTHLocalization.text("ote.cm.mnf.0") };
+        return new String[] { AQUA + OTHLocalization.text("otht.con") + ":", OTHLocalization.text("ote.cm.mnf.0") };
     }
 
     @Override
@@ -289,15 +289,15 @@ public class OTEMegaNQFuelFactory extends OTHTTMultiMachineBaseEM implements ICo
     @Override
     protected MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.tm.mnf.0"))
-            .addInfo(OTHLocalization.text("ote.tm.mnf.1"))
+        tt.addMachineType(EXTENDED_Z + BOLD + OTHLocalization.text("ote.tm.mnf.0"))
+            .addInfo(BOLD + ITALIC + OTHLocalization.text("ote.tm.mnf.1"))
             .addInfo(OTHLocalization.text("ote.tm.mnf.2"))
             .addInfo(OTHLocalization.text("ote.tm.mnf.3"))
             .addInfo(OTHLocalization.text("ote.tm.mnf.4"))
-            .addInfo(OTHLocalization.text("ote.tm.mnf.5"))
-            .addInfo(OTHLocalization.text("ote.tm.mnf.6"))
+            .addInfo(OTHLocalization.format("ote.tm.mnf.5", RED))
+            .addInfo(AQUA + OTHLocalization.format("ote.tm.mnf.6", RED, AQUA))
             .addSeparator()
-            .addInfo("§7123Technology - Naquadah's Dream")
+            .addInfo(GRAY + "123Technology - Naquadah's Dream")
             .addController(OTHLocalization.text("ote.tn.mnf"))
             .beginStructureBlock(49, 7, 49, false)
             .addInputBus(OTHLocalization.text("oth.hint.any_input_bus"), 1)

@@ -1,5 +1,7 @@
 package com.newmaa.othtech.common.machine.gui;
 
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
+
 import java.util.function.IntSupplier;
 
 import com.cleanroommc.modularui.api.widget.IWidget;
@@ -24,7 +26,8 @@ public final class OTEIsaForgeGui extends OTHPrimaryModeGui<OTEMegaIsaForge> {
 
     @Override
     protected ListWidget<IWidget, ?> createTerminalTextWidget(PanelSyncManager sync, ModularPanel parent) {
-        return super.createTerminalTextWidget(sync, parent)
-            .child(OTHIsaBBLinkRow.create(sync, OTHItemList.BBPlasmaForgeModule.get(1), "ote.gui.isa.bb.module"));
+        return super.createTerminalTextWidget(sync, parent).child(
+            OTHIsaBBLinkRow
+                .create(sync, OTHItemList.BBPlasmaForgeModule.get(1), "ote.gui.isa.bb.module", AQUA + ITALIC));
     }
 }

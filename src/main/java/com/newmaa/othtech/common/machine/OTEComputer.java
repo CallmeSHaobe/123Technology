@@ -3,6 +3,7 @@ package com.newmaa.othtech.common.machine;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlock;
 import static com.gtnewhorizon.structurelib.structure.StructureUtility.ofBlockUnlocalizedName;
 import static com.newmaa.othtech.common.recipemap.Recipemaps.OTEquantumComputerFakeRecipes;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.GregTechAPI.sBlockCasings10;
 import static gregtech.api.GregTechAPI.sBlockGlass1;
 import static gregtech.api.enums.GTValues.V;
@@ -388,7 +389,7 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
 
     @Override
     public String[] getStructureDescription(ItemStack stackSize) {
-        return new String[] { EnumChatFormatting.AQUA + OTHLocalization.text("tt.keyphrase.Hint_Details") + ":",
+        return new String[] { AQUA + OTHLocalization.text("tt.keyphrase.Hint_Details") + ":",
             OTHLocalization.text("ote.computer.hint.0"), // 1 - Classic/Data Hatches or
             // Computer casing
             OTHLocalization.text("ote.computer.hint.1") // 2 - Rack Hatches or Advanced
@@ -445,18 +446,18 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
     @Override
     public MultiblockTooltipBuilder createTooltip() {
         final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
-        tt.addMachineType(OTHLocalization.text("ote.computer.name"))
+        tt.addMachineType(BOLD + EXTENDED_U + OTHLocalization.format("ote.computer.name", RED) + RESET)
             // .addInfo(translateToLocal("ote.computer.desc.0"))
             // the Quantum Computer
             .addInfo(OTHLocalization.text("ote.computer.desc.1")) // Used to generate
             // computation (and heat)
             .addInfo(OTHLocalization.text("ote.computer.desc.2"))
 
-            .addInfo(OTHLocalization.text("ote.computer.output.x2"))
+            .addInfo(RED + OTHLocalization.format("ote.computer.output.x2", RESET + BOLD))
 
             .addInfo(OTHLocalization.text("ote.computer.coolant"))
 
-            .addInfo(OTHLocalization.text("ote.computer.desc.coolant.01"))
+            .addInfo(RED + OTHLocalization.format("ote.computer.desc.coolant.01", BOLD, RESET, RED))
 
             // wireless mode
             .addTecTechHatchInfo()
@@ -476,7 +477,7 @@ public class OTEComputer extends OTHTTMultiMachineBaseEM implements IConstructab
             .addInputHatch(OTHLocalization.text("ote.computer.coolantinput"), 1) // 新增冷却液输入
             .addEnergyHatch(OTHLocalization.text("tt.keyword.Structure.AnyComputerCasing"), 1) // Energy
             .addSeparator()
-            .addInfo("§a123Technology - ExoicComputer")
+            .addInfo(GREEN + "123Technology - ExoicComputer")
             .toolTipFinisher();
         return tt;
     }

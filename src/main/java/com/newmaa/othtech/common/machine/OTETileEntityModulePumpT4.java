@@ -1,6 +1,7 @@
 package com.newmaa.othtech.common.machine;
 
 import static com.gtnewhorizon.gtnhlib.util.numberformatting.NumberFormatUtil.formatNumber;
+import static com.newmaa.othtech.utils.OTHChatFormatting.*;
 import static gregtech.api.enums.TierEU.RECIPE_MAX;
 
 import java.util.ArrayList;
@@ -17,7 +18,6 @@ import net.minecraft.entity.player.EntityPlayerMP;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.tileentity.TileEntity;
-import net.minecraft.util.EnumChatFormatting;
 import net.minecraft.world.World;
 import net.minecraftforge.common.util.Constants;
 import net.minecraftforge.common.util.ForgeDirection;
@@ -168,19 +168,19 @@ public abstract class OTETileEntityModulePumpT4 extends TileEntityModuleBase imp
             final MultiblockTooltipBuilder tt = new MultiblockTooltipBuilder();
             tt.addMachineType(OTHLocalization.text("ote.tm.pump.0"))
                 .addInfo(OTHLocalization.text("ote.tm.pump.1"))
-                .addInfo(EnumChatFormatting.LIGHT_PURPLE + OTHLocalization.text("ote.tm.pump.2"))
+                .addInfo(LIGHT_PURPLE + BOLD + OTHLocalization.text("ote.tm.pump.2"))
                 .addInfo(OTHLocalization.text("ote.tm.pump.3"))
                 .addInfo(OTHLocalization.text("ote.tm.pump.4"))
                 .addInfo(OTHLocalization.text("ote.tm.pump.5"))
-                .addInfo(OTHLocalization.text("ote.tm.pump.6"))
-                .addInfo(OTHLocalization.text("ote.tm.pump.7"))
-                .addInfo(OTHLocalization.text("ote.tm.pump.8"))
+                .addInfo(BLUE + OTHLocalization.format("ote.tm.pump.6", GREEN, RESET))
+                .addInfo(OTHLocalization.format("ote.tm.pump.7", YELLOW, RESET))
+                .addInfo(OTHLocalization.format("ote.tm.pump.8", GOLD, RESET))
                 .addSeparator()
                 .beginStructureBlock(1, 5, 2, false)
                 .addCasingInfoRange(OTHLocalization.text("ote.tm.pump.9"), 0, 9, false)
                 .addOutputHatch(OTHLocalization.text("ote.tm.pump.10"), 1)
                 .addSeparator()
-                .addInfo("§a123Technology - SpacePump")
+                .addInfo(GREEN + "123Technology - SpacePump")
                 .toolTipFinisher();
             return tt;
         }

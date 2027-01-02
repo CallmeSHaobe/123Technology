@@ -12,6 +12,7 @@ import com.newmaa.othtech.common.item.itemArmor.ItemHelmTallHatLaodeng;
 import com.newmaa.othtech.common.item.itemArmor.ItemPoweredElytra;
 import com.newmaa.othtech.common.item.itemFoods.IngotHotDog;
 import com.newmaa.othtech.common.item.itemFoods.ItemBrain;
+import com.newmaa.othtech.common.item.itemFoods.ItemIceDessert;
 import com.newmaa.othtech.common.item.itemFoods.ItemLeekBox;
 import com.newmaa.othtech.common.item.itemFoods.ItemSpoiledRice;
 import com.newmaa.othtech.common.item.itemFoods.ItemTST;
@@ -21,6 +22,8 @@ import com.newmaa.othtech.common.item.itemFoods.ItemZhangww;
 import com.newmaa.othtech.common.item.itemMisc.ItemComputeCenter;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoToken;
 import com.newmaa.othtech.common.item.itemMisc.ItemDeepSeikoTokenSilver;
+import com.newmaa.othtech.common.item.itemMisc.ItemIceCreamCertificate;
+import com.newmaa.othtech.common.item.itemMisc.ItemMicrocosmDebugCell;
 import com.newmaa.othtech.common.item.itemMisc.ItemNuclearBlastBattery;
 import com.newmaa.othtech.common.item.itemMisc.ItemPortableMusicPlayer;
 import com.newmaa.othtech.common.item.itemMisc.ItemPsionicStabilizer;
@@ -37,6 +40,7 @@ import com.newmaa.othtech.common.item.itemWeapons.ItemLonginus;
 import com.newmaa.othtech.common.item.itemWeapons.ItemNukeThrowable;
 import com.newmaa.othtech.common.item.itemWeapons.ItemPositronCannon;
 import com.newmaa.othtech.common.item.itemWeapons.ShikanokoNoko;
+import com.newmaa.othtech.common.machine.mint.MintItems;
 
 import cpw.mods.fml.common.Loader;
 import cpw.mods.fml.common.event.FMLPreInitializationEvent;
@@ -66,6 +70,18 @@ public class ItemLoader {
     public static Item itemRiceSingularity = new ItemRiceSingularity();
     public static Item itemSpacetimeCoolingCore = new ItemSpacetimeCoolingCore();
     public static Item itemPsionicStabilizer = new ItemPsionicStabilizer();
+    public static final Item itemMicrocosmDebugCell = new ItemMicrocosmDebugCell(
+        "MicrocosmDebugCell",
+        "ender_eye",
+        null);
+    public static final Item itemMicrocosmDebugCeres = new ItemMicrocosmDebugCell(
+        "MicrocosmDebugCeres",
+        "magma_cream",
+        "Ce");
+    public static final Item itemMicrocosmDebugProteus = new ItemMicrocosmDebugCell(
+        "MicrocosmDebugProteus",
+        "snowball",
+        "Pr");
     public static Item itemVoidPotential = new ItemVoidPotential();
     public static final ItemTrueEndOfReincarnation itemTrueEndOfReincarnation = new ItemTrueEndOfReincarnation();
     public static Item dogSpawnEgg = new ItemDogSpawnEgg();
@@ -129,12 +145,24 @@ public class ItemLoader {
         OTHItemList.DeepSeikoTokenSilver.set(registryAndCallback(itemDeepSeikoTokenSilver, "DeepSeikoTokenSilver"));
         OTHItemList.ComputeCenter.set(registryAndCallback(itemComputeCenter, "ComputeCenter"));
         OTHItemList.RiceSingularity.set(registryAndCallback(itemRiceSingularity, "RiceSingularity"));
+        OTHItemList.LogPrecursor.set(
+            registryAndCallback(
+                new Item().setUnlocalizedName("logPrecursor")
+                    .setTextureName("123technology:logPrecursor")
+                    .setCreativeTab(CreativeTabsLoader.tabothtech),
+                "logPrecursor"));
         OTHItemList.SpacetimeCoolingCore.set(registryAndCallback(itemSpacetimeCoolingCore, "SpacetimeCoolingCore"));
         OTHItemList.PsionicStabilizer.set(registryAndCallback(itemPsionicStabilizer, "PsionicStabilizer"));
+        OTHItemList.MicrocosmDebugCell.set(registryAndCallback(itemMicrocosmDebugCell, "MicrocosmDebugCell"));
+        OTHItemList.MicrocosmDebugCeres.set(registryAndCallback(itemMicrocosmDebugCeres, "MicrocosmDebugCeres"));
+        OTHItemList.MicrocosmDebugProteus.set(registryAndCallback(itemMicrocosmDebugProteus, "MicrocosmDebugProteus"));
         OTHItemList.VoidPotential.set(registryAndCallback(itemVoidPotential, "VoidPotential"));
         OTHItemList.TrueEndOfReincarnation
             .set(registryAndCallback(itemTrueEndOfReincarnation, "TrueEndOfReincarnation"));
         ItemNuclearBlastBattery.init();
+        OTHItemList.IceCreamCertificate.set(registryAndCallback(new ItemIceCreamCertificate(), "othIceCertificate"));
+        OTHItemList.IceDessert.set(registryAndCallback(new ItemIceDessert(), ItemIceDessert.NAME));
+        MintItems.register();
 
         OTHItemList.SuicideDronePig.set(registryAndCallback(suicideDronePig, "suicideDronePig"));
         OTHItemList.SuicideDroneAngelica.set(registryAndCallback(suicideDroneAngelica, "suicideDroneAngelica"));

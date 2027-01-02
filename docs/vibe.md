@@ -4,6 +4,8 @@
 
 以 [`_OTEMachinePattern.java`](../src/main/java/com/newmaa/othtech/common/machine/_OTEMachinePattern.java) 为标准骨架。**复制并改名，不注册模板本身，也不把正式机器继承自它。** 将 `OTHMultiMachineBase<T>` 的类型参数、两种构造器、结构定义和方法引用中的模板类统一换成目标类。注册示例看 [`MachineLoader.java`](../src/main/java/com/newmaa/othtech/common/machine/MachineLoader.java)；新增机器选未占用的固定 ID，已有机器不要为了整理命名而改 ID 或内部注册名。
 
+从 23700 开始，机器主机的 GT MetaTileEntity ID 单独顺延。分配新号时核对 GT 注册表，跳过已占用和已预留的机器 ID。核爆电池等独立物品的 Meta 值不占用主机编号。可选依赖缺失时也要保留对应主机的固定编号。
+
 按模板的 `// ===================== 功能块 =====================` 样式组织代码。注释解释单位、限制、为什么如此设计；不要逐句复述实现。新增一整组 GUI、网络或升级逻辑时可以新增同样样式的标题，不把无关方法塞进 `Standard Overrides`。
 
 | 分块 | 放什么 |
@@ -26,11 +28,13 @@
 
 ### 大型结构的静默创造搭建
 
-目前仅[特大锑场发生器](hyperology.md#静默创造搭建)接入。控制器在 `construct` 中仅为非投影请求调用 [OTHCreativeBuild.submit](../src/main/java/com/newmaa/othtech/common/machine/machineclass/OTHCreativeBuild.java)。提交返回 `false` 时仍执行原来的 `buildPiece`，让 NEI 等模拟世界同步得到完整结构。保留生存搭建、结构定义及 GT 正常成形检查，不向 StructureLib 注入 Mixin。
+[特大锑场发生器](hyperology.md#静默创造搭建)和[超理学上帝机](hyperology.md#超理学上帝机)的九个控制器已接入。控制器在 `construct` 中仅为非投影请求调用 [OTHCreativeBuild.submit](../src/main/java/com/newmaa/othtech/common/machine/machineclass/OTHCreativeBuild.java)。提交返回 `false` 时仍执行原来的 `buildPiece`，让 NEI 等模拟世界同步得到完整结构。保留生存搭建、结构定义及 GT 正常成形检查，不向 StructureLib 注入 Mixin。
+
+上帝机九份蓝图独立提交。中枢负责八座通用浮岛和分段外环，八种副塔仅负责各自塔身。每台只有正面 68 个 H 位允许换仓。默认放置钆铍机械方块，开启自动装仓后按分件最多尝试 1 至 4 个必需仓，无线仓及七、八号的仓室手动放置。`hyperologyStarCheck` 用 StructureLib 的四向坐标变换检查八塔与八岛的全部组合、仓位、阶段材料和各塔的上帝锑冠机械方块数量。`creativeBuildCursorCheck` 对照九份蓝图和特大锑场发生器蓝图核对静默搭建的位置、跳步和重试。
 
 - [CreativeBuildCursor](../src/main/java/com/newmaa/othtech/common/machine/machineclass/CreativeBuildCursor.java) 按 `getStructureFor` 的编译结果推进，记录数组下标和局部坐标，沿用原分件偏移与 `ExtendedFacing`。任务只驻留内存，服务器主线程在 tick 末尾轮转，每轮每台最多推进 64 个元素。全服共享每 tick 5 ms 软预算及 2,048 个放置位置上限。单个方块回调和 GT 自身的复检可能超过时间预算。
 - 只接入确认过 `couldBeValid` 能准确识别默认机壳的结构。该接口默认返回真，带副作用的 `check` 也不能用作逐格预检。遇到方块实体一律保留。仓位需显式指定创造放置策略。GT 的仓室元素在尝试放置后会触发整机复检，不能在所有候选位反复试放。八塔的 16,996 个候选位默认复用原链尾机壳，开启自动装仓才限次调用 GT 仓室元素。
-- 修改跳步或升级 StructureLib 时，运行 `gradlew.bat creativeBuildCursorCheck`，用 [CreativeBuildCursorCheck](../src/regression/creative/CreativeBuildCursorCheck.java) 对照八塔蓝图的四个水平朝向。游戏内另验重复点击、已装仓室、区块卸载、旋转取消、多台并建和完工复检。
+- 修改跳步或升级 StructureLib 时，运行 `gradlew.bat creativeBuildCursorCheck`，用 [CreativeBuildCursorCheck](../src/regression/creative/CreativeBuildCursorCheck.java) 对照八塔和上帝机九份蓝图的四个水平朝向。游戏内另验重复点击、已装仓室、区块卸载、旋转取消、多台并建和完工复检。
 
 ## Java 类命名
 
@@ -58,9 +62,9 @@
 | 搭建说明 | `ote.cm.<id>.<n>`，从 `0` 起 | `ote.cm.mifo.0` → `getStructureDescription()`；通用标题复用 `otht.con`。 |
 | 机器模式 | `ote.tm.<id>.mode.<index>`，用实际模式索引 | `ote.tm.mifo.mode.0`；GUI 和聊天可用同一语言键。 |
 
-通用舱位文字优先复用 `oth.hint.any_input_bus` 等现有键。每个新键同时补 `en_US` 与 `zh_CN`；带参数的两种语言要保留同一套占位符和合法的 `§` 颜色码。**以上是新键规范，不是批量迁移指令。** 保留九合一、DeepSeiko 等现有旧键和短代号，避免破坏已有资源包。不要替同一台新机器再造一套并行键名。
+通用舱位文字优先复用 `oth.hint.any_input_bus` 等现有键。每个新键同时补 `en_US` 与 `zh_CN`，保留同一套参数编号和类型。保留九合一、DeepSeiko 等现有旧键和短代号，避免破坏已有资源包。不要替同一台新机器再造一套并行键名。
 
-**固定署名例外：** Tooltip 的 `123Technology - …` 品牌署名直接写在 Java 中，保留完整原文和颜色码，不加入 `.lang`，也不通过翻译接口。机器说明和搭建提示仍按需翻译。
+Tooltip 和搭建提示按[颜色与格式](localization.md#颜色与格式)使用 `OTHChatFormatting`。整行用 `AQUA + BOLD + text(key)`，句内变色用 `format(key, DARK_RED, RED)` 配合 `%1$s`、`%2$s`。普通页、结构页和建造提示都要核对。固定品牌署名保留完整原文和配色，直接在 Java 写 `GREEN + "123Technology - …"`，不加入 lang。
 
 沿用模板在具体机器类上的 `@IMetaTileEntity.SkipGenerateDescription`，让 GT 的悬浮提示读取实时描述。用 [`OTHLocalization`](../src/main/java/com/newmaa/othtech/utils/OTHLocalization.java) 在 `createTooltip()` / `getStructureDescription()` 里查表，静态字段可以保存键或前缀，但不能保存译文、译文数组或构建好的 Tooltip。详细约束和切换语言验证见[本地化说明](localization.md)。
 
@@ -96,7 +100,7 @@
 
 ## Windows 构建、验收与 PR
 
-1. **构建环境**：从实际仓库运行 `gradlew.bat`，以 [Wrapper](../gradle/wrapper/gradle-wrapper.properties)、[Daemon JDK](../gradle/gradle-daemon-jvm.properties)和项目 toolchain 为准，不把三者混为一谈。离线失败先检查 Elytra 缓存 `build/elytra_conventions/<版本>.json` 是否匹配。缺依赖优先从仓库声明的来源补齐；不得已才用单次 init script 注入经核对的坐标、版本和 classifier，不提交机器相关缓存或临时替代脚本。
+1. **构建环境**：从实际仓库运行 `gradlew.bat`，以 [Wrapper](../gradle/wrapper/gradle-wrapper.properties)、[Daemon JDK](../gradle/gradle-daemon-jvm.properties)和项目 toolchain 为准，不把三者混为一谈。[依赖声明](../dependencies.gradle)中的 `gtnhDev` 从[版本表](../gradle/gtnh-2.9.0.properties)读取版本。新增依赖或升级整合包时，核对 DreamAssemblerXXL 的 `releases/manifests/<版本>.json`，按小写名称查找 `mods` 中的 `version_tag`，写入版本表时保留 Maven artifact ID 的大小写。缺依赖优先从仓库声明的来源补齐。不得已才用单次 init script 注入经核对的坐标、版本和 classifier，不提交机器相关缓存或临时替代脚本。
 2. **格式和打包**：Java 用 Spotless。仅处理本次文件时，给 `-PspotlessIdeHook=` 传逗号分隔的绝对路径，并确认日志确实处理了目标文件；钩子返回零不等于跑了完整 `spotlessCheck`。复查 `git diff --check`、差异范围与完整编译。Forge 交付包用 `reobfJar`，核对 `mcmod.info`、Mixin refmap（如适用）和预期类；只有明确要求 NO-GIT 包时才为构建进程设置 `VERSION=NO-GIT-TAG-SET`。
 3. **实机和报告**：用[隔离的 GTNH 调试客户端](../README.md#调试完整-gtnh-客户端)而非用户原来的 `.minecraft`。`runFullGtnhClient` 用 `run/` 持久化实例与存档，下载缓存留在 `build/`。查当前实例的 `logs/latest.log`、必要时查 `logs/fml-client-latest.log`，沿成形、匹配、首扣、运行、出料定位第一处偏离。分别记录格式化、完整编译、打包、客户端启动、实际游戏验证；单测或编译成功不等于实机通过。交付 JAR 核对源码基线、时间、大小、SHA-256 和实例实际加载路径；JAR 被占用时先查锁定路径，获授权后才关闭客户端。
 4. **Git 与 PR**：按指定上游分支核对基线，只暂存任务相关文件，保留已有历史。按用户授权推送到 fork 或开 PR，不默认发布；推送后用 `git ls-remote` 验证远端 SHA。遇到 promisor remote 缺对象先确认浅/部分克隆及上游是否可达；必要时只给相关 Git 进程设置用户指定的代理，仍缺对象再考虑补历史或把所需提交移植到完整克隆。
